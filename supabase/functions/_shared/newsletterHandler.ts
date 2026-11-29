@@ -40,6 +40,7 @@ export async function newsletterHandler(req: Request, forced?: "subscribe" | "co
   if (!dbUrl || !key) return json({ error: "Tjänsten är inte tillgänglig." }, 503);
   const db = createClient(dbUrl, key);
   const url = new URL(req.url);
+  if (forced === "unsubscribe" && url.searchParams.get("test") === "1") return json({ ok: true, test: true });
   try {
     const action = url.searchParams.get("action");
     if (!forced && ["stats", "list", "csv"].includes(action || "")) {
@@ -60,7 +61,13 @@ export async function newsletterHandler(req: Request, forced?: "subscribe" | "co
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     if (limited(ip)) return json({ error: "För många försök. Vänta en minut." }, 429);
     let raw: Record<string, unknown>;
-    try { raw = req.method === "GET" ? { token: url.searchParams.get("token") } : await req.json(); }
+    try {
+      raw = req.method === "GET"
+        ? { token: url.searchParams.get("token") }
+        : forced === "unsubscribe" && !(req.headers.get("content-type") || "").includes("application/json")
+          ? { token: url.searchParams.get("t") }
+          : await req.json();
+    }
     catch { return json({ error: "Ogiltig förfrågan." }, 400); }
     if (!raw || typeof raw !== "object") return json({ error: "Ogiltig förfrågan." }, 400);
     const mode = forced || raw.action || "subscribe";

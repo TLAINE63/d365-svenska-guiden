@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NEWSLETTER_COLUMNS, newsletterExportRow, newsletterStats, shouldIssueConfirmation, type Subscriber } from "../../../supabase/functions/_shared/newsletterModel";
+import { renderNewsletterIssue, validateNewsletterPackage, type NewsletterPackage } from "../../../supabase/functions/_shared/newsletterIssue";
+import { catalogFilterEvents, matchCatalogSearch } from "../catalogFilterTracking";
 const row: Subscriber = { id: "a", email: "test@example.se", list: "kopare", status: "aktiv", subscribed_at: "2026-11-23T14:05:00Z", confirmed_at: "2026-11-23T14:06:00Z", unsubscribed_at: null, consent_text_version: "nl-2026-11" };
 describe("Nyhetsbrev: tre separata listor och CRM-export", () => {
   it("counts active recipients separately for kopare, partner and isv", () => {
@@ -25,5 +27,57 @@ describe("Nyhetsbrev: tre separata listor och CRM-export", () => {
     expect(shouldIssueConfirmation({ status: "vantar", confirmation_sent_at: "2026-11-23T14:00:00Z" }, now)).toBe(false);
     expect(shouldIssueConfirmation({ status: "avregistrerad", confirmation_sent_at: "2026-11-21T14:00:00Z" }, now)).toBe(true);
     expect(shouldIssueConfirmation(null, now)).toBe(true);
+  });
+});
+
+const partnerPackage: NewsletterPackage = {
+  format: "d365-newsletter/1", type: "partner", site: "d365.se", list: "partner", issue: "2026-12", period: "2026-11",
+  subject: "Månadsbrev för {{partner_name}}", preheader: "", generatedAt: "2026-11-29T09:00:00Z",
+  html: "<!doctype html><html><body><h1>{{partner_title}}</h1><p>{{greeting}}</p>{{#bc}}<p>BC-innehåll</p>{{/bc}}{{partner_section}}<a href=\"{{unsubscribe_url}}\">Avregistrera</a></body></html>",
+  partner_sections: { columbus: "<tr><td>Bara för Columbus</td></tr>" }, bc_partner: { columbus: true }, partner_names: { columbus: "Columbus" },
+};
+
+describe("Månadsbrevspaket från Claude CRM", () => {
+  it("renders the selected partner section, BC block, greeting and unsubscribe link without changing section HTML", () => {
+    const rendered = renderNewsletterIssue(partnerPackage, { partnerSlug: "columbus", firstName: "Thomas", unsubscribeUrl: "https://d365.se/nyhetsbrev/avregistrera/?t=abc&x=1" });
+    expect(rendered.subject).toBe("Månadsbrev för Columbus");
+    expect(rendered.html).toContain("Er månad på d365.se, Columbus");
+    expect(rendered.html).toContain("Hej Thomas,");
+    expect(rendered.html).toContain("<p>BC-innehåll</p>");
+    expect(rendered.html).toContain("<tr><td>Bara för Columbus</td></tr>");
+    expect(rendered.html).toContain("?t=abc&amp;x=1");
+    expect(rendered.html).not.toMatch(/\{\{/);
+  });
+  it("removes BC content and missing sections for another partner and uses the required fallbacks", () => {
+    const rendered = renderNewsletterIssue(partnerPackage, { partnerSlug: "annan", firstName: null, unsubscribeUrl: "https://d365.se/unsubscribe" });
+    expect(rendered.subject).toBe("Månadsbrev för er");
+    expect(rendered.html).toContain("Er månad på d365.se");
+    expect(rendered.html).toContain("Hej,");
+    expect(rendered.html).not.toContain("BC-innehåll");
+    expect(rendered.html).not.toContain("Bara för Columbus");
+  });
+  it("blocks delivery when any placeholder remains", () => {
+    expect(() => renderNewsletterIssue({ ...partnerPackage, html: `${partnerPackage.html}{{okand}}` }, { partnerSlug: "columbus", unsubscribeUrl: "https://d365.se/unsubscribe" })).toThrow("Kvarvarande platshållare");
+  });
+  it("rejects FPAA packages and packages without an unsubscribe placeholder", () => {
+    const fpaa = validateNewsletterPackage({ ...partnerPackage, type: "fpaa", site: "fpaa.se", list: "nyhetsbrev", partner_sections: {}, partner_names: {}, bc_partner: {} });
+    expect(fpaa).toEqual({ ok: false, error: "Paketet ska laddas upp på fpaa.se" });
+    expect(validateNewsletterPackage({ ...partnerPackage, html: "<p>Utan länk</p>" })).toMatchObject({ ok: false });
+  });
+});
+
+describe("Anonym filterstatistik", () => {
+  it("uses exact catalog dimensions and values for selected filters", () => {
+    expect(catalogFilterEvents({ bransch: "Tillverkningsindustri", produkt: ["Business Central"], geografi: "Sverige", storlek: "50-99" })).toEqual([
+      { dimension: "bransch", value: "Tillverkningsindustri", kind: "filter" },
+      { dimension: "produkt", value: "Business Central", kind: "filter" },
+      { dimension: "geografi", value: "Sverige", kind: "filter" },
+      { dimension: "storlek", value: "50-99", kind: "filter" },
+    ]);
+  });
+  it("maps known search terms but never returns raw free text", () => {
+    expect(matchCatalogSearch("Tillverkning")).toEqual([{ dimension: "bransch", value: "Tillverkningsindustri", kind: "search" }]);
+    expect(matchCatalogSearch("bc")).toEqual([{ dimension: "produkt", value: "Business Central", kind: "search" }]);
+    expect(matchCatalogSearch("Columbus Stockholm")).toEqual([]);
   });
 });

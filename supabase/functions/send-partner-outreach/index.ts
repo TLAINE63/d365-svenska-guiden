@@ -406,6 +406,13 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: jsonHeaders });
       }
       const sb = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+      if (rawBody.action === "newsletter-send") {
+        const { data: confirmed } = await sb.from("site_settings").select("value").eq("key", "partner_newsletter_legacy_confirmed").maybeSingle();
+        if (confirmed?.value) {
+          const { data: replacement } = await sb.from("newsletter_issues").select("id").eq("id", confirmed.value).eq("type", "partner").eq("status", "skickad").maybeSingle();
+          if (replacement) return new Response(JSON.stringify({ error: "Det gamla partnerbrevet är avstängt. Använd fliken Utskick för det nya paketet." }), { status: 409, headers: jsonHeaders });
+        }
+      }
       // Målgrupp för månadsbrevet: verifierade (publicerade) eller ej verifierade partners. Expertflödet gäller alltid verifierade.
       const audience: Audience = NEWSLETTER_ACTIONS.includes(rawBody.action) && rawBody.audience === "unverified" ? "unverified" : "verified";
       const unv = audience === "unverified";

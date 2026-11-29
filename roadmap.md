@@ -1,3 +1,9 @@
+## Månadsbrev från Claude CRM och filterstatistik (2026-11-29)
+- [x] Del 1–5: säkra JSON-paket, adminverifiering, förhandsgranskning, testmejl och dubblettskyddat utskick i /redaktion/nyhetsbrev. Funktionerna driftsatta; a–f verifierade och dubblettspärren i g verifierad utan mejl.
+- [x] Del 6: anonym filter- och sökstatistik samt filterstatistik.csv för tolv månader i det faktiska CRM-zip-paketet; tre testhändelser gav filter_count 3 och rensades.
+- [x] Tio regeltester, TypeScript, bygg och inloggad granskning på dator/595 px godkända. Ett testmejl skickat till Thomas; ingen inkorgrendering eller riktig massutskick kontrollerad.
+- [ ] Riktigt utskick väntar på Thomas godkännande av testmejlet. Publicerade katalogklick kontrolleras efter publicering. fpaa.se (del 7) hör till ett annat projekt och ändras inte här.
+
 ## Projektövervakning: uppdragsprofiler och adminstatus (2026-11-29)
 - [x] Partnerns egen profilänk har ingen kvarvarande gräns på sex uppdragsprofiler; funktionen är driftsatt.
 - [x] Admin hämtar om partnerlistan efter sparad publiceringsnivå/verifiering; riktat komponenttest godkänt.

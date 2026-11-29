@@ -146,6 +146,7 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
       await get("isv-produkter.csv", "export-isv-products");
       await get("isv-statistik.csv", "export-isv-stats?days=90");
       await get("partnerstatistik.csv", `export-partner-stats?month=${encodeURIComponent(previousMonth())}`);
+      await get("filterstatistik.csv", "export-filter-stats");
       await get("prenumeranter.csv", "newsletter-subscription?action=csv");
       if (!files["prenumeranter.csv"]) throw new Error("Prenumerantlistan kunde inte hämtas. CRM-paketet avbröts för att inte missa avregistreringar.");
       const names = Object.keys(files);
@@ -211,6 +212,10 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
               <Input id="export-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
             </div>
           </div>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("filters", "export-filter-stats", "d365se-filterstatistik")}>
+            <Download className="w-4 h-4 mr-2" />
+            {busy === "filters" ? "Hämtar…" : "Filterstatistik (12 månader)"}
+          </Button>
           <Button variant="secondary" disabled={!!busy} onClick={() => download("isv", "export-isv-products", "d365se-isv-produkter")}>
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
             {busy === "isv" ? "Hämtar…" : "ISV-produkter"}

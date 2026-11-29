@@ -442,6 +442,20 @@
       "when": 1795780104198,
       "tag": "0062_remove_assignment_profile_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795946195516,
+      "tag": "0063_newsletter_issue_packages_and_filter_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795946205654,
+      "tag": "0064_index_newsletter_delivery_subscriber",
+      "breakpoints": true
     }
   ]
 }

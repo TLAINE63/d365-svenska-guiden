@@ -1,0 +1,1 @@
+CREATE INDEX newsletter_deliveries_subscriber_id_idx ON public.newsletter_deliveries(subscriber_id);

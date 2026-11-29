@@ -56,6 +56,7 @@ import { getBasicPartnerIndustries } from "@/lib/basicPartnerMatch";
 import { useBasicPartners } from "@/hooks/useBasicPartners";
 
 import { useTrackFilterExposure } from "@/hooks/useTrackFilterExposure";
+import { useCatalogFilterTracking } from "@/hooks/useCatalogFilterTracking";
 import { trackPartnerEvent, trackPartnerImpression } from "@/utils/trackPartnerEvent";
 import { usePartnerImpressions } from "@/hooks/usePartnerImpressions";
 import ShortlistButton from "@/components/ShortlistButton";
@@ -1388,6 +1389,16 @@ const ComparePartners = () => {
       product: productFilters.join(",") || null,
       industry: industryFilter || null,
       compared_count: comparedPartners.length,
+    },
+    enabled: !isLoading && comparedPartners.length >= 2,
+  });
+  useCatalogFilterTracking({
+    pagePath: "/jamfor-partners",
+    filters: {
+      produkt: productFilters.map((key) => PRODUCT_FILTER_GROUP[key]?.label || key),
+      bransch: industryFilter || null,
+      geografi: params.get("geography"),
+      storlek: params.get("companySize"),
     },
     enabled: !isLoading && comparedPartners.length >= 2,
   });

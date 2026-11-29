@@ -2560,6 +2560,123 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_deliveries: {
+        Row: {
+          created_at: string
+          email: string
+          error: string | null
+          id: string
+          issue_id: string
+          message_id: string | null
+          sent_at: string | null
+          status: string
+          subscriber_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          error?: string | null
+          id?: string
+          issue_id: string
+          message_id?: string | null
+          sent_at?: string | null
+          status: string
+          subscriber_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          error?: string | null
+          id?: string
+          issue_id?: string
+          message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subscriber_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_deliveries_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: false
+            referencedRelation: "newsletter_issues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "newsletter_deliveries_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "newsletter_subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      newsletter_issues: {
+        Row: {
+          bc_partner: Json
+          failed_count: number
+          generated_at: string | null
+          html: string
+          id: string
+          issue: string
+          list: string
+          partner_names: Json
+          partner_sections: Json
+          period: string | null
+          preheader: string
+          recipients: number
+          sent_at: string | null
+          sent_count: number
+          status: string
+          subject: string
+          test_sent_at: string | null
+          type: string
+          uploaded_at: string
+        }
+        Insert: {
+          bc_partner?: Json
+          failed_count?: number
+          generated_at?: string | null
+          html: string
+          id?: string
+          issue: string
+          list: string
+          partner_names?: Json
+          partner_sections?: Json
+          period?: string | null
+          preheader?: string
+          recipients?: number
+          sent_at?: string | null
+          sent_count?: number
+          status?: string
+          subject: string
+          test_sent_at?: string | null
+          type: string
+          uploaded_at?: string
+        }
+        Update: {
+          bc_partner?: Json
+          failed_count?: number
+          generated_at?: string | null
+          html?: string
+          id?: string
+          issue?: string
+          list?: string
+          partner_names?: Json
+          partner_sections?: Json
+          period?: string | null
+          preheader?: string
+          recipients?: number
+          sent_at?: string | null
+          sent_count?: number
+          status?: string
+          subject?: string
+          test_sent_at?: string | null
+          type?: string
+          uploaded_at?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           company: string | null
@@ -3410,6 +3527,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      partner_filter_events: {
+        Row: {
+          dimension: string
+          id: string
+          kind: string
+          occurred_at: string
+          page_path: string
+          site: string
+          value: string
+        }
+        Insert: {
+          dimension: string
+          id?: string
+          kind: string
+          occurred_at?: string
+          page_path: string
+          site?: string
+          value: string
+        }
+        Update: {
+          dimension?: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          page_path?: string
+          site?: string
+          value?: string
+        }
+        Relationships: []
       }
       partner_filter_exposures: {
         Row: {

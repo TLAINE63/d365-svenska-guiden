@@ -282,7 +282,7 @@ export default function Redaktion() {
                 ["partner-news", "Partnernytt", "Partners egna nyheter"],
                 ["events", "Event", "Partners event"],
                 ["webinar", "Webinar", "Egna webinar och anmälningar"],
-                ["subscribers", "Nyhetsbrev", "Prenumeranter och listor"],
+                ["subscribers", "Nyhetsbrev", "Prenumeranter, paket och utskick"],
                 ["texts", "Textbank", "Centrala texter på sajten"]] },
               { id: "salj", label: "4. Sälj & avtal", hint: "Underlag, villkor och budget", tabs: [
                 ["partner-teaser", "Partnerunderlag", "Personligt underlag per partner"],
@@ -434,7 +434,7 @@ export default function Redaktion() {
           </TabsContent>
 
           <TabsContent value="subscribers">
-            <RedaktionNewsletterTab token={token || null} onSessionExpired={logout} />
+            <RedaktionNewsletterTab token={token || null} isAdmin={isAdmin} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="events">

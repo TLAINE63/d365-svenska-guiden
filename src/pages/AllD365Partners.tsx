@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
 import partnerDataJson from "@/data/partnerData.json";
 import { BASIC_PARTNER_COUNT } from "@/data/partnerCounts";
+import { useCatalogFilterTracking } from "@/hooks/useCatalogFilterTracking";
 
 const breadcrumbs = [
   { name: "Hem", url: "https://d365.se" },
@@ -122,6 +123,11 @@ export default function AllD365Partners() {
     { key: "sales", label: "Sales & Marketing" },
     { key: "service", label: "Service" },
   ];
+  useCatalogFilterTracking({
+    pagePath: "/alla-d365-partners",
+    filters: { produkt: productFilter === "all" ? null : productOptions.find((option) => option.key === productFilter)?.label },
+    search: query,
+  });
 
   return (
     <div className="min-h-screen bg-background">

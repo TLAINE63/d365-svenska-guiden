@@ -41,6 +41,7 @@ import { allIndustries } from "@/data/partners";
 import { useCoveredIndustries } from "@/hooks/useCoveredIndustries";
 import { usePartners, DatabasePartner } from "@/hooks/usePartners";
 import { useTrackFilterExposure } from "@/hooks/useTrackFilterExposure";
+import { useCatalogFilterTracking } from "@/hooks/useCatalogFilterTracking";
 import { seededShuffle, getSessionSeed } from "@/hooks/usePartnerFilters";
 import SwedenOfficeMap from "@/components/SwedenOfficeMap";
 import staticPartnerData from "@/data/partnerData.json";
@@ -597,9 +598,20 @@ const ValjPartner = () => {
  industry: selectedIndustry,
  size: selectedCompanySize,
  geography: selectedGeography,
- },
+  },
  enabled: !isLoading,
   });
+ useCatalogFilterTracking({
+  pagePath: "/valjdynamics365partner",
+  filters: {
+   produkt: selectedApplications.map(applicationFilterLabel),
+   bransch: selectedIndustry,
+   geografi: selectedGeography,
+   storlek: selectedCompanySize,
+  },
+  search: nameQuery,
+  enabled: !isLoading,
+ });
 
   // Partner Performance – matchningsexponering (nivå 1) och rekommendation (nivå 3)
   const matchIntent: "erp" | "crm" | null = useMemo(() => {
