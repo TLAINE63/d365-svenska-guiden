@@ -1,3 +1,7 @@
+## Projektövervakning: uppdragsprofiler och adminstatus (2026-11-29)
+- [x] Partnerns egen profilänk har ingen kvarvarande gräns på sex uppdragsprofiler; funktionen är driftsatt.
+- [x] Admin hämtar om partnerlistan efter sparad publiceringsnivå/verifiering; riktat komponenttest godkänt.
+
 ## Partnersidan, enhetlig bredd (2026-11-27)
 - [x] Samma 72rem-behållare och sidmarginaler för avsnitt, filter och partnerlistor; läsbredd begränsas bara för text.
 - [x] Partnerfiltrering med Business Central och namnsökning på Columbus verifierad på 1440, 595 och 375 px; jämna sidmarginaler, ingen sidöverbredd eller körfel.

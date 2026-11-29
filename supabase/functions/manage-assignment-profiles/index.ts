@@ -185,14 +185,6 @@ serve(async (req) => {
           return json({ id });
         }
 
-        const { count } = await svc
-          .from("partner_assignment_profiles")
-          .select("id", { count: "exact", head: true })
-          .eq("partner_id", partnerId);
-        if ((count ?? 0) >= 6) {
-          return json({ error: "Max sex kompetensprofiler per partner" }, 400);
-        }
-
         const { data, error } = await svc
           .from("partner_assignment_profiles")
           .insert(payload)

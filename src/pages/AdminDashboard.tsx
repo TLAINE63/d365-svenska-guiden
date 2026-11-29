@@ -2956,7 +2956,7 @@ Thomas`,
   <TabsContent key={tabValue} value={tabValue}>
  {tabValue === "partners" && <details className="mb-4 border border-border rounded-md">
    <summary className="cursor-pointer px-4 py-3 font-semibold">Publiceringsnivå och verifiering för alla partners</summary>
-   <RedaktionPartnerLinksTab token={token} partners={fullPartners} onSessionExpired={logout} />
+   <RedaktionPartnerLinksTab token={token} partners={fullPartners} onSessionExpired={logout} onUpdated={fetchFullPartners} />
  </details>}
  {tabValue === "partners" && (
   <details className="mb-4 rounded-lg border border-border">

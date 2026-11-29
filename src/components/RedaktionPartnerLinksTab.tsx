@@ -50,6 +50,7 @@ interface Props {
   isLoading?: boolean;
   onSessionExpired: () => void;
   onOpenTeaser?: (slug: string) => void;
+  onUpdated?: () => void | Promise<void>;
 }
 
 export default function RedaktionPartnerLinksTab({
@@ -58,6 +59,7 @@ export default function RedaktionPartnerLinksTab({
   isLoading,
   onSessionExpired,
   onOpenTeaser,
+  onUpdated,
 }: Props) {
   const [details, setDetails] = useState(false);
   const previousLevels = useRef(new Map<string, "premium" | "basic">());
@@ -210,6 +212,7 @@ export default function RedaktionPartnerLinksTab({
     }
     await queryClient.invalidateQueries({ queryKey: ["admin-partners"] });
     await Promise.all([queryClient.invalidateQueries({ queryKey: ["partners"] }), queryClient.invalidateQueries({ queryKey: ["basic-partners"] })]);
+    await onUpdated?.();
     toast.success(`Status för ${partner.name} sparad`);
   }
 
