@@ -1,4 +1,5 @@
 // Hämtar publika webbadresser utan att kunna nå interna/privata nätverk (SSRF-skydd).
+declare const Deno: { resolveDns(hostname: string, recordType: "A" | "AAAA"): Promise<string[]> };
 function isPrivateIp(ip: string): boolean {
   const v = ip.toLowerCase().replace(/^\[|\]$/g, "");
   if (v.includes(":")) {
@@ -34,12 +35,12 @@ async function assertPublicUrl(raw: string): Promise<URL> {
 }
 
 /** fetch() som bara når publika adresser och kontrollerar varje omdirigering. */
-export async function safeFetch(raw: string, init: RequestInit = {}, maxRedirects = 5): Promise<Response> {
+export async function safeFetch(raw: string, init: RequestInit = {}, maxRedirects = 5, followRedirects = true): Promise<Response> {
   let current = raw;
   for (let i = 0; i <= maxRedirects; i++) {
     const u = await assertPublicUrl(current);
     const res = await fetch(u.toString(), { ...init, redirect: "manual" });
-    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+    if (followRedirects && res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       current = new URL(res.headers.get("location")!, u).toString();
       await res.body?.cancel();
       continue;

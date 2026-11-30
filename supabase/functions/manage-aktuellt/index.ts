@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { createLovableAiGatewayProvider } from "../_shared/gateway-helpers.ts";
 import { streamText, Output, jsonSchema } from "npm:ai";
-import { safeFetch } from "../_shared/safe-fetch.ts";
+import { fetchAktuelltSource, isAllowedSourceUrl } from "./source-fetch.ts";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "../_shared/run-id.ts";
 import {
   AKTUELLT_ACTIONS,
@@ -48,17 +48,6 @@ async function verifyEditor(token: string, secret: string): Promise<boolean> {
     const pl = JSON.parse(atob(b64(p)));
     if (pl.exp && pl.exp < Date.now() / 1000) return false;
     return pl.role === "admin" || pl.role === "editor";
-  } catch { return false; }
-}
-
-// Aktuellt only fetches primary sources from known publishers; anything else is pasted as text.
-const AKTUELLT_FETCH_HOSTS = ["microsoft.com", "dynamics.com", "azure.com", "office.com", "cloud.microsoft", "linkedin.com", "github.com", "youtube.com"];
-function isAllowedSourceUrl(u: string): boolean {
-  try {
-    const url = new URL(u);
-    if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443")) return false;
-    const h = url.hostname.toLowerCase();
-    return AKTUELLT_FETCH_HOSTS.some((d) => h === d || h.endsWith("." + d));
   } catch { return false; }
 }
 
@@ -276,7 +265,7 @@ serve(async (req) => {
       const sourceUrl = clean(body.url, 2000);
       if (!/^https?:\/\//i.test(sourceUrl)) return json({ error: "Ange en giltig käll-URL" }, 400);
       if (!isAllowedSourceUrl(sourceUrl)) return json({ error: "Automatisk hämtning stöds bara för Microsoft-källor, LinkedIn, GitHub och YouTube. Fyll i rubrik och ingress manuellt." }, 400);
-      const response = await safeFetch(sourceUrl);
+      const response = await fetchAktuelltSource(sourceUrl, { signal: AbortSignal.timeout(20000) });
       if (!response.ok) return json({ error: `Källan svarade ${response.status}` }, 400);
       const reader = response.body?.getReader();
       if (!reader) return json({ error: "Källan saknar innehåll" }, 400);
@@ -334,7 +323,7 @@ serve(async (req) => {
       }
       if (sourceUrl && !pasted) {
         try {
-          const res = await safeFetch(sourceUrl, {
+          const res = await fetchAktuelltSource(sourceUrl, {
             headers: { "User-Agent": "Mozilla/5.0 (compatible; d365.se-aktuellt/1.0; +https://d365.se)", Accept: "text/html,application/xhtml+xml" },
             signal: AbortSignal.timeout(20000),
           });
