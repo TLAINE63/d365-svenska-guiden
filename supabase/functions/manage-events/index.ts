@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
+import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -121,7 +122,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       // Check expiry
-      if (new Date(invitation.expires_at) < new Date()) {
+      if (partnerInvitationAccess(invitation) !== "ok") {
         return new Response(
           JSON.stringify({ error: "Inbjudan har gått ut", events: [] }),
           { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -164,7 +165,7 @@ serve(async (req: Request): Promise<Response> => {
       // Verify invitation token
       const { data: invitation, error: invError } = await supabase
         .from("partner_invitations")
-        .select("partner_id, partner_name, expires_at")
+        .select("partner_id, partner_name, expires_at, status")
         .eq("token", invToken)
         .single();
 
@@ -175,7 +176,7 @@ serve(async (req: Request): Promise<Response> => {
         );
       }
 
-      if (new Date(invitation.expires_at) < new Date()) {
+      if (partnerInvitationAccess(invitation) !== "ok") {
         return new Response(
           JSON.stringify({ error: "Inbjudan har gått ut" }),
           { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -292,7 +293,7 @@ serve(async (req: Request): Promise<Response> => {
         );
       }
 
-      if (new Date(invitation.expires_at) < new Date() && invitation.status === "pending") {
+      if (partnerInvitationAccess(invitation) !== "ok") {
         return new Response(
           JSON.stringify({ error: "Inbjudan har gått ut" }),
           { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }

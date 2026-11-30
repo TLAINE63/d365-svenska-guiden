@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -124,14 +125,14 @@ serve(async (req) => {
 
       const { data: invitation, error: invError } = await svc
         .from("partner_invitations")
-        .select("partner_id, expires_at")
+        .select("partner_id, expires_at, status")
         .eq("token", invToken)
         .maybeSingle();
 
       if (invError || !invitation || !invitation.partner_id) {
         return json({ error: "Ogiltig länk eller partner ej kopplad" }, 403);
       }
-      if (new Date(invitation.expires_at) < new Date()) {
+      if (partnerInvitationAccess(invitation) !== "ok") {
         return json({ error: "Inbjudan har gått ut" }, 403);
       }
       const partnerId = invitation.partner_id as string;

@@ -1,3 +1,6 @@
+## Säkerhet: indragna partnerlänkar (2026-11-30)
+- [x] Gemensam kontroll av profileringslänken i händelser, nyheter, uppdragsprofiler, statistik, granskning och profil: indragna eller utgångna länkar nekas. Fyra regeltester godkända; giltig länk ger 200 och okänd länk nekas i de driftsatta funktionerna. Ingen länk har i dag indragen status, så det fallet är bara regeltestat.
+
 ## Tydligare export- och driftknappar i Redaktion (2026-11-30)
 - [x] Drift & Snabbåtgärder delat i "Före CRM-nedladdning" (Snitcher-synk) och "Intern statistik (ingår inte i CRM-paketet)"; knapparna heter Partnerstatistik för månaden och Köpresor, senaste 30 dagarna. CRM-paketet förklarar innehåll och visar senaste Snitcher-synk. Inte kontrollerat inloggat.
 

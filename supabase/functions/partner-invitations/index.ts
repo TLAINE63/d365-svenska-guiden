@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
 import { computeReview, applyPartnerResponse } from "../_shared/partner-review.ts";
+import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -314,7 +315,7 @@ serve(async (req: Request): Promise<Response> => {
       const body = await req.json().catch(() => ({}));
       const tok = typeof body?.token === "string" ? body.token : "";
       const { data: inv } = tok ? await supabase.from("partner_invitations").select("partner_id, status, expires_at").eq("token", tok).maybeSingle() : { data: null };
-      if (!inv?.partner_id || (inv.status === "pending" && new Date(inv.expires_at) < new Date())) {
+      if (partnerInvitationAccess(inv, { pendingOnlyExpiry: true }) !== "ok") {
         return new Response(JSON.stringify({ error: "Ogiltig länk" }), { status: 403, headers: h });
       }
       try {
@@ -373,7 +374,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       // Check if expired (only for pending invitations - approved ones stay open forever)
-      if (new Date(invitation.expires_at) < new Date() && invitation.status === "pending") {
+      if (partnerInvitationAccess(invitation, { pendingOnlyExpiry: true, requirePartner: false }) !== "ok") {
         return new Response(
           JSON.stringify({ error: "Inbjudan har gått ut" }),
           { status: 410, headers: invitationHeaders }
@@ -432,8 +433,8 @@ serve(async (req: Request): Promise<Response> => {
         return new Response(JSON.stringify({ error: "Token krävs" }), { status: 400, headers: h });
       }
       const { data: inv } = await supabase
-        .from("partner_invitations").select("partner_id").eq("token", token).maybeSingle();
-      if (!inv?.partner_id) {
+        .from("partner_invitations").select("partner_id, status, expires_at").eq("token", token).maybeSingle();
+      if (partnerInvitationAccess(inv, { pendingOnlyExpiry: true }) !== "ok") {
         return new Response(JSON.stringify({ error: "Ingen partnerprofil kopplad" }), { status: 404, headers: h });
       }
       const { data: partner } = await supabase
@@ -556,7 +557,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       // Only check expiry for pending invitations - approved ones stay open forever
-      if (new Date(invitation.expires_at) < new Date() && invitation.status === "pending") {
+      if (partnerInvitationAccess(invitation, { pendingOnlyExpiry: true, requirePartner: false }) !== "ok") {
         return new Response(
           JSON.stringify({ error: "Inbjudan har gått ut" }),
           { status: 410, headers: { "Content-Type": "application/json", ...corsHeaders } }
