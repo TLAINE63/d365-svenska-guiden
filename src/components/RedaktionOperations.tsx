@@ -33,15 +33,23 @@ export default function RedaktionOperations({ token, isAdmin }: { token: string 
       const a = document.createElement("a"); a.href = url; a.download = kind === "monthly" ? `d365-manadsrapport-${month}.csv` : "d365-funnel-30-dagar.csv"; a.click(); URL.revokeObjectURL(url);
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
-  return <section className="border-y border-border py-5 mb-6 space-y-3">
+  return <section className="border-y border-border py-5 mb-6 space-y-4">
     <h2 className="text-lg font-semibold">Drift &amp; Snabbåtgärder</h2>
-    <div className="flex flex-wrap items-end gap-3">
-      {isAdmin && <Button variant="outline" disabled={busy} onClick={() => run("sync")} className="gap-2"><RefreshCw className="h-4 w-4" />Synka Snitcher nu</Button>}
-      <div><Label htmlFor="report-month">Rapportmånad</Label><Input id="report-month" type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-44" /></div>
-      <Button variant="outline" disabled={busy || !month} onClick={() => run("monthly")} className="gap-2"><Download className="h-4 w-4" />Månadsrapport</Button>
-      <Button variant="outline" disabled={busy} onClick={() => run("funnel")} className="gap-2"><Download className="h-4 w-4" />Funnel, 30 dagar</Button>
+    {isAdmin && <div className="space-y-2">
+      <h3 className="text-sm font-semibold">Före CRM-nedladdning</h3>
+      <p className="text-sm text-muted-foreground max-w-prose">Hämtar de senaste identifierade företagsbesöken från Snitcher. Gör detta innan du laddar ner CRM-paketet under Köpare &amp; ärenden, så kommer även de senaste besöken med.</p>
+      <Button variant="outline" disabled={busy} onClick={() => run("sync")} className="gap-2"><RefreshCw className="h-4 w-4" />Synka Snitcher nu</Button>
+      <p className="text-sm text-muted-foreground">{synced ? `Senaste lyckade synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC` : "Ingen synk registrerad ännu"}</p>
+    </div>}
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold">Intern statistik (ingår inte i CRM-paketet)</h3>
+      <p className="text-sm text-muted-foreground max-w-prose">Två snabba CSV-filer för egen uppföljning. Partnerstatistiken visar visningar och klick per partner för vald månad. Köpresorna visar hur besökare gått från egna verktyg till kontakt med d365.se och partners.</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div><Label htmlFor="report-month">Månad</Label><Input id="report-month" type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-44" /></div>
+        <Button variant="outline" disabled={busy || !month} onClick={() => run("monthly")} className="gap-2 max-w-full whitespace-normal"><Download className="h-4 w-4 shrink-0" />Partnerstatistik för månaden</Button>
+        <Button variant="outline" disabled={busy} onClick={() => run("funnel")} className="gap-2 max-w-full whitespace-normal"><Download className="h-4 w-4 shrink-0" />Köpresor, senaste 30 dagarna</Button>
+      </div>
     </div>
-    {synced && <p className="text-sm text-muted-foreground">Senaste lyckade synk: {synced.slice(0, 10)} {synced.slice(11, 16)} UTC</p>}
     {news?.last_completed_at && <p className="text-sm text-muted-foreground">Microsoft-nyheter: senast hämtat {news.last_completed_at.slice(0, 10)} {news.last_completed_at.slice(11, 16)} UTC, {news.imported} nya förslag. Daglig hämtning 06:10 UTC.</p>}
     {news?.last_error && <p className="text-sm text-destructive">Nyhetshämtning: {news.last_error}</p>}
   </section>;

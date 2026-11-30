@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BookingClicksTable from "@/components/admin/BookingClicksTable";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,10 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
   const [lastDownloaded, setLastDownloaded] = useState(crmLastDownload);
   const [allNote, setAllNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [synced, setSynced] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase.from("editor_news_import_state").select("last_completed_at").eq("id", "snitcher").maybeSingle().then(({ data }) => setSynced(data?.last_completed_at ?? null));
+  }, []);
 
   const downloadSnitcher = async () => {
     setBusy("snitcher");
@@ -170,6 +174,11 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
 
   return (
     <div className="space-y-6">
+      <div className="space-y-2">
+        <h2 className="text-xl font-semibold">CRM-paket</h2>
+        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, filterstatistik, ISV-produkter, ISV-statistik och prenumeranter.</p>
+        <p className="text-sm text-muted-foreground max-w-prose">Snitcher-besökarna hämtas från den senaste synken. {synced ? `Senaste synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC.` : "Ingen synk är registrerad."} Vill du ha med nyare besök, kör Synka Snitcher nu under Drift &amp; Snabbåtgärder i Redaktion först.</p>
+      </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1.5 w-full sm:w-52">
           <Label htmlFor="all-from">Från datum</Label>
