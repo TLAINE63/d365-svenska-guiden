@@ -1,3 +1,7 @@
+## Privat partnerstatistik (2026-11-30)
+- [x] Öppen statistik döljer både /partner/ och /basic/, inklusive produktundersidor. Tre regeltester godkända och aktivt svar med 60 sidposter för 7/30/90 dagar kontrollerat via statistiksidan, inga enskilda partnerprofiler eller partnernamn i säljunderlaget.
+- [x] Kodgranskat öppen statistiksida, partnerdashboard, tokenstyrd partnerstatistik (inklusive BC), ISV-dashboard/ISV-statistik och public_market_interest: egna siffror är tokenavgränsade och jämförelser använder gemensamma totaler. Administratörens rapporter, CRM-export och tidigare utskick lämnas oförändrade.
+
 ## Säkerhet: indragna partnerlänkar (2026-11-30)
 - [x] Gemensam kontroll av profileringslänken i händelser, nyheter, uppdragsprofiler, statistik, granskning och profil: indragna eller utgångna länkar nekas. Fyra regeltester godkända; giltig länk ger 200 och okänd länk nekas i de driftsatta funktionerna. Ingen länk har i dag indragen status, så det fallet är bara regeltestat.
 

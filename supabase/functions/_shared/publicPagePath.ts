@@ -1,6 +1,7 @@
-// Personal-link and internal pages never appear in the open top-page list:
-// their paths carry access tokens or reveal internal tooling.
+// Partner profiles, personal links and internal pages never appear in the open
+// top-page list: individual partner figures must remain private.
 const PRIVATE_PATH_PREFIXES = [
+  "/partner", "/basic",
   "/admin", "/redaktion", "/partner-update", "/partner-uppdatering", "/partner-events",
   "/partner-performance", "/isv-profil", "/forfragan/svar", "/partnersvar",
   "/avregistrera", "/nyhetsbrev/", "/auth", "/login",
