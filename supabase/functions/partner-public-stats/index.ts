@@ -1,6 +1,7 @@
 // Site-traffic stats for partners.
 // Open page: returns aggregated site totals only (no PII, no single-partner figures).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { publicPagePath } from "../_shared/publicPagePath.ts";
 
 
 function isAllowedOrigin(origin: string): boolean {
@@ -212,7 +213,8 @@ Deno.serve(async (req) => {
     function topPages(rows: typeof filtered, limit = 20) {
       const map = new Map<string, { views: number; sessions: Set<string> }>();
       for (const r of rows) {
-        const key = r.page_path || "(okänd)";
+        const key = publicPagePath(r.page_path);
+        if (!key) continue;
         let m = map.get(key);
         if (!m) {
           m = { views: 0, sessions: new Set() };
