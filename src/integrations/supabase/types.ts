@@ -6306,6 +6306,75 @@ export type Database = {
         }
         Relationships: []
       }
+      vaam_events: {
+        Row: {
+          detail: string | null
+          enrollment_id: string | null
+          event: string
+          id: string
+          link_url: string | null
+          occurred_at: string
+          prospect_company: string | null
+          prospect_email: string | null
+          prospect_firstname: string | null
+          prospect_id: string | null
+          prospect_jobtitle: string | null
+          prospect_lastname: string | null
+          prospect_linkedin: string | null
+          raw: Json
+          reason: string | null
+          received_at: string
+          sequence_id: string | null
+          sequence_name: string | null
+          thread_link: string | null
+          version: number | null
+        }
+        Insert: {
+          detail?: string | null
+          enrollment_id?: string | null
+          event: string
+          id: string
+          link_url?: string | null
+          occurred_at: string
+          prospect_company?: string | null
+          prospect_email?: string | null
+          prospect_firstname?: string | null
+          prospect_id?: string | null
+          prospect_jobtitle?: string | null
+          prospect_lastname?: string | null
+          prospect_linkedin?: string | null
+          raw: Json
+          reason?: string | null
+          received_at?: string
+          sequence_id?: string | null
+          sequence_name?: string | null
+          thread_link?: string | null
+          version?: number | null
+        }
+        Update: {
+          detail?: string | null
+          enrollment_id?: string | null
+          event?: string
+          id?: string
+          link_url?: string | null
+          occurred_at?: string
+          prospect_company?: string | null
+          prospect_email?: string | null
+          prospect_firstname?: string | null
+          prospect_id?: string | null
+          prospect_jobtitle?: string | null
+          prospect_lastname?: string | null
+          prospect_linkedin?: string | null
+          raw?: Json
+          reason?: string | null
+          received_at?: string
+          sequence_id?: string | null
+          sequence_name?: string | null
+          thread_link?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
       visitor_analytics: {
         Row: {
           geo_city: string | null

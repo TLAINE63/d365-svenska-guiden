@@ -424,3 +424,7 @@ Verifierat: passformsankare, BC-testets första fråga, jämförelse direkt till
 ## businesscentral.se-vyer (2026-11-26)
 - [x] bc_isv_products_v1 släpper igenom alla publicerade BC-produkter (83), ny kolumn is_verified
 - [x] bc_partners_v1 utesluter dolda partners och har information_status/information_verified_at
+
+## Vaam-webhooks (2026-11-30)
+- [x] Tabell vaam_events, funktionen vaam-webhook och vaam-handelser.csv i CRM-paketet
+- [ ] VAAM_WEBHOOK_SECRET väntar på värdet från Thomas (skapas i Vaam); därefter curl-test a, b och i med riktig signatur
