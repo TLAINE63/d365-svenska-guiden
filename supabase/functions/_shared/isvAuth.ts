@@ -1,3 +1,5 @@
+import { sessionRoleIsCurrent } from "./sessionRole.ts";
+
 const ALLOWED_ORIGINS = [
   "https://d365.se",
   "https://www.d365.se",
@@ -48,7 +50,8 @@ export async function verifyAdminJWT(token: string, secret: string, allowedRoles
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
-    return allowedRoles.includes(payload.role);
+    if (!allowedRoles.includes(payload.role)) return false;
+    return await sessionRoleIsCurrent(payload);
   } catch {
     return false;
   }

@@ -26,8 +26,8 @@ Deno.serve(async req=>{
   const d=parsed.data;const isv=(d.selection as {kind?:string}).kind==='isv';const selection=d.selection as OrderSelection;const isel=d.selection as IsvOrderSelection;
   const invalid=isv?isvOrderValidation(isel,d.accept,d.authority,d.mediation_accept):orderValidation(selection,d.accept,d.authority,d.mediation_accept);if(invalid)return response({error:invalid},400);
   const {data:prior}=await db.from('partner_program_orders').select('id,email,selection,company,contact_name,price_ex_vat,terms_snapshot').eq('request_id',d.request_id).maybeSingle();
-  const sameSelection = prior && JSON.stringify(prior.selection)===JSON.stringify(d.selection) || prior && prior.selection.level===selection.level && prior.selection.period===selection.period && prior.selection.start_date===selection.start_date && prior.selection.mediation===selection.mediation && JSON.stringify(prior.selection.areas)===JSON.stringify(selection.areas);
-  if(prior && (prior.email!==d.email.toLowerCase() || !sameSelection || prior.company!==d.company || prior.contact_name!==d.contact_name))return response({error:'Beställningen har redan sparats med andra uppgifter. Ändra inte en redan skickad beställning.'},409);
+  // A repeated request_id returns the stored order as is. Comparing the submitted fields with the stored row
+  // and answering differently would let a caller test guesses about a private order.
   if(!prior){
    const {count,error:countError}=await db.from('partner_program_orders').select('id',{count:'exact',head:true}).eq('email',d.email.toLowerCase()).gte('created_at',new Date(Date.now()-86400000).toISOString());
    if(countError)throw countError;if((count??0)>=3)return response({error:'För många beställningar. Kontakta oss för hjälp.'},429);
