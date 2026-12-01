@@ -165,6 +165,14 @@
       // 2) Läs lagrat samtycke (granulärt v2-format)
       var __consent = null;
       try { __consent = JSON.parse(localStorage.getItem('cookie-consent-v2') || 'null'); } catch(e) {}
+      // Valet gäller i 12 månader, sedan frågar rutan igen
+      try {
+        if (__consent && !(Date.now() - Date.parse(__consent.timestamp) < 31536000000)) {
+          localStorage.removeItem('cookie-consent-v2');
+          localStorage.removeItem('cookie-consent-accepted');
+          __consent = null;
+        }
+      } catch(e) {}
       var __analytics = (__consent && __consent.statistics) ? 'granted' : 'denied';
       var __ads = (__consent && __consent.marketing) ? 'granted' : 'denied';
 

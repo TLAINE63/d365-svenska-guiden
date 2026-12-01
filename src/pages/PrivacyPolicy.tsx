@@ -3,7 +3,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/SEOHead";
-import { formatDateYYYYMMDD } from "@/lib/utils";
 
 const PrivacyPolicy = () => {
   const openCookieSettings = () => {
@@ -29,7 +28,7 @@ const PrivacyPolicy = () => {
           <div className="prose prose-sm sm:prose-base lg:prose-lg max-w-none space-y-6 sm:space-y-8 text-muted-foreground">
             <section>
               <p className="text-sm text-muted-foreground mb-8">
-                Senast uppdaterad: {formatDateYYYYMMDD(new Date())}
+                Senast uppdaterad: 2026-12-01
               </p>
 
               <p className="text-lg leading-relaxed">
@@ -285,51 +284,84 @@ const PrivacyPolicy = () => {
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-foreground mb-4">8. B2B-besökaridentifiering</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-4">8. Snitcher: vilket företag ett besök kommer från</h2>
               <p className="leading-relaxed mb-4">
-                Med ditt samtycke (kategori "Marknadsföring") använder vi Snitcher för att
-                identifiera vilka <em>företag</em> som besöker webbplatsen – baserat på publika
-                IP-register. Tjänsten identifierar inte enskilda individer, namn eller e-post.
+                Om du godkänner marknadsföring använder vi Snitcher för att se vilket{" "}
+                <em>företag</em> ett besök kommer från. Snitcher jämför besökets IP-adress med ett
+                register över företags nätverk. Vi ser inte vem du är, varken namn eller
+                e-postadress. Utan ditt godkännande laddas Snitcher inte alls.
               </p>
-              <p className="leading-relaxed">
-                Laglig grund: samtycke. Du kan när som helst ändra ditt val via{" "}
+              <ul className="list-disc pl-6 space-y-2">
+                <li>
+                  <strong>Vad som samlas in:</strong> vilka sidor som visas, varifrån besöket kom,
+                  hur länge besöket varar, IP-adress och teknisk information om webbläsaren.
+                </li>
+                <li>
+                  <strong>Cookie:</strong> <code>snitcher_device_id</code>, som gäller i ett år.
+                  Snitcher sparar också uppgifter om det pågående besöket i webbläsarens lagring.
+                </li>
+                <li>
+                  <strong>Lagring:</strong> uppgifterna behandlas och lagras inom EU.
+                </li>
+                <li>
+                  <strong>Om du ångrar dig:</strong> väljer du nej under Cookieinställningar slutar
+                  Snitcher att laddas och dess cookie och lagring tas bort från webbläsaren.
+                </li>
+              </ul>
+              <p className="leading-relaxed mt-4">
+                Laglig grund: samtycke. Läs mer i{" "}
+                <a
+                  href="https://www.snitcher.com/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Snitchers integritetspolicy
+                </a>
+                . Du kan när som helst ändra ditt val via{" "}
                 <button
                   type="button"
                   onClick={openCookieSettings}
                   className="text-primary hover:underline font-medium"
                 >
-                  cookie-inställningarna
+                  Cookieinställningar
                 </button>
                 .
               </p>
             </section>
 
-            <section>
+            <section id="cookies" className="scroll-mt-28">
               <h2 className="text-2xl font-bold text-foreground mb-4">9. Cookies och samtycke</h2>
               <p className="leading-relaxed mb-4">
                 Enligt lagen om elektronisk kommunikation (LEK) krävs aktivt samtycke innan
                 icke-nödvändiga cookies sätts. När du besöker webbplatsen sätts först{" "}
-                <strong>endast tekniskt nödvändiga cookies</strong>. Övriga cookies aktiveras
-                först när du klickat "Acceptera alla" eller valt kategorier i bannern.
+                <strong>endast tekniskt nödvändiga cookies</strong>. Övrigt aktiveras först när du
+                klickat "Godkänn" eller sparat egna val under Inställningar. Väljer du "Nej tack"
+                aktiveras ingenting mer. Valet gäller i 12 månader, sedan frågar vi igen.
+              </p>
+              <p className="leading-relaxed mb-4">
+                Vi räknar besök utan cookies och utan att kunna känna igen dig. Den mätningen kräver
+                inget samtycke. Vi räknar också hur många som godkänner eller säger nej i rutan,
+                enbart som antal per dag.
               </p>
               <p className="leading-relaxed mb-4">Vi använder följande kategorier:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
-                  <strong>Nödvändiga</strong> – sessionshantering, säkerhet, sparat samtyckesval.
+                  <strong>Nödvändiga:</strong> sessionshantering, säkerhet och ditt sparade val.
                   Inget samtycke krävs.
                 </li>
                 <li>
-                  <strong>Statistik</strong> – Google Analytics 4 med anonymiserad IP. Lagras i
+                  <strong>Statistik:</strong> Google Analytics 4 med anonymiserad IP. Lagras i
                   14 månader.
                 </li>
                 <li>
-                  <strong>Marknadsföring</strong> – Google Ads konverteringsspårning och
-                  Snitcher B2B-identifiering. Lagras i upp till 13 månader.
+                  <strong>Marknadsföring:</strong> Snitcher (se avsnitt 8, cookien gäller i ett år)
+                  och Google Ads konverteringsmätning. Lagras i upp till 13 månader.
                 </li>
               </ul>
               <p className="leading-relaxed mt-4">
                 <Button variant="outline" size="sm" onClick={openCookieSettings}>
-                  Öppna cookie-inställningar
+                  Öppna Cookieinställningar
                 </Button>
               </p>
             </section>
