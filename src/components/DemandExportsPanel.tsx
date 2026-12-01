@@ -149,7 +149,9 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
       await get("partnersegment.csv", "admin-partner-segments");
       await get("isv-produkter.csv", "export-isv-products");
       await get("isv-statistik.csv", "export-isv-stats?days=90");
-      await get("partnerstatistik.csv", `export-partner-stats?month=${encodeURIComponent(previousMonth())}`);
+      await get("partnerstatistik.csv", "export-partner-stats");
+      await get("trafik.csv", "export-traffic-stats?file=trafik.csv");
+      await get("toppsidor.csv", "export-traffic-stats?file=toppsidor.csv");
       await get("filterstatistik.csv", "export-filter-stats");
       await get("vaam-handelser.csv", "export-vaam-events");
       await get("prenumeranter.csv", "newsletter-subscription?action=csv");
@@ -177,7 +179,7 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
     <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">CRM-paket</h2>
-        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser och prenumeranter.</p>
+        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, trafik, toppsidor, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser och prenumeranter.</p>
         <p className="text-sm text-muted-foreground max-w-prose">Snitcher-besökarna hämtas från den senaste synken. {synced ? `Senaste synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC.` : "Ingen synk är registrerad."} Vill du ha med nyare besök, kör Synka Snitcher nu under Drift &amp; Snabbåtgärder i Redaktion först.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -222,6 +224,14 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
               <Input id="export-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
             </div>
           </div>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("traffic", "export-traffic-stats?file=trafik.csv", "trafik")}>
+            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+            {busy === "traffic" ? "Hämtar…" : "Trafik per månad"}
+          </Button>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("toppages", "export-traffic-stats?file=toppsidor.csv", "toppsidor")}>
+            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+            {busy === "toppages" ? "Hämtar…" : "Toppsidor per månad"}
+          </Button>
           <Button variant="secondary" disabled={!!busy} onClick={() => download("filters", "export-filter-stats", "d365se-filterstatistik")}>
             <Download className="w-4 h-4 mr-2" />
             {busy === "filters" ? "Hämtar…" : "Filterstatistik (12 månader)"}

@@ -1,4 +1,4 @@
-import { isInternalPath } from "../_shared/partnerMonthlyMetrics.ts";
+import { loadSiteTraffic, visitorKey } from "../_shared/siteTraffic.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 function isAllowedOrigin(origin: string): boolean {
@@ -100,105 +100,8 @@ Deno.serve(async (req) => {
     const since30 = new Date(now - 30 * 86400000).toISOString();
     const since7 = new Date(now - 7 * 86400000).toISOString();
 
-    // ── Build exclusion sets (mirrors manage-leads visitor-stats) ──
-    const vsAdminIp = (v.payload?.ip as string) || "";
-    const vsAdminIpPrefix = vsAdminIp ? vsAdminIp.split(".").slice(0, 2).join(".") : "";
-
-    const partnerUpdateIpPrefixes = new Set<string>();
-    const { data: puVisits } = await supabase
-      .from("visitor_analytics")
-      .select("ip_anonymized")
-      .like("page_path", "%partner-uppdatering%");
-    for (const r of puVisits || []) {
-      if (r.ip_anonymized && r.ip_anonymized !== "unknown") {
-        partnerUpdateIpPrefixes.add(r.ip_anonymized.split(".").slice(0, 2).join("."));
-      }
-    }
-
-    const { data: pubPartners } = await supabase
-      .from("partners")
-      .select("name, website, email")
-      .eq("is_featured", true);
-    const partnerDomains = new Set<string>();
-    const partnerNameKeywords: string[] = [];
-    for (const p of pubPartners || []) {
-      if (p.website) {
-        try {
-          const domain = new URL(p.website).hostname.replace(/^www\./, "").toLowerCase();
-          partnerDomains.add(domain);
-          const mainPart = domain.split(".")[0];
-          if (mainPart && mainPart.length > 2) partnerNameKeywords.push(mainPart.toLowerCase());
-        } catch { /* ignore */ }
-      }
-      if (p.email) {
-        const emailDomain = p.email.split("@")[1]?.toLowerCase();
-        if (emailDomain) partnerDomains.add(emailDomain);
-      }
-      if (p.name) partnerNameKeywords.push(p.name.toLowerCase());
-    }
-
-    const isPartnerOrg = (geoOrg: string | null): boolean => {
-      if (!geoOrg) return false;
-      const orgLower = geoOrg.toLowerCase();
-      for (const k of partnerNameKeywords) if (orgLower.includes(k)) return true;
-      for (const d of partnerDomains) if (orgLower.includes(d.split(".")[0])) return true;
-      return false;
-    };
-    const isExcludedIp = (ipAnon: string | null): boolean => {
-      if (!ipAnon || ipAnon === "unknown") return false;
-      const prefix = ipAnon.split(".").slice(0, 2).join(".");
-      if (vsAdminIpPrefix && prefix === vsAdminIpPrefix) return true;
-      if (partnerUpdateIpPrefixes.has(prefix)) return true;
-      return false;
-    };
-
-    // Pull last 90 days, paginated
-    const all: {
-      page_path: string;
-      session_id: string | null;
-      visited_at: string;
-      referrer: string | null;
-      ip_anonymized: string | null;
-      geo_org: string | null;
-    }[] = [];
-    const pageSize = 1000;
-    for (let from = 0; from < 200000; from += pageSize) {
-      const { data, error } = await supabase
-        .from("visitor_analytics")
-        .select("page_path, session_id, visited_at, referrer, ip_anonymized, geo_org")
-        .gte("visited_at", since90)
-        .order("visited_at", { ascending: false })
-        .range(from, from + pageSize - 1);
-      if (error) {
-        console.error("query error", error);
-        return new Response(JSON.stringify({ error: "query failed" }), {
-          status: 500,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
-      }
-      if (!data || data.length === 0) break;
-      all.push(...data);
-      if (data.length < pageSize) break;
-    }
-
-    // Apply same filters as Sales Overview
-    const filtered = all.filter((r) => {
-      if (isInternalPath(r.page_path)) return false;
-      if (r.referrer) {
-        const ref = r.referrer.toLowerCase();
-        if (ref.includes("lovableproject.com") || ref.includes("lovable.dev") || ref.includes("lovable.app")) return false;
-      }
-      if (isPartnerOrg(r.geo_org)) return false;
-      if (isExcludedIp(r.ip_anonymized)) return false;
-      return true;
-    });
-
-    // Unik besökare = anonymiserad IP + dag (fallback: session-id + dag)
-    const visitorKey = (r: { ip_anonymized: string | null; session_id: string | null; visited_at: string }) => {
-      const day = (r.visited_at || "").slice(0, 10);
-      const base = r.ip_anonymized && r.ip_anonymized !== "unknown" ? r.ip_anonymized : r.session_id;
-      return base ? `${base}|${day}` : null;
-    };
+    // Urval och unika besökare delas med CRM-exporten (trafik.csv, toppsidor.csv).
+    const filtered = await loadSiteTraffic(supabase, since90, null, (v.payload?.ip as string) || "");
 
     function totals(rows: typeof filtered) {
       const s = new Set<string>();

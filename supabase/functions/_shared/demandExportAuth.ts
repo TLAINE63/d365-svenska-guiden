@@ -47,6 +47,17 @@ export async function exportAuthOk(req: Request): Promise<boolean> {
   return (await adminTokenOk(token)) || (await adminUserOk(token));
 }
 
+/** Adminsessionens IP ur en redan godkänd admin-token (tom vid exportnyckel eller Auth-JWT). */
+export function exportAdminIp(req: Request): string {
+  try {
+    const p = (req.headers.get("authorization") || "").replace(/^Bearer\s+/, "").split(".")[1];
+    const ip = p ? JSON.parse(new TextDecoder().decode(b64urlBytes(p))).ip : "";
+    return typeof ip === "string" ? ip : "";
+  } catch {
+    return "";
+  }
+}
+
 const EXPORT_ORIGINS = ["https://d365.se", "https://www.d365.se", "http://localhost:8080", "http://localhost:5173"];
 export function exportCors(req: Request): Record<string, string> {
   const o = req.headers.get("origin") || "";

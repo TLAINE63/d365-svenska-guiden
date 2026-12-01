@@ -1,26 +1,16 @@
-// Månadsexport av partnerstatistik (CSV). Samma källor och samma räkning som partner-stats-export
-// (Site Intelligence), summerat per partner och månad. Inga besökar-, sessions- eller IP-uppgifter.
+// partnerstatistik.csv till CRM-paketet: en rad per partner och månad med samma siffror som
+// Månadsrapport per partner (computePartnerBuckets). Utan month: 6 avslutade månader + innevarande.
+// Gamla slugs slås ihop före unika räknas. Inga besökar-, sessions- eller IP-uppgifter lämnar servern.
+// deno-lint-ignore-file no-explicit-any
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { exportHeaders as baseHeaders, toCsv } from "../_shared/demandExport.ts";
+import { computePartnerBuckets } from "../_shared/partnerMonthlyMetrics.ts";
+import { exportMonths } from "../_shared/siteTraffic.ts";
 
-const COLUMNS = ["site", "partner_slug", "month", "listings", "card_views", "comparisons", "profile_views", "web_clicks", "phone_clicks", "email_clicks"];
-const monthOf = (iso: string) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit" }).format(new Date(iso)).slice(0, 7);
-
-// deno-lint-ignore no-explicit-any
-async function fetchAll(sb: any, table: string, cols: string, tsCol: string, since: string, until: string, filter?: (q: any) => any) {
-  const out: any[] = [];
-  for (let off = 0; ; off += 1000) {
-    let q = sb.from(table).select(cols).gte(tsCol, since).lt(tsCol, until).order(tsCol, { ascending: true }).range(off, off + 999);
-    if (filter) q = filter(q);
-    const { data, error } = await q;
-    if (error) throw new Error(table);
-    out.push(...(data ?? []));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
+const COLUMNS = ["partner_slug", "month", "site", "profile_views", "web_clicks", "phone_clicks", "email_clicks", "listings", "card_views", "comparisons", "unique_profile_views", "matched", "saved"];
+// Gamla/felaktiga slugs räknas till nuvarande partner; okända slugs utelämnas.
+const ALIASES: Record<string, string> = { "4ps": "4ps-sweden", "vivicta-se": "vivicta", "YjMtY29uc3": "b3-elevate", "b3-cons": "b3-elevate", "update-affarssystem-ab": "update-affarssystem", "navipro-ab": "evidi", "future-it-partner": "upheads", "b3-consulting-group": "b3-elevate", "exsitec": "brightcom", "columbus-sweden-ab": "columbus", "ecit-sverige-ab": "ecit", "enqore-ab": "enqore", "it-stod-ab": "it-stod", "midpoint-ab": "midpoint", "navet-ab": "navet", "sherpas-group-ab": "sherpas", "bisqo-ab": "bisqo" };
 
 Deno.serve(async (req) => {
   const headers = { ...baseHeaders, ...exportCors(req) };
@@ -29,54 +19,62 @@ Deno.serve(async (req) => {
   if (!(await exportAuthOk(req))) return new Response(null, { status: 401, headers });
   const json = (b: unknown, status: number) => new Response(JSON.stringify(b), { status, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });
 
-  const month = new URL(req.url).searchParams.get("month") || "";
-  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
-  if (!m) return json({ ok: false, error: "invalid_month" }, 400);
-  // Hämta med marginal och filtrera exakt på Stockholmsmånad.
-  const since = new Date(Date.UTC(+m[1], +m[2] - 1, 1) - 3 * 3600_000).toISOString();
-  const until = new Date(Date.UTC(+m[1], +m[2], 1) + 3 * 3600_000).toISOString();
+  const month = new URL(req.url).searchParams.get("month");
+  if (month !== null && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return json({ ok: false, error: "invalid_month" }, 400);
+  const months = month ? [month] : exportMonths();
+  const wanted = new Set(months);
+  const [y, m] = months[months.length - 1].split("-").map(Number);
+  const start = new Date(`${months[0]}-01T00:00:00.000Z`);
+  const end = new Date(Date.UTC(y, m, 1));
+  // Månadsgräns i UTC, som i månadsrapporten.
+  const monthOf = (ts: string) => { const k = new Date(ts).toISOString().slice(0, 7); return wanted.has(k) ? k : null; };
 
   try {
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const [views, exposures, comparisons, clicks, outbound, partners] = await Promise.all([
-      fetchAll(sb, "partner_profile_views", "partner_slug,view_type,viewed_at", "viewed_at", since, until, (q) => q.in("view_type", ["profile_visit", "card_click"])),
-      fetchAll(sb, "partner_filter_exposures", "partner_slug,viewed_at", "viewed_at", since, until),
-      fetchAll(sb, "partner_engagement_events", "partner_slug,occurred_at", "occurred_at", since, until, (q) => q.eq("event_name", "partner_comparison_impression")),
-      fetchAll(sb, "partner_clicks", "partner_name,clicked_at", "clicked_at", since, until),
-      fetchAll(sb, "partner_tracking_events", "partner_slug,event_name,metadata,created_at", "created_at", since, until, (q) => q.in("event_name", ["partner_outbound_click", "partner_contact_click"])),
-      sb.from("partners").select("name,slug").then((r: any) => { if (r.error) throw new Error("partners"); return r.data ?? []; }),
-    ]);
-    const nameToSlug = new Map<string, string>();
-    for (const p of partners) if (p.name && p.slug) nameToSlug.set(String(p.name).trim().toLowerCase(), p.slug);
+    const { data: partnerRows, error: pErr } = await sb.from("partners").select("slug");
+    if (pErr) throw new Error("partners");
+    const known = new Set<string>((partnerRows ?? []).map((p: any) => p.slug).filter(Boolean));
+    const canon = (s: string) => { const c = ALIASES[s] ?? s; return known.has(c) ? c : null; };
 
-    // Gamla/felaktiga slugs räknas till nuvarande partner; okända slugs utelämnas.
-    const ALIASES: Record<string, string> = { "4ps": "4ps-sweden", "vivicta-se": "vivicta", "YjMtY29uc3": "b3-elevate", "b3-cons": "b3-elevate", "update-affarssystem-ab": "update-affarssystem", "navipro-ab": "evidi", "future-it-partner": "upheads", "b3-consulting-group": "b3-elevate", "exsitec": "brightcom", "columbus-sweden-ab": "columbus", "ecit-sverige-ab": "ecit", "enqore-ab": "enqore", "it-stod-ab": "it-stod", "midpoint-ab": "midpoint", "navet-ab": "navet", "sherpas-group-ab": "sherpas" };
-    const known = new Set<string>(partners.map((p: any) => p.slug).filter(Boolean));
-    const canon = (s: string | null | undefined) => { if (!s) return null; const c = ALIASES[s] ?? s; return known.has(c) ? c : null; };
-    type Agg = { listings: number; comparisons: number; profile_views: number; web_clicks: number; phone_clicks: number; email_clicks: number };
-    const agg = new Map<string, Agg>();
-    const bump = (slug: string | null | undefined, ts: string, key: keyof Agg) => {
-      slug = canon(slug); if (!slug || monthOf(ts) !== month) return;
-      const a = agg.get(slug) ?? { listings: 0, comparisons: 0, profile_views: 0, web_clicks: 0, phone_clicks: 0, email_clicks: 0 };
-      a[key]++;
-      agg.set(slug, a);
-    };
-    // Samma klassning som partner-stats-export: kortklick och filtervisningar = visningar i listor.
-    for (const v of views) bump(v.partner_slug, v.viewed_at, v.view_type === "profile_visit" ? "profile_views" : "listings");
-    for (const e of exposures) bump(e.partner_slug, e.viewed_at, "listings");
-    for (const c of comparisons) bump(c.partner_slug, c.occurred_at, "comparisons");
-    for (const c of clicks) bump(nameToSlug.get(String(c.partner_name ?? "").trim().toLowerCase()), c.clicked_at, "web_clicks");
-    for (const o of outbound) {
-      if (o.event_name === "partner_outbound_click") bump(o.partner_slug, o.created_at, "web_clicks");
-      else { const t = (o.metadata as any)?.type; if (t === "phone") bump(o.partner_slug, o.created_at, "phone_clicks"); else if (t === "email") bump(o.partner_slug, o.created_at, "email_clicks"); }
+    const contactClicks: any[] = [];
+    for (let off = 0; ; off += 1000) {
+      const { data, error } = await sb.from("partner_tracking_events").select("partner_slug,metadata,created_at").eq("event_name", "partner_contact_click")
+        .gte("created_at", start.toISOString()).lt("created_at", end.toISOString()).order("created_at", { ascending: true }).range(off, off + 999);
+      if (error) throw new Error("partner_tracking_events");
+      contactClicks.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    const { periods } = await computePartnerBuckets(sb, start, end, monthOf, canon);
+
+    const contact = new Map<string, { phone: number; email: number }>();
+    for (const c of contactClicks) {
+      const slug = c.partner_slug ? canon(c.partner_slug) : null;
+      const mo = monthOf(c.created_at);
+      const type = (c.metadata as any)?.type;
+      if (!slug || !mo || (type !== "phone" && type !== "email")) continue;
+      const key = `${mo}|${slug}`;
+      const a = contact.get(key) ?? { phone: 0, email: 0 };
+      a[type as "phone" | "email"]++;
+      contact.set(key, a);
     }
 
-    // card_views mäts inte separat: tomt, aldrig 0.
-    const rows = [...agg.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([slug, a]) => ({
-      site: "d365.se", partner_slug: slug, month, listings: String(a.listings), card_views: "", comparisons: String(a.comparisons),
-      profile_views: String(a.profile_views), web_clicks: String(a.web_clicks), phone_clicks: String(a.phone_clicks), email_clicks: String(a.email_clicks),
-    }));
-    return new Response(toCsv(COLUMNS, rows), { status: 200, headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="d365se-partnerstatistik-${month}.csv"` } });
+    const keys = new Set<string>(contact.keys());
+    for (const [mo, map] of periods) for (const slug of map.keys()) keys.add(`${mo}|${slug}`);
+    const rows = [...keys].map((key) => {
+      const [mo, slug] = key.split("|");
+      const a = periods.get(mo)?.get(slug);
+      const c = contact.get(key);
+      // card_views mäts inte separat: tomt, aldrig 0.
+      return {
+        partner_slug: slug, month: mo, site: "d365.se",
+        profile_views: String(a?.profileViews ?? 0), web_clicks: String(a?.websiteClicks ?? 0),
+        phone_clicks: String(c?.phone ?? 0), email_clicks: String(c?.email ?? 0),
+        listings: String(a?.listed ?? 0), card_views: "", comparisons: String(a?.compared ?? 0),
+        unique_profile_views: String(a?.profileVisitors ?? 0), matched: String(a?.matched ?? 0), saved: String(a?.saved ?? 0),
+      };
+    }).sort((a, b) => a.partner_slug.localeCompare(b.partner_slug) || a.month.localeCompare(b.month));
+    const name = month ? `d365se-partnerstatistik-${month}.csv` : "partnerstatistik.csv";
+    return new Response(toCsv(COLUMNS, rows), { status: 200, headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}"` } });
   } catch {
     return json({ ok: false, error: "export_failed" }, 500);
   }
