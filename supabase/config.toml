@@ -102,6 +102,9 @@ verify_jwt = false
 [functions.export-traffic-stats]
 verify_jwt = false
 
+[functions.export-search-stats]
+verify_jwt = false
+
 [functions.export-isv-products]
 verify_jwt = false
 
