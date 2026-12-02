@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { aggregateBookingClicks, bookingMonths, type BookingClickRow } from "../_shared/bookingStats.ts";
+import { JOURNEY_TYPES, PLACEMENT_JOURNEY } from "../_shared/journeyExport.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -455,14 +456,8 @@ Deno.serve(async (req) => {
       // Sprint 2.2: funnel per köpväg i tre nivåer. Bara aggregat, inga personuppgifter eller fritext läses.
       const dJ = Math.min(Math.max(Number(body?.days) || 30, 1), 365);
       const sinceJ = new Date(Date.now() - dJ * 86400000).toISOString();
-      const TYPES = ["solution", "partner", "expert", "cost", "existing", "isv"] as const;
-      const PLACEMENT_TYPE: Record<string, string> = {
-        solution_assessment: "solution", solution_advice: "solution", needs_guide: "solution",
-        partner_search: "partner", compare: "partner", plan: "partner", home: "partner",
-        expert_requirement: "expert", cost_help: "cost", tool_result: "cost",
-        existing_dynamics: "existing", partner_relationship_review: "existing", second_opinion: "existing", partner_switch: "existing",
-        isv_product_help: "isv",
-      };
+      const TYPES = JOURNEY_TYPES;
+      const PLACEMENT_TYPE: Record<string, string> = PLACEMENT_JOURNEY;
       const safe = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : null);
       type Agg = { entries: Set<string>; progressed: Set<string>; hand: Set<string>; self: Set<string>; selfClicks: number; handSubmits: number;
         intros: number; meetingsRequested: number; meetingsHeld: number; cases: number; qualified: number; direct: number;

@@ -1,3 +1,6 @@
+## Köpresor till CRM (2026-12-02)
+- [x] kopresor.csv (per månad och köpväg) i CRM-paketet samt köpresesteg och fokusområden i Snitcher-filen. Nio regeltester godkända, funktionerna driftsatta; export utan inloggning ger 401. Inte kontrollerat inloggat med riktig nedladdning.
+
 ## Privat partnerstatistik (2026-11-30)
 - [x] Öppen statistik döljer både /partner/ och /basic/, inklusive produktundersidor. Tre regeltester godkända och aktivt svar med 60 sidposter för 7/30/90 dagar kontrollerat via statistiksidan, inga enskilda partnerprofiler eller partnernamn i säljunderlaget.
 - [x] Kodgranskat öppen statistiksida, partnerdashboard, tokenstyrd partnerstatistik (inklusive BC), ISV-dashboard/ISV-statistik och public_market_interest: egna siffror är tokenavgränsade och jämförelser använder gemensamma totaler. Administratörens rapporter, CRM-export och tidigare utskick lämnas oförändrade.

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CRM_LAST_DOWNLOAD_KEY, crmFromDate, crmLastDownload, previousMonth } from "@/lib/adminExports";
 import { supabase } from "@/integrations/supabase/client";
 import { zipSync, strToU8 } from "fflate";
+import { focusAreas, journeyStage, JOURNEY_STAGE_LABEL } from "@/lib/snitcherJourney";
 
 const stockholmToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
 
@@ -27,7 +28,7 @@ interface SnitcherCompany {
 }
 
 function snitcherCsv(companies: SnitcherCompany[]): string {
-      const header = ["Företag", "Domän", "Bransch", "Storlek", "Omsättning", "Ort", "Land", "Först sedd", "Senast sedd", "Besök", "Sidvisningar", "Besökta sidor", "Partner-besök"];
+      const header = ["Företag", "Domän", "Bransch", "Storlek", "Omsättning", "Ort", "Land", "Först sedd", "Senast sedd", "Besök", "Sidvisningar", "Besökta sidor", "Partner-besök", "Köpresesteg (observerat)", "Fokusområden"];
       const toPath = (u: string) => { try { const x = new URL(u); return x.pathname + x.search; } catch { return u; } };
       return [header.join(";")].concat(companies.map((r) => [
         r.company_name ?? "",
@@ -43,6 +44,8 @@ function snitcherCsv(companies: SnitcherCompany[]): string {
         r.url_count,
         [...new Set((r.urls ?? []).map(toPath))].slice(0, 150).join(" | "),
         r.partner_slugs.join("|"),
+        JOURNEY_STAGE_LABEL[journeyStage(r.urls ?? [])],
+        focusAreas(r.urls ?? []).join(" | "),
       ].map((v) => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; }).join(";"))).join("\n");
 }
 
@@ -152,6 +155,7 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
       await get("partnerstatistik.csv", "export-partner-stats");
       await get("trafik.csv", "export-traffic-stats?file=trafik.csv");
       await get("toppsidor.csv", "export-traffic-stats?file=toppsidor.csv");
+      await get("kopresor.csv", "export-journey-stats");
       await get("sokprestanda.csv", "export-search-stats");
       await get("filterstatistik.csv", "export-filter-stats");
       await get("vaam-handelser.csv", "export-vaam-events");
@@ -181,8 +185,8 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
     <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">CRM-paket</h2>
-        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, trafik, toppsidor, sökprestanda, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser, samtycke och prenumeranter.</p>
-        <p className="text-sm text-muted-foreground max-w-prose">Snitcher-besökarna hämtas från den senaste synken. {synced ? `Senaste synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC.` : "Ingen synk är registrerad."} Vill du ha med nyare besök, kör Synka Snitcher nu under Drift &amp; Snabbåtgärder i Redaktion först.</p>
+        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, trafik, toppsidor, köpresor, sökprestanda, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser, samtycke och prenumeranter.</p>
+        <p className="text-sm text-muted-foreground max-w-prose">Snitcher-besökarna hämtas från den senaste synken. {synced ? `Senaste synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC.` : "Ingen synk är registrerad."} Varje företag får ett observerat köpresesteg och fokusområden utifrån besökta sidor; det är en signal att följa upp, inte en bekräftad projektavsikt. Vill du ha med nyare besök, kör Synka Snitcher nu under Drift &amp; Snabbåtgärder i Redaktion först.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1.5 w-full sm:w-52">
@@ -233,6 +237,10 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
           <Button variant="secondary" disabled={!!busy} onClick={() => download("toppages", "export-traffic-stats?file=toppsidor.csv", "toppsidor")}>
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
             {busy === "toppages" ? "Hämtar…" : "Toppsidor per månad"}
+          </Button>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("journeys", "export-journey-stats", "kopresor")}>
+            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+            {busy === "journeys" ? "Hämtar…" : "Köpresor per månad"}
           </Button>
           <Button variant="secondary" disabled={!!busy} onClick={() => download("search", "export-search-stats", "sokprestanda")}>
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
