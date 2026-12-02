@@ -264,10 +264,10 @@ const ContactUs = () => {
             {/* CTA Section */}
             <div className="text-center bg-secondary/30 rounded-lg p-8 sm:p-12">
               <h2 className="text-3xl font-bold text-foreground mb-4">
-                Vill du boka 20 minuter med Thomas?
+                Har du en fråga till Thomas?
               </h2>
               <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-                Kostnadsfritt och utan förpliktelser. Ingen partner deltar i samtalet, och ingen partner kontaktas utan ert godkännande.
+                Skriv din fråga så svarar Thomas personligen via e-post. Kostnadsfritt och utan förpliktelser. Ingen partner kontaktas utan ert godkännande.
               </p>
 
               <AdvisorContactButtons className="justify-center" />

@@ -106,14 +106,14 @@ export default function AdvisoryOffer({ variant, placement, cta, pageType, headi
       ) : variant === "hero" ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13.5px] sm:text-[14.5px] text-primary-foreground/70">
           <img src={advisorPhoto.url} alt="Thomas Laine, rådgivare på d365.se" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover object-[50%_0%] ring-2 ring-primary-foreground/20" />
-          <span>{nowrapBrand(text)} <span className="text-primary-foreground/55">20 min med Thomas Laine, kostnadsfritt och utan säljare.</span></span>
+          <span>{nowrapBrand(text)} <span className="text-primary-foreground/55">Thomas Laine svarar personligen, kostnadsfritt och utan säljare.</span></span>
           <AdvisorContactButtons compact dark />
         </div>
       ) : (
         <div className="text-sm text-muted-foreground">
           <p className="mb-2">{nowrapBrand(text)}</p>
           {placement === "home" ? <AdvisorContactButtons compact /> : <Button variant="outline" onClick={start} className="h-auto min-h-10 whitespace-normal text-left">{resolvedCta}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden /></Button>}
-          <span className="block mt-1 text-xs">Kostnadsfritt, ca 20 minuter med Thomas Laine, ingen partner deltar.{" "}
+          <span className="block mt-1 text-xs">{placement === "home" ? "Thomas Laine svarar personligen via e-post. Ingen partner kontaktas utan ert godkännande." : "Kostnadsfritt, ca 20 minuter med Thomas Laine, ingen partner deltar."}{" "}
             {placement === "home" && <Button type="button" variant="link" onClick={start} className="h-auto p-0 text-xs">Eller använd formuläret</Button>}
           </span>
         </div>
