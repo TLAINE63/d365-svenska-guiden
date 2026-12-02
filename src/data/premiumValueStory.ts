@@ -48,3 +48,17 @@ export const INSIGHT_COLUMNS = {
     { label: "Jämförelse mot liknande partners", detail: "Er synlighet och ert engagemang mot medianen inom samma produktområde." },
   ],
 };
+
+/** Informationsruta om AI-sök på /partnerprogram/. Lovar aldrig synlighet i AI-tjänster eller påverkan på ordning. */
+export const AI_SEARCH_BOX = {
+  title: "När köparna börjar i AI-tjänsterna: hur hittar de er?",
+  intro:
+    "Allt fler använder ChatGPT, Microsoft Copilot och Perplexity när de börjar utvärdera affärssystem och CRM. AI-tjänsterna hittar inte på svaren. De sammanställer från källor de hittar och bedömer som tillförlitliga och om svenska Dynamics\u00a0365-partners finns det ganska lite samlat och aktuellt.",
+  points: [
+    { title: "En källa för AI-svaren", body: "Partnerprofilerna på d365.se är strukturerade med produktområden, branscher, kontor och kundexempel. När en köpare ställer en specifik fråga finns uppgifterna om er där AI-tjänsterna letar." },
+    { title: "Uppgifter som går att kontrollera", body: "Profilerna visar produktområden, branscher och kundexempel som partnern själv har lämnat och verifierade profiler har ett daterat märke. Det ger köpare och AI-tjänster något mer konkret än allmänna säljtexter." },
+    { title: "Det AI-tjänsterna inte gör", body: "En AI-tjänst ger textsvar. På d365.se räknar köparna på kostnader, tar fram krav och jämför partners innan de väljer vilka de vill träffa." },
+  ],
+  closingLink: "En fullständig profil",
+  closing: " gör att ni beskrivs rätt, både för köpare på sajten och i de AI-tjänster de använder. Ordningen i listor och matchningar bygger alltid på relevans.",
+};

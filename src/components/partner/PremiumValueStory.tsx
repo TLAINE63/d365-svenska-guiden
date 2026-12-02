@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, HelpCircle } from "lucide-react";
-import { PREMIUM_REASONS, JOURNEY_PRESENCE, VISIBILITY_QUESTIONS } from "@/data/premiumValueStory";
+import { ArrowRight, HelpCircle, Search, BadgeCheck, Calculator } from "lucide-react";
+import { PREMIUM_REASONS, JOURNEY_PRESENCE, VISIBILITY_QUESTIONS, AI_SEARCH_BOX } from "@/data/premiumValueStory";
+
+const AI_ICONS = [Search, BadgeCheck, Calculator];
 
 /** 6 anledningar (med länk till respektive steg i köpresan) och synlighetsfrågorna. */
 export default function PremiumValueStory() {
@@ -27,6 +29,28 @@ export default function PremiumValueStory() {
               </article>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      <section id="ai-sok" aria-labelledby="ai-sok-rubrik" className="pb-10 md:pb-14 scroll-mt-64">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="rounded-xl border border-border bg-secondary/30 p-5 sm:p-8">
+            <h2 id="ai-sok-rubrik" className="text-2xl md:text-3xl font-bold mb-3">{AI_SEARCH_BOX.title}</h2>
+            <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-6">{AI_SEARCH_BOX.intro}</p>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {AI_SEARCH_BOX.points.map((p, i) => {
+                const Icon = AI_ICONS[i];
+                return (
+                  <li key={p.title} className="rounded-lg border border-border bg-card p-5">
+                    <Icon className="w-6 h-6 text-accent mb-3" aria-hidden="true" />
+                    <h3 className="text-base font-semibold mb-2">{p.title}</h3>
+                    <p className="text-sm text-muted-foreground">{p.body}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-6 text-sm font-medium text-foreground"><a href="#priser-innehall" className="text-primary underline underline-offset-2">{AI_SEARCH_BOX.closingLink}</a>{AI_SEARCH_BOX.closing}</p>
           </div>
         </div>
       </section>
