@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import Partnerprogram from './pages/Partnerprogram';
+import Affarsformedling from './pages/Affarsformedling';
 import IsvProgram from './pages/IsvProgram';
 import Webinars from './pages/Webinars';
 import WebinarDetail from './pages/WebinarDetail';
@@ -318,6 +319,16 @@ export const routes: PrerenderRoute[] = [
       title: 'För Dynamics 365-partners | Profilera er på d365.se',
       description:
         'd365.se kartlägger Sveriges Dynamics 365-partners. Se hur en profilerad partnerprofil stärker er synlighet när kunder jämför och väljer partner.',
+    },
+  },
+  {
+    path: '/partnerprogram/affarsformedling',
+    priority: '0.6',
+    changefreq: 'monthly',
+    meta: {
+      title: 'Affärsförmedling för Dynamics 365-partners | d365.se',
+      description:
+        'Kvalificerade affärsmöjligheter inom Dynamics 365 utan fast avgift. Kundmöten är kostnadsfria. Provision bara vid vunnen affär: 5 % med Grundprofil, 2,5 % med Premium.',
     },
   },
   { path: '/kunskapscenter', priority: '0.7', changefreq: 'weekly' },
@@ -638,6 +649,7 @@ export function render(url: string) {
               <Route path="/kom-igang" element={<Systemval />} />
               <Route path="/kom-igang/snabbguide" element={<KomIgang />} />
               <Route path="/partnerprogram" element={<Partnerprogram />} />
+              <Route path="/partnerprogram/affarsformedling" element={<Affarsformedling />} />
               <Route path="/isvprogram" element={<IsvProgram />} />
               <Route path="/isv/produkt/:id" element={<IsvProduct />} />
               <Route path="/basic/:slug" element={<PartnerBasicProfile initialData={basicInitialData} />} />

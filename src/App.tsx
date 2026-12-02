@@ -140,6 +140,7 @@ const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 const KomIgang = lazy(() => import("./pages/KomIgang"));
 const Systemval = lazy(() => import("./pages/Systemval"));
 const Partnerprogram = lazy(() => import("./pages/Partnerprogram"));
+const Affarsformedling = lazy(() => import("./pages/Affarsformedling"));
 const IsvProgram = lazy(() => import("./pages/IsvProgram"));
 const IsvProduct = lazy(() => import("./pages/IsvProduct"));
 const PartnerStats = lazy(() => import("./pages/PartnerStats"));
@@ -330,6 +331,7 @@ const AppShell = () => {
           <Route path="/kom-igang/snabbguide" element={<KomIgang />} />
           <Route path="/kom-igang/snabbguide/resultat" element={<KomIgang />} />
           <Route path="/partnerprogram" element={<Partnerprogram />} />
+          <Route path="/partnerprogram/affarsformedling" element={<Affarsformedling />} />
           <Route path="/isvprogram" element={<IsvProgram />} />
           <Route path="/isv-program" element={<RedirectTo to="/isvprogram/" />} />
           <Route path="/isv/produkt/:id" element={<IsvProduct />} />

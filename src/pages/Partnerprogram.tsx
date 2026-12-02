@@ -431,6 +431,7 @@ const Partnerprogram = () => {
             </Button>
           </ContactFormDialog>
           <PartnerOfferDownload />
+          <Button asChild size="lg" variant="link"><Link to="/partnerprogram/affarsformedling/">Affärsförmedling som egen sida<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></Link></Button>
         </div>
       } />
 
