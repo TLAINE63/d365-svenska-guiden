@@ -1,3 +1,6 @@
+## Utökad partnerstatistik (2026-12-02)
+- [x] Jämförelser ersatta med 220 identifierade företag för d365.se; 88 393 Google-visningar, 1 033 partnerexponeringar och 179 unika verktygssessioner tillagda. Sex tester godkända, aktiv statistik kontrollerad på dator och mobil utan sidfel; publicering av sidan återstår.
+
 ## Köpresor till CRM (2026-12-02)
 - [x] kopresor.csv (per månad och köpväg) i CRM-paketet samt köpresesteg och fokusområden i Snitcher-filen. Nio regeltester godkända, funktionerna driftsatta; export utan inloggning ger 401. Inte kontrollerat inloggat med riktig nedladdning.
 

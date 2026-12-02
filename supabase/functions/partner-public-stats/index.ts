@@ -3,6 +3,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { publicPagePath } from "../_shared/publicPagePath.ts";
 import { countPartnerComparisonSessions } from "./comparisons.ts";
+import { countBuyerToolSessions, countD365Companies, sumGoogleImpressions } from "./reach.ts";
 
 
 function isAllowedOrigin(origin: string): boolean {
@@ -196,15 +197,8 @@ Deno.serve(async (req) => {
       if (data.length < pageSize) break;
     }
 
-    const filtered = all.filter((r) => {
-      if (r.referrer) {
-        const ref = r.referrer.toLowerCase();
-        if (ref.includes("lovableproject.com") || ref.includes("lovable.dev") || ref.includes("lovable.app")) return false;
-      }
-      if (isPartnerOrg(r.geo_org)) return false;
-      if (isExcludedIp(r.ip_anonymized)) return false;
-      return true;
-    });
+    // All recorded visits, including partners' own visits, belong in the shared totals.
+    const filtered = all;
 
     function totals(rows: typeof filtered) {
       const s = new Set<string>();
@@ -291,6 +285,36 @@ Deno.serve(async (req) => {
       ? Math.round(validTimes.reduce((s, t) => s + t, 0) / validTimes.length)
       : 0;
 
+    // Paginate source data: default row limits must not silently truncate totals.
+    async function identifiedCompanyCount(): Promise<number | null> {
+      const rows = [];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase.from("snitcher_visits")
+          .select("company_domain, organisation_uuid, company_name, visited_urls, session_started_at")
+          .gte("session_started_at", since90).order("id").range(from, from + pageSize - 1);
+        if (error) return null;
+        rows.push(...(data || []));
+        if (!data || data.length < pageSize) break;
+      }
+      return countD365Companies(rows, since90);
+    }
+    async function googleImpressionCount(): Promise<number | null> {
+      let count = 0;
+      const sinceDay = since90.slice(0, 10);
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase.from("search_perf_daily")
+          .select("source, day, impressions").eq("source", "gsc").gte("day", sinceDay)
+          .order("id").range(from, from + pageSize - 1);
+        if (error) return null;
+        count += sumGoogleImpressions(data || [], sinceDay);
+        if (!data || data.length < pageSize) break;
+      }
+      return count;
+    }
+    const [identifiedCompanies, googleSearchImpressions, exposureResult] = await Promise.all([
+      identifiedCompanyCount(), googleImpressionCount(),
+      supabase.from("partner_filter_exposures").select("id", { count: "exact", head: true }).gte("viewed_at", since90),
+    ]);
     const salesSummary = {
       totalVisitors: totalVisitors90,
       totalPageViews: totalPageViews90,
@@ -300,6 +324,10 @@ Deno.serve(async (req) => {
       partnerProfileVisits: partnerProfileVisitsTotal,
       partnerClicks,
       partnerComparisons: countPartnerComparisonSessions(r90, since90),
+      identifiedCompanies,
+      googleSearchImpressions,
+      partnerExposures: exposureResult.error ? null : exposureResult.count,
+      buyerToolSessions: countBuyerToolSessions(r90, since90),
       avgTimeOnPage,
     };
 

@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Globe, Users, Eye, Info, TrendingUp, Award, ClipboardCheck, FileText, Building2, ArrowLeftRight, BarChart3 } from "lucide-react";
+import { Globe, Users, Eye, Info, TrendingUp, Award, ClipboardCheck, FileText, Building2, Search, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import MarketInterestCharts from "@/components/partner/MarketInterestCharts";
 
@@ -36,6 +36,10 @@ interface SalesSummary {
   komIgang: number;
   partnerProfileVisits: number;
   partnerComparisons: number;
+  identifiedCompanies: number | null;
+  googleSearchImpressions: number | null;
+  partnerExposures: number | null;
+  buyerToolSessions: number;
   avgTimeOnPage: number;
 }
 interface Data {
@@ -129,6 +133,8 @@ export default function PartnerStats() {
             <CardContent className="text-sm text-muted-foreground space-y-1">
               <p>Statistiken baseras på besök loggade i d365.se:s besöksmätning.</p>
               <p>Botar filtreras bort. Alla övriga besök räknas.</p>
+              <p>Identifierade företag kommer från Snitcher och gäller endast besök på d365.se. Identifiering kräver samtycke och är inte bekräftad köpavsikt.</p>
+              <p>Google-visningar är exponeringar i sökresultat, inte besök på sajten. Partnerexponeringar räknas per visad partner, så samma besök kan ge flera exponeringar.</p>
             </CardContent>
           </Card>
 
@@ -137,14 +143,16 @@ export default function PartnerStats() {
             const avgMin = Math.floor(s.avgTimeOnPage / 60);
             const avgRest = s.avgTimeOnPage % 60;
             const avgStr = avgMin > 0 ? `${avgMin}m ${avgRest}s` : `${avgRest}s`;
+            const formatMetric = (value: number | null | undefined) => value == null ? "Ej tillgängligt" : value.toLocaleString("sv-SE");
             const boxes = [
-              { icon: Users, label: "Unika besökare", value: s.totalVisitors.toLocaleString("sv-SE"), hint: " " },
+              { icon: Users, label: "Besökssessioner", value: s.totalVisitors.toLocaleString("sv-SE"), hint: "återbesök kan ge flera sessioner" },
               { icon: TrendingUp, label: "Sidvisningar", value: s.totalPageViews.toLocaleString("sv-SE"), hint: " " },
               { icon: Award, label: "Välj partner", value: s.valjPartner.toLocaleString("sv-SE"), hint: "besök på /valjdynamics365partner" },
-              { icon: ClipboardCheck, label: "Behovsanalyser", value: s.analysisTotal.toLocaleString("sv-SE"), hint: "alla olika behovsanalyser" },
-              { icon: FileText, label: "Kom igång-guiden", value: s.komIgang.toLocaleString("sv-SE"), hint: "besök på /kom-igang" },
+              { icon: ClipboardCheck, label: "Interaktiva köparverktyg", value: formatMetric(s.buyerToolSessions), hint: "sessioner i guider, analyser, kalkyler och jämförelser; varje session räknas en gång" },
               { icon: Building2, label: "Partnerprofiler", value: s.partnerProfileVisits.toLocaleString("sv-SE"), hint: "besök på partnerprofil" },
-              { icon: ArrowLeftRight, label: "Partnerjämförelser", value: s.partnerComparisons.toLocaleString("sv-SE"), hint: "besökssessioner i jämförelseverktyget" },
+              { icon: Building2, label: "Identifierade företag", value: formatMetric(s.identifiedCompanies), hint: "unika företag via Snitcher på d365.se" },
+              { icon: Search, label: "Visningar i Google Sök", value: formatMetric(s.googleSearchImpressions), hint: "sökexponeringar enligt Search Console" },
+              { icon: Eye, label: "Partnerexponeringar", value: formatMetric(s.partnerExposures), hint: "registrerade partnervisningar i filter och jämförelser" },
               { icon: BarChart3, label: "Snitt-tid på sida", value: avgStr, hint: "engagemang" },
             ];
             return (
@@ -155,7 +163,7 @@ export default function PartnerStats() {
                     Besökarstatistik – senaste 90 dagar
                   </CardTitle>
                   <p className="text-xs text-muted-foreground">
-                    Exkl. partnertrafik. Sammanställning av nyckeltal för sajtens räckvidd och engagemang.
+                    Sammanställning av registrerad räckvidd och engagemang. Partners egna besök ingår. Verktygsbesök är inte samma sak som slutförda analyser.
                   </p>
                 </CardHeader>
                 <CardContent>
