@@ -653,16 +653,19 @@ All colors MUST be HSL.
   border-color: hsl(var(--profile-logo-surface) / 0.85);
   box-shadow: var(--profile-logo-shadow);
 }
-.partner-profile-premium .partner-opening-actions button {
+.partner-profile-premium .partner-opening-actions :is(button, a) {
   border-radius: 6px;
 }
-.partner-profile-premium .partner-opening-actions button:not(.partner-opening-intro) {
+.partner-profile-premium .partner-opening-actions :is(button, a):not(.partner-opening-intro),
+.partner-profile-premium .partner-opening [data-advisory-placement] button {
   color: hsl(var(--foreground));
   border-color: hsl(var(--border));
   background: transparent;
 }
-.partner-profile-premium .partner-opening-actions button:not(.partner-opening-intro):hover,
-.partner-profile-premium .partner-opening-actions button[aria-pressed="true"] {
+.partner-profile-premium .partner-opening-actions :is(button, a):not(.partner-opening-intro):hover,
+.partner-profile-premium .partner-opening-actions button[aria-pressed="true"],
+.partner-profile-premium .partner-opening [data-advisory-placement] button:hover {
+  color: hsl(var(--foreground));
   background: hsl(var(--secondary));
   border-color: hsl(var(--accent));
 }
