@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
     const payload = {
       type: pack.type, list: pack.list, issue: pack.issue, period: pack.period, subject: pack.subject,
       preheader: pack.preheader, html: pack.html, partner_sections: pack.partner_sections,
-      bc_partner: pack.bc_partner, partner_names: pack.partner_names, generated_at: pack.generatedAt,
+      bc_partner: pack.bc_partner, partner_names: pack.partner_names,
+      partner_badges: pack.partner_badges, lead_texts: pack.lead_texts, generated_at: pack.generatedAt,
       status: "inlast", uploaded_at: new Date().toISOString(), test_sent_at: null, sent_at: null,
       recipients: recipients.length, sent_count: 0, failed_count: 0,
     };

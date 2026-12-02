@@ -470,6 +470,13 @@
       "when": 1796167155969,
       "tag": "0066_create_consent_daily",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796226684353,
+      "tag": "0067_newsletter_issue_badges_lead_texts",
+      "breakpoints": true
     }
   ]
 }

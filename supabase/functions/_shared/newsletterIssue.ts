@@ -19,6 +19,8 @@ export interface NewsletterPackage {
   partner_sections: Record<string, string>;
   bc_partner: Record<string, boolean>;
   partner_names: Record<string, string>;
+  partner_badges: Record<string, string>;
+  lead_texts: Record<string, string>;
 }
 
 export interface NewsletterIssueRow {
@@ -33,6 +35,8 @@ export interface NewsletterIssueRow {
   partner_sections: Record<string, string>;
   bc_partner: Record<string, boolean>;
   partner_names: Record<string, string>;
+  partner_badges?: Record<string, string>;
+  lead_texts?: Record<string, string>;
   generated_at: string | null;
   status: NewsletterIssueStatus;
   uploaded_at: string;
@@ -104,13 +108,17 @@ export function validateNewsletterPackage(input: unknown, expectedSite: "d365.se
   const partnerNames = stringMap(raw.partner_names, 200);
   const bcPartner = booleanMap(raw.bc_partner);
   if (!partnerSections || !partnerNames || !bcPartner) return { ok: false, error: "Partnersektioner, BC-markeringar eller partnernamn har ett ogiltigt format." };
-  if (type !== "partner" && (Object.keys(partnerSections).length || Object.keys(partnerNames).length || Object.keys(bcPartner).length)) {
+  const partnerBadges = stringMap(raw.partner_badges, 20_000);
+  const leadTexts = stringMap(raw.lead_texts, 50_000);
+  if (!partnerBadges || !leadTexts) return { ok: false, error: "Partnermärken eller inledningar har ett ogiltigt format." };
+  if (type !== "partner" && (Object.keys(partnerSections).length || Object.keys(partnerNames).length || Object.keys(bcPartner).length || Object.keys(partnerBadges).length || Object.keys(leadTexts).length)) {
     return { ok: false, error: "Partnerfält får bara finnas i partnerpaket." };
   }
   return { ok: true, value: {
     format: NEWSLETTER_PACKAGE_FORMAT, type, site: raw.site, list: expectedList, issue: raw.issue,
     period: raw.period, subject, preheader, generatedAt: raw.generatedAt, html,
     partner_sections: partnerSections, bc_partner: bcPartner, partner_names: partnerNames,
+    partner_badges: partnerBadges, lead_texts: leadTexts,
   } };
 }
 
@@ -121,8 +129,39 @@ function replaceAll(html: string, marker: string, value: string): string {
   return html.split(marker).join(value);
 }
 
+export type RenderableIssue = Pick<NewsletterPackage, "type" | "subject" | "html" | "partner_sections" | "bc_partner" | "partner_names">
+  & { partner_badges?: Record<string, string> | null; lead_texts?: Record<string, string> | null };
+
+/** Warnings for the editor: a placeholder is used in the HTML but its per-partner field was not delivered. */
+export function missingPersonalizationFields(issue: Pick<RenderableIssue, "html" | "partner_badges" | "lead_texts">): string[] {
+  const warnings: string[] = [];
+  if (issue.html.includes("{{partner_badges}}") && !Object.keys(issue.partner_badges || {}).length) {
+    warnings.push("Brevet innehåller {{partner_badges}} men paketet saknar fältet partner_badges. Märkena blir tomma för alla mottagare.");
+  }
+  if (issue.html.includes("{{lead_text}}") && !Object.keys(issue.lead_texts || {}).length) {
+    warnings.push("Brevet innehåller {{lead_text}} men paketet saknar fältet lead_texts. Inledningen blir tom för alla mottagare.");
+  }
+  return warnings;
+}
+
+/** Renders the letter for every recipient and returns the first one that would still contain a placeholder. */
+export function findPlaceholderProblem(
+  issue: RenderableIssue,
+  recipients: Array<{ email: string; first_name?: string | null; partner_slug?: string | null; unsubscribe_token: string }>,
+): { email: string; placeholders: string } | null {
+  for (const recipient of recipients) {
+    try {
+      renderNewsletterIssue(issue, { firstName: recipient.first_name, partnerSlug: recipient.partner_slug, unsubscribeUrl: subscriberUnsubscribeUrl(recipient.unsubscribe_token) });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      return { email: recipient.email, placeholders: message.replace(/^Kvarvarande platshållare:\s*/, "") || "okänd platshållare" };
+    }
+  }
+  return null;
+}
+
 export function renderNewsletterIssue(
-  issue: Pick<NewsletterPackage, "type" | "subject" | "html" | "partner_sections" | "bc_partner" | "partner_names">,
+  issue: RenderableIssue,
   context: { unsubscribeUrl: string; firstName?: string | null; partnerSlug?: string | null },
 ): { subject: string; html: string } {
   const slug = context.partnerSlug || "";
@@ -133,6 +172,9 @@ export function renderNewsletterIssue(
   const bc = issue.type === "partner" && !!slug && issue.bc_partner[slug] === true;
   let html = issue.html.replace(/\{\{#bc\}\}([\s\S]*?)\{\{\/bc\}\}/g, bc ? "$1" : "");
   html = replaceAll(html, "{{partner_section}}", section);
+  // Ready-made HTML from the package, inserted as is. Unknown or missing partner gives an empty string.
+  html = replaceAll(html, "{{partner_badges}}", slug ? issue.partner_badges?.[slug] || "" : "");
+  html = replaceAll(html, "{{lead_text}}", slug ? issue.lead_texts?.[slug] || "" : "");
   html = replaceAll(html, "{{greeting}}", escapeNewsletterText(greeting));
   html = replaceAll(html, "{{partner_title}}", escapeNewsletterText(title));
   html = replaceAll(html, "{{partner_name}}", escapeNewsletterText(partnerName || "er"));

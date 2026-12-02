@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { renderNewsletterIssue, TEST_UNSUBSCRIBE_URL, type NewsletterIssueRow } from "../../supabase/functions/_shared/newsletterIssue";
+import { missingPersonalizationFields, renderNewsletterIssue, TEST_UNSUBSCRIBE_URL, type NewsletterIssueRow } from "../../supabase/functions/_shared/newsletterIssue";
 
 type Issue = NewsletterIssueRow & { personalized_count: number };
 type ListResponse = { issues: Issue[]; legacy_partner_confirmed: boolean };
@@ -68,7 +68,7 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
   }, [issue?.status, load]);
 
   const partnerSlugs = useMemo(() => issue?.type === "partner"
-    ? [...new Set([...Object.keys(issue.partner_names || {}), ...Object.keys(issue.partner_sections || {}), ...Object.keys(issue.bc_partner || {})])]
+    ? [...new Set([...Object.keys(issue.partner_names || {}), ...Object.keys(issue.partner_sections || {}), ...Object.keys(issue.bc_partner || {}), ...Object.keys(issue.partner_badges || {}), ...Object.keys(issue.lead_texts || {})])]
       .sort((a, b) => (issue.partner_names[a] || a).localeCompare(issue.partner_names[b] || b, "sv"))
     : [], [issue]);
   useEffect(() => {
@@ -84,6 +84,8 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
       return { subject: issue.subject, html: "", error: cause instanceof Error ? cause.message : "Förhandsvisningen misslyckades." };
     }
   }, [issue, partnerSlug]);
+
+  const fieldWarnings = useMemo(() => (issue?.type === "partner" ? missingPersonalizationFields(issue) : []), [issue]);
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
@@ -169,12 +171,13 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
           <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Resultat</p><p className="font-semibold mt-1">{issue.sent_count} skickade · {issue.failed_count} misslyckade</p></div>
         </div>
 
-        {issue.type === "partner" && <div className="max-w-md"><Label htmlFor="issue-partner">Partner i förhandsvisning och test</Label><Select value={partnerSlug} onValueChange={setPartnerSlug}><SelectTrigger id="issue-partner" className="mt-1"><SelectValue placeholder="Välj partner" /></SelectTrigger><SelectContent>{partnerSlugs.map((slug) => <SelectItem key={slug} value={slug}>{issue.partner_names[slug] || slug}</SelectItem>)}</SelectContent></Select></div>}
+        {issue.type === "partner" && <div className="max-w-md"><Label htmlFor="issue-partner">Partner i förhandsvisning och test</Label><p className="text-xs text-muted-foreground mt-1">Märken i sidhuvudet, inledning och partnersektion visas för den valda partnern.</p><Select value={partnerSlug} onValueChange={setPartnerSlug}><SelectTrigger id="issue-partner" className="mt-1"><SelectValue placeholder="Välj partner" /></SelectTrigger><SelectContent>{partnerSlugs.map((slug) => <SelectItem key={slug} value={slug}>{issue.partner_names[slug] || slug}</SelectItem>)}</SelectContent></Select></div>}
+        {fieldWarnings.map((warning) => <p key={warning} role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{warning}</p>)}
         <div><p className="text-sm font-medium break-words">Ämne: {preview.subject}</p><p className="text-sm text-muted-foreground mt-1 break-words">Förhandstext: {issue.preheader}</p></div>
         {"error" in preview ? <p role="alert" className="text-sm text-destructive">{preview.error}</p> : <iframe title="Förhandsvisning av månadsbrev" className="w-full min-h-[620px] rounded-md border border-border bg-card" sandbox="" srcDoc={preview.html} />}
 
         <div className="rounded-lg border border-border bg-card p-5 space-y-4">
-          <div><h3 className="font-semibold flex items-center gap-2"><TestTube2 className="h-4 w-4" /> Testa innan utskick</h3><p className="text-sm text-muted-foreground mt-1">Testmejlet får prefixet [TEST]. För partnerbrev används den valda partnerns sektion och BC-block.</p></div>
+          <div><h3 className="font-semibold flex items-center gap-2"><TestTube2 className="h-4 w-4" /> Testa innan utskick</h3><p className="text-sm text-muted-foreground mt-1">Testmejlet får prefixet [TEST]. För partnerbrev används den valda partnerns märken, inledning, sektion och BC-block.</p></div>
           <div className="flex flex-col sm:flex-row gap-3 sm:items-end"><div className="flex-1"><Label htmlFor="test-email">Testadress</Label><Input id="test-email" type="email" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} /></div><Button variant="outline" onClick={sendTest} disabled={!!busy || !testEmail || (issue.type === "partner" && partnerSlugs.length > 0 && !partnerSlug)}>{busy === "test" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <TestTube2 className="h-4 w-4 mr-2" />}Skicka test</Button></div>
         </div>
 

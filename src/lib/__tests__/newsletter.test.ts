@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NEWSLETTER_COLUMNS, newsletterExportRow, newsletterStats, shouldIssueConfirmation, type Subscriber } from "../../../supabase/functions/_shared/newsletterModel";
-import { renderNewsletterIssue, validateNewsletterPackage, type NewsletterPackage } from "../../../supabase/functions/_shared/newsletterIssue";
+import { findPlaceholderProblem, missingPersonalizationFields, renderNewsletterIssue, validateNewsletterPackage, type NewsletterPackage } from "../../../supabase/functions/_shared/newsletterIssue";
 import { catalogFilterEvents, matchCatalogSearch } from "../catalogFilterTracking";
 const row: Subscriber = { id: "a", email: "test@example.se", list: "kopare", status: "aktiv", subscribed_at: "2026-11-23T14:05:00Z", confirmed_at: "2026-11-23T14:06:00Z", unsubscribed_at: null, consent_text_version: "nl-2026-11" };
 describe("Nyhetsbrev: tre separata listor och CRM-export", () => {
@@ -34,7 +34,7 @@ const partnerPackage: NewsletterPackage = {
   format: "d365-newsletter/1", type: "partner", site: "d365.se", list: "partner", issue: "2026-12", period: "2026-11",
   subject: "Månadsbrev för {{partner_name}}", preheader: "", generatedAt: "2026-11-29T09:00:00Z",
   html: "<!doctype html><html><body><h1>{{partner_title}}</h1><p>{{greeting}}</p>{{#bc}}<p>BC-innehåll</p>{{/bc}}{{partner_section}}<a href=\"{{unsubscribe_url}}\">Avregistrera</a></body></html>",
-  partner_sections: { columbus: "<tr><td>Bara för Columbus</td></tr>" }, bc_partner: { columbus: true }, partner_names: { columbus: "Columbus" },
+  partner_sections: { columbus: "<tr><td>Bara för Columbus</td></tr>" }, bc_partner: { columbus: true }, partner_names: { columbus: "Columbus" }, partner_badges: {}, lead_texts: {},
 };
 
 describe("Månadsbrevspaket från Claude CRM", () => {
@@ -58,6 +58,41 @@ describe("Månadsbrevspaket från Claude CRM", () => {
   });
   it("blocks delivery when any placeholder remains", () => {
     expect(() => renderNewsletterIssue({ ...partnerPackage, html: `${partnerPackage.html}{{okand}}` }, { partnerSlug: "columbus", unsubscribeUrl: "https://d365.se/unsubscribe" })).toThrow("Kvarvarande platshållare");
+  });
+  it("inserts each partner's own badges and lead text as raw HTML, everywhere the placeholders occur", () => {
+    const pack = {
+      ...partnerPackage,
+      html: partnerPackage.html.replace("<h1>", "{{partner_badges}}<h1>").replace("{{partner_section}}", "{{lead_text}}{{partner_section}}{{partner_badges}}"),
+      partner_badges: { columbus: '<div class="b">Premiumpartner &amp; Verifierad partner</div>' },
+      lead_texts: { columbus: "<p>Köpare som söker en bred partner</p>" },
+    };
+    const own = renderNewsletterIssue(pack, { partnerSlug: "columbus", unsubscribeUrl: "https://d365.se/u" }).html;
+    expect(own.split('<div class="b">Premiumpartner &amp; Verifierad partner</div>').length - 1).toBe(2);
+    expect(own).toContain("<p>Köpare som söker en bred partner</p>");
+    for (const partnerSlug of ["finns-inte", null]) {
+      const other = renderNewsletterIssue(pack, { partnerSlug, unsubscribeUrl: "https://d365.se/u" }).html;
+      expect(other).not.toContain("Premiumpartner");
+      expect(other).not.toContain("Köpare som söker");
+      expect(other).not.toMatch(/\{\{/);
+    }
+  });
+  it("warns when a placeholder is used but its field is missing from the package", () => {
+    const html = `${partnerPackage.html}{{partner_badges}}{{lead_text}}`;
+    expect(missingPersonalizationFields({ html })).toHaveLength(2);
+    expect(missingPersonalizationFields({ html, partner_badges: { columbus: "<div></div>" }, lead_texts: {} })).toEqual([expect.stringContaining("lead_texts")]);
+    expect(missingPersonalizationFields({ html: partnerPackage.html })).toEqual([]);
+  });
+  it("names the recipient and the placeholder that would stop the send", () => {
+    const recipients = [{ email: "a@columbus.se", partner_slug: "columbus", unsubscribe_token: "t1" }, { email: "b@annan.se", partner_slug: "annan", unsubscribe_token: "t2" }];
+    expect(findPlaceholderProblem(partnerPackage, recipients)).toBeNull();
+    const broken = { ...partnerPackage, html: `${partnerPackage.html}{{partner_badges}}`, partner_badges: { annan: "<div>{{okand}}</div>" } };
+    expect(findPlaceholderProblem(broken, recipients)).toEqual({ email: "b@annan.se", placeholders: "{{okand}}" });
+  });
+  it("accepts badge and lead text maps only in partner packages", () => {
+    const ok = validateNewsletterPackage({ ...partnerPackage, partner_badges: { columbus: "<div>x</div>" }, lead_texts: { columbus: "<p>y</p>" } });
+    expect(ok).toMatchObject({ ok: true, value: { partner_badges: { columbus: "<div>x</div>" }, lead_texts: { columbus: "<p>y</p>" } } });
+    expect(validateNewsletterPackage({ ...partnerPackage, lead_texts: ["fel"] })).toMatchObject({ ok: false });
+    expect(validateNewsletterPackage({ ...partnerPackage, type: "kund", list: "kopare", partner_sections: {}, partner_names: {}, bc_partner: {}, partner_badges: { columbus: "<div>x</div>" } })).toMatchObject({ ok: false });
   });
   it("rejects FPAA packages and packages without an unsubscribe placeholder", () => {
     const fpaa = validateNewsletterPackage({ ...partnerPackage, type: "fpaa", site: "fpaa.se", list: "nyhetsbrev", partner_sections: {}, partner_names: {}, bc_partner: {} });

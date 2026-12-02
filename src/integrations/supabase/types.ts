@@ -2703,7 +2703,9 @@ export type Database = {
           html: string
           id: string
           issue: string
+          lead_texts: NonNullable<Json>
           list: string
+          partner_badges: NonNullable<Json>
           partner_names: NonNullable<Json>
           partner_sections: NonNullable<Json>
           period: string | null
@@ -2725,7 +2727,9 @@ export type Database = {
           html: string
           id?: string
           issue: string
+          lead_texts?: NonNullable<Json>
           list: string
+          partner_badges?: NonNullable<Json>
           partner_names?: NonNullable<Json>
           partner_sections?: NonNullable<Json>
           period?: string | null
@@ -2746,7 +2750,9 @@ export type Database = {
           html?: string
           id?: string
           issue?: string
+          lead_texts?: NonNullable<Json>
           list?: string
+          partner_badges?: NonNullable<Json>
           partner_names?: NonNullable<Json>
           partner_sections?: NonNullable<Json>
           period?: string | null
