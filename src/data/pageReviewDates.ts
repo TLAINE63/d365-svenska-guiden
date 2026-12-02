@@ -316,6 +316,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/guider/dynamics-365-support-forvaltning/": "2026-11-09",
   "/valjdynamics365partner/": "2026-12-02",
   "/jamfor-partners/": "2026-12-02",
+  "/partnerstatistik/": "2026-12-02",
   "/partnerprogram/": "2026-12-02",
   "/partnerprogram/affarsformedling/": "2026-12-02",
   "/isvprogram/": "2026-11-24",

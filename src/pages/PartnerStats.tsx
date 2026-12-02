@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Globe, Users, Eye, Info, TrendingUp, Award, ClipboardCheck, FileText, Building2, MousePointerClick, BarChart3 } from "lucide-react";
+import { Globe, Users, Eye, Info, TrendingUp, Award, ClipboardCheck, FileText, Building2, ArrowLeftRight, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import MarketInterestCharts from "@/components/partner/MarketInterestCharts";
 
@@ -35,7 +35,7 @@ interface SalesSummary {
   analysisTotal: number;
   komIgang: number;
   partnerProfileVisits: number;
-  partnerClicks: number;
+  partnerComparisons: number;
   avgTimeOnPage: number;
 }
 interface Data {
@@ -144,7 +144,7 @@ export default function PartnerStats() {
               { icon: ClipboardCheck, label: "Behovsanalyser", value: s.analysisTotal.toLocaleString("sv-SE"), hint: "alla olika behovsanalyser" },
               { icon: FileText, label: "Kom igång-guiden", value: s.komIgang.toLocaleString("sv-SE"), hint: "besök på /kom-igang" },
               { icon: Building2, label: "Partnerprofiler", value: s.partnerProfileVisits.toLocaleString("sv-SE"), hint: "besök på partnerprofil" },
-              { icon: MousePointerClick, label: "Partnerklick", value: s.partnerClicks.toLocaleString("sv-SE"), hint: "klickat vidare till partner" },
+              { icon: ArrowLeftRight, label: "Partnerjämförelser", value: s.partnerComparisons.toLocaleString("sv-SE"), hint: "besökssessioner i jämförelseverktyget" },
               { icon: BarChart3, label: "Snitt-tid på sida", value: avgStr, hint: "engagemang" },
             ];
             return (
