@@ -59,7 +59,7 @@ export function PremiumInvestment() {
           ))}
         </div>
         <h3 className="text-xl font-bold mb-3">Premium kan betala sig redan vid er första större affär</h3>
-        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-4">Utöver synlighet och marknadsinsikter får Premiumpartners förmånliga villkor vid affärsförmedling. Mötena är kostnadsfria för alla partners. Först när en förmedlad kontakt leder till affär utgår en ersättning på 2,5 procent, jämfört med 5 procent för partners med Grundprofil. En vunnen affär på {kr(breakEven)} kan därmed täcka hela årsavgiften för Premium genom enbart den lägre ersättningen vid affär.</p>
+        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-4">Utöver synlighet och marknadsinsikter får Premiumpartners förmånliga villkor vid affärsförmedling. Kundmöten är kostnadsfria för alla partners. Först när en förmedlad kontakt leder till affär utgår en ersättning på 2,5 procent, jämfört med 5 procent för partners med Grundprofil. En vunnen affär på {kr(breakEven)} kan därmed täcka hela årsavgiften för Premium genom enbart den lägre ersättningen vid affär.</p>
         <div className="overflow-x-auto border border-border rounded-lg bg-card max-w-2xl">
           <table className="w-full text-sm">
             <thead className="bg-muted/50"><tr><th scope="col" className="text-left px-3 py-2"><span className="sr-only">Villkor</span></th><th scope="col" className="text-right px-3 py-2">Grundprofil</th><th scope="col" className="text-right px-3 py-2">Premium</th></tr></thead>

@@ -301,7 +301,7 @@ export async function generateOfferDecisionPdf(input: OfferPdfInput): Promise<Bl
   text("Kräver separat godkännande eller avtal", { bold: true, gap: 1 });
   bullets(isv
     ? ["Märkena Verifierad ISV och Verifierad tilläggslösning beslutas av redaktionen, aldrig genom betalning.", "Eventuella produktrelaterade kundintroduktioner (för närvarande pausade)."]
-    : ["Märket Verifierad partner beslutas av redaktionen, aldrig genom betalning.", "Kundförmedling kräver ett separat affärsförmedlingsavtal. Mötena är kostnadsfria och Premium ger halverad provision."], PDF_BRAND.primary);
+    : ["Märket Verifierad partner beslutas av redaktionen, aldrig genom betalning.", "Kundförmedling kräver ett separat affärsförmedlingsavtal. Kundmöten är kostnadsfria och Premium ger halverad provision."], PDF_BRAND.primary);
 
   // ---- Page 5: prices and scope
   newPage("Priser och vald omfattning");
@@ -323,7 +323,7 @@ export async function generateOfferDecisionPdf(input: OfferPdfInput): Promise<Bl
   text("d365.se identifierar relevanta kundbehov, erbjuder rådgivning, kvalificerar konkreta projekt, bedömer vilka leverantörer som är relevanta och hjälper kunden i kontakt med rätt kompetens.");
   if (input.kind === "partner") {
     heading("Affärsförmedling, separat från Premiumabonnemanget");
-    text("Ersättning utlöses först när ni har accepterat en introduktion och köparen har godkänt kontakt: mötena är kostnadsfria och ni betalar en provision (2,5 % för Premium, 5 % för Grundprofil) bara om det blir affär. Villkoren regleras i ett separat förmedlingsavtal.");
+    text("Ersättning utlöses först när ni har accepterat en introduktion och köparen har godkänt kontakt: kundmöten är kostnadsfria och ni betalar en provision (2,5 % för Premium, 5 % för Grundprofil) bara om det blir affär. Villkoren regleras i ett separat förmedlingsavtal.");
     table(FINDERS_FEE_VARIANTS.map(v => [`${v.name}: ${v.scope}`, `Möte ${kr(v.premium)} / ${kr(v.grund)} · 2,5 % / 5 % utan maxbelopp`]), { head: ["Produktområde (Premium / Grundprofil)", "Avgift"] });
     text(FINDERS_FEE_AFFAR);
     text(input.mediation ? "Affärsförmedlingsavtalet ingår i ert val. Fullständiga villkor finns i bilagan." : "Affärsförmedlingsavtalet ingår inte i ert val men kan tecknas separat när som helst.", { bold: true });

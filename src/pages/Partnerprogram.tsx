@@ -66,7 +66,7 @@ const faqs = [
   {
     question: "Vad kostar ett möte?",
     answer:
-      "Ingenting. Mötena är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna.",
+      "Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna.",
   },
   {
     question: "Måste vi tacka ja till alla förfrågningar?",
@@ -285,7 +285,7 @@ const Partnerprogram = () => {
                   <Button asChild size="lg"><a href="#varfor-premium">Utforska Premium<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
                   <Button asChild size="lg" variant="outline"><a href="#priser-innehall">Priser och innehåll</a></Button>
                 </div>
-                <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Mötena kostar ingenting</p>
+                <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
               </div>
               <img src={heroScene} alt="Partner och kund i ett möte om Dynamics\u00a0365" width={960} height={540} className="w-full rounded-xl aspect-video object-cover border border-border" fetchPriority="high" />
             </div>
@@ -301,7 +301,7 @@ const Partnerprogram = () => {
             <div className="grid gap-4 md:grid-cols-3">
               {[
                 { n: "1", tag: "Premiumavtal", title: "Visa varför ni är rätt partner", text: "Fördjupad partnerprofil per produktområde med kundcase, experter, länk till er webbplats, redaktionell verifiering och profilstatistik.", price: "8 000 kr/år, eller månadspris", href: "#priser-innehall", cta: "Läs om Premium", border: "border-primary" },
-                { n: "2", tag: "Affärsförmedling", title: "Kvalificerade kundmöten", text: "Ni ser behovsanalysen först och godkänner varje förfrågan. Mötena kostar ingenting, ersättning bara vid vunnen affär.", price: "0 kr fast · 2,5 % med Premium, 5 % med Grundprofil", href: "#affarsmojligheter", cta: "Läs om Affärsförmedling", border: "border-accent/60" },
+                { n: "2", tag: "Affärsförmedling", title: "Kvalificerade kundmöten", text: "Ni ser behovsanalysen först och godkänner varje förfrågan. Kundmöten är kostnadsfria, ersättning bara vid vunnen affär.", price: "0 kr fast · 2,5 % med Premium, 5 % med Grundprofil", href: "#affarsmojligheter", cta: "Läs om Affärsförmedling", border: "border-accent/60" },
                 { n: "3", tag: "ISV-avtal", title: "Visa era tilläggslösningar", text: "ISV Presence ger leverantörspresentation och egna produktsidor i ISV-katalogen och på relevanta produktsidor, med logotyp, länk och kontakt efter verifiering.", price: "5 000 kr/år inkl. tre produkter (3 500 kr första året)", href: "#isv-avtal", cta: "Läs om ISV-avtal", border: "border-border" },
               ].map((c) => (
                 <div key={c.n} className={`rounded-xl border-2 ${c.border} bg-card p-6 flex flex-col`}>

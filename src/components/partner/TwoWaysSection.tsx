@@ -18,7 +18,7 @@ const FINDERS = [
   "Kunden godkänner varje introduktion och väljer själv vilka partners som får kontakt.",
   "Flera partners kan vara relevanta för samma kund.",
   "Ni bedömer varje möjlighet och accepterar villkoren innan introduktionen sker.",
-  "Ersättningen regleras i ett separat förmedlingsavtal: mötena kostar ingenting, och provisionen vid vunnen affär är 2,5 % med Premium eller 5 % med Grundprofil.",
+  "Ersättningen regleras i ett separat förmedlingsavtal: kundmöten är kostnadsfria, och provisionen vid vunnen affär är 2,5 % med Premium eller 5 % med Grundprofil.",
 ];
 
 export default function TwoWaysSection() {
@@ -61,7 +61,7 @@ export default function TwoWaysSection() {
               {FINDERS.map((t) => <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />{t}</li>)}
             </ul>
             <div className="rounded-lg bg-secondary/50 p-4 text-sm text-muted-foreground mb-6">
-              <p><strong className="font-semibold text-foreground">Mötena kostar ingenting.</strong> Vid vunnen affär betalar Premium 2,5&nbsp;% och Grundprofil 5&nbsp;%.</p>
+              <p><strong className="font-semibold text-foreground">Kostnadsfria kundmöten.</strong> Vid vunnen affär betalar Premium 2,5&nbsp;% och Grundprofil 5&nbsp;%.</p>
             </div>
             <Button asChild variant="outline" className="mt-auto self-start"><a href="#affarsmojligheter">Se hur kundförmedling fungerar<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
           </article>
