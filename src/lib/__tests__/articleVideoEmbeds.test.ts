@@ -12,4 +12,17 @@ describe("splitArticleVideos", () => {
     const html = '<p>Se <a href="https://youtu.be/DitMX0anlh0">samtalet</a> här.</p>';
     expect(splitArticleVideos(html)).toEqual([{ type: "html", html }]);
   });
+
+  it("bäddar in ett stycke med kort etikett i fetstil före länken och behåller länktexten som titel", () => {
+    const parts = splitArticleVideos('<p><strong>Se hela samtalet på YouTube:</strong> <a href="https://www.youtube.com/watch?v=xcYwWLuZvac" target="_blank">Vivicta om Dynamics 365 (33 min)</a></p><p>Text</p>');
+    expect(parts[0]).toEqual({ type: "video", id: "xcYwWLuZvac", label: "Vivicta om Dynamics 365 (33 min)" });
+    expect(parts[1].type).toBe("html");
+  });
+
+  it("gör inte en spelare av en länk till kanalen eller av ett stycke med flera länkar", () => {
+    const channel = '<p><a href="https://www.youtube.com/@thomaslaine-d365">Kanalen</a></p>';
+    const two = '<p><a href="https://youtu.be/DitMX0anlh0">avsnittet</a>. Fler på <a href="https://www.youtube.com/@thomaslaine-d365">kanalen</a></p>';
+    expect(splitArticleVideos(channel)).toEqual([{ type: "html", html: channel }]);
+    expect(splitArticleVideos(two)).toEqual([{ type: "html", html: two }]);
+  });
 });

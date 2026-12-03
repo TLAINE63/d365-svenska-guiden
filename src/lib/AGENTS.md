@@ -30,3 +30,4 @@
 
 - Publication controls share publicationLevel.ts over existing fields; d365-specific ISV views own visibility and snapshots, so hidden rows cannot return through static catalogue merging or affect other publication destinations.
 - Buyer suggestions are topic-scoped, never QBP; onlyOwnContext excludes unrelated/deselected data. Product lists ignore commercial status and marketing richness.
+- Word articles turn a paragraph holding only a YouTube video link (optionally after a short bold label) into an on-page player via articleVideoEmbeds.ts, with the link text as title; channel links and links in running text stay links, so readers watch on d365.se and editors control placement in Word.

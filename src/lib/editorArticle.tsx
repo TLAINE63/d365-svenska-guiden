@@ -58,12 +58,16 @@ export function editorRowToBlogArticle(row: EditorArticleRow): BlogArticle {
       <div>
         {splitArticleVideos(row.body_html).map((part, i) =>
           part.type === "video" ? (
-            <figure key={i} className="my-6 not-prose">
-              <YouTubeLite videoId={part.id} title={`Videoklipp: ${row.title}`} />
+            <figure key={i} className="my-6 not-prose" data-article-video>
+              <YouTubeLite videoId={part.id} title={part.label || `Videoklipp: ${row.title}`} />
               <figcaption className="mt-2 text-sm text-muted-foreground">
-                Klipp från d365.se INSIDE.{" "}
+                {part.label ? "Se samtalet här på sidan." : "Klipp från d365.se INSIDE."}{" "}
+                <a href={`https://www.youtube.com/watch?v=${part.id}`} target="_blank" rel="noopener noreferrer" className="underline">
+                  Öppna på YouTube
+                </a>
+                {" · "}
                 <a href={D365_INSIDE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="underline">
-                  Se alla samtal på YouTube
+                  Alla samtal
                 </a>
               </figcaption>
             </figure>
