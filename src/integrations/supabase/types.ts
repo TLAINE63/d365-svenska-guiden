@@ -352,6 +352,43 @@ export type Database = {
         }
         Relationships: []
       }
+      buyer_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          existing_customer_context: boolean
+          id: string
+          is_internal: boolean
+          product_tags: string[]
+          session_id: string
+          stage: string | null
+          tool: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_type: string
+          existing_customer_context?: boolean
+          id?: string
+          is_internal?: boolean
+          product_tags?: string[]
+          session_id: string
+          stage?: string | null
+          tool?: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          existing_customer_context?: boolean
+          id?: string
+          is_internal?: boolean
+          product_tags?: string[]
+          session_id?: string
+          stage?: string | null
+          tool?: string
+        }
+        Relationships: []
+      }
       buyer_profiles: {
         Row: {
           assessment: NonNullable<Json>

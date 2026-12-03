@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     // Intern trafik räknas inte med om man inte ber om det (?internal=1).
     const includeInternal = new URL(req.url).searchParams.get("internal") === "1";
     const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips] = await Promise.all([
+    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips, buyerEvents] = await Promise.all([
       loadRules(),
       loadTagRules(),
       db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules,tag_rules").order("version", { ascending: false }).limit(50),
@@ -140,8 +140,11 @@ Deno.serve(async (req) => {
       db.from("visitor_analytics").select("id", { count: "exact", head: true }).eq("is_internal", true).gte("visited_at", since),
       db.from("visitor_analytics").select("visited_at,page_path").eq("is_internal", true).order("visited_at", { ascending: false }).limit(15),
       db.from("internal_traffic_ips").select("ip,note,created_at").order("created_at"),
+      // Genomförda aktiviteter (Del F), senaste 30 dagarna. Interna visas alltid, märkta, så att egna test går att följa.
+      db.from("buyer_events").select("created_at,session_id,event_type,tool,stage,product_tags,existing_customer_context,is_internal")
+        .gte("created_at", new Date(Date.now() - 30 * 86400_000).toISOString()).order("created_at", { ascending: false }).limit(1000),
     ]);
-    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error;
+    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error || buyerEvents.error;
     if (err) throw err;
     const diff = diffStageRules(active, draft);
     // Samma jämförelse som för stadiereglerna: alla fält utom id och tidsstämplar.
@@ -159,6 +162,7 @@ Deno.serve(async (req) => {
       distribution: distribution.data,
       include_internal: includeInternal,
       internal: { views_90: internalCount.count ?? 0, recent: internalRecent.data ?? [], ips: ips.data ?? [] },
+      buyer_events: buyerEvents.data ?? [],
     });
   } catch (e) {
     console.error("manage-page-stages", (e as Error)?.message);

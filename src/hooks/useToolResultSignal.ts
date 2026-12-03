@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { DEMAND_TOOL_OBJECTS } from "@/lib/demandEvents";
+import { buyerEventPath, expectActivityPush, isExpectedActivityPush, recordBuyerEvent } from "@/lib/buyerEvents";
+import { isInternalBrowser } from "@/lib/internalTraffic";
 
 interface Options {
   /** Verktygets ursprungliga sökväg, t.ex. "/kostnad". */
@@ -9,6 +11,14 @@ interface Options {
   hasResult: boolean;
   /** Objekt för anonym tool_completed. Utelämnas när databasen själv skapar händelsen. */
   object?: (typeof DEMAND_TOOL_OBJECTS)[number];
+  /**
+   * Köpresan Del F (pilot): verktygets namn i buyer_events. När det anges registreras påbörjad och genomförd
+   * högst en gång per session, adressen byts bara vid den första händelsen och direkt öppnade
+   * aktivitetsadresser går till verktygets huvudsida.
+   */
+  tool?: string;
+  /** Sant när besökaren har svarat på första frågan. Används bara tillsammans med tool. */
+  hasStarted?: boolean;
 }
 
 const norm = (p: string) => p.replace(/\/+$/, "");
@@ -24,10 +34,14 @@ export function resultPath(base: string): string {
  * - öppnas /resultat/ utan svar går vi tillbaka till verktygets startvy (replace);
  * - ett resultat som redan visas vid sidladdning (omladdning, sparad progress) ger ingen ny händelse.
  */
-export function useToolResultSignal({ base, hasResult, object }: Options) {
+export function useToolResultSignal({ base, hasResult, object, tool, hasStarted }: Options) {
+  void object;
   const location = useLocation();
   const navigate = useNavigate();
   const onResultUrl = norm(location.pathname) === norm(resultPath(base));
+  const startedUrl = tool ? buyerEventPath("tool_started", tool) : null;
+  const onStartedUrl = !!startedUrl && norm(location.pathname) === norm(startedUrl);
+  const prevStarted = useRef<boolean | null>(null);
   const prev = useRef<boolean | null>(null);
   const latest = useRef(hasResult);
   latest.current = hasResult;
@@ -43,10 +57,33 @@ export function useToolResultSignal({ base, hasResult, object }: Options) {
     };
   }, []);
 
+  // Del F.2: en aktivitetsadress som öppnas direkt eller nås med bakåtknappen går till huvudsidan.
+  useEffect(() => {
+    if (!tool || !(onResultUrl || onStartedUrl)) return;
+    if (!isExpectedActivityPush(location.pathname)) navigate(`${norm(base)}/${location.search}`, { replace: true });
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!tool || hasStarted === undefined) return;
+    const was = prevStarted.current;
+    prevStarted.current = hasStarted;
+    if (was === null) return;
+    if (!was && hasStarted && interacted.current && !latest.current) {
+      // Första svaret: en händelse och ett adressbyte, bara första gången i sessionen.
+      if (startedUrl && recordBuyerEvent("tool_started", tool, isInternalBrowser())) {
+        expectActivityPush(startedUrl);
+        navigate(`${startedUrl}${location.search}`, { state: location.state });
+      }
+    } else if (was && !hasStarted && onStartedUrl) {
+      navigate(`${norm(base)}/${location.search}`, { replace: true });
+    }
+  }, [hasStarted]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const was = prev.current;
     prev.current = hasResult;
     if (was === null) {
+      if (tool) return;
       // Första render: /resultat/ utan svar visar aldrig resultat. Kontrollen väntar ett varv så att
       // sparad progress hinner återställas innan vi skickar besökaren till startvyn.
       if (onResultUrl && !hasResult) {
@@ -58,7 +95,12 @@ export function useToolResultSignal({ base, hasResult, object }: Options) {
       return;
     }
     if (!was && hasResult && !interacted.current) return;
-    if (!was && hasResult) {
+    if (!was && hasResult && tool) {
+      if (recordBuyerEvent("tool_completed", tool, isInternalBrowser()) && !onResultUrl) {
+        expectActivityPush(resultPath(base));
+        navigate(`${resultPath(base)}${location.search}`, { state: location.state });
+      }
+    } else if (!was && hasResult) {
       if (!onResultUrl) navigate(`${resultPath(base)}${location.search}`, { state: location.state });
     } else if (was && !hasResult && onResultUrl) {
       // Besökaren börjar om: tillbaka till startadressen.

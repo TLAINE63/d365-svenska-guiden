@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { isInternalBrowser } from "@/lib/internalTraffic";
+import { consumeActivityPush, isActivityPath } from "@/lib/buyerEvents";
 
 const EXCLUDE_TRACKING_KEY = "d365_exclude_from_tracking";
 const COOKIE_CONSENT_KEY = "cookie-consent-accepted";
@@ -64,6 +65,10 @@ export function useVisitorTracking() {
     ) {
       return;
     }
+
+    // Köpresan Del F: aktivitetsadresser räknas bara när de nåtts via pushState efter en genomförd aktivitet,
+    // aldrig när de öppnats direkt eller via bakåtknappen.
+    if (isActivityPath(currentPath) && !consumeActivityPush(currentPath)) return;
 
     // Server-issued id + signed token for this page's visit row; only these
     // allow the time-on-page update, so no one can alter another visit.

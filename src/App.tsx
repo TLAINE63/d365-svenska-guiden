@@ -333,6 +333,7 @@ const AppShell = () => {
           <Route path="/behovsanalys" element={<RedirectTo to="/ERPbehovsanalys" />} />
           <Route path="/kom-igang" element={<Systemval />} />
           <Route path="/kom-igang/resultat" element={<Systemval />} />
+          <Route path="/kom-igang/paborjad" element={<Systemval />} />
           <Route path="/kom-igang/systemval" element={<RedirectTo to="/kom-igang/" />} />
           <Route path="/kom-igang/snabbguide" element={<KomIgang />} />
           <Route path="/kom-igang/snabbguide/resultat" element={<KomIgang />} />

@@ -12,7 +12,7 @@ describe("signal paths noindex", () => {
     expect(isSignalPath("/tack-nedladdning/")).toBe(false);
   });
   it("lists the verified addresses", () => {
-    for (const p of ["/tack/radgivning/", "/forfragan/tack/", "/hamtat/kopparguide-2026/", "/kom-igang/resultat/"]) expect(SIGNAL_PATHS).toContain(p);
+    for (const p of ["/tack/radgivning/", "/forfragan/tack/", "/hamtat/kopparguide-2026/", "/kostnad/resultat/"]) expect(SIGNAL_PATHS).toContain(p);
   });
   it("injects exactly one noindex, follow", () => {
     const out = withSignalNoindex('<html><head><meta name="robots" content="index" /></head></html>');

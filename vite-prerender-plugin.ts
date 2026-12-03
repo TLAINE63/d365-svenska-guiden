@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url';
 import react from '@vitejs/plugin-react-swc';
 import { buildSeoTitle, truncateEncodedSeoTitle, encodeHtmlText } from './src/lib/seoTitle';
 import { fitMetaDescription } from './src/lib/metaDescription';
-import { isSignalPath, SIGNAL_PATHS, withSignalNoindex } from './src/lib/signalPaths';
+import { ACTIVITY_REDIRECTS, activityRedirectHtml, isSignalPath, SIGNAL_PATHS, withSignalNoindex } from './src/lib/signalPaths';
 
 /**
  * Vite plugin that prerenders static HTML for all defined routes after the
@@ -462,6 +462,24 @@ export default function prerenderPlugin(): Plugin {
           }
         }
         console.log(`  ✅ ${SIGNAL_PATHS.length} signaladresser med noindex`);
+
+        // ── 8c. Aktivitetsadresser (köpresan Del F) ──────────────────────
+        // Påbörjad- och resultatadresser nås bara via pushState. Ett direkt anrop får en
+        // vidarebefordran till verktygets huvudsida, utan sajtens skript, så att varken
+        // besöksmätningen eller Snitcher registrerar en genomförd aktivitet.
+        for (const r of ACTIVITY_REDIRECTS) {
+          try {
+            const rel = r.from.replace(/^\/|\/$/g, '');
+            const dir = resolve(root, outDir, rel);
+            const html = activityRedirectHtml(r.to);
+            mkdirSync(dir, { recursive: true });
+            writeFileSync(join(dir, 'index.html'), html, 'utf-8');
+            writeFileSync(resolve(root, outDir, `${rel}.html`), html, 'utf-8');
+            console.log(`  ↪️  ${r.from} → ${r.to} (aktivitetsadress)`);
+          } catch (err) {
+            console.warn(`  ⚠️  Could not write activity redirect ${r.from}`, err);
+          }
+        }
 
         // ── 9. Generate .nojekyll for GitHub Pages ───────────────────────
         writeFileSync(resolve(root, outDir, '.nojekyll'), '', 'utf-8');
