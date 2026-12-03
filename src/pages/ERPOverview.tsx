@@ -262,7 +262,7 @@ const ERPOverview = () => {
       <li><strong className="text-foreground">Räkna på totalkostnaden (TCO):</strong> Licenser är bara en del. Räkna in implementation, utbildning, integrationer och löpande förvaltning.</li>
       <li><strong className="text-foreground">Välj partner med omsorg:</strong> Branscherfarenhet, referenser och samarbetsmodell är avgörande. <Link to="/valjdynamics365partner/" className="text-primary font-medium hover:underline">Läs guiden om att välja Dynamics&nbsp;365-partner</Link>.</li>
      </ol>
-     <p className="text-muted-foreground">Ta fram ett gemensamt underlag med <Link to="/kravspecifikation/" className="text-primary font-medium hover:underline">kravspecifikationsverktyget</Link>. Vid byte från ett äldre system ska ni också planera för datamigrering, användartester, utbildning och en tydlig go-live-period.</p>
+     <p className="text-muted-foreground">Ta fram ett gemensamt underlag med <Link to="/kravspecifikation/" className="text-primary font-medium hover:underline">kravspecifikationsverktyget</Link> och läs guiden om <Link to="/guider/kravspecifikation-affarssystem/" className="text-primary font-medium hover:underline">kravspecifikation för affärssystem</Link>. Vid byte från ett äldre system ska ni också planera för datamigrering, användartester, utbildning och en tydlig go-live-period.</p>
 
      <h2 className="text-2xl sm:text-3xl font-bold text-foreground pt-6">Översikt: Affärssystem på den svenska marknaden</h2>
      <p className="text-muted-foreground">När svenska företag utvärderar affärssystem jämförs Microsoft&nbsp;Dynamics&nbsp;365 ofta med lösningar i olika storleks- och komplexitetsklasser:</p>

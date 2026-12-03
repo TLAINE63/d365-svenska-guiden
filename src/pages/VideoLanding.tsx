@@ -129,6 +129,20 @@ const VideoLanding = () => {
               </section>
             )}
 
+            {(video.slug === "byta-affarssystem" || video.slug === "crm-affarssystem-byte") && (
+              <section className="mt-10 rounded-lg border border-border bg-muted/30 p-5">
+                <h2 className="text-lg font-semibold text-foreground mb-2">
+                  Dags att gå vidare?
+                </h2>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Guiden visar tecknen på att det är dags, alternativen och hur ni väljer rätt.
+                </p>
+                <Link to="/affarssystem/" className="font-medium text-primary underline underline-offset-4">
+                  Läs guiden: byta affärssystem
+                </Link>
+              </section>
+            )}
+
             {related.length > 0 && (
               <section className="mt-12">
                 <h2 className="text-xl font-semibold text-foreground mb-4">

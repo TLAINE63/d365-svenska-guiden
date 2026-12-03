@@ -898,7 +898,7 @@ const CRM = () => {
  För att bedöma ett CRM system pris i Sverige är det därför mer användbart att jämföra omfattning än timpris: antal användare, antal processer som ska in från start, mängden data att migrera och antal integrationer. Ett mindre säljteam med standardprocess hamnar i en helt annan nivå än en organisation som samlar sälj, marknad och kundservice med flera integrationer.
  </p>
  <p className="text-muted-foreground">
- Nästa steg är ofta att jämföra hur olika partners lägger upp projektet. <Link to="/valjdynamics365partner/" className="text-primary underline underline-offset-2">Hitta och jämför partners för Dynamics&nbsp;365 CRM</Link>.
+ Samla först kraven med hjälp av guiden om <Link to="/guider/kravspecifikation-crm/" className="text-primary underline underline-offset-2">kravspecifikation för CRM</Link>. Nästa steg är ofta att jämföra hur olika partners lägger upp projektet. <Link to="/valjdynamics365partner/" className="text-primary underline underline-offset-2">Hitta och jämför partners för Dynamics&nbsp;365 CRM</Link>.
  </p>
  <div className="mt-8 rounded-lg border border-border bg-card p-6">
  <h3 className="text-xl font-bold text-card-foreground mb-2">Vill du förstå vad ett CRM-system skulle kosta i er situation?</h3>

@@ -140,6 +140,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li><strong>Vad kostar det?</strong> Licens- och användningsvillkor för AI-funktionerna är en del av totalkostnaden och bör finnas med i kalkylen från början.</li>
         </ul>
         <p>Samtidigt: detta är ingen anledning att stressa fram ett beslut. Ett affärssystem väljs för många år. Funktionerna utvecklas snabbt och flera delar är ännu förhandsversioner.</p>
+        <p>
+          En bredare genomgång av <a href="/copilot/">Copilot för affärssystem</a> finns på vår Copilot-sida. Där ser ni vad som ingår, vad som kräver tillägg och vad som behöver vara på plats först.
+        </p>
 
         <h2>Fem frågor att ställa till partner eller leverantör</h2>
         <ol>
@@ -315,6 +318,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           Svaren säger ofta mer än antalet certifieringar. En partner som förstår verksamheten
           pratar konkret om processer, risker och kompromisser, inte bara om funktioner.
         </p>
+        <p>
+          Ett sätt att börja är att <a href="/valjdynamics365partner/">hitta Dynamics&nbsp;365-partner</a>{" "}
+          med uttalat fokus på er bransch och sedan ställa samma frågor till var och en.
+        </p>
 
         <h2>Branschkunskap blir en tydligare differentiator</h2>
         <p>
@@ -328,6 +335,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           I en upphandling bör branschförståelse därför testas lika systematiskt som teknisk
           kompetens. Lägg mindre tid på att jämföra certifieringar och funktionslistor. Lägg mer
           tid på att låta kandidaterna resonera om era faktiska processer, risker och vägval.
+        </p>
+        <p>
+          Våra guider om <a href="/guider/kravspecifikation-affarssystem/">kravspecifikation för affärssystem</a> och{" "}
+          <a href="/guider/kravspecifikation-crm/">kravspecifikation för CRM</a> visar vilka områden underlaget
+          bör täcka.
         </p>
 
         <div className="not-prose my-8 rounded-lg border border-border bg-muted/40 p-6">
@@ -472,12 +484,22 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           När behoven är tydliga blir det lättare att avgöra vilka system som passar, men också
           vilka partners som har rätt erfarenhet för just din typ av verksamhet.
         </p>
+        <p>
+          Samla behoven i en <a href="/guider/kravspecifikation-affarssystem/">kravspecifikation för affärssystem</a>{" "}
+          eller en <a href="/guider/kravspecifikation-crm/">kravspecifikation för CRM</a>. Då svarar alla
+          leverantörer på samma frågor och offerterna blir lättare att jämföra.
+        </p>
 
         <h2>Utvärdera system och partner tillsammans</h2>
         <p>
           Ett vanligt misstag är att först välja system och sedan leta efter en implementeringspartner.
           Risken är att urvalet blir för snävt, att rätt kompetens saknas eller att partnerns
           arbetssätt inte passar organisationen.
+        </p>
+        <p>
+          När du har en första bild av behoven kan du
+          <a href="/valjdynamics365partner/">jämföra Dynamics&nbsp;365-partners</a> efter produktområde,
+          bransch och storlek innan du bjuder in till de första samtalen.
         </p>
         <p>
           Ett bättre angreppssätt är att bedöma system och partner som en helhet. En lösning kan vara
@@ -527,6 +549,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         <p>
           Det behöver inte vara det enda rätta sättet att genomföra ett urval. Men för många företag
           ger det en mer praktisk, affärsnära och genomförbar väg till rätt beslut.
+        </p>
+        <p>
+          Står ni inför att <a href="/affarssystem/">byta affärssystem</a>? Vår översikt
+          går igenom tecknen på att det är dags, alternativen inom Dynamics&nbsp;365
+          och vad som brukar avgöra valet.
         </p>
 
         <h2>Vanliga frågor</h2>
@@ -1380,6 +1407,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Hur M365 och D365 kopplas samman</li>
           <li>Hur Copilot Credits påverkar kostnadsbilden</li>
         </ul>
+        <p>
+          Vår sida om <a href="/copilot/">Dynamics&nbsp;365 Copilot</a> beskriver vad som ingår i licensen och vad som kräver tillägg.
+        </p>
 
         <h2>Sammanfattning</h2>
         <p>
@@ -1623,6 +1653,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           produktivitet. Hjälp att formulera e-post, sammanfatta Teams-möten,
           ta fram PowerPoint-utkast eller analysera information i Excel.
         </p>
+        <p>
+          Vill du först se vad som finns i dag? Vår sida om{" "}
+          <a href="/copilot/">Dynamics&nbsp;365 Copilot</a> går igenom vad som ingår i
+          apparna och vad som kräver tillägg.
+        </p>
         <p>Det är värdefullt, men ofta ganska nära individens eget arbete.</p>
         <p>
           Copilot Cowork flyttar perspektivet mot mer verksamhetskritiska
@@ -1819,6 +1854,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           som visar flest AI-demos. Det viktiga är att hitta en partner som
           kan koppla ihop affärsnytta, systemarkitektur, data och
           förändringsledning.
+        </p>
+        <p>
+          När du ska <a href="/valjdynamics365partner/">jämföra Dynamics&nbsp;365-partners</a> är det
+          därför värt att fråga hur de arbetar med data, styrning och införande, inte
+          bara vilka AI-funktioner de kan visa.
         </p>
 
         <h2>Slutsats</h2>
@@ -3145,6 +3185,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           dig.
         </p>
         <p>
+          För den som planerar att <a href="/affarssystem/">byta affärssystem</a> betyder det
+          att AI-styrning bör finnas med redan när alternativen jämförs. Vår genomgång
+          av <a href="/copilot/">Copilot för affärssystem</a> visar vad som ingår och vad
+          som kräver tillägg.
+        </p>
+        <p>
           Partnerfrågan är inte ett separat spår vid sidan av AI-diskussionen.
           Den är en del av den. I nästa artikel tittar vi på vad det konkret
           betyder: vilka frågor som avslöjar om partnern förstått skiftet,
@@ -3398,6 +3444,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
             undvikande, eller beroende av en enskild konsult.
           </li>
         </ul>
+        <p>
+          Vill du pröva frågorna på flera kandidater? Börja med att{" "}
+          <a href="/valjdynamics365partner/">hitta Dynamics&nbsp;365-partner</a> efter produkt och bransch
+          och välj sedan vilka du vill träffa.
+        </p>
 
         <h2>Slutsats: när systemen är likvärdiga blir partnern det verkliga valet</h2>
         <p>
@@ -3607,6 +3658,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           inte att eliminera. Men den går att hantera. Tre saker gör störst
           skillnad.
         </p>
+        <p>
+          Ska ni <a href="/affarssystem/">byta affärssystem</a> lönar det sig att först få
+          överblick över alternativen och vad de kräver av verksamheten. Skriv sedan
+          ned behoven i en <a href="/guider/kravspecifikation-affarssystem/">kravspecifikation för affärssystem</a> så
+          att alla leverantörer svarar på samma frågor.
+        </p>
 
         <h3>Vägledning tidigt i processen</h3>
         <p>
@@ -3682,6 +3739,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           På d365.se får ni stöd att strukturera valet av
           Dynamics 365-partner – utifrån lösningsområde, bransch, erfarenhet och
           faktiskt leveransupplägg.
+        </p>
+        <p>
+          Ni kan <a href="/valjdynamics365partner/">jämföra Dynamics&nbsp;365-partners</a> efter
+          produkt, bransch och storlek innan ni bjuder in till dialog.
         </p>
         <p>
           Målet är att beslutet inte bara ska kännas rätt i upphandlingen – utan
@@ -3819,6 +3880,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           lojalitet och återköp. Dynamics 365 Customer Service och Contact
           Center ger kundtjänstteamet en samlad bild av kundens historia oavsett
           kontaktväg – telefon, e-post, chatt eller sociala medier.
+        </p>
+        <p>
+          Ska ni välja <a href="/kundservicesystem/">kundservicesystem</a>? Guiden går igenom
+          vilka frågor som brukar avgöra valet.
         </p>
         <ul>
           <li>Ärendehantering med koppling till kundprofil och orderhistorik</li>
@@ -4074,6 +4139,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           förebyggande underhåll, fältservicetekniker, reservdelshantering – är
           Field Service det naturliga valet. Systemet hanterar hela serviceflödet
           från ärendeskapande till fakturering.
+        </p>
+        <p>
+          Jämför gärna alternativen först. Vår guide om hur ni väljer{" "}
+          <a href="/faltservicesystem/">fältservicesystem</a> går igenom vad som brukar skilja
+          lösningarna åt.
         </p>
         <ul>
           <li>Schemaläggning och optimering av fältservicetekniker</li>
@@ -5136,6 +5206,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           serviceorder och förebyggande underhåll. Mobilapp för tekniker i
           fält är inbyggd.
         </p>
+        <p>
+          Osäker på vad ni behöver? Guiden om <a href="/faltservicesystem/">fältservicesystem</a>{" "}
+          hjälper er att ringa in kraven innan ni väljer produkt och partner.
+        </p>
         <ul>
           <li>Serviceavtal och förebyggande underhåll med automatiserade triggers och arbetsorderhantering</li>
           <li>Schemaläggning och optimering av serviceresurser över geografiska områden</li>
@@ -5395,6 +5469,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           och stänger slingan tillbaka till ekonomi och anläggningsregister när
           arbetet är utfört.
         </p>
+        <p>
+          Läs mer om <a href="/faltservicesystem/">systemstöd för fältservice</a> och vad ni bör
+          jämföra innan ni väljer lösning.
+        </p>
         <ul>
           <li>Automatisk schemaläggning av förebyggande underhåll baserat på anläggningsdata och intervaller</li>
           <li>Optimering av teknikerrutter för minimerade körningar och kortare svarstider vid avbrott</li>
@@ -5409,6 +5487,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           fakturahistorik och pågående ärenden. Customer Service och Contact
           Center hanterar ärenden från alla kanaler och möjliggör proaktiv
           kommunikation vid planerade och oplanerade driftstörningar.
+        </p>
+        <p>
+          Guiden om <a href="/kundservicesystem/">kundservicesystem</a> hjälper er att jämföra
+          alternativen utifrån hur ni tar emot kundkontakter i dag.
         </p>
         <ul>
           <li>Enhetlig ärendehantering för avtalsfrågor, flytt, fakturafrågor och driftstörningar</li>
@@ -6091,6 +6173,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           webb eller sociala medier – och kopplar ärendet till rätt funktion i
           organisationen.
         </p>
+        <p>
+          Jämför alternativen i vår guide om{" "}
+          <a href="/kundservicesystem/">ärendehanteringssystem</a> innan ni väljer lösning.
+        </p>
         <ul>
           <li>Ärendehantering med konfigurerbara handläggningsflöden per ärendetyp och förvaltning</li>
           <li>Spårbarhet och dokumentation för rättssäker handläggning och revisionslogg</li>
@@ -6600,6 +6686,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           underhåll och felavhjälpning. Contact Center samlar inkommande
           kontakter från alla kanaler i ett gränssnitt och ger agenterna
           AI-stöd i realtid.
+        </p>
+        <p>
+          Våra guider om <a href="/faltservicesystem/">fältservicesystem</a> och{" "}
+          <a href="/kundservicesystem/">kundservicesystem</a> visar vad ni bör jämföra inom respektive
+          område.
         </p>
 
         <h2>Listade partners inom Telekom &amp; IT-tjänster</h2>
@@ -7633,6 +7724,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           med spårbarhet och servicenivåuppföljning. Contact Center optimerar
           dirigeringen av inkommande kontakter och ger handläggarna ett
           fullständigt sammanhang för varje medlem direkt vid kontakt.
+        </p>
+        <p>
+          Vår guide om <a href="/kundservicesystem/">kundservicesystem</a> visar vad ni bör
+          jämföra innan ni väljer lösning för medlemsservicen.
         </p>
         <ul>
           <li>Ärendehantering för medlemsfrågor, fakturaärenden och serviceförfrågningar med spårbarhet</li>

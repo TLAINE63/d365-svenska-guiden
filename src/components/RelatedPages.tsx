@@ -186,6 +186,7 @@ export const indexRelatedPages: RelatedPage[] = [
 // Trefoten: Kravspec ↔ Behovsanalys ↔ Hitta partner – binder ihop köpresan.
 
 export const requirementsErpRelatedPages: RelatedPage[] = [
+  { title: "Kravspecifikation för affärssystem", description: "Guide: kostnadsramar, åtta områden att täcka och tre vanliga fallgropar", href: "/guider/kravspecifikation-affarssystem/" },
   { title: "Behovsanalys ERP", description: "Få rekommendation Business Central eller Finance & Supply Chain Management (F&O) innan du skriver kravspec", href: "/ERPbehovsanalys/" },
   { title: "Business Central", description: "ERP för SMB – funktioner, pris och paketering", href: "/businesscentral/" },
   { title: "Finance & Supply Chain Management (F&O)", description: "Enterprise-ERP för koncerner med global drift", href: "/finance-supply-chain/" },
@@ -195,6 +196,7 @@ export const requirementsErpRelatedPages: RelatedPage[] = [
 ];
 
 export const requirementsCrmRelatedPages: RelatedPage[] = [
+  { title: "Kravspecifikation för CRM", description: "Guide: kostnadsramar, sju områden att täcka och tre vanliga fallgropar", href: "/guider/kravspecifikation-crm/" },
   { title: "Behovsanalys CRM", description: "Få rekommendation för Sales och Customer Insights (Marketing)", href: "/CRMbehovsanalys/" },
   { title: "Dynamics 365 Sales", description: "B2B-CRM för säljteam – pipeline, leads och Copilot", href: "/d365sales/" },
   { title: "Customer Insights (Marketing)", description: "Marketing automation och Customer Data Platform", href: "/d365marketing/" },
