@@ -132,7 +132,7 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
             </Link>
 
             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-              {item.summary}
+              {item.ingress || item.summary}
             </p>
 
             <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground pt-1">
@@ -210,7 +210,7 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
         </Link>
 
         <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-          {item.summary}
+          {item.ingress || item.summary}
         </p>
 
         <div className="mt-auto pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground">

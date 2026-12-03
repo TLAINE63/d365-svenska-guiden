@@ -42,6 +42,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import RedaktionRewriteQueue from "@/components/RedaktionRewriteQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { useEditorAuth } from "@/hooks/useEditorAuth";
 import { useAdminPartners } from "@/hooks/useAdminPartners";
@@ -453,6 +454,7 @@ export default function Redaktion() {
           </TabsContent>
 
           <TabsContent value="partner-news">
+            <RedaktionRewriteQueue token={token || ""} onSessionExpired={logout} />
             <AdminPartnerNewsTab
               token={token || ""}
               partners={partners.map((p) => ({

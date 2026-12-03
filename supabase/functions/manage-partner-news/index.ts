@@ -351,6 +351,52 @@ serve(async (req) => {
         await syncEventFromNews(supabase, id);
         return new Response(JSON.stringify({ success: true, item: data }), { status: 200, headers: { "Content-Type": "application/json", ...cors } });
       }
+      // Granskningslista för nya rubriker och ingresser (instruktion 1.3 C.5). Inget ändras i
+      // Partnernytt förrän ett förslag godkänns; partnerns egen text (summary) rörs aldrig.
+      case "list-rewrites": {
+        const { data: rows, error } = await supabase
+          .from("editorial_rewrites")
+          .select("id, source_id, old_title, proposed_title, proposed_ingress, needs_review, note, status, decided_at")
+          .eq("source_table", "partner_news")
+          .order("needs_review", { ascending: true })
+          .order("created_at", { ascending: true });
+        if (error) throw error;
+        const ids = (rows ?? []).map((r: { source_id: string }) => r.source_id);
+        const { data: news } = ids.length
+          ? await supabase.from("partner_news").select("id, editorial_title, ingress, news_type, status, source_url, partners(name)").in("id", ids)
+          : { data: [] };
+        const byId = new Map((news ?? []).map((n: { id: string }) => [n.id, n]));
+        const items = (rows ?? []).map((r: { source_id: string }) => ({ ...r, news: byId.get(r.source_id) ?? null }));
+        return new Response(JSON.stringify({ success: true, items }), { status: 200, headers: { "Content-Type": "application/json", ...cors } });
+      }
+      case "decide-rewrite": {
+        const parsed = z.object({
+          id: z.string().uuid(),
+          decision: z.enum(["godkand", "avvisad", "forslag"]),
+          title: z.string().trim().min(5).max(200).optional(),
+          ingress: z.string().trim().max(600).optional(),
+        }).safeParse(body);
+        if (!parsed.success) return new Response(JSON.stringify({ error: "Valideringsfel", details: parsed.error.flatten().fieldErrors }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+        const { id, decision, title, ingress } = parsed.data;
+        const { data: row, error: rowError } = await supabase.from("editorial_rewrites").select("*").eq("id", id).eq("source_table", "partner_news").maybeSingle();
+        if (rowError) throw rowError;
+        if (!row) return new Response(JSON.stringify({ error: "Förslaget finns inte" }), { status: 404, headers: { "Content-Type": "application/json", ...cors } });
+        const finalTitle = title ?? row.proposed_title;
+        const finalIngress = ingress ?? row.proposed_ingress ?? "";
+        if (decision === "godkand") {
+          const { error } = await supabase.from("partner_news").update({ editorial_title: finalTitle, ingress: finalIngress || null }).eq("id", row.source_id);
+          if (error) throw error;
+          await syncEventFromNews(supabase, row.source_id);
+        }
+        const { error: upError } = await supabase.from("editorial_rewrites").update({
+          status: decision,
+          proposed_title: finalTitle,
+          proposed_ingress: finalIngress || null,
+          decided_at: decision === "forslag" ? null : new Date().toISOString(),
+        }).eq("id", id);
+        if (upError) throw upError;
+        return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json", ...cors } });
+      }
       case "set-status": {
         const id = z.string().uuid().parse(body.id);
         const status = z.enum(["draft","review","approved","published","unpublished","archived"]).parse(body.status);

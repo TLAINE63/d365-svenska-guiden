@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { nowrapBrand } from "@/lib/nowrapBrand";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -95,7 +96,7 @@ export default function PartnerNewsDetail({ initialData = null }: PartnerNewsDet
   const partner = item.partner;
   const productAreas = item.product_areas?.length ? item.product_areas : [item.product_area];
 
-  const cleanSummary = (item.summary || "").replace(/\s+/g, " ").trim();
+  const cleanSummary = (item.ingress || item.summary || "").replace(/\s+/g, " ").trim();
   const metaDescription = (() => {
     const base = cleanSummary || `Redaktionellt utvalt från ${partner?.name ?? "Dynamics 365-partner"} på d365.se.`;
     if (base.length <= 160) return base;
@@ -244,8 +245,14 @@ export default function PartnerNewsDetail({ initialData = null }: PartnerNewsDet
               </div>
             )}
 
+            {item.ingress && (
+              <p className="mb-6 text-xl font-medium leading-relaxed text-foreground">{nowrapBrand(item.ingress)}</p>
+            )}
             <div className="prose prose-slate max-w-none">
-              <p className="text-lg leading-relaxed text-foreground whitespace-pre-line">
+              {item.ingress && partner?.name && (
+                <p className="mb-2 text-sm font-semibold text-muted-foreground">Partnerns egen text, {partner.name}</p>
+              )}
+              <p className={`${item.ingress ? "text-base" : "text-lg"} leading-relaxed text-foreground whitespace-pre-line`}>
                 {item.summary}
               </p>
             </div>

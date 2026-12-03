@@ -519,6 +519,13 @@
       "when": 1796315708020,
       "tag": "0073_page_stage_activate_faster_recalc",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796317159911,
+      "tag": "0074_editorial_rewrites_partnernytt",
+      "breakpoints": true
     }
   ]
 }

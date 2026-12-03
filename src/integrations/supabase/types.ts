@@ -925,6 +925,52 @@ export type Database = {
         }
         Relationships: []
       }
+      editorial_rewrites: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          id: string
+          needs_review: boolean
+          note: string | null
+          old_title: string | null
+          proposed_ingress: string | null
+          proposed_title: string
+          source_id: string
+          source_table: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          needs_review?: boolean
+          note?: string | null
+          old_title?: string | null
+          proposed_ingress?: string | null
+          proposed_title: string
+          source_id: string
+          source_table: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          needs_review?: boolean
+          note?: string | null
+          old_title?: string | null
+          proposed_ingress?: string | null
+          proposed_title?: string
+          source_id?: string
+          source_table?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -4042,6 +4088,7 @@ export type Database = {
           image_url: string | null
           industry: string | null
           ingest_method: string
+          ingress: string | null
           is_featured: boolean
           news_date: string
           news_type: string
@@ -4071,6 +4118,7 @@ export type Database = {
           image_url?: string | null
           industry?: string | null
           ingest_method?: string
+          ingress?: string | null
           is_featured?: boolean
           news_date?: string
           news_type?: string
@@ -4099,6 +4147,7 @@ export type Database = {
           image_url?: string | null
           industry?: string | null
           ingest_method?: string
+          ingress?: string | null
           is_featured?: boolean
           news_date?: string
           news_type?: string

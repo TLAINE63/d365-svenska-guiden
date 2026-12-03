@@ -494,5 +494,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Navigering, Partnernytt och redaktionell kvalitet (instruktion 1.3, 2026-12-03)
 - [x] Leverans A.1–A.6 och A.8: menyer, startsidans fjärde kort och "Andra situationer", sidfot, second opinion-varianter, text om hur Min plan sparas. Kontrollerat på dator (1440) och mobil (390): menyerna öppnas inom skärmen, länkarna stämmer, 14 regeltester godkända. Inte kontrollerat: inloggad text i Min plan och curl mot d365.se (kräver publicering). Kvar att rapportera: produktfiltret i partnersöket fungerar bara i webbläsaren, CRM-menyn har /d365marketing två gånger (Thomas tidigare beslut), anonym plan kan skrivas över vid inloggning om kontot redan har en sparad plan.
 - [ ] A.7 nästa steg-regler: väntar på StageOfferBlock (stadiemärkning Del B) enligt Thomas beslut 2026-12-03.
-- [ ] Leverans B: B.0 metadata och B.1 stadieregel som utkast; B.2–B.5 kräver Etapp 1 Del D, E och G.
-- [ ] Leverans C: rubriker, ingresser och adresser i Partnernytt och Aktuellt, som utkast för Thomas godkännande. Påbörjas när A är klar.
+- [x] B.0 metadata: innehållstypen härleds från befintlig typ, inläggets id är stabilt innehålls-id. 87 av 97 inlägg har fullständig metadata; de 10 övriga är Microsoft-nyheter utan partner.
+- [ ] B.1 stadieregel för /partnernytt/ som utkast med förhandsgranskning; B.2–B.5 kräver Etapp 1 Del D, E och G.
+- [x] C.1, C.2, C.5 Partnernytt: 45 rubrik- och ingressförslag i granskningslistan i Redaktion → Partnernytt (2 märkta för extra granskning). Inget publicerat. Listan är inte kontrollerad inloggad; utan inloggning svarar servern 401.
+- [ ] C.4 importflöde med automatiska förslag för nya inlägg, C.6 nya adresser för 17 Aktuellt-inlägg (kräver godkännande och 301), kontroll av Aktuellt-rubriker.

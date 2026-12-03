@@ -12,6 +12,8 @@ export interface PartnerNewsItem {
   source_org: "partner" | "microsoft";
   editorial_title: string;
   summary: string;
+  /** Redaktionell ingress som visas före partnerns egen text. */
+  ingress?: string | null;
   source_url: string;
   source_type: PartnerNewsSourceType;
   product_area: PartnerNewsProductArea;
