@@ -130,20 +130,21 @@ var list_knowledge_articles_default = defineTool3({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ query, limit }) => {
     const sb = supabaseAnon3();
-    let q = sb.from("knowledge_articles").select("slug,title,summary,category,published_at").not("published_at", "is", null).order("published_at", { ascending: false }).limit(limit ?? 20);
+    let q = sb.from("knowledge_articles").select("slug,title,description,category,content_type,url,published_at").eq("is_published", true).not("published_at", "is", null).order("published_at", { ascending: false }).limit(limit ?? 20);
     if (query && query.trim()) {
       const safe = query.trim().slice(0, 100).replace(/[^\p{L}\p{N} \-&]/gu, " ").trim();
       const term = `%${safe}%`;
-      if (safe) q = q.or(`title.ilike.${term},summary.ilike.${term}`);
+      if (safe) q = q.or(`title.ilike.${term},description.ilike.${term}`);
     }
     const { data, error } = await q;
     if (error) {
       return { content: [{ type: "text", text: `Fel: ${error.message}` }], isError: true };
     }
-    const rows = (data ?? []).map((a) => ({
-      ...a,
-      url: `https://d365.se/kunskapscenter/${a.slug}`
-    }));
+    const rows = (data ?? []).map((a) => {
+      const raw = typeof a.url === "string" ? a.url : "";
+      const url = raw.startsWith("/") && !raw.startsWith("//") ? `https://d365.se${raw}` : raw.startsWith("https://d365.se/") ? raw : null;
+      return { slug: a.slug, title: a.title, summary: a.description ?? "", category: a.category, type: a.content_type, published_at: a.published_at, url };
+    });
     return {
       content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
       structuredContent: { articles: rows, count: rows.length }

@@ -160,6 +160,7 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
       await get("filterstatistik.csv", "export-filter-stats");
       await get("vaam-handelser.csv", "export-vaam-events");
       await get("samtycke.csv", "export-consent-stats?file=samtycke.csv");
+      await get("artiklar.csv", "export-articles?file=artiklar.csv");
       await get("prenumeranter.csv", "newsletter-subscription?action=csv");
       if (!files["prenumeranter.csv"]) throw new Error("Prenumerantlistan kunde inte hämtas. CRM-paketet avbröts för att inte missa avregistreringar.");
       const names = Object.keys(files);
@@ -185,7 +186,7 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
     <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">CRM-paket</h2>
-        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, trafik, toppsidor, köpresor, sökprestanda, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser, samtycke och prenumeranter.</p>
+        <p className="text-sm text-muted-foreground max-w-prose">En zip-fil med allt ditt CRM behöver: förfrågningar, händelser, Snitcher-besökare, partnersegment, partnerstatistik, trafik, toppsidor, köpresor, sökprestanda, filterstatistik, ISV-produkter, ISV-statistik, Vaam-händelser, samtycke, artiklar och prenumeranter.</p>
         <p className="text-sm text-muted-foreground max-w-prose">Snitcher-besökarna hämtas från den senaste synken. {synced ? `Senaste synk: ${synced.slice(0, 10)} ${synced.slice(11, 16)} UTC.` : "Ingen synk är registrerad."} Varje företag får ett observerat köpresesteg och fokusområden utifrån besökta sidor; det är en signal att följa upp, inte en bekräftad projektavsikt. Vill du ha med nyare besök, kör Synka Snitcher nu under Drift &amp; Snabbåtgärder i Redaktion först.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -249,6 +250,10 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
           <Button variant="secondary" disabled={!!busy} onClick={() => download("consent", "export-consent-stats?file=samtycke.csv", "samtycke")}>
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
             {busy === "consent" ? "Hämtar…" : "Samtycke per månad"}
+          </Button>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("articles", "export-articles?file=artiklar.csv", "artiklar")}>
+            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+            {busy === "articles" ? "Hämtar…" : "Artiklar (12 månader)"}
           </Button>
           <Button variant="secondary" disabled={!!busy} onClick={() => download("filters", "export-filter-stats", "d365se-filterstatistik")}>
             <Download className="w-4 h-4 mr-2" />
