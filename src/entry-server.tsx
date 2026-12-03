@@ -28,6 +28,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
+import PageStageMeta from '@/components/PageStageMeta';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 // Direct page imports (no lazy loading for SSR)
@@ -611,6 +612,7 @@ export function render(url: string) {
         <ContentInviteProvider initialData={CONTENT_INVITES}>
         <TooltipProvider>
           <StaticRouter location={url}>
+            <PageStageMeta />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/crm" element={<CRM />} />

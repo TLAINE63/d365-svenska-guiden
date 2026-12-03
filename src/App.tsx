@@ -11,6 +11,7 @@ import { InquiryProvider } from "@/contexts/InquiryContext";
 import PartnerCompareBar from "@/components/PartnerCompareBar";
 import ScrollToTop from "@/components/ScrollToTop";
 import CopyAttribution from "@/components/CopyAttribution";
+import PageStageMeta from "@/components/PageStageMeta";
 import RedirectTo from "@/components/RedirectTo";
 import { PARTNER_SLUG_RENAMES, partnerSlugTarget } from "@/data/partnerSlugRenames";
 import TrailingSlashRedirect from "@/components/TrailingSlashRedirect";
@@ -97,6 +98,7 @@ const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminExporter = lazy(() => import("./pages/AdminExporter"));
 const AdminKopare = lazy(() => import("./pages/AdminKopare"));
+const AdminStadier = lazy(() => import("./pages/AdminStadier"));
 const Redaktion = lazy(() => import("./pages/Redaktion"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminMcpTest = lazy(() => import("./pages/AdminMcpTest"));
@@ -195,6 +197,7 @@ const AppShell = () => {
       <ScrollToTop />
       <SessionPagesRecorder />
       <CopyAttribution />
+      <PageStageMeta />
       <TrailingSlashRedirect />
       
       <ChunkErrorBoundary>
@@ -387,6 +390,7 @@ const AppShell = () => {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/exporter" element={<AdminExporter />} />
           <Route path="/admin/kopare" element={<AdminKopare />} />
+          <Route path="/admin/stadier" element={<AdminStadier />} />
           <Route path="/redaktion" element={<Redaktion />} />
           <Route path="/redaktion/" element={<Redaktion />} />
           <Route path="/redaktion/nyhetsbrev" element={<Redaktion />} />

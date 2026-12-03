@@ -452,7 +452,7 @@ Beslut Thomas: ingen ny lagring (samlad vy), privata adresser tillåts för resu
 - [x] Del 1 + 8.1: vyn Köparkontakter på /admin/kopare/ (statistik, filter, CSV); inloggad kontroll återstår för Thomas
 - [x] Del 2: resultatmejl direkt utan bekräftelselänk, privata adresser tillåtna, kryssruta för månadsbrev, namn och företag valfria (finns i verktygen, /kom-igang/ och /kostnad/)
 - [ ] Del 2: resultatrutan på /jamfor-partners/ och redigerbara partnerfrågor per verktyg i admin
-- [ ] Del 3: sidan /radgivning/, /forfragan/ med kalla, meny, sidfot, sitemap, llms.txt
+- [ ] Del 3 (version 2): förenkla /forfragan/ enligt instruktionen; /radgivning/ är struken
 - [ ] Del 4: nästa steg-block (partnerförslag, fråga till Thomas, bokning) på partnerlistor, profiler och kostnadssidor
 - [ ] Del 5: "Mejla svaret till mig" och "Prata med en människa" på /fraga/
 - [ ] Del 6: kompakt månadsbrevsruta med prislöftet
@@ -462,3 +462,11 @@ Beslut Thomas: ingen ny lagring (samlad vy), privata adresser tillåts för resu
 ## Lyft fram d365.se INSIDE (2026-12-03)
 - [x] Avsnitt på startsidan, samlingssidan /d365-inside/ (meny, sidfot, sitemap), synligt avsnitt i Partnerprogram
 - [x] Märket "Videointervju" på partnerkort för partners med avsnitt (partnerSlug i d365Inside.ts), påverkar inte ordningen
+
+## Stadiemärkning, erbjudande per stadium och Systemkollen (instruktion v2, 2026-12-03)
+En del i taget enligt instruktionen; nästa del startar när Thomas gett klartecken.
+- [x] Del A: regler i page_stage_rules (106 st), stadietagg på alla sidor, stadium på sidvisningar (90 dagar omräknade), classify-pages, adminvyn /admin/stadier/; inloggad kontroll av adminvyn återstår för Thomas
+- [ ] Del A: Thomas avgör omärkta sökvägar (bl.a. /ai/exempel/*, /partnernytt/artikel/*, /kompetens/*, /partner-update/*)
+- [ ] Del B: erbjudande per stadium (StageOfferBlock) och utökad /second-opinion/
+- [ ] Del C: /systemkollen/
+- [ ] Del D: company_domains, partnertrattens steg i classify-pages, flik i /admin/stadier/

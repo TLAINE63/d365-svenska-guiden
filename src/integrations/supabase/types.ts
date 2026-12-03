@@ -2911,6 +2911,40 @@ export type Database = {
         }
         Relationships: []
       }
+      page_stage_rules: {
+        Row: {
+          active: boolean
+          comment: string | null
+          created_at: string
+          id: string
+          pattern: string
+          priority: number
+          stage: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern: string
+          priority?: number
+          stage: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern?: string
+          priority?: number
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       partner_ai_knowledge: {
         Row: {
           created_at: string
@@ -6550,6 +6584,7 @@ export type Database = {
           page_path: string
           referrer: string | null
           session_id: string | null
+          stage: string | null
           time_on_page_seconds: number | null
           user_agent: string | null
           utm_source: string | null
@@ -6568,6 +6603,7 @@ export type Database = {
           page_path: string
           referrer?: string | null
           session_id?: string | null
+          stage?: string | null
           time_on_page_seconds?: number | null
           user_agent?: string | null
           utm_source?: string | null
@@ -6585,6 +6621,7 @@ export type Database = {
           page_path?: string
           referrer?: string | null
           session_id?: string | null
+          stage?: string | null
           time_on_page_seconds?: number | null
           user_agent?: string | null
           utm_source?: string | null
@@ -7869,6 +7906,22 @@ export type Database = {
           _slug: string
         }
         Returns: undefined
+      }
+      page_stage_distribution: {
+        Args: { _days: number }
+        Returns: {
+          stage: string
+          views: number
+        }[]
+      }
+      page_stage_for_path: { Args: { _path: string }; Returns: string }
+      page_stage_normalize: { Args: { _path: string }; Returns: string }
+      page_stage_unmarked: {
+        Args: { _days: number }
+        Returns: {
+          path: string
+          views: number
+        }[]
       }
       partner_mark_self_update: {
         Args: { _partner_id: string }

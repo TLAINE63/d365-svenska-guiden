@@ -1,0 +1,532 @@
+[
+  {
+    "pattern": "/partnerprogram/*",
+    "stage": "partner",
+    "priority": 10
+  },
+  {
+    "pattern": "/partnerprogram/",
+    "stage": "partner",
+    "priority": 20
+  },
+  {
+    "pattern": "/isvprogram/",
+    "stage": "partner",
+    "priority": 30
+  },
+  {
+    "pattern": "/partnernytt/",
+    "stage": "partner",
+    "priority": 40
+  },
+  {
+    "pattern": "/partnerstatistik/",
+    "stage": "partner",
+    "priority": 50
+  },
+  {
+    "pattern": "/",
+    "stage": "neutral",
+    "priority": 60
+  },
+  {
+    "pattern": "/kunskapscenter/",
+    "stage": "neutral",
+    "priority": 70
+  },
+  {
+    "pattern": "/guider/",
+    "stage": "neutral",
+    "priority": 80
+  },
+  {
+    "pattern": "/upphandlingsguiden/",
+    "stage": "neutral",
+    "priority": 90
+  },
+  {
+    "pattern": "/om-*",
+    "stage": "neutral",
+    "priority": 100
+  },
+  {
+    "pattern": "/kontakt/",
+    "stage": "neutral",
+    "priority": 110
+  },
+  {
+    "pattern": "/dataskydd/",
+    "stage": "neutral",
+    "priority": 120
+  },
+  {
+    "pattern": "/friskrivning/",
+    "stage": "neutral",
+    "priority": 130
+  },
+  {
+    "pattern": "/agande-och-intressen/",
+    "stage": "neutral",
+    "priority": 140
+  },
+  {
+    "pattern": "/lankar-till-d365/",
+    "stage": "neutral",
+    "priority": 150
+  },
+  {
+    "pattern": "/partners-sitemap/",
+    "stage": "neutral",
+    "priority": 160
+  },
+  {
+    "pattern": "/qa/",
+    "stage": "neutral",
+    "priority": 170
+  },
+  {
+    "pattern": "/fraga/",
+    "stage": "neutral",
+    "priority": 180
+  },
+  {
+    "pattern": "/konto/",
+    "stage": "neutral",
+    "priority": 190
+  },
+  {
+    "pattern": "/konto/*",
+    "stage": "neutral",
+    "priority": 200
+  },
+  {
+    "pattern": "/admin/*",
+    "stage": "neutral",
+    "priority": 210
+  },
+  {
+    "pattern": "/aktuellt/*migrering*",
+    "stage": "3",
+    "priority": 220
+  },
+  {
+    "pattern": "/aktuellt/*",
+    "stage": "1",
+    "priority": 230
+  },
+  {
+    "pattern": "/artiklar/copilot-*",
+    "stage": "1",
+    "priority": 240
+  },
+  {
+    "pattern": "/artiklar/*work-iq*",
+    "stage": "1",
+    "priority": 250
+  },
+  {
+    "pattern": "/artiklar/*frontier-firm*",
+    "stage": "1",
+    "priority": 260
+  },
+  {
+    "pattern": "/artiklar/*owned-intelligence*",
+    "stage": "1",
+    "priority": 270
+  },
+  {
+    "pattern": "/artiklar/*ai-skiftet*",
+    "stage": "1",
+    "priority": 280
+  },
+  {
+    "pattern": "/artiklar/*release-wave*",
+    "stage": "1",
+    "priority": 290
+  },
+  {
+    "pattern": "/artiklar/*flyttar-in-i-copilot*",
+    "stage": "1",
+    "priority": 300
+  },
+  {
+    "pattern": "/kunskapscenter/agents/*",
+    "stage": "1",
+    "priority": 310
+  },
+  {
+    "pattern": "/kunskapscenter/copilot/*",
+    "stage": "1",
+    "priority": 320
+  },
+  {
+    "pattern": "/copilot/",
+    "stage": "1",
+    "priority": 330
+  },
+  {
+    "pattern": "/ai/",
+    "stage": "1",
+    "priority": 340
+  },
+  {
+    "pattern": "/ai/exempel/",
+    "stage": "1",
+    "priority": 350
+  },
+  {
+    "pattern": "/agents/",
+    "stage": "1",
+    "priority": 360
+  },
+  {
+    "pattern": "/aioversikt/",
+    "stage": "1",
+    "priority": 370
+  },
+  {
+    "pattern": "/webinar/",
+    "stage": "1",
+    "priority": 380
+  },
+  {
+    "pattern": "/webinar/*",
+    "stage": "1",
+    "priority": 390
+  },
+  {
+    "pattern": "/events/",
+    "stage": "1",
+    "priority": 400
+  },
+  {
+    "pattern": "/events/*",
+    "stage": "1",
+    "priority": 410
+  },
+  {
+    "pattern": "/d365-inside/",
+    "stage": "1",
+    "priority": 420
+  },
+  {
+    "pattern": "/vad-ar-dynamics-365/",
+    "stage": "2",
+    "priority": 430
+  },
+  {
+    "pattern": "/kunskapscenter/video/*",
+    "stage": "2",
+    "priority": 440
+  },
+  {
+    "pattern": "/ai-readiness/",
+    "stage": "2",
+    "priority": 450
+  },
+  {
+    "pattern": "/artiklar/ai-i-erp-riskbild/",
+    "stage": "2",
+    "priority": 460
+  },
+  {
+    "pattern": "/systemkollen/",
+    "stage": "2",
+    "priority": 470
+  },
+  {
+    "pattern": "/nav-till-business-central/",
+    "stage": "3",
+    "priority": 480
+  },
+  {
+    "pattern": "/second-opinion/",
+    "stage": "7",
+    "priority": 490
+  },
+  {
+    "pattern": "/befintlig-kund/",
+    "stage": "efter",
+    "priority": 500
+  },
+  {
+    "pattern": "/guider/byta-dynamics-partner/",
+    "stage": "efter",
+    "priority": 510
+  },
+  {
+    "pattern": "/guider/dynamics-365-support-forvaltning/",
+    "stage": "efter",
+    "priority": 520
+  },
+  {
+    "pattern": "/guider/optimera-dynamics-365/",
+    "stage": "efter",
+    "priority": 530
+  },
+  {
+    "pattern": "/guider/budget-prognos-planering-dynamics-365/",
+    "stage": "efter",
+    "priority": 540
+  },
+  {
+    "pattern": "/valjdynamics365partner/",
+    "stage": "6",
+    "priority": 550
+  },
+  {
+    "pattern": "/guider/valja-*",
+    "stage": "6",
+    "priority": 560
+  },
+  {
+    "pattern": "/alla-d365-partners/",
+    "stage": "6",
+    "priority": 570
+  },
+  {
+    "pattern": "/partners-per-bransch/",
+    "stage": "6",
+    "priority": 580
+  },
+  {
+    "pattern": "/*-partners-sverige/",
+    "stage": "6",
+    "priority": 590
+  },
+  {
+    "pattern": "/dynamics-365-partners-in-sweden/",
+    "stage": "6",
+    "priority": 600
+  },
+  {
+    "pattern": "/partner/*",
+    "stage": "6",
+    "priority": 610
+  },
+  {
+    "pattern": "/basic/*",
+    "stage": "6",
+    "priority": 620
+  },
+  {
+    "pattern": "/jamfor-partners/",
+    "stage": "6",
+    "priority": 630
+  },
+  {
+    "pattern": "/kompetens/",
+    "stage": "6",
+    "priority": 640
+  },
+  {
+    "pattern": "/forfragan/",
+    "stage": "6",
+    "priority": 650
+  },
+  {
+    "pattern": "/kunskapscenter/partners/",
+    "stage": "6",
+    "priority": 660
+  },
+  {
+    "pattern": "/kunskapscenter/businesscentral/valja-partner/",
+    "stage": "6",
+    "priority": 670
+  },
+  {
+    "pattern": "/artiklar/partnervalet-*",
+    "stage": "6",
+    "priority": 680
+  },
+  {
+    "pattern": "/artiklar/valja-affarssystem-och-partner/",
+    "stage": "6",
+    "priority": 690
+  },
+  {
+    "pattern": "/artiklar/ai-sok-dynamics-365-partners/",
+    "stage": "6",
+    "priority": 700
+  },
+  {
+    "pattern": "/artiklar/vivicta-dynamics-365-partner/",
+    "stage": "6",
+    "priority": 710
+  },
+  {
+    "pattern": "/artiklar/affarssystem-bygg-installation/",
+    "stage": "6",
+    "priority": 720
+  },
+  {
+    "pattern": "/jamfor/*",
+    "stage": "5",
+    "priority": 730
+  },
+  {
+    "pattern": "/priser/",
+    "stage": "5",
+    "priority": 740
+  },
+  {
+    "pattern": "/kostnad/",
+    "stage": "5",
+    "priority": 750
+  },
+  {
+    "pattern": "/implementationskalkylator/",
+    "stage": "5",
+    "priority": 760
+  },
+  {
+    "pattern": "/kunskapscenter/businesscentral/licenser-priser/",
+    "stage": "5",
+    "priority": 770
+  },
+  {
+    "pattern": "/*/matchningstest/",
+    "stage": "5",
+    "priority": 780
+  },
+  {
+    "pattern": "/isv/produkt/*",
+    "stage": "5",
+    "priority": 790
+  },
+  {
+    "pattern": "/business-central/tillagg/*",
+    "stage": "5",
+    "priority": 800
+  },
+  {
+    "pattern": "/customer-engagement/tillagg/*",
+    "stage": "5",
+    "priority": 810
+  },
+  {
+    "pattern": "/kunskapscenter/business-central-tillagg/",
+    "stage": "5",
+    "priority": 820
+  },
+  {
+    "pattern": "/kunskapscenter/dynamics-365-tillagg/",
+    "stage": "5",
+    "priority": 830
+  },
+  {
+    "pattern": "/kunskapscenter/businesscentral/tillagg-*",
+    "stage": "5",
+    "priority": 840
+  },
+  {
+    "pattern": "/kunskapscenter/businesscentral/isv-tillaggsapplikationer/",
+    "stage": "5",
+    "priority": 850
+  },
+  {
+    "pattern": "/kom-igang/",
+    "stage": "4",
+    "priority": 860
+  },
+  {
+    "pattern": "/ERPbehovsanalys/",
+    "stage": "4",
+    "priority": 870
+  },
+  {
+    "pattern": "/CRMbehovsanalys/",
+    "stage": "4",
+    "priority": 880
+  },
+  {
+    "pattern": "/kundservice-behovsanalys/",
+    "stage": "4",
+    "priority": 890
+  },
+  {
+    "pattern": "/kravspecifikation*",
+    "stage": "4",
+    "priority": 900
+  },
+  {
+    "pattern": "/guider/kravspecifikation-*",
+    "stage": "4",
+    "priority": 910
+  },
+  {
+    "pattern": "/beslutsmognad/",
+    "stage": "4",
+    "priority": 920
+  },
+  {
+    "pattern": "/verksamhetsvardering/",
+    "stage": "4",
+    "priority": 930
+  },
+  {
+    "pattern": "/*/roi-kalkylator/",
+    "stage": "4",
+    "priority": 940
+  },
+  {
+    "pattern": "/affarssystem/",
+    "stage": "4",
+    "priority": 950
+  },
+  {
+    "pattern": "/crm/",
+    "stage": "4",
+    "priority": 960
+  },
+  {
+    "pattern": "/businesscentral/",
+    "stage": "4",
+    "priority": 970
+  },
+  {
+    "pattern": "/finance-supply-chain/",
+    "stage": "4",
+    "priority": 980
+  },
+  {
+    "pattern": "/d365*/",
+    "stage": "4",
+    "priority": 990
+  },
+  {
+    "pattern": "/kundservicesystem/",
+    "stage": "4",
+    "priority": 1000
+  },
+  {
+    "pattern": "/faltservicesystem/",
+    "stage": "4",
+    "priority": 1010
+  },
+  {
+    "pattern": "/kunskapscenter/*",
+    "stage": "4",
+    "priority": 1020
+  },
+  {
+    "pattern": "/branscher/*",
+    "stage": "4",
+    "priority": 1030
+  },
+  {
+    "pattern": "/artiklar/dynamics-365-*",
+    "stage": "4",
+    "priority": 1040
+  },
+  {
+    "pattern": "/artiklar/affarssystem-*",
+    "stage": "4",
+    "priority": 1050
+  },
+  {
+    "pattern": "/artiklar/branschkunskap-konkurrensfordelen/",
+    "stage": "4",
+    "priority": 1060
+  }
+]
