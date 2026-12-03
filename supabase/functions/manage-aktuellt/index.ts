@@ -24,6 +24,7 @@ import {
   normalizeAktuelltCandidate,
 } from "../_shared/aktuellt-taxonomy.ts";
 import { aktuelltPublishBlockers } from "../_shared/aktuellt-publish.ts";
+import { cleanLinkedInQuickText, linkedInQuickTitle, quickPostDescription } from "../_shared/aktuellt-quick-post.ts";
 
 const ALLOWED_ORIGINS = ["https://d365.se", "https://www.d365.se", "http://localhost:5173", "http://localhost:8080"];
 function cors(req: Request): Record<string, string> {
@@ -271,20 +272,26 @@ serve(async (req) => {
       if (!reader) return json({ error: "Källan saknar innehåll" }, 400);
       let html = ""; let size = 0; const decoder = new TextDecoder();
       while (true) { const part = await reader.read(); if (part.done) break; size += part.value.length; if (size > 2000000) { await reader.cancel(); return json({ error: "Källan är för stor" }, 400); } html += decoder.decode(part.value, { stream: true }); }
-      return json({ title: meta(html, "og:title") || decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? ""), lead: meta(html, "og:description") || meta(html, "description") || "", source_name: hostName(sourceUrl) });
+      const fetchedTitle = meta(html, "og:title") || decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+      const lead = cleanLinkedInQuickText(meta(html, "og:description") || meta(html, "description") || "");
+      return json({ title: linkedInQuickTitle(fetchedTitle, lead), lead, source_name: hostName(sourceUrl) });
     }
     if (action === "quick-save" && req.method === "POST") {
       const body = await req.json();
-      const sourceUrl = clean(body.url, 2000); const title = clean(body.title, 200); const lead = clean(body.lead, 600);
-      if (!/^https?:\/\//i.test(sourceUrl) || !title || !lead) return json({ error: "Käll-URL, rubrik och ingress krävs" }, 400);
+      const sourceUrl = clean(body.url, 2000);
+      const fullText = cleanLinkedInQuickText(clean(body.lead, 12000));
+      const title = linkedInQuickTitle(clean(body.title, 500), fullText).slice(0, 200);
+      if (!/^https?:\/\//i.test(sourceUrl) || !title || !fullText) return json({ error: "Käll-URL, rubrik och inläggstext krävs" }, 400);
       const { data: duplicate } = await supabase.from("knowledge_articles").select("id").eq("content_type", "aktuellt").eq("source_url", sourceUrl).limit(1);
       if (duplicate?.length) return json({ error: "Källan finns redan i granskningskön" }, 409);
+      const host = hostName(sourceUrl);
       const { data: article, error } = await supabase.from("knowledge_articles").insert({
-        title, description: lead, slug: await uniqueSlug(supabase, title), content_type: "aktuellt", category: "aktuellt", format: "artikel",
-        editorial_status: "draft", is_published: false, source_url: sourceUrl, source_name: hostName(sourceUrl),
+        title, description: quickPostDescription(fullText), slug: await uniqueSlug(supabase, title), content_type: "aktuellt", category: "aktuellt", format: "artikel",
+        editorial_status: "draft", is_published: false, source_url: sourceUrl,
+        source_name: host === "lnkd.in" || host === "linkedin.com" ? "Thomas Laine på LinkedIn" : host,
         topic: keys(AKTUELLT_TOPICS).includes(body.topic) ? body.topic : null,
         product_keys: Array.isArray(body.products) ? body.products.filter((p: string) => keys(AKTUELLT_PRODUCTS).includes(p)) : [],
-        analysis: { what_happened: lead }, needs_verification: true,
+        analysis: { what_happened: fullText }, needs_verification: true,
       }).select("*").single();
       if (error) return json({ error: error.message }, 400);
       return json({ article });

@@ -3,6 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import {
   aktuelltAvailabilityLabel,
+  aktuelltCardText,
+  aktuelltDisplayTitle,
   aktuelltPath,
   aktuelltProductLabel,
   aktuelltTopicLabel,
@@ -22,6 +24,8 @@ export default function AktuelltCard({ item, clickSource }: Props) {
   const kind = item.product_keys?.[0] ? aktuelltProductLabel(item.product_keys[0]) : aktuelltTopicLabel(item.topic);
   const date = (item.fact_checked_at || item.published_at || "").slice(0, 10);
   const dateLabel = item.fact_checked_at ? "Faktakontrollerad" : "Publicerad";
+  const displayTitle = aktuelltDisplayTitle(item);
+  const cardText = aktuelltCardText(item);
 
   return (
     <Link
@@ -37,8 +41,8 @@ export default function AktuelltCard({ item, clickSource }: Props) {
           </span>
         )}
       </div>
-      <h3 className="text-base font-semibold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(item.title)}</h3>
-      {item.description && <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{nowrapBrand(item.description)}</p>}
+      <h3 className="text-lg font-semibold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(displayTitle)}</h3>
+      {cardText && <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{nowrapBrand(cardText)}</p>}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted-foreground">
         {date ? <span>{dateLabel} {date}</span> : <span />}
         <span className="inline-flex items-center gap-1 font-semibold text-primary">

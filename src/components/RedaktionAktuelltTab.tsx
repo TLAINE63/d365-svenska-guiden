@@ -34,6 +34,8 @@ import {
   aktuelltProductLabel,
   aktuelltStatusLabel,
   aktuelltTopicLabel,
+  isOwnLinkedInQuickPost,
+  linkedInQuickTitle,
   relevanceBand,
   type AktuelltArticle,
 } from "@/lib/aktuellt";
@@ -93,7 +95,7 @@ export default function RedaktionAktuelltTab({ token, onSessionExpired }: Props)
     try {
       const data = await call(save ? "quick-save" : "quick-info", save ? { ...quick, products: quick.product ? [quick.product] : [] } : { url: quick.url });
       if (save) { await load(); openPreview(data.article); setQuick({ url: "", title: "", lead: "", topic: "", product: "" }); }
-      else setQuick(q => ({ ...q, title: data.title || "", lead: data.lead || "" }));
+      else setQuick(q => ({ ...q, title: linkedInQuickTitle(data.title || "", data.lead || ""), lead: data.lead || "" }));
     } catch (e) { toast.error((e as Error).message); } finally { setQuickBusy(false); }
   };
 
@@ -235,12 +237,15 @@ export default function RedaktionAktuelltTab({ token, onSessionExpired }: Props)
 
   return (
     <div className="space-y-6">
-      <section className="border-b border-border pb-5 space-y-3">
-        <h2 className="text-lg font-semibold">Quick Post</h2>
-        <div className="flex flex-col sm:flex-row gap-2"><Input aria-label="Quick Post käll-URL" type="url" placeholder="Käll-URL" value={quick.url} onChange={e => setQuick(q => ({ ...q, url: e.target.value }))} /><Button variant="outline" disabled={quickBusy || !quick.url} onClick={() => quickAction(false)}>Hämta info</Button></div>
-        <Input aria-label="Quick Post rubrik" placeholder="Rubrik" value={quick.title} onChange={e => setQuick(q => ({ ...q, title: e.target.value }))} />
-        <Textarea aria-label="Quick Post ingress" placeholder="Ingress" value={quick.lead} onChange={e => setQuick(q => ({ ...q, lead: e.target.value }))} />
-        <div className="grid sm:grid-cols-2 gap-3">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-5">
+        <div>
+          <h2 className="text-lg font-semibold">Egna LinkedIn-inlägg</h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">Hämta inlägget från LinkedIn. Rubriken rensas från gilla-markeringar och kommentarer. Hela texten sparas och tomma rader blir nya stycken på den publicerade sidan.</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row"><Input aria-label="Quick Post käll-URL" type="url" placeholder="Länk till LinkedIn-inlägget" value={quick.url} onChange={e => setQuick(q => ({ ...q, url: e.target.value }))} /><Button variant="outline" disabled={quickBusy || !quick.url} onClick={() => quickAction(false)}>Hämta inlägg</Button></div>
+        <div className="space-y-1.5"><Label htmlFor="quick-post-title">Rubrik</Label><Input id="quick-post-title" aria-label="Quick Post rubrik" placeholder="En tydlig rubrik för inlägget" value={quick.title} onChange={e => setQuick(q => ({ ...q, title: e.target.value }))} /></div>
+        <div className="space-y-1.5"><Label htmlFor="quick-post-text">Hela inläggstexten</Label><Textarea id="quick-post-text" rows={12} className="min-h-64 resize-y leading-6" aria-label="Quick Post ingress" placeholder="Klistra in eller hämta texten. Lämna en tom rad mellan styckena." value={quick.lead} onChange={e => setQuick(q => ({ ...q, lead: e.target.value }))} /><p className="text-xs text-muted-foreground">En kort ingress skapas automatiskt för korten. Hela texten visas under Inlägget.</p></div>
+        <div className="grid gap-3 sm:grid-cols-2">
           <Select value={quick.product || "none"} onValueChange={v => setQuick(q => ({ ...q, product: v === "none" ? "" : v }))}><SelectTrigger aria-label="Quick Post produkt"><SelectValue placeholder="Produkt" /></SelectTrigger><SelectContent><SelectItem value="none">Ingen produkt vald</SelectItem>{AKTUELLT_PRODUCTS.map(p => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}</SelectContent></Select>
           <Select value={quick.topic || "none"} onValueChange={v => setQuick(q => ({ ...q, topic: v === "none" ? "" : v }))}><SelectTrigger aria-label="Quick Post ämne"><SelectValue placeholder="Ämne" /></SelectTrigger><SelectContent><SelectItem value="none">Inget ämne valt</SelectItem>{AKTUELLT_TOPICS.map(t => <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>)}</SelectContent></Select>
         </div>
@@ -467,9 +472,9 @@ export default function RedaktionAktuelltTab({ token, onSessionExpired }: Props)
               <AssessmentBox a={assessmentOf(editing)} />
               <div className="grid gap-4">
                 <Field label="Rubrik (H1)"><Input value={editing.title} onChange={(e) => patch({ title: e.target.value })} /></Field>
-                <Field label="Ingress"><Textarea rows={2} value={editing.description ?? ""} onChange={(e) => patch({ description: e.target.value })} /></Field>
+                <Field label="Ingress" hint={isOwnLinkedInQuickPost(editing) ? "En kort sammanfattning för kort och sidhuvud. Hela texten redigeras under Inläggstext." : undefined}><Textarea rows={3} value={editing.description ?? ""} onChange={(e) => patch({ description: e.target.value })} /></Field>
                 <Field label="Adress (slug)" hint={`Blir ${aktuelltPath(editing.slug)}`}><Input value={editing.slug ?? ""} onChange={(e) => patch({ slug: e.target.value })} /></Field>
-                <Field label="Vad har hänt?"><Textarea rows={3} value={editing.analysis?.what_happened ?? ""} onChange={(e) => patchAnalysis({ what_happened: e.target.value })} /></Field>
+                <Field label={isOwnLinkedInQuickPost(editing) ? "Inläggstext" : "Vad har hänt?"} hint="Lämna en tom rad mellan styckena. Enkla radbyten hålls ihop i samma stycke."><Textarea rows={isOwnLinkedInQuickPost(editing) ? 14 : 4} className="resize-y leading-6" value={editing.analysis?.what_happened ?? ""} onChange={(e) => patchAnalysis({ what_happened: e.target.value })} /></Field>
                 <Field label="Vad innebär det för verksamheten?"><Textarea rows={3} value={editing.analysis?.business_impact ?? ""} onChange={(e) => patchAnalysis({ business_impact: e.target.value })} /></Field>
                 <Field label="För er som utvärderar Dynamics 365 (tomt = visas inte)"><Textarea rows={2} value={editing.analysis?.for_evaluators ?? ""} onChange={(e) => patchAnalysis({ for_evaluators: e.target.value || null })} /></Field>
                 <Field label="För er som redan använder Dynamics 365 (tomt = visas inte)"><Textarea rows={2} value={editing.analysis?.for_customers ?? ""} onChange={(e) => patchAnalysis({ for_customers: e.target.value || null })} /></Field>

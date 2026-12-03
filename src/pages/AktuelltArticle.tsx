@@ -17,10 +17,14 @@ import {
   AKTUELLT_PRODUCT_PAGES,
   aktuelltActionLabel,
   aktuelltAvailabilityLabel,
+  aktuelltDisplayTitle,
+  aktuelltLead,
   aktuelltPath,
   aktuelltProductLabel,
   aktuelltTopicLabel,
+  isOwnLinkedInQuickPost,
   showsAvailability,
+  splitAktuelltParagraphs,
   type AktuelltArticle as AktuelltArticleType,
 } from "@/lib/aktuellt";
 import { trackAktuelltOutbound, trackAktuelltView } from "@/utils/trackAktuelltEvent";
@@ -35,9 +39,25 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mt-10">
       <h2 className="text-xl font-bold text-foreground sm:text-2xl">{nowrapBrand(title)}</h2>
-      <div className="mt-3 space-y-3 text-base leading-relaxed text-foreground/90">{children}</div>
+      <div className="mt-4 space-y-5 text-base leading-7 text-foreground/90 sm:text-lg sm:leading-8">{children}</div>
     </section>
   );
+}
+
+function LinkedText({ text }: { text: string }) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, index) => (
+    /^https?:\/\//.test(part) ? (
+      <a key={index} href={part} target="_blank" rel="noopener" className="break-all font-medium text-primary underline underline-offset-4">
+        {part}
+      </a>
+    ) : <span key={index}>{nowrapBrand(part)}</span>
+  ));
+}
+
+function ArticleText({ text }: { text: string }) {
+  return splitAktuelltParagraphs(text).map((paragraph, index) => (
+    <p key={index}><LinkedText text={paragraph} /></p>
+  ));
 }
 
 export default function AktuelltArticle({ initialData = null }: Props) {
@@ -84,6 +104,10 @@ export default function AktuelltArticle({ initialData = null }: Props) {
 
   const a = item.analysis ?? {};
   const canonical = aktuelltPath(item.slug);
+  const ownLinkedInPost = isOwnLinkedInQuickPost(item);
+  const displayTitle = aktuelltDisplayTitle(item);
+  const lead = aktuelltLead(item);
+  const authorName = ownLinkedInPost ? "Thomas Laine" : "d365.se-redaktionen";
   const productLabels = (item.product_keys ?? []).map(aktuelltProductLabel).filter(Boolean);
   const kind = productLabels[0] || aktuelltTopicLabel(item.topic) || "Dynamics 365";
   const showEval = (item.customer_status === "evaluating" || item.customer_status === "both") && !!a.for_evaluators;
@@ -91,12 +115,14 @@ export default function AktuelltArticle({ initialData = null }: Props) {
   const audiences = (item.target_roles ?? []).map((r) => AKTUELLT_AUDIENCES.find((x) => x.key === r)?.label).filter(Boolean) as string[];
   const productPage = (item.product_keys ?? []).map((k) => AKTUELLT_PRODUCT_PAGES[k]).find(Boolean);
   const extraSources = (item.extra_sources ?? []).filter((s) => s?.url);
-  const description = (item.description || a.what_happened || item.title).replace(/\s+/g, " ").trim().slice(0, 158);
+  const description = (lead || a.what_happened || displayTitle).replace(/\s+/g, " ").trim().slice(0, 158);
+  const hasDepth = showsAvailability(item.availability_status) || productLabels.length > 0 || audiences.length > 0
+    || !!item.industry || (a.partner_questions?.length ?? 0) > 0 || extraSources.length > 0;
 
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={`${item.title} | Aktuellt`}
+        title={`${displayTitle} | Aktuellt`}
         description={description}
         canonicalPath={canonical}
         ogType="article"
@@ -104,26 +130,26 @@ export default function AktuelltArticle({ initialData = null }: Props) {
         ogImageAlt={item.title}
         articlePublishedTime={item.published_at ? new Date(item.published_at).toISOString() : undefined}
         articleModifiedTime={item.updated_at ? new Date(item.updated_at).toISOString() : undefined}
-        articleAuthor="d365.se-redaktionen"
+        articleAuthor={authorName}
         articleSection={kind}
         articleTags={[...productLabels, aktuelltTopicLabel(item.topic)].filter(Boolean)}
         dateModified={d(item.fact_checked_at) || undefined}
         breadcrumbs={[
           { name: "Hem", url: "/" },
           { name: "Aktuellt", url: "/aktuellt/" },
-          { name: item.title, url: canonical },
+          { name: displayTitle, url: canonical },
         ]}
       />
       <ArticleSchema
-        headline={item.title}
+        headline={displayTitle}
         description={description}
         url={`https://d365.se${canonical}`}
         image={item.image_url || undefined}
         datePublished={item.published_at ? new Date(item.published_at).toISOString() : undefined}
         dateModified={item.updated_at ? new Date(item.updated_at).toISOString() : undefined}
-        authorName="d365.se-redaktionen"
-        authorType="Organization"
-        authorUrl="https://d365.se/om-oss/"
+        authorName={authorName}
+        authorType={ownLinkedInPost ? "Person" : "Organization"}
+        authorUrl={ownLinkedInPost ? "https://d365.se/om-thomas-laine/" : "https://d365.se/om-oss/"}
         section={kind}
       />
       <Navbar />
@@ -142,16 +168,17 @@ export default function AktuelltArticle({ initialData = null }: Props) {
                 </span>
               )}
             </div>
-            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{nowrapBrand(item.title)}</h1>
-            {item.description && <p className="mt-4 text-lg text-muted-foreground">{nowrapBrand(item.description)}</p>}
+            <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{nowrapBrand(displayTitle)}</h1>
+            {lead && <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{nowrapBrand(lead)}</p>}
+            {ownLinkedInPost && <p className="mt-4 text-sm font-medium text-foreground">Thomas Laine · Publicerat först på LinkedIn</p>}
           </div>
         </section>
 
         <article className="container mx-auto max-w-4xl px-4 pb-14 sm:px-6">
-          {a.what_happened && <Section title="Vad har hänt?"><p>{nowrapBrand(a.what_happened)}</p></Section>}
-          {a.business_impact && <Section title="Vad innebär det för verksamheten?"><p>{nowrapBrand(a.business_impact)}</p></Section>}
-          {showEval && <Section title="För er som utvärderar Dynamics 365"><p>{nowrapBrand(a.for_evaluators!)}</p></Section>}
-          {showExisting && <Section title="För er som redan använder Dynamics 365"><p>{nowrapBrand(a.for_customers!)}</p></Section>}
+          {a.what_happened && <Section title={ownLinkedInPost ? "Inlägget" : "Vad har hänt?"}><ArticleText text={a.what_happened} /></Section>}
+          {a.business_impact && <Section title="Vad innebär det för verksamheten?"><ArticleText text={a.business_impact} /></Section>}
+          {showEval && <Section title="För er som utvärderar Dynamics 365"><ArticleText text={a.for_evaluators!} /></Section>}
+          {showExisting && <Section title="För er som redan använder Dynamics 365"><ArticleText text={a.for_customers!} /></Section>}
 
           <NastaSteg typ="kunskapsartikel" articleStep={articleBuyingStep(productLabels.join(" ") || item.title)} />
 
@@ -162,32 +189,34 @@ export default function AktuelltArticle({ initialData = null }: Props) {
             </Section>
           )}
 
-          <Section title="Fördjupning">
-            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">
-              {showsAvailability(item.availability_status) && (<><dt className="font-semibold text-foreground">Tillgänglighet</dt><dd>{aktuelltAvailabilityLabel(item.availability_status)}</dd></>)}
-              {productLabels.length > 0 && (<><dt className="font-semibold text-foreground">Berörda produkter</dt><dd>{productLabels.join(", ")}</dd></>)}
-              {audiences.length > 0 && (<><dt className="font-semibold text-foreground">Berörda målgrupper</dt><dd>{audiences.join(", ")}</dd></>)}
-              {item.industry && (<><dt className="font-semibold text-foreground">Bransch</dt><dd>{item.industry}</dd></>)}
-            </dl>
-            {(a.partner_questions?.length ?? 0) > 0 && (
-              <div className="mt-4">
-                <p className="font-semibold text-foreground">Frågor att ta med till partnern</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {a.partner_questions!.map((q, i) => <li key={i}>{nowrapBrand(q)}</li>)}
-                </ul>
-              </div>
-            )}
-            {extraSources.length > 0 && (
-              <div className="mt-4">
-                <p className="font-semibold text-foreground">Kompletterande källor</p>
-                <ul className="mt-2 space-y-1">
-                  {extraSources.map((s) => (
-                    <li key={s.url}><a href={s.url} target="_blank" rel="noopener nofollow" className="text-primary hover:underline">{s.name || s.url}</a></li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Section>
+          {hasDepth && (
+            <Section title="Fördjupning">
+              <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">
+                {showsAvailability(item.availability_status) && (<><dt className="font-semibold text-foreground">Tillgänglighet</dt><dd>{aktuelltAvailabilityLabel(item.availability_status)}</dd></>)}
+                {productLabels.length > 0 && (<><dt className="font-semibold text-foreground">Berörda produkter</dt><dd>{productLabels.join(", ")}</dd></>)}
+                {audiences.length > 0 && (<><dt className="font-semibold text-foreground">Berörda målgrupper</dt><dd>{audiences.join(", ")}</dd></>)}
+                {item.industry && (<><dt className="font-semibold text-foreground">Bransch</dt><dd>{item.industry}</dd></>)}
+              </dl>
+              {(a.partner_questions?.length ?? 0) > 0 && (
+                <div className="mt-4">
+                  <p className="font-semibold text-foreground">Frågor att ta med till partnern</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {a.partner_questions!.map((q, i) => <li key={i}>{nowrapBrand(q)}</li>)}
+                  </ul>
+                </div>
+              )}
+              {extraSources.length > 0 && (
+                <div className="mt-4">
+                  <p className="font-semibold text-foreground">Kompletterande källor</p>
+                  <ul className="mt-2 space-y-1">
+                    {extraSources.map((s) => (
+                      <li key={s.url}><a href={s.url} target="_blank" rel="noopener nofollow" className="text-primary hover:underline">{s.name || s.url}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </Section>
+          )}
 
           <section className="mt-10 rounded-xl border border-border bg-card p-5 text-sm">
             <h2 className="text-base font-semibold text-foreground">Källinformation</h2>
@@ -212,8 +241,10 @@ export default function AktuelltArticle({ initialData = null }: Props) {
                 </>
               )}
             </dl>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Sammanfattning och analys av d365.se-redaktionen, med stöd av AI och granskad före publicering. Läs alltid originalkällan för fullständiga villkor.
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+              {ownLinkedInPost
+                ? "Thomas Laines ursprungliga LinkedIn-inlägg återges här med tydligare stycken. Läs originalinlägget via primärkällan ovan."
+                : "Sammanfattning och analys av d365.se-redaktionen, med stöd av AI och granskad före publicering. Läs alltid originalkällan för fullständiga villkor."}
             </p>
           </section>
 

@@ -1,3 +1,9 @@
+## Läsbara egna LinkedIn-inlägg (2026-12-03)
+- [x] Rensa LinkedIns författar-, gilla- och kommentarsmetadata ur rubriker utan att ändra befintliga artikeladresser.
+- [x] Återställ de två avklippta originalinläggen, separera kort ingress från full text och rendera tomma rader som stycken.
+- [x] Förbättra redaktionens formulär för egna inlägg och märk Thomas som författare utan AI-text för originalinlägg.
+- [x] Verifiera redaktionens formulär inloggat och slutkontrollera dator/mobil före commit. Hämta inlägg ger HTTP 200, ren rubrik och full text utan att spara något.
+
 ## Mer engagemang från besökare (2026-12-03)
 - [x] Steg 1: verktygens resultatruta leder med "Mejla mig underlaget" (befintligt bekräftelseflöde), nedladdning utan uppgifter bredvid och en luftigare frågeruta med Thomas. Kontrollerat på dator och mobil i implementations- och ROI-kalkylen; privat mejl nekas och frågeformuläret öppnas. Inget riktigt mejl skickat i kontrollen.
 - [ ] Steg 2: ämnesanpassade frågerutor i guider och artiklar. Väntar på att Thomas sett designen i steg 1.
