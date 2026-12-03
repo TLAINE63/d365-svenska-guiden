@@ -1,3 +1,10 @@
+## Köpresa och köpsignaler, etapp 1 (instruktion v1.1, 2026-12-03)
+- [x] Del 0: inventering rapporterad. Del A: nya namn på stadierna.
+- [ ] Del H: utkast, förhandsgranskning, aktivering med omräkning och versionshistorik för stadiereglerna (pågår).
+- [ ] Granskning av Del H (Thomas 2026-12-03): 1) utkast, aktivering och versionskopior ska ta med alla kolumner automatiskt, 2) förhandsgranskningen ska utesluta intern trafik, partneradministration och sidor för partners när Del C är gjord, 3) bekräfta med siffror att återställning till version 1 ger samma fördelning som före versionshanteringen.
+- [ ] Del B: befintlig kund som sammanhang. Del C: intern trafik och partneradministration. Del D: justerade regler som utkast. Del E: produkttaggar (versionshanteras som stadiereglerna).
+- [ ] Del F pilot (Kom igång), invänta Thomas besked om Snitcher och CRM före F.6. Del G: signalpoäng. Slutkontroll.
+
 ## Läsbara egna LinkedIn-inlägg (2026-12-03)
 - [x] Thomas porträtt på egna LinkedIn-kort och artikelsidor; bilder och författarlänk kontrollerade på 1280/595/390 px utan sidöverbredd eller körfel. Åtta befintliga tester godkända.
 - [x] Rensa LinkedIns författar-, gilla- och kommentarsmetadata ur rubriker utan att ändra befintliga artikeladresser.

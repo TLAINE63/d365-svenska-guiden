@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyPaths, DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from "../../../supabase/functions/_shared/pageStage";
+import { classifyPaths, DEFAULT_STAGE_RULES, diffStageRules, previewStageChange, sortStageRules, stageForPath } from "../../../supabase/functions/_shared/pageStage";
 import { getStageForPath } from "../pageStage";
 
 const rules = sortStageRules(DEFAULT_STAGE_RULES);
@@ -67,5 +67,57 @@ describe("stadiemärkning av sidor", () => {
     const r = classifyPaths(sortStageRules(DEFAULT_STAGE_RULES), ["/nav-till-business-central/", "/partner/columbus/"]);
     expect(r.pages[0]).toMatchObject({ stage: "3", stage_label: "Förändringsbehov" });
     expect(r.pages[1]).toMatchObject({ stage: "6", stage_label: "Partnerutvärdering" });
+  });
+});
+
+describe("utkast och förhandsgranskning av stadieregler (Del H)", () => {
+  const active = DEFAULT_STAGE_RULES.map((r, i) => ({ ...r, id: `r${i}`, comment: null }));
+  const testRule = { id: "test", pattern: "/vad-ar-dynamics-365/", stage: "1", priority: 1, active: true, comment: null };
+
+  it("ett oförändrat utkast har inga ändringar", () => {
+    const d = diffStageRules(active, active.map((r) => ({ ...r })));
+    expect(d.changes).toBe(0);
+    expect(d.removed).toEqual([]);
+  });
+
+  it("räknar nya, ändrade och borttagna regler i utkastet", () => {
+    const draft = [...active.slice(1).map((r, i) => (i === 0 ? { ...r, stage: "7" } : r)), testRule];
+    const d = diffStageRules(active, draft);
+    expect(d.status.test).toBe("ny");
+    expect(d.status[active[1].id]).toBe("andrad");
+    expect(d.status[active[2].id]).toBe("oforandrad");
+    expect(d.removed.map((r) => r.id)).toEqual([active[0].id]);
+    expect(d.changes).toBe(3);
+  });
+
+  it("förhandsgranskningen visar aktiv version och utkast sida vid sida och vilka sökvägar som byter stadium", () => {
+    const views = [
+      { path: "/vad-ar-dynamics-365/", views: 40 },
+      { path: "/vad-ar-dynamics-365", views: 2 },
+      { path: "/kostnad/", views: 100 },
+    ];
+    const p = previewStageChange(active, [...active, testRule], views);
+    expect(p.changes).toEqual([
+      { path: "/vad-ar-dynamics-365/", views: 40, from: "2", to: "1" },
+      { path: "/vad-ar-dynamics-365/", views: 2, from: "2", to: "1" },
+    ]);
+    expect(p.changed_views).toBe(42);
+    expect(p.total_views).toBe(142);
+    expect(p.distribution.find((d) => d.stage === "2")).toMatchObject({ active: 42, draft: 0 });
+    expect(p.distribution.find((d) => d.stage === "1")).toMatchObject({ active: 0, draft: 42 });
+    expect(p.distribution.find((d) => d.stage === "5")).toMatchObject({ active: 100, draft: 100 });
+  });
+
+  it("utkastet ändrar inte vad den aktiva versionen svarar", () => {
+    previewStageChange(active, [...active, testRule], [{ path: "/vad-ar-dynamics-365/", views: 1 }]);
+    expect(stageForPath(rules, "/vad-ar-dynamics-365/")).toBe("2");
+  });
+
+  it("visar högst 20 sökvägar, de med flest sidvisningar först", () => {
+    const views = Array.from({ length: 30 }, (_, i) => ({ path: `/finns-inte-${i}/`, views: i + 1 }));
+    const p = previewStageChange(active, [...active, { id: "x", pattern: "/finns-inte-*", stage: "4", priority: 1, active: true }], views);
+    expect(p.changes).toHaveLength(20);
+    expect(p.changes[0]).toMatchObject({ path: "/finns-inte-29/", views: 30, from: "omarkt", to: "4" });
+    expect(p.changed_paths).toBe(30);
   });
 });

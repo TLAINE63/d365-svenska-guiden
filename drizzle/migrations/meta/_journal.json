@@ -498,6 +498,13 @@
       "when": 1796298886775,
       "tag": "0070_page_stage_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796314401019,
+      "tag": "0071_page_stage_versions_and_drafts",
+      "breakpoints": true
     }
   ]
 }

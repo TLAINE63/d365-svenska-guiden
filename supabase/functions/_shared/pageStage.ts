@@ -115,3 +115,61 @@ export function classifyPaths(rules: PageStageRule[], paths: string[]): PageClas
     has_existing_customer_pages: pages.some((p) => p.stage === "efter"),
   };
 }
+
+// ── Utkast, versioner och förhandsgranskning (Del H) ──────────────────────────────────────────────
+// Reglerna i page_stage_rules är den aktiva versionen. Ändringar görs i utkastet (page_stage_rule_drafts)
+// och gäller först när utkastet aktiveras; då skapas en ny version och sidvisningarna räknas om.
+
+export interface StageRuleRow extends PageStageRule { id: string; comment?: string | null }
+export type DraftRuleStatus = "ny" | "andrad" | "oforandrad";
+
+const sameRule = (a: StageRuleRow, b: StageRuleRow) =>
+  a.pattern.trim().toLowerCase() === b.pattern.trim().toLowerCase() && a.stage === b.stage && a.priority === b.priority &&
+  (a.active !== false) === (b.active !== false) && (a.comment || "") === (b.comment || "");
+
+/** Skillnaden mellan aktiv version och utkast: status per utkastregel, borttagna regler och antal ändringar. */
+export function diffStageRules<T extends StageRuleRow>(active: T[], draft: T[]): { status: Record<string, DraftRuleStatus>; removed: T[]; changes: number } {
+  const byId = new Map(active.map((r) => [r.id, r]));
+  const status: Record<string, DraftRuleStatus> = {};
+  for (const r of draft) {
+    const before = byId.get(r.id);
+    status[r.id] = !before ? "ny" : sameRule(before, r) ? "oforandrad" : "andrad";
+  }
+  const draftIds = new Set(draft.map((r) => r.id));
+  const removed = active.filter((r) => !draftIds.has(r.id));
+  return { status, removed, changes: removed.length + Object.values(status).filter((s) => s !== "oforandrad").length };
+}
+
+export interface StagePreview {
+  distribution: { stage: PageStage; active: number; draft: number }[];
+  changes: { path: string; views: number; from: PageStage; to: PageStage }[];
+  changed_paths: number;
+  changed_views: number;
+  total_views: number;
+}
+
+/** Fördelning per stadium med aktiv version och med utkastet, samt de sökvägar som byter stadium mest (flest sidvisningar först). */
+export function previewStageChange(active: PageStageRule[], draft: PageStageRule[], pathViews: { path: string; views: number }[], limit = 20): StagePreview {
+  const a = sortStageRules([...active]);
+  const d = sortStageRules([...draft]);
+  const count = Object.fromEntries(PAGE_STAGES.map((s) => [s, { active: 0, draft: 0 }])) as Record<PageStage, { active: number; draft: number }>;
+  const changes: StagePreview["changes"] = [];
+  let total = 0;
+  for (const row of pathViews) {
+    const views = Number(row.views) || 0;
+    const from = stageForPath(a, row.path);
+    const to = stageForPath(d, row.path);
+    count[from].active += views;
+    count[to].draft += views;
+    total += views;
+    if (from !== to) changes.push({ path: normalizeStagePath(row.path), views, from, to });
+  }
+  changes.sort((x, y) => y.views - x.views || x.path.localeCompare(y.path));
+  return {
+    distribution: PAGE_STAGES.map((stage) => ({ stage, ...count[stage] })),
+    changes: changes.slice(0, limit),
+    changed_paths: changes.length,
+    changed_views: changes.reduce((s, c) => s + c.views, 0),
+    total_views: total,
+  };
+}

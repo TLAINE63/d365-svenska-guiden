@@ -2911,6 +2911,40 @@ export type Database = {
         }
         Relationships: []
       }
+      page_stage_rule_drafts: {
+        Row: {
+          active: boolean
+          comment: string | null
+          created_at: string
+          id: string
+          pattern: string
+          priority: number
+          stage: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern: string
+          priority?: number
+          stage: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern?: string
+          priority?: number
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       page_stage_rules: {
         Row: {
           active: boolean
@@ -2942,6 +2976,56 @@ export type Database = {
           priority?: number
           stage?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      page_stage_versions: {
+        Row: {
+          changed_views: number
+          comment: string | null
+          created_at: string
+          kind: string
+          restored_from: number | null
+          rules: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          changed_views?: number
+          comment?: string | null
+          created_at?: string
+          kind?: string
+          restored_from?: number | null
+          rules: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          changed_views?: number
+          comment?: string | null
+          created_at?: string
+          kind?: string
+          restored_from?: number | null
+          rules?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: []
+      }
+      page_stage_visit_history: {
+        Row: {
+          stage: string
+          version: number
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          stage: string
+          version: number
+          visit_id: string
+        }
+        Update: {
+          stage?: string
+          version?: number
+          visit_id?: string
         }
         Relationships: []
       }
@@ -7907,6 +7991,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      page_stage_activate: {
+        Args: { _comment?: string; _restore_version?: number }
+        Returns: Json
+      }
       page_stage_distribution: {
         Args: { _days: number }
         Returns: {
@@ -7916,6 +8004,11 @@ export type Database = {
       }
       page_stage_for_path: { Args: { _path: string }; Returns: string }
       page_stage_normalize: { Args: { _path: string }; Returns: string }
+      page_stage_path_views: { Args: { _days: number }; Returns: Json }
+      page_stage_reset_draft: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       page_stage_unmarked: {
         Args: { _days: number }
         Returns: {

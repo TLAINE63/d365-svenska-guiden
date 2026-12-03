@@ -6,11 +6,12 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import AdminStageVersions, { type RemovedRule, type StageVersion } from "@/components/AdminStageVersions";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, type PageStage } from "@/lib/pageStage";
 
-interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean }
-interface StageData { rules: Rule[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[] }
+interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean; status?: "ny" | "andrad" | "oforandrad" }
+interface StageData { rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[] }
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-page-stages`;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -23,7 +24,10 @@ function RuleRow({ rule, onSave, onDelete, busy }: { rule: Rule; onSave: (r: Rul
   return (
     <tr className="border-b border-border align-top">
       <td className="py-1.5 pr-2"><Input aria-label={`Prioritet ${name}`} type="number" className="h-9 w-20" value={draft.priority} onChange={(e) => set({ priority: Number(e.target.value) || 0 })} /></td>
-      <td className="py-1.5 pr-2"><Input aria-label={`Mönster ${name}`} className="h-9 min-w-[16rem] font-mono text-xs" value={draft.pattern} placeholder="/exempel/*" onChange={(e) => set({ pattern: e.target.value })} /></td>
+      <td className="py-1.5 pr-2">
+        <Input aria-label={`Mönster ${name}`} className="h-9 min-w-[16rem] font-mono text-xs" value={draft.pattern} placeholder="/exempel/*" onChange={(e) => set({ pattern: e.target.value })} />
+        {rule.status && rule.status !== "oforandrad" && <span className="mt-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{rule.status === "ny" ? "Ny i utkastet" : "Ändrad i utkastet"}</span>}
+      </td>
       <td className="py-1.5 pr-2">
         <select aria-label={`Stadium ${name}`} className={selectClass} value={draft.stage} onChange={(e) => set({ stage: e.target.value })}>
           {ASSIGNABLE_STAGES.map((s) => <option key={s} value={s}>{PAGE_STAGE_LABELS[s]}</option>)}
@@ -59,16 +63,21 @@ export default function AdminStadier() {
     },
   });
 
+  const request = async (payload: unknown) => {
+    const res = await fetch(ENDPOINT, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (res.status === 401) { logout(); throw new Error("Sessionen har gått ut. Logga in igen."); }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || "Ändringen kunde inte sparas.");
+    return body;
+  };
+
   const change = useMutation({
     mutationFn: async (payload: { action: "save"; rule: Rule } | { action: "delete"; id: string }) => {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (res.status === 401) { logout(); throw new Error("Sessionen har gått ut. Logga in igen."); }
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Ändringen kunde inte sparas.");
+      await request(payload);
       return payload;
     },
     onSuccess: (payload) => {
-      setMessage(payload.action === "delete" ? "Regeln är borttagen." : "Regeln är sparad.");
+      setMessage(payload.action === "delete" ? "Regeln är borttagen ur utkastet." : "Regeln är sparad i utkastet. Den gäller först när utkastet aktiveras.");
       if (payload.action === "save" && !payload.rule.id) setNewKey((k) => k + 1);
       qc.invalidateQueries({ queryKey: ["page-stages"] });
     },
@@ -131,7 +140,7 @@ export default function AdminStadier() {
 
                 <section aria-labelledby="omarkta">
                   <h2 id="omarkta" className="text-xl font-semibold">Omärkta sökvägar, senaste 30 dagarna</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Besökta sökvägar som ingen regel matchar. Lägg till en regel nedan för att ge dem ett stadium.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Besökta sökvägar som ingen regel i den aktiva versionen matchar. Lägg till en regel i utkastet nedan för att ge dem ett stadium.</p>
                   {data.unmarked.length === 0 ? <p className="mt-3 text-sm">Inga omärkta sökvägar.</p> : (
                     <ul className="mt-3 max-h-80 divide-y divide-border overflow-auto rounded-md border border-border text-sm">
                       {data.unmarked.map((u) => <li key={u.path} className="flex items-center justify-between gap-3 px-3 py-1.5"><span className="min-w-0 break-all font-mono text-xs">{u.path}</span><span className="shrink-0 font-semibold tabular-nums">{u.views}</span></li>)}
@@ -139,9 +148,11 @@ export default function AdminStadier() {
                   )}
                 </section>
 
+                <AdminStageVersions versions={data.versions ?? []} removed={data.removed ?? []} draftChanges={data.draft_changes ?? 0} request={request} onMessage={setMessage} />
+
                 <section aria-labelledby="regler">
-                  <h2 id="regler" className="text-xl font-semibold">Regler ({rules.length})</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Ändringar gäller direkt för klassningen till CRM och för nya sidvisningar. Märkningen på själva sidorna uppdateras vid nästa publicering.</p>
+                  <h2 id="regler" className="text-xl font-semibold">Regler i utkastet ({rules.length})</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">Ändringar sparas i utkastet och påverkar ingenting förrän du väljer Aktivera och räkna om. Då gäller de för klassningen till CRM och för alla sidvisningar. Märkningen på själva sidorna uppdateras vid nästa publicering.</p>
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
