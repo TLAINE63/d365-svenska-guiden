@@ -2,7 +2,7 @@
 - [x] Leverans B: Partnernytt som utkast i stadiereglerna (stadium 6, Partneradministration med högre prioritet) och signalpoäng i klassningen. 13 regeltester godkända. Väntar på att Thomas aktiverar utkastet i Admin → Stadier; jämförelse, kortlista och kontakt får poäng först när resultatadresserna (Etapp 1 Del F) finns, direkt produktintresse när Del E finns.
 - [x] C.4: rubrik- och ingressförslag vid import från länk till Partnernytt, med dubblettkontroll och granskningsstatus när stöd i källan saknas. Nio regeltester godkända och förslagen provade på två exempeltexter. Inte kontrollerat: importen inloggad i redaktionen.
 - [x] C.6 nya inlägg: Aktuellt-adresser följer rubriken tills första publiceringen.
-- [ ] C.6 befintliga: fem publicerade Aktuellt-inlägg väntar på Thomas svar (förslag i .lovable/reviews/aktuellt-adresser.md). Vid ja: byt slug, lägg vidarebefordran i LEGACY_REDIRECTS, kontrollera canonical och sitemap.
+- [x] C.6 befintliga: fem publicerade Aktuellt-inlägg har nya adresser med vidarebefordran (aktuelltSlugRenames.ts), tre Microsoft-nyheter svensk rubrik, ingress och text. Två gamla adresser kontrollerade i förhandsvisningen. Inte kontrollerat: canonical och sitemap på d365.se, som följer med publiceringen.
 
 ## Köpresa och köpsignaler, etapp 1 (instruktion v1.1, 2026-12-03)
 - [x] Del 0: inventering rapporterad. Del A: nya namn på stadierna.
