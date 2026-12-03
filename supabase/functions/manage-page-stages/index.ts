@@ -23,7 +23,8 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("restore"), version: z.number().int().min(1), comment: Comment }),
 ]);
 
-const COLS = "id,pattern,stage,priority,comment,active,updated_at";
+// Alla kolumner läses, så fält som tillkommer på reglerna följer med i jämförelsen mellan aktiv version och utkast.
+const COLS = "*";
 
 Deno.serve(async (req) => {
   const headers = { ...exportCors(req), "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Cache-Control": "no-store" };

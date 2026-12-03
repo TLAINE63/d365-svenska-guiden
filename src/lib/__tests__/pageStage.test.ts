@@ -90,6 +90,14 @@ describe("utkast och förhandsgranskning av stadieregler (Del H)", () => {
     expect(d.changes).toBe(3);
   });
 
+  it("ett fält som tillkommer på reglerna räknas som en ändring", () => {
+    const withField = active.map((r) => ({ ...r, existing_customer_context: false }));
+    const draft = withField.map((r, i) => (i === 0 ? { ...r, existing_customer_context: true } : { ...r, updated_at: "2026-12-03" }));
+    const d = diffStageRules(withField, draft);
+    expect(d.changes).toBe(1);
+    expect(d.status[active[0].id]).toBe("andrad");
+  });
+
   it("förhandsgranskningen visar aktiv version och utkast sida vid sida och vilka sökvägar som byter stadium", () => {
     const views = [
       { path: "/vad-ar-dynamics-365/", views: 40 },
@@ -115,7 +123,7 @@ describe("utkast och förhandsgranskning av stadieregler (Del H)", () => {
 
   it("visar högst 20 sökvägar, de med flest sidvisningar först", () => {
     const views = Array.from({ length: 30 }, (_, i) => ({ path: `/finns-inte-${i}/`, views: i + 1 }));
-    const p = previewStageChange(active, [...active, { id: "x", pattern: "/finns-inte-*", stage: "4", priority: 1, active: true }], views);
+    const p = previewStageChange(active, [...active, { pattern: "/finns-inte-*", stage: "4", priority: 1, active: true }], views);
     expect(p.changes).toHaveLength(20);
     expect(p.changes[0]).toMatchObject({ path: "/finns-inte-29/", views: 30, from: "omarkt", to: "4" });
     expect(p.changed_paths).toBe(30);

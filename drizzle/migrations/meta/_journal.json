@@ -505,6 +505,13 @@
       "when": 1796314401019,
       "tag": "0071_page_stage_versions_and_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796315095740,
+      "tag": "0072_page_stage_versions_column_independent",
+      "breakpoints": true
     }
   ]
 }

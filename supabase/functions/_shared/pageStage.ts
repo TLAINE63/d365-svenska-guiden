@@ -123,9 +123,15 @@ export function classifyPaths(rules: PageStageRule[], paths: string[]): PageClas
 export interface StageRuleRow extends PageStageRule { id: string; comment?: string | null }
 export type DraftRuleStatus = "ny" | "andrad" | "oforandrad";
 
-const sameRule = (a: StageRuleRow, b: StageRuleRow) =>
-  a.pattern.trim().toLowerCase() === b.pattern.trim().toLowerCase() && a.stage === b.stage && a.priority === b.priority &&
-  (a.active !== false) === (b.active !== false) && (a.comment || "") === (b.comment || "");
+// Alla fält på regeln jämförs, så nya kolumner (t.ex. existing_customer_context) räknas som ändringar utan kodändring här.
+const IGNORED_RULE_KEYS = new Set(["id", "created_at", "updated_at", "status"]);
+const comparable = (r: StageRuleRow) => JSON.stringify(
+  Object.entries(r as unknown as Record<string, unknown>)
+    .filter(([k]) => !IGNORED_RULE_KEYS.has(k))
+    .map(([k, v]) => [k, k === "pattern" ? String(v).trim().toLowerCase() : k === "active" ? v !== false : v ?? ""])
+    .sort(([a], [b]) => String(a).localeCompare(String(b))),
+);
+const sameRule = (a: StageRuleRow, b: StageRuleRow) => comparable(a) === comparable(b);
 
 /** Skillnaden mellan aktiv version och utkast: status per utkastregel, borttagna regler och antal ändringar. */
 export function diffStageRules<T extends StageRuleRow>(active: T[], draft: T[]): { status: Record<string, DraftRuleStatus>; removed: T[]; changes: number } {

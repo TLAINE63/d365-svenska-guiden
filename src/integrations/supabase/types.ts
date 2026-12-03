@@ -7995,6 +7995,7 @@ export type Database = {
         Args: { _comment?: string; _restore_version?: number }
         Returns: Json
       }
+      page_stage_column_defaults: { Args: { _table: unknown }; Returns: Json }
       page_stage_distribution: {
         Args: { _days: number }
         Returns: {
