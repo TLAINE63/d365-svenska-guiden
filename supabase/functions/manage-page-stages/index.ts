@@ -12,6 +12,7 @@ const Rule = z.object({
   priority: z.number().int().min(0).max(100000),
   comment: z.string().trim().max(300).nullish(),
   active: z.boolean(),
+  existing_customer_context: z.boolean().optional().default(false),
 });
 const Comment = z.string().trim().max(300).nullish();
 const Body = z.discriminatedUnion("action", [
@@ -21,6 +22,9 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("discard") }),
   z.object({ action: z.literal("activate"), comment: Comment }),
   z.object({ action: z.literal("restore"), version: z.number().int().min(1), comment: Comment }),
+  // Valfri lista med IP-adresser som alltid räknas som intern trafik (Del C).
+  z.object({ action: z.literal("add-ip"), ip: z.string().trim().regex(/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]{3,45}$/, "Ogiltig IP-adress."), note: z.string().trim().max(100).nullish() }),
+  z.object({ action: z.literal("remove-ip"), ip: z.string().trim().max(45) }),
 ]);
 
 // Alla kolumner läses, så fält som tillkommer på reglerna följer med i jämförelsen mellan aktiv version och utkast.
@@ -47,6 +51,16 @@ Deno.serve(async (req) => {
       const body = parsed.data;
       if (body.action === "delete") {
         const { error } = await db.from("page_stage_rule_drafts").delete().eq("id", body.id);
+        if (error) throw error;
+        return json({ ok: true });
+      }
+      if (body.action === "add-ip") {
+        const { error } = await db.from("internal_traffic_ips").upsert({ ip: body.ip.toLowerCase(), note: body.note || null });
+        if (error) throw error;
+        return json({ ok: true });
+      }
+      if (body.action === "remove-ip") {
+        const { error } = await db.from("internal_traffic_ips").delete().eq("ip", body.ip.toLowerCase());
         if (error) throw error;
         return json({ ok: true });
       }
@@ -81,13 +95,19 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...(data as Record<string, unknown>) });
     }
     if (req.method !== "GET") return json({ error: "Metoden stöds inte." }, 405);
-    const [{ active, draft }, versions, unmarked, distribution] = await Promise.all([
+    // Intern trafik räknas inte med om man inte ber om det (?internal=1).
+    const includeInternal = new URL(req.url).searchParams.get("internal") === "1";
+    const since = new Date(Date.now() - 90 * 86400_000).toISOString();
+    const [{ active, draft }, versions, unmarked, distribution, internalCount, internalRecent, ips] = await Promise.all([
       loadRules(),
       db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules").order("version", { ascending: false }).limit(50),
-      db.rpc("page_stage_unmarked", { _days: 30 }),
-      db.rpc("page_stage_distribution", { _days: 90 }),
+      db.rpc("page_stage_unmarked", { _days: 30, _include_internal: includeInternal }),
+      db.rpc("page_stage_distribution", { _days: 90, _include_internal: includeInternal }),
+      db.from("visitor_analytics").select("id", { count: "exact", head: true }).eq("is_internal", true).gte("visited_at", since),
+      db.from("visitor_analytics").select("visited_at,page_path").eq("is_internal", true).order("visited_at", { ascending: false }).limit(15),
+      db.from("internal_traffic_ips").select("ip,note,created_at").order("created_at"),
     ]);
-    const err = versions.error || unmarked.error || distribution.error;
+    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error;
     if (err) throw err;
     const diff = diffStageRules(active, draft);
     return json({
@@ -98,6 +118,8 @@ Deno.serve(async (req) => {
       versions: (versions.data ?? []).map(({ rules, ...v }) => ({ ...v, rule_count: Array.isArray(rules) ? rules.length : 0 })),
       unmarked: unmarked.data,
       distribution: distribution.data,
+      include_internal: includeInternal,
+      internal: { views_90: internalCount.count ?? 0, recent: internalRecent.data ?? [], ips: ips.data ?? [] },
     });
   } catch (e) {
     console.error("manage-page-stages", (e as Error)?.message);

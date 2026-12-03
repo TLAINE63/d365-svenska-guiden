@@ -1430,6 +1430,25 @@ export type Database = {
           },
         ]
       }
+      internal_traffic_ips: {
+        Row: {
+          created_at: string
+          ip: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ip: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          ip?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       isv_bc_presentation: {
         Row: {
           bc_editorial_context: string | null
@@ -2962,6 +2981,7 @@ export type Database = {
           active: boolean
           comment: string | null
           created_at: string
+          existing_customer_context: boolean
           id: string
           pattern: string
           priority: number
@@ -2973,6 +2993,7 @@ export type Database = {
           active?: boolean
           comment?: string | null
           created_at?: string
+          existing_customer_context?: boolean
           id?: string
           pattern: string
           priority?: number
@@ -2983,6 +3004,7 @@ export type Database = {
           active?: boolean
           comment?: string | null
           created_at?: string
+          existing_customer_context?: boolean
           id?: string
           pattern?: string
           priority?: number
@@ -2996,6 +3018,7 @@ export type Database = {
           active: boolean
           comment: string | null
           created_at: string
+          existing_customer_context: boolean
           id: string
           pattern: string
           priority: number
@@ -3007,6 +3030,7 @@ export type Database = {
           active?: boolean
           comment?: string | null
           created_at?: string
+          existing_customer_context?: boolean
           id?: string
           pattern: string
           priority?: number
@@ -3017,6 +3041,7 @@ export type Database = {
           active?: boolean
           comment?: string | null
           created_at?: string
+          existing_customer_context?: boolean
           id?: string
           pattern?: string
           priority?: number
@@ -6706,6 +6731,7 @@ export type Database = {
       }
       visitor_analytics: {
         Row: {
+          existing_customer_context: boolean
           geo_city: string | null
           geo_country: string | null
           geo_country_code: string | null
@@ -6714,6 +6740,7 @@ export type Database = {
           id: string
           ip_anonymized: string | null
           is_bounce: boolean | null
+          is_internal: boolean
           page_path: string
           referrer: string | null
           session_id: string | null
@@ -6725,6 +6752,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          existing_customer_context?: boolean
           geo_city?: string | null
           geo_country?: string | null
           geo_country_code?: string | null
@@ -6733,6 +6761,7 @@ export type Database = {
           id?: string
           ip_anonymized?: string | null
           is_bounce?: boolean | null
+          is_internal?: boolean
           page_path: string
           referrer?: string | null
           session_id?: string | null
@@ -6743,6 +6772,7 @@ export type Database = {
           visited_at?: string
         }
         Update: {
+          existing_customer_context?: boolean
           geo_city?: string | null
           geo_country?: string | null
           geo_country_code?: string | null
@@ -6751,6 +6781,7 @@ export type Database = {
           id?: string
           ip_anonymized?: string | null
           is_bounce?: boolean | null
+          is_internal?: boolean
           page_path?: string
           referrer?: string | null
           session_id?: string | null
@@ -8045,8 +8076,9 @@ export type Database = {
         Returns: Json
       }
       page_stage_column_defaults: { Args: { _table: unknown }; Returns: Json }
+      page_stage_context_for_path: { Args: { _path: string }; Returns: boolean }
       page_stage_distribution: {
-        Args: { _days: number }
+        Args: { _days: number; _include_internal?: boolean }
         Returns: {
           stage: string
           views: number
@@ -8054,13 +8086,16 @@ export type Database = {
       }
       page_stage_for_path: { Args: { _path: string }; Returns: string }
       page_stage_normalize: { Args: { _path: string }; Returns: string }
-      page_stage_path_views: { Args: { _days: number }; Returns: Json }
+      page_stage_path_views: {
+        Args: { _days: number; _include_internal?: boolean }
+        Returns: Json
+      }
       page_stage_reset_draft: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
       page_stage_unmarked: {
-        Args: { _days: number }
+        Args: { _days: number; _include_internal?: boolean }
         Returns: {
           path: string
           views: number

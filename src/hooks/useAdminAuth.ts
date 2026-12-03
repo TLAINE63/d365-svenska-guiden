@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { markInternalBrowser } from "@/lib/internalTraffic";
 
 const TOKEN_STORAGE_KEY = "admin_token";
 const TOKEN_EXPIRY_KEY = "admin_token_expiry";
@@ -73,6 +74,7 @@ export function useAdminAuth(): AdminAuthState {
       if (!active) return;
       if (!error && data?.success === true) {
         setIsAuthenticated(true);
+        markInternalBrowser();
       } else {
         safeSessionStorage.removeItem(TOKEN_STORAGE_KEY);
         safeSessionStorage.removeItem(TOKEN_EXPIRY_KEY);
@@ -119,6 +121,7 @@ export function useAdminAuth(): AdminAuthState {
 
         setToken(data.token);
         setIsAuthenticated(true);
+        markInternalBrowser();
         return { success: true };
       }
 

@@ -105,6 +105,19 @@ async function safeTokenMatch(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
+// Valfri lista med IP-adresser som alltid räknas som intern trafik (Admin → Stadier). Läses högst en gång per minut.
+let internalIps: { set: Set<string>; t: number } | null = null;
+// deno-lint-ignore no-explicit-any
+async function isInternalIp(supabase: any, ip: string): Promise<boolean> {
+  if (ip === "unknown") return false;
+  if (!internalIps || Date.now() - internalIps.t > 60_000) {
+    const { data, error } = await supabase.from("internal_traffic_ips").select("ip");
+    if (error) return false;
+    internalIps = { set: new Set((data ?? []).map((r: { ip: string }) => String(r.ip).toLowerCase())), t: Date.now() };
+  }
+  return internalIps.set.has(ip.toLowerCase());
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -206,6 +219,10 @@ Deno.serve(async (req) => {
       : null;
     const geoData = geoLookupIp ? await getGeoData(geoLookupIp) : null;
 
+    // Intern trafik (Del C): webbläsare som har varit inloggad som admin eller redaktör, eller en IP-adress på admins lista.
+    // Sidvisningen sparas som vanligt och räknas i övrig statistik; markeringen utesluter den bara ur köparstatistiken.
+    const isInternal = body.internal === true || await isInternalIp(supabase, clientIp);
+
     // Insert visitor record (only on initial page load)
     const { data: inserted, error } = await supabase.from("visitor_analytics").insert({
       page_path,
@@ -221,6 +238,7 @@ Deno.serve(async (req) => {
       geo_city: geoData?.city || null,
       ip_anonymized: anonymizedIp,
       geo_org: geoData?.org || null,
+      is_internal: isInternal,
     }).select("id").single();
 
     if (error || !inserted) {
@@ -229,6 +247,13 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: "Failed to track visit" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Tidigare sidvisningar i samma session (innan inloggningen) räknas också som interna.
+    if (isInternal && typeof session_id === "string" && session_id.length >= 16) {
+      await supabase.from("visitor_analytics").update({ is_internal: true })
+        .eq("session_id", session_id).eq("is_internal", false)
+        .gte("visited_at", new Date(Date.now() - 12 * 3600_000).toISOString());
     }
 
     return new Response(

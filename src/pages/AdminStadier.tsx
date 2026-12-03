@@ -8,10 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Input } from "@/components/ui/input";
 import AdminStageVersions, { type RemovedRule, type StageVersion } from "@/components/AdminStageVersions";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, type PageStage } from "@/lib/pageStage";
+import AdminInternalTraffic, { type InternalTraffic } from "@/components/AdminInternalTraffic";
+import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, stageGroup, type PageStage } from "@/lib/pageStage";
 
-interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean; status?: "ny" | "andrad" | "oforandrad" }
-interface StageData { rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[] }
+interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean; existing_customer_context?: boolean; status?: "ny" | "andrad" | "oforandrad" }
+interface StageData { rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[]; internal?: InternalTraffic }
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-page-stages`;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -34,6 +35,7 @@ function RuleRow({ rule, onSave, onDelete, busy }: { rule: Rule; onSave: (r: Rul
         </select>
       </td>
       <td className="py-1.5 pr-2"><Input aria-label={`Kommentar ${name}`} className="h-9 min-w-[10rem]" value={draft.comment ?? ""} onChange={(e) => set({ comment: e.target.value })} /></td>
+      <td className="py-1.5 pr-2 text-center"><input aria-label={`Befintlig kund som sammanhang ${name}`} type="checkbox" className="mt-2.5 h-4 w-4" checked={draft.existing_customer_context === true} onChange={(e) => set({ existing_customer_context: e.target.checked })} /></td>
       <td className="py-1.5 pr-2 text-center"><input aria-label={`Aktiv ${name}`} type="checkbox" className="mt-2.5 h-4 w-4" checked={draft.active} onChange={(e) => set({ active: e.target.checked })} /></td>
       <td className="py-1.5 whitespace-nowrap">
         <Button size="sm" variant={dirty ? "default" : "outline"} disabled={busy || !dirty || !draft.pattern.trim()} onClick={() => onSave(draft)}>
@@ -50,12 +52,13 @@ export default function AdminStadier() {
   const qc = useQueryClient();
   const [message, setMessage] = useState("");
   const [newKey, setNewKey] = useState(0);
+  const [includeInternal, setIncludeInternal] = useState(false);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["page-stages"],
+    queryKey: ["page-stages", includeInternal],
     enabled: isAuthenticated && !!token,
     queryFn: async (): Promise<StageData> => {
-      const res = await fetch(ENDPOINT, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(includeInternal ? `${ENDPOINT}?internal=1` : ENDPOINT, { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401) { logout(); throw new Error("Sessionen har gått ut. Logga in igen."); }
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Kunde inte läsa reglerna.");
@@ -86,9 +89,11 @@ export default function AdminStadier() {
 
   const rules = data?.rules ?? [];
   const nextPriority = (rules.length ? Math.max(...rules.map((r) => r.priority)) : 0) + 10;
-  const dist = (data?.distribution ?? []).filter((d) => d.stage !== "partner" && d.stage !== "partneradmin");
-  const total = dist.reduce((s, d) => s + Number(d.views), 0);
+  // Andelen räknas bara på stadium 1–7. Navigation och omärkt visas separat; intern trafik, partneradministration och sidor för partners räknas inte med.
+  const dist = data?.distribution ?? [];
   const views = (stage: PageStage) => Number(dist.find((d) => d.stage === stage)?.views ?? 0);
+  const inGroup = (g: ReturnType<typeof stageGroup>) => PAGE_STAGES.filter((s) => stageGroup(s) === g && (g === "kopare" || views(s) > 0 || s === "neutral" || s === "omarkt"));
+  const total = inGroup("kopare").reduce((s, st) => s + views(st), 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -122,9 +127,13 @@ export default function AdminStadier() {
               <>
                 <section aria-labelledby="fordelning">
                   <h2 id="fordelning" className="text-xl font-semibold">Sidvisningar per stadium, senaste 90 dagarna</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Sidor för partners räknas inte med. Totalt {total.toLocaleString("sv-SE")} sidvisningar.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Andelen gäller stadium 1–7, totalt {total.toLocaleString("sv-SE")} sidvisningar. Intern trafik, partneradministration och sidor för partners räknas inte med.</p>
+                  <label className="mt-3 flex items-center gap-2 text-sm">
+                    <input type="checkbox" className="h-4 w-4" checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
+                    Visa även intern trafik
+                  </label>
                   <ul className="mt-4 space-y-2">
-                    {PAGE_STAGES.filter((s) => s !== "partner" && s !== "partneradmin").map((s) => {
+                    {inGroup("kopare").map((s) => {
                       const n = views(s);
                       const pct = total ? Math.round((n / total) * 100) : 0;
                       return (
@@ -136,7 +145,19 @@ export default function AdminStadier() {
                       );
                     })}
                   </ul>
+                  <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                    <div>
+                      <h3 className="font-semibold">Visas separat</h3>
+                      <ul className="mt-1 space-y-0.5">{inGroup("separat").map((s) => <li key={s} className="flex justify-between gap-3"><span>{PAGE_STAGE_LABELS[s]}</span><span className="tabular-nums">{views(s).toLocaleString("sv-SE")}</span></li>)}</ul>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">Räknas inte med</h3>
+                      <ul className="mt-1 space-y-0.5 text-muted-foreground">{PAGE_STAGES.filter((s) => stageGroup(s) === "utesluten").map((s) => <li key={s} className="flex justify-between gap-3"><span>{PAGE_STAGE_LABELS[s]}</span><span className="tabular-nums">{views(s).toLocaleString("sv-SE")}</span></li>)}</ul>
+                    </div>
+                  </div>
                 </section>
+
+                {data.internal && <AdminInternalTraffic internal={data.internal} request={request} onMessage={setMessage} />}
 
                 <section aria-labelledby="omarkta">
                   <h2 id="omarkta" className="text-xl font-semibold">Omärkta sökvägar, senaste 30 dagarna</h2>
@@ -157,13 +178,13 @@ export default function AdminStadier() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-left text-muted-foreground">
-                          <th className="py-2 pr-2 font-medium">Prioritet</th><th className="py-2 pr-2 font-medium">Mönster</th><th className="py-2 pr-2 font-medium">Stadium</th><th className="py-2 pr-2 font-medium">Kommentar</th><th className="py-2 pr-2 font-medium">Aktiv</th><th className="py-2 font-medium"><span className="sr-only">Åtgärder</span></th>
+                          <th className="py-2 pr-2 font-medium">Prioritet</th><th className="py-2 pr-2 font-medium">Mönster</th><th className="py-2 pr-2 font-medium">Stadium</th><th className="py-2 pr-2 font-medium">Kommentar</th><th className="py-2 pr-2 font-medium">Befintlig kund</th><th className="py-2 pr-2 font-medium">Aktiv</th><th className="py-2 font-medium"><span className="sr-only">Åtgärder</span></th>
                         </tr>
                       </thead>
                       <tbody>
-                        <RuleRow key={`ny-${newKey}`} rule={{ pattern: "", stage: "4", priority: nextPriority, comment: null, active: true }} busy={change.isPending} onSave={(rule) => change.mutate({ action: "save", rule })} />
+                        <RuleRow key={`ny-${newKey}`} rule={{ pattern: "", stage: "4", priority: nextPriority, comment: null, active: true, existing_customer_context: false }} busy={change.isPending} onSave={(rule) => change.mutate({ action: "save", rule })} />
                         {rules.map((r) => (
-                          <RuleRow key={`${r.id}-${r.pattern}-${r.stage}-${r.priority}-${r.active}-${r.comment}`} rule={r} busy={change.isPending}
+                          <RuleRow key={`${r.id}-${r.pattern}-${r.stage}-${r.priority}-${r.active}-${r.comment}-${r.existing_customer_context}`} rule={r} busy={change.isPending}
                             onSave={(rule) => change.mutate({ action: "save", rule })}
                             onDelete={() => { if (window.confirm(`Ta bort regeln ${r.pattern}?`)) change.mutate({ action: "delete", id: r.id! }); }} />
                         ))}

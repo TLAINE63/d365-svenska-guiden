@@ -533,6 +533,13 @@
       "when": 1796317993005,
       "tag": "0075_page_stage_partneradmin",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796324044482,
+      "tag": "0076_stage_existing_customer_context_and_internal_traffic",
+      "breakpoints": true
     }
   ]
 }

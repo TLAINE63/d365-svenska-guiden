@@ -21,7 +21,7 @@ const env = { ...loadEnv(), ...process.env };
 const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if (!URL_ || !KEY) { console.warn("[generate-page-stages] env saknas, behåller befintlig fil"); process.exit(0); }
 try {
-  const res = await fetch(`${URL_}/rest/v1/page_stage_rules?select=pattern,stage,priority&active=eq.true&order=priority.asc,pattern.asc`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+  const res = await fetch(`${URL_}/rest/v1/page_stage_rules?select=pattern,stage,priority,existing_customer_context&active=eq.true&order=priority.asc,pattern.asc`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) throw new Error("inga regler");

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { isInternalBrowser } from "@/lib/internalTraffic";
 
 const EXCLUDE_TRACKING_KEY = "d365_exclude_from_tracking";
 const COOKIE_CONSENT_KEY = "cookie-consent-accepted";
@@ -85,6 +86,8 @@ export function useVisitorTracking() {
               utm_source: getUtmSource(),
               session_id: getSessionId(),
               is_bounce: isFirstPage.current,
+              // Intern trafik räknas i all statistik utom köparstatistiken (stadier och signaler).
+              internal: isInternalBrowser(),
             }),
             // keepalive gör att pingen slutförs även om besökaren
             // navigerar bort direkt efter sidladdning.

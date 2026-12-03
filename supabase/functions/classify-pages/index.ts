@@ -48,7 +48,7 @@ let cache: { rules: PageStageRule[]; t: number } | null = null;
 async function loadRules(): Promise<PageStageRule[]> {
   if (cache && Date.now() - cache.t < 60_000) return cache.rules;
   const db = client();
-  const { data, error } = await db.from("page_stage_rules").select("pattern,stage,priority,active").eq("active", true);
+  const { data, error } = await db.from("page_stage_rules").select("pattern,stage,priority,active,existing_customer_context").eq("active", true);
   if (error || !data?.length) {
     if (error) console.error("classify-pages rules", error.message);
     return cache?.rules ?? sortStageRules(DEFAULT_STAGE_RULES);

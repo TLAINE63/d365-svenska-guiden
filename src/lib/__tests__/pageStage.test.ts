@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyPaths, DEFAULT_STAGE_RULES, diffStageRules, previewStageChange, sortStageRules, stageForPath } from "../../../supabase/functions/_shared/pageStage";
+import { ASSIGNABLE_STAGES, classifyPaths, DEFAULT_STAGE_RULES, diffStageRules, previewStageChange, sortStageRules, stageForPath, stageGroup } from "../../../supabase/functions/_shared/pageStage";
 import { getStageForPath } from "../pageStage";
 
 const rules = sortStageRules(DEFAULT_STAGE_RULES);
@@ -25,7 +25,12 @@ describe("stadiemärkning av sidor", () => {
     ["/partner/4ps-sweden/", "6"],
     ["/business-central-partners-sverige/", "6"],
     ["/second-opinion/", "7"],
-    ["/befintlig-kund/", "efter"],
+    ["/befintlig-kund/", "2"],
+    ["/guider/byta-dynamics-partner/", "6"],
+    ["/redaktion/", "intern"],
+    ["/admin/stadier/", "intern"],
+    ["/partner-update/x/", "partneradmin"],
+    ["/isv-profil/abc/", "partneradmin"],
     ["/partnerprogram/affarsformedling/", "partner"],
     ["/finns-inte/", "omarkt"],
   ])("%s får stadium %s", (path, stage) => {
@@ -53,9 +58,37 @@ describe("stadiemärkning av sidor", () => {
     expect(a.pages.map((p) => p.stage)).toEqual(["1", "5", "6", "partner"]);
     expect(a.highest_buyer_stage).toBe("6");
     expect(a.has_existing_customer_pages).toBe(false);
-    const b = classifyPaths(rules, ["/befintlig-kund/", "/partnerprogram/"]);
-    expect(b.highest_buyer_stage).toBeNull();
-    expect(b.has_existing_customer_pages).toBe(true);
+    expect(a.existing_customer_signal).toBe(false);
+  });
+
+  it("befintlig kund är ett sammanhang, inte ett stadium (Del B)", () => {
+    const b = classifyPaths(rules, ["/befintlig-kund/", "/guider/dynamics-365-support-forvaltning/", "/guider/budget-prognos-planering-dynamics-365/", "/second-opinion/", "/partnerprogram/"]);
+    expect(b.pages.map((p) => p.stage)).toEqual(["2", "4", "5", "7", "partner"]);
+    expect(b.pages.map((p) => p.existing_customer_context)).toEqual([true, true, true, true, false]);
+    expect(b.highest_buyer_stage).toBe("7");
+    expect(b.existing_customer_signal).toBe(true);
+    expect(b.has_existing_customer_pages).toBe(true); // äldre namn finns kvar
+    expect(ASSIGNABLE_STAGES).not.toContain("efter");
+  });
+
+  it("äldre regler med stadiet efter ger fortfarande signalen", () => {
+    const old = sortStageRules([{ pattern: "/befintlig-kund/", stage: "efter", priority: 1 }]);
+    expect(classifyPaths(old, ["/befintlig-kund/"]).existing_customer_signal).toBe(true);
+  });
+
+  it("intern trafik och partneradministration räknas inte som köparstadium (Del C)", () => {
+    const c = classifyPaths(rules, ["/redaktion/", "/partner-update/x/", "/partner/columbus/"]);
+    expect(c.pages.map((p) => p.stage)).toEqual(["intern", "partneradmin", "6"]);
+    expect(c.highest_buyer_stage).toBe("6");
+    expect(stageForPath(rules, "/kontakt/")).toBe("neutral");
+    expect(["intern", "partneradmin", "partner"].map(stageGroup)).toEqual(["utesluten", "utesluten", "utesluten"]);
+    expect(["neutral", "omarkt", "5"].map(stageGroup)).toEqual(["separat", "separat", "kopare"]);
+  });
+
+  it("förhandsgranskningens andelar räknas bara på stadium 1–7", () => {
+    const p = previewStageChange(rules, rules, [{ path: "/kostnad/", views: 30 }, { path: "/kontakt/", views: 50 }, { path: "/redaktion/", views: 20 }, { path: "/partner/columbus/", views: 10 }]);
+    expect(p.buyer_views).toEqual({ active: 40, draft: 40 });
+    expect(p.total_views).toBe(110);
   });
 
   it("den sparade regelkopian ger samma svar som startreglerna", () => {

@@ -1,10 +1,19 @@
 // Stadiemärkning av sidor: en regel = sökvägsmönster (* som jokertecken) + stadium. Första aktiva regeln i prioritetsordning gäller.
 // Samma modul används i webbläsaren, vid prerender och i classify-pages; SQL-funktionen page_stage_for_path följer samma regler.
 
-export const PAGE_STAGES = ["1", "2", "3", "4", "5", "6", "7", "efter", "partner", "partneradmin", "neutral", "omarkt"] as const;
+export const PAGE_STAGES = ["1", "2", "3", "4", "5", "6", "7", "efter", "partner", "partneradmin", "intern", "neutral", "omarkt"] as const;
 export type PageStage = (typeof PAGE_STAGES)[number];
-export const ASSIGNABLE_STAGES = PAGE_STAGES.filter((s) => s !== "omarkt");
+/** Valbara i regler. "efter" har upphört som stadium (Del B) och finns bara kvar för äldre versioner. */
+export const ASSIGNABLE_STAGES = PAGE_STAGES.filter((s) => s !== "omarkt" && s !== "efter");
 export const BUYER_STAGES = ["1", "2", "3", "4", "5", "6", "7"] as const;
+/** Räknas aldrig med i köparstatistik eller poäng (Del C): intern trafik, partneradministration och sidor för partners. */
+export const EXCLUDED_BUYER_STAGES = ["intern", "partneradmin", "partner"] as const;
+export type StageGroup = "kopare" | "separat" | "utesluten";
+/** Köparstadier 1–7 ger andelar; neutral, omärkt och äldre "efter" visas separat; uteslutna räknas inte med. */
+export function stageGroup(stage: string): StageGroup {
+  if ((BUYER_STAGES as readonly string[]).includes(stage)) return "kopare";
+  return (EXCLUDED_BUYER_STAGES as readonly string[]).includes(stage) ? "utesluten" : "separat";
+}
 
 /** Stadiernas namn (koderna 1–7 är oförändrade, bara namnen byttes 2026-12-03). */
 export const PAGE_STAGE_NAMES: Record<PageStage, string> = {
@@ -15,9 +24,10 @@ export const PAGE_STAGE_NAMES: Record<PageStage, string> = {
   "5": "Lösningsutvärdering",
   "6": "Partnerutvärdering",
   "7": "Beslutsförberedelse",
-  efter: "Befintlig kund",
+  efter: "Befintlig kund (utgår)",
   partner: "Sidor för partners",
   partneradmin: "Partneradministration",
+  intern: "Intern trafik",
   neutral: "Navigation och information",
   omarkt: "Omärkt",
 };
@@ -38,12 +48,14 @@ export const PAGE_STAGE_LABELS = Object.fromEntries(
   PAGE_STAGES.map((s) => [s, /^[1-7]$/.test(s) ? `${s} ${PAGE_STAGE_NAMES[s]}` : PAGE_STAGE_NAMES[s]]),
 ) as Record<PageStage, string>;
 
-export interface PageStageRule { pattern: string; stage: string; priority: number; active?: boolean }
+export interface PageStageRule { pattern: string; stage: string; priority: number; active?: boolean; existing_customer_context?: boolean }
 
 /** Startregler i den ordning de prövas. Databasen (page_stage_rules) är källan; listan är reserv och underlag för första ifyllnaden. */
-const DEFAULT_GROUPS: [PageStage, string[]][] = [
+const DEFAULT_GROUPS: [PageStage, string[], boolean?][] = [
+  ["partneradmin", ["/partner-update/*", "/partner-events/*", "/partner-performance/*", "/isv-profil/*"]],
+  ["intern", ["/redaktion*", "/admin*"]],
   ["partner", ["/partnerprogram/*", "/partnerprogram/", "/isvprogram/", "/partnernytt/", "/partnerstatistik/"]],
-  ["neutral", ["/", "/kunskapscenter/", "/guider/", "/upphandlingsguiden/", "/om-*", "/kontakt/", "/dataskydd/", "/friskrivning/", "/agande-och-intressen/", "/lankar-till-d365/", "/partners-sitemap/", "/qa/", "/fraga/", "/konto/", "/konto/*", "/admin/*"]],
+  ["neutral", ["/", "/kunskapscenter/", "/guider/", "/upphandlingsguiden/", "/om-*", "/kontakt/", "/dataskydd/", "/friskrivning/", "/agande-och-intressen/", "/lankar-till-d365/", "/partners-sitemap/", "/qa/", "/fraga/", "/konto/", "/konto/*"]],
   ["3", ["/aktuellt/*migrering*"]],
   ["1", ["/aktuellt/*"]],
   ["1", ["/artiklar/copilot-*", "/artiklar/*work-iq*", "/artiklar/*frontier-firm*", "/artiklar/*owned-intelligence*", "/artiklar/*ai-skiftet*", "/artiklar/*release-wave*", "/artiklar/*flyttar-in-i-copilot*"]],
@@ -51,8 +63,12 @@ const DEFAULT_GROUPS: [PageStage, string[]][] = [
   ["1", ["/webinar/", "/webinar/*", "/events/", "/events/*", "/d365-inside/"]],
   ["2", ["/vad-ar-dynamics-365/", "/kunskapscenter/video/*", "/ai-readiness/", "/artiklar/ai-i-erp-riskbild/", "/systemkollen/"]],
   ["3", ["/nav-till-business-central/"]],
-  ["7", ["/second-opinion/"]],
-  ["efter", ["/befintlig-kund/", "/guider/byta-dynamics-partner/", "/guider/dynamics-365-support-forvaltning/", "/guider/optimera-dynamics-365/", "/guider/budget-prognos-planering-dynamics-365/"]],
+  // Sidor för befintliga kunder: ett stadium som alla andra, plus sammanhanget "befintlig kund" (Del B).
+  ["7", ["/second-opinion/"], true],
+  ["2", ["/befintlig-kund/", "/guider/optimera-dynamics-365/"], true],
+  ["4", ["/guider/dynamics-365-support-forvaltning/"], true],
+  ["5", ["/guider/budget-prognos-planering-dynamics-365/"], true],
+  ["6", ["/guider/byta-dynamics-partner/"], true],
   ["6", ["/valjdynamics365partner/", "/guider/valja-*", "/alla-d365-partners/", "/partners-per-bransch/", "/*-partners-sverige/", "/dynamics-365-partners-in-sweden/", "/partner/*", "/basic/*", "/jamfor-partners/", "/kompetens/", "/forfragan/", "/kunskapscenter/partners/", "/kunskapscenter/businesscentral/valja-partner/", "/artiklar/partnervalet-*", "/artiklar/valja-affarssystem-och-partner/", "/artiklar/ai-sok-dynamics-365-partners/", "/artiklar/vivicta-dynamics-365-partner/", "/artiklar/affarssystem-bygg-installation/"]],
   ["5", ["/jamfor/*", "/priser/", "/kostnad/", "/implementationskalkylator/", "/kunskapscenter/businesscentral/licenser-priser/", "/*/matchningstest/"]],
   ["5", ["/isv/produkt/*", "/business-central/tillagg/*", "/customer-engagement/tillagg/*", "/kunskapscenter/business-central-tillagg/", "/kunskapscenter/dynamics-365-tillagg/", "/kunskapscenter/businesscentral/tillagg-*", "/kunskapscenter/businesscentral/isv-tillaggsapplikationer/"]],
@@ -62,7 +78,7 @@ const DEFAULT_GROUPS: [PageStage, string[]][] = [
 ];
 
 export const DEFAULT_STAGE_RULES: PageStageRule[] = DEFAULT_GROUPS
-  .flatMap(([stage, patterns]) => patterns.map((pattern) => ({ pattern, stage })))
+  .flatMap(([stage, patterns, ctx]) => patterns.map((pattern) => ({ pattern, stage, existing_customer_context: ctx === true })))
   .map((r, i) => ({ ...r, priority: (i + 1) * 10, active: true }));
 
 /** Sökväg utan frågesträng och ankare, med gemener och avslutande snedstreck. */
@@ -88,18 +104,34 @@ export function sortStageRules<T extends PageStageRule>(rules: T[]): T[] {
   return rules.filter((r) => r.active !== false).sort((a, b) => a.priority - b.priority || a.pattern.localeCompare(b.pattern));
 }
 
+/** Första regeln som matchar sökvägen. `rules` ska vara sorterade (sortStageRules). */
+export function matchStageRule<T extends PageStageRule>(rules: T[], path: string): T | null {
+  const p = normalizeStagePath(path);
+  for (const r of rules) if (patternRegex(r.pattern).test(p)) return r;
+  return null;
+}
+
 /** Stadium för en sökväg. `rules` ska vara sorterade (sortStageRules). Ingen träff ger "omarkt". */
 export function stageForPath(rules: PageStageRule[], path: string): PageStage {
-  const p = normalizeStagePath(path);
-  for (const r of rules) {
-    if (patternRegex(r.pattern).test(p)) return (PAGE_STAGES as readonly string[]).includes(r.stage) ? (r.stage as PageStage) : "omarkt";
-  }
-  return "omarkt";
+  const r = matchStageRule(rules, path);
+  return r && (PAGE_STAGES as readonly string[]).includes(r.stage) ? (r.stage as PageStage) : "omarkt";
+}
+
+/**
+ * Sidan vänder sig till befintliga kunder (Del B). Det beskriver sidan, inte besökaren:
+ * bekräftad kundstatus sätts bara i CRM. Äldre regler med stadiet "efter" räknas också hit.
+ */
+export function existingCustomerContextForPath(rules: PageStageRule[], path: string): boolean {
+  const r = matchStageRule(rules, path);
+  return !!r && (r.existing_customer_context === true || r.stage === "efter");
 }
 
 export interface PageClassification {
-  pages: { path: string; stage: PageStage; stage_label: string }[];
+  pages: { path: string; stage: PageStage; stage_label: string; existing_customer_context: boolean }[];
   highest_buyer_stage: string | null;
+  /** Någon besökt sida vänder sig till befintliga kunder. Ett besöksmönster, inte bekräftad kundstatus. */
+  existing_customer_signal: boolean;
+  /** Äldre namn på existing_customer_signal, behålls för befintliga anrop. */
   has_existing_customer_pages: boolean;
 }
 
@@ -107,13 +139,15 @@ export interface PageClassification {
 export function classifyPaths(rules: PageStageRule[], paths: string[]): PageClassification {
   const pages = paths.map((path) => {
     const stage = stageForPath(rules, path);
-    return { path, stage, stage_label: PAGE_STAGE_NAMES[stage] };
+    return { path, stage, stage_label: PAGE_STAGE_NAMES[stage], existing_customer_context: existingCustomerContextForPath(rules, path) };
   });
   const buyer = pages.map((p) => Number(p.stage)).filter((n) => n >= 1 && n <= 7);
+  const signal = pages.some((p) => p.existing_customer_context);
   return {
     pages,
     highest_buyer_stage: buyer.length ? String(Math.max(...buyer)) : null,
-    has_existing_customer_pages: pages.some((p) => p.stage === "efter"),
+    existing_customer_signal: signal,
+    has_existing_customer_pages: signal,
   };
 }
 
@@ -153,6 +187,8 @@ export interface StagePreview {
   changed_paths: number;
   changed_views: number;
   total_views: number;
+  /** Sidvisningar i stadium 1–7, som andelarna per stadium räknas på. */
+  buyer_views: { active: number; draft: number };
 }
 
 /** Fördelning per stadium med aktiv version och med utkastet, samt de sökvägar som byter stadium mest (flest sidvisningar först). */
@@ -178,5 +214,9 @@ export function previewStageChange(active: PageStageRule[], draft: PageStageRule
     changed_paths: changes.length,
     changed_views: changes.reduce((s, c) => s + c.views, 0),
     total_views: total,
+    buyer_views: {
+      active: BUYER_STAGES.reduce((s, st) => s + count[st].active, 0),
+      draft: BUYER_STAGES.reduce((s, st) => s + count[st].draft, 0),
+    },
   };
 }

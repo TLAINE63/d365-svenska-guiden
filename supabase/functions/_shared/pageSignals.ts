@@ -2,7 +2,7 @@
 // Sidans stadium är inte bolagets stadium: enstaka visningar väger lätt, mönster väger tyngre.
 // Ren funktion utan lagring; används av classify-pages. Samma sökväg räknas högst en gång per dag,
 // samma inlägg i Partnernytt högst en gång totalt, och mönsterbonus kräver tidpunkt.
-import { normalizeStagePath, PAGE_STAGE_NAMES, stageForPath, type PageStage, type PageStageRule } from "./pageStage.ts";
+import { existingCustomerContextForPath, normalizeStagePath, PAGE_STAGE_NAMES, stageForPath, type PageStage, type PageStageRule } from "./pageStage.ts";
 import { partnerNewsContentType, type PartnerNewsContentType } from "./partnerNewsContentType.ts";
 
 export interface SignalVisit { path: string; ts?: string | null }
@@ -50,6 +50,9 @@ export interface PartnerInterest { partner_slug: string; kundcase: number; profi
 export interface SignalResult {
   pages: { path: string; stage: PageStage; stage_label: string; points: number }[];
   highest_buyer_stage: string | null;
+  /** Någon besökt sida vänder sig till befintliga kunder. Ett besöksmönster, inte bekräftad kundstatus. */
+  existing_customer_signal: boolean;
+  /** Äldre namn på existing_customer_signal. */
   has_existing_customer_pages: boolean;
   observed: { visit_days: number; last_signal_at: string | null; partner_interest: PartnerInterest[] };
   assessed: {
@@ -83,7 +86,7 @@ export function scoreVisits(rules: PageStageRule[], visits: SignalVisit[], ctx: 
   const slugOf = (key: string) => ctx.partnerSlugById.get(key) ?? key;
 
   for (const e of ordered) {
-    if (!BUYER.has(e.stage)) continue; // neutral, partner, partneradmin och omärkt ger 0 och räknas inte som köparintresse
+    if (!BUYER.has(e.stage)) continue; // neutral, partner, partneradmin, intern och omärkt ger 0 och räknas inte som köparintresse
     const post = e.path.match(/^\/partnernytt\/artikel\/([^/]+)\/$/)?.[1];
     const profile = e.path.match(/^\/(?:partner|basic)\/([^/]+)\//)?.[1];
     if (post) {
@@ -138,10 +141,12 @@ export function scoreVisits(rules: PageStageRule[], visits: SignalVisit[], ctx: 
   const partnerKeys = new Set([...caseIds.keys(), ...profileCount.keys()]);
   const buyer = events.map((e) => Number(e.stage)).filter((n) => n >= 1 && n <= 7);
   const interest = (m: Map<string, number>) => [...m].map(([tag, views]) => ({ tag, views })).sort((a, b) => b.views - a.views || a.tag.localeCompare(b.tag));
+  const existingCustomer = visits.some((v) => existingCustomerContextForPath(rules, v.path));
   return {
     pages: events.map((e) => ({ path: e.raw, stage: e.stage, stage_label: PAGE_STAGE_NAMES[e.stage], points: e.points })),
     highest_buyer_stage: buyer.length ? String(Math.max(...buyer)) : null,
-    has_existing_customer_pages: events.some((e) => e.stage === "efter"),
+    existing_customer_signal: existingCustomer,
+    has_existing_customer_pages: existingCustomer,
     observed: {
       visit_days: new Set(events.filter((e) => e.t !== null).map((e) => e.day)).size,
       last_signal_at: signalTimes.length ? new Date(Math.max(...signalTimes)).toISOString() : null,

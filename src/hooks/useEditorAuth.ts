@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { markInternalBrowser } from "@/lib/internalTraffic";
 import { EDITOR_REMEMBER_MS, editorRememberValid } from "@/lib/editorRemember";
 
 const TOKEN_KEY = "editor_token";
@@ -103,6 +104,7 @@ export function useEditorAuth(): EditorAuthState {
     safeSessionStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + data.expiresIn));
     setToken(data.token);
     setAccessError(null);
+    markInternalBrowser();
   }, []);
 
   useEffect(() => {

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, History, RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PAGE_STAGE_LABELS, type PageStage, type StagePreview } from "@/lib/pageStage";
+import { PAGE_STAGE_LABELS, stageGroup, type PageStage, type StagePreview } from "@/lib/pageStage";
 
 export interface StageVersion { version: number; created_at: string; comment: string | null; kind: string; restored_from: number | null; changed_views: number; rule_count: number }
 export interface RemovedRule { id: string; pattern: string; stage: string }
@@ -75,16 +75,19 @@ export default function AdminStageVersions({ versions, removed, draftChanges, re
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div>
             <h3 className="font-semibold">Sidvisningar per stadium, senaste 90 dagarna</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Intern trafik är borttagen. Andelen gäller stadium 1–7; partneradministration och sidor för partners räknas inte med.</p>
             <table className="mt-2 w-full text-sm">
               <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-1.5 font-medium">Stadium</th><th className="py-1.5 text-right font-medium">Aktiv version</th><th className="py-1.5 text-right font-medium">Utkast</th><th className="py-1.5 text-right font-medium">Skillnad</th></tr></thead>
               <tbody>
                 {preview.distribution.map((d) => {
                   const diff = d.draft - d.active;
+                  const group = stageGroup(d.stage);
+                  const share = (n: number, total?: number) => (group === "kopare" && total ? ` (${Math.round((n / total) * 100)} %)` : "");
                   return (
-                    <tr key={d.stage} className="border-b border-border">
-                      <td className="py-1.5">{label(d.stage)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{nf(d.active)}</td>
-                      <td className="py-1.5 text-right tabular-nums">{nf(d.draft)}</td>
+                    <tr key={d.stage} className={`border-b border-border ${group === "utesluten" ? "text-muted-foreground" : ""}`}>
+                      <td className="py-1.5">{label(d.stage)}{group === "utesluten" && <span className="block text-xs">Räknas inte med</span>}</td>
+                      <td className="py-1.5 text-right tabular-nums">{nf(d.active)}{share(d.active, preview.buyer_views?.active)}</td>
+                      <td className="py-1.5 text-right tabular-nums">{nf(d.draft)}{share(d.draft, preview.buyer_views?.draft)}</td>
                       <td className={`py-1.5 text-right tabular-nums ${diff ? "font-semibold" : "text-muted-foreground"}`}>{diff > 0 ? `+${nf(diff)}` : nf(diff)}</td>
                     </tr>
                   );
