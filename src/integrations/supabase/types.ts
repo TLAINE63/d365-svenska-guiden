@@ -3058,6 +3058,7 @@ export type Database = {
           kind: string
           restored_from: number | null
           rules: NonNullable<Json>
+          tag_rules: Json | null
           version: number
         }
         ComputedFields: never
@@ -3068,6 +3069,7 @@ export type Database = {
           kind?: string
           restored_from?: number | null
           rules: NonNullable<Json>
+          tag_rules?: Json | null
           version: number
         }
         Update: {
@@ -3077,6 +3079,7 @@ export type Database = {
           kind?: string
           restored_from?: number | null
           rules?: NonNullable<Json>
+          tag_rules?: Json | null
           version?: number
         }
         Relationships: []
@@ -3097,6 +3100,68 @@ export type Database = {
           stage?: string
           version?: number
           visit_id?: string
+        }
+        Relationships: []
+      }
+      page_tag_rule_drafts: {
+        Row: {
+          active: boolean
+          comment: string | null
+          created_at: string
+          id: string
+          pattern: string
+          tags: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern: string
+          tags: string[]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      page_tag_rules: {
+        Row: {
+          active: boolean
+          comment: string | null
+          created_at: string
+          id: string
+          pattern: string
+          tags: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern: string
+          tags: string[]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          comment?: string | null
+          created_at?: string
+          id?: string
+          pattern?: string
+          tags?: string[]
+          updated_at?: string
         }
         Relationships: []
       }

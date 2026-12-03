@@ -5,8 +5,9 @@ import { Eye, History, RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PAGE_STAGE_LABELS, stageGroup, type PageStage, type StagePreview } from "@/lib/pageStage";
+import { PAGE_TAG_LABELS, type TagPreviewRow } from "@/lib/pageTags";
 
-export interface StageVersion { version: number; created_at: string; comment: string | null; kind: string; restored_from: number | null; changed_views: number; rule_count: number }
+export interface StageVersion { version: number; created_at: string; comment: string | null; kind: string; restored_from: number | null; changed_views: number; rule_count: number; tag_rule_count?: number | null }
 export interface RemovedRule { id: string; pattern: string; stage: string }
 type Action = { action: "preview" } | { action: "discard" } | { action: "activate"; comment: string } | { action: "restore"; version: number };
 
@@ -26,12 +27,13 @@ export default function AdminStageVersions({ versions, removed, draftChanges, re
   const qc = useQueryClient();
   const [comment, setComment] = useState("");
   const [preview, setPreview] = useState<StagePreview | null>(null);
+  const [tagPreview, setTagPreview] = useState<TagPreviewRow[]>([]);
   const current = versions[0];
 
   const run = useMutation({
     mutationFn: async (payload: Action) => ({ payload, body: await request(payload) }),
     onSuccess: ({ payload, body }) => {
-      if (payload.action === "preview") { setPreview(body.preview); onMessage(""); return; }
+      if (payload.action === "preview") { setPreview(body.preview); setTagPreview(body.tags ?? []); onMessage(""); return; }
       setPreview(null);
       setComment("");
       onMessage(
@@ -63,7 +65,7 @@ export default function AdminStageVersions({ versions, removed, draftChanges, re
           <span className="mb-1 block text-muted-foreground">Kommentar till versionen</span>
           <Input value={comment} maxLength={300} placeholder="Vad ändrades och varför?" onChange={(e) => setComment(e.target.value)} />
         </label>
-        <Button disabled={busy} onClick={() => { if (window.confirm("Aktivera utkastet och räkna om alla sidvisningar? Tidigare stadium sparas per sidvisning.")) run.mutate({ action: "activate", comment }); }}>
+        <Button disabled={busy} onClick={() => { if (window.confirm("Aktivera utkastet (stadieregler och produkttaggar) och räkna om alla sidvisningar? Tidigare stadium sparas per sidvisning.")) run.mutate({ action: "activate", comment }); }}>
           Aktivera och räkna om
         </Button>
         {draftChanges > 0 && (
@@ -111,13 +113,27 @@ export default function AdminStageVersions({ versions, removed, draftChanges, re
               </>
             )}
           </div>
+          <div className="lg:col-span-2">
+            <h3 className="font-semibold">Sidvisningar per produkttagg, senaste 90 dagarna</h3>
+            <p className="mt-1 text-sm text-muted-foreground">En sida med flera taggar räknas en gång per tagg. Partnerprofiler ingår inte, deras produktområden räknas som indirekt intresse.</p>
+            {tagPreview.length === 0 ? <p className="mt-2 text-sm">Inga besökta sidor får någon tagg.</p> : (
+              <table className="mt-2 w-full max-w-2xl text-sm">
+                <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-1.5 font-medium">Tagg</th><th className="py-1.5 text-right font-medium">Aktiv version</th><th className="py-1.5 text-right font-medium">Utkast</th></tr></thead>
+                <tbody>
+                  {tagPreview.map((t) => (
+                    <tr key={t.tag} className="border-b border-border"><td className="whitespace-nowrap py-1.5">{PAGE_TAG_LABELS[t.tag] ?? t.tag}</td><td className="py-1.5 text-right tabular-nums">{nf(t.active)}</td><td className={`py-1.5 text-right tabular-nums ${t.draft !== t.active ? "font-semibold" : ""}`}>{nf(t.draft)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       )}
 
       <h3 className="mt-6 flex items-center gap-2 font-semibold"><History className="h-4 w-4" />Versionshistorik</h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-1.5 pr-3 font-medium">Version</th><th className="py-1.5 pr-3 font-medium">Datum</th><th className="py-1.5 pr-3 font-medium">Typ</th><th className="py-1.5 pr-3 font-medium">Kommentar</th><th className="py-1.5 pr-3 text-right font-medium">Regler</th><th className="py-1.5 pr-3 text-right font-medium">Omräknade sidvisningar</th><th className="py-1.5 font-medium"><span className="sr-only">Åtgärder</span></th></tr></thead>
+          <thead><tr className="border-b border-border text-left text-muted-foreground"><th className="py-1.5 pr-3 font-medium">Version</th><th className="py-1.5 pr-3 font-medium">Datum</th><th className="py-1.5 pr-3 font-medium">Typ</th><th className="py-1.5 pr-3 font-medium">Kommentar</th><th className="py-1.5 pr-3 text-right font-medium">Stadieregler</th><th className="py-1.5 pr-3 text-right font-medium">Taggregler</th><th className="py-1.5 pr-3 text-right font-medium">Omräknade sidvisningar</th><th className="py-1.5 font-medium"><span className="sr-only">Åtgärder</span></th></tr></thead>
           <tbody>
             {versions.map((v) => (
               <tr key={v.version} className="border-b border-border align-top">
@@ -125,7 +141,7 @@ export default function AdminStageVersions({ versions, removed, draftChanges, re
                 <td className="py-1.5 pr-3 whitespace-nowrap tabular-nums">{v.created_at.slice(0, 10)}</td>
                 <td className="py-1.5 pr-3 whitespace-nowrap">{KIND[v.kind] ?? v.kind}{v.restored_from ? ` av version ${v.restored_from}` : ""}</td>
                 <td className="py-1.5 pr-3">{v.comment || "–"}</td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">{v.rule_count}</td>
+                <td className="py-1.5 pr-3 text-right tabular-nums">{v.rule_count}</td><td className="py-1.5 pr-3 text-right tabular-nums">{v.tag_rule_count ?? "–"}</td>
                 <td className="py-1.5 pr-3 text-right tabular-nums">{nf(v.changed_views)}</td>
                 <td className="py-1.5 whitespace-nowrap">
                   {v.version !== current?.version && (

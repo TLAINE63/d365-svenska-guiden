@@ -90,7 +90,7 @@ export function normalizeStagePath(path: string): string {
 }
 
 const regexCache = new Map<string, RegExp>();
-function patternRegex(pattern: string): RegExp {
+export function patternRegex(pattern: string): RegExp {
   let re = regexCache.get(pattern);
   if (!re) {
     const src = pattern.trim().toLowerCase().split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");

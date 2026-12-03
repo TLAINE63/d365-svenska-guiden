@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { ASSIGNABLE_STAGES, diffStageRules, previewStageChange, type StageRuleRow } from "../_shared/pageStage.ts";
+import { normalizeTags, PAGE_TAGS, previewTagChange, type PageTagRule } from "../_shared/pageTags.ts";
 
 const Rule = z.object({
   id: z.string().uuid().optional(),
@@ -14,10 +15,20 @@ const Rule = z.object({
   active: z.boolean(),
   existing_customer_context: z.boolean().optional().default(false),
 });
+// Taggregel (Del E): mönstret får börja med / eller *, och alla regler som matchar en sökväg kombineras.
+const TagRule = z.object({
+  id: z.string().uuid().optional(),
+  pattern: z.string().trim().min(2).max(300).regex(/^[/*][^\s?#]*$/, "Mönstret ska börja med / eller * och får inte innehålla mellanslag, ? eller #."),
+  tags: z.array(z.enum(PAGE_TAGS)).min(1, "Välj minst en tagg.").max(PAGE_TAGS.length),
+  comment: z.string().trim().max(300).nullish(),
+  active: z.boolean(),
+});
 const Comment = z.string().trim().max(300).nullish();
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), rule: Rule }),
   z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+  z.object({ action: z.literal("save-tag"), rule: TagRule }),
+  z.object({ action: z.literal("delete-tag"), id: z.string().uuid() }),
   z.object({ action: z.literal("preview") }),
   z.object({ action: z.literal("discard") }),
   z.object({ action: z.literal("activate"), comment: Comment }),
@@ -44,6 +55,15 @@ Deno.serve(async (req) => {
     if (active.error || draft.error) throw active.error || draft.error;
     return { active: active.data as StageRuleRow[], draft: draft.data as StageRuleRow[] };
   };
+  type TagRow = PageTagRule & { id: string };
+  const loadTagRules = async () => {
+    const [active, draft] = await Promise.all([
+      db.from("page_tag_rules").select(COLS).order("pattern"),
+      db.from("page_tag_rule_drafts").select(COLS).order("pattern"),
+    ]);
+    if (active.error || draft.error) throw active.error || draft.error;
+    return { active: active.data as TagRow[], draft: draft.data as TagRow[] };
+  };
   try {
     if (req.method === "POST") {
       const parsed = Body.safeParse(await req.json().catch(() => null));
@@ -52,6 +72,18 @@ Deno.serve(async (req) => {
       if (body.action === "delete") {
         const { error } = await db.from("page_stage_rule_drafts").delete().eq("id", body.id);
         if (error) throw error;
+        return json({ ok: true });
+      }
+      if (body.action === "delete-tag") {
+        const { error } = await db.from("page_tag_rule_drafts").delete().eq("id", body.id);
+        if (error) throw error;
+        return json({ ok: true });
+      }
+      if (body.action === "save-tag") {
+        const { id, ...values } = body.rule;
+        const row = { ...values, tags: normalizeTags(values.tags), comment: values.comment || null, updated_at: new Date().toISOString() };
+        const { error } = id ? await db.from("page_tag_rule_drafts").update(row).eq("id", id) : await db.from("page_tag_rule_drafts").insert(row);
+        if (error) return json({ error: error.code === "23505" ? "Det finns redan en taggregel med det mönstret i utkastet." : "Taggregeln kunde inte sparas." }, 400);
         return json({ ok: true });
       }
       if (body.action === "add-ip") {
@@ -72,9 +104,10 @@ Deno.serve(async (req) => {
         return json({ ok: true });
       }
       if (body.action === "preview") {
-        const [{ active, draft }, views] = await Promise.all([loadRules(), db.rpc("page_stage_path_views", { _days: 90 })]);
+        const [{ active, draft }, tagRules, views] = await Promise.all([loadRules(), loadTagRules(), db.rpc("page_stage_path_views", { _days: 90 })]);
         if (views.error) throw views.error;
-        return json({ ok: true, days: 90, preview: previewStageChange(active, draft, (views.data ?? []) as { path: string; views: number }[]) });
+        const pathViews = (views.data ?? []) as { path: string; views: number }[];
+        return json({ ok: true, days: 90, preview: previewStageChange(active, draft, pathViews), tags: previewTagChange(tagRules.active, tagRules.draft, pathViews) });
       }
       if (body.action === "discard") {
         const { error } = await db.rpc("page_stage_reset_draft");
@@ -98,9 +131,10 @@ Deno.serve(async (req) => {
     // Intern trafik räknas inte med om man inte ber om det (?internal=1).
     const includeInternal = new URL(req.url).searchParams.get("internal") === "1";
     const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-    const [{ active, draft }, versions, unmarked, distribution, internalCount, internalRecent, ips] = await Promise.all([
+    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips] = await Promise.all([
       loadRules(),
-      db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules").order("version", { ascending: false }).limit(50),
+      loadTagRules(),
+      db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules,tag_rules").order("version", { ascending: false }).limit(50),
       db.rpc("page_stage_unmarked", { _days: 30, _include_internal: includeInternal }),
       db.rpc("page_stage_distribution", { _days: 90, _include_internal: includeInternal }),
       db.from("visitor_analytics").select("id", { count: "exact", head: true }).eq("is_internal", true).gte("visited_at", since),
@@ -110,12 +144,17 @@ Deno.serve(async (req) => {
     const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error;
     if (err) throw err;
     const diff = diffStageRules(active, draft);
+    // Samma jämförelse som för stadiereglerna: alla fält utom id och tidsstämplar.
+    const tagDiff = diffStageRules(tagRules.active as unknown as StageRuleRow[], tagRules.draft as unknown as StageRuleRow[]);
     return json({
       rules: draft.map((r) => ({ ...r, status: diff.status[r.id] })),
       removed: diff.removed,
-      draft_changes: diff.changes,
+      draft_changes: diff.changes + tagDiff.changes,
+      tag_rules: tagRules.draft.map((r) => ({ ...r, status: tagDiff.status[r.id] })),
+      tag_removed: tagDiff.removed,
+      active_tag_rule_count: tagRules.active.length,
       active_rule_count: active.length,
-      versions: (versions.data ?? []).map(({ rules, ...v }) => ({ ...v, rule_count: Array.isArray(rules) ? rules.length : 0 })),
+      versions: (versions.data ?? []).map(({ rules, tag_rules, ...v }) => ({ ...v, rule_count: Array.isArray(rules) ? rules.length : 0, tag_rule_count: Array.isArray(tag_rules) ? tag_rules.length : null })),
       unmarked: unmarked.data,
       distribution: distribution.data,
       include_internal: includeInternal,
