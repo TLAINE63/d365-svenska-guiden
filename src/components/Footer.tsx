@@ -76,6 +76,7 @@ const Footer = () => {
             <h2 className="text-base font-semibold text-white mb-4">Kunskapscenter</h2>
             <ul className="space-y-2 text-sm">
               <li><Link to="/kunskapscenter/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Kunskapscenter (Q&A & fördjupningar)</Link></li>
+              <li><Link to="/d365-inside/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Videointervjuer: d365.se INSIDE</Link></li>
               <li><Link to="/events/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Events & Webinars</Link></li>
               <li><Link to="/kravspecifikation/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Kravspecifikationer</Link></li>
               <li><Link to="/guider/dynamics-365-support-forvaltning/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Support och förvaltning</Link></li>

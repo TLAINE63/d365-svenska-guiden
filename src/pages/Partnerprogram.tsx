@@ -38,6 +38,7 @@ import BuyerQuestionsSection from "@/components/partner/BuyerQuestionsSection";
 import TwoWaysSection from "@/components/partner/TwoWaysSection";
 import MarketPulseSection from "@/components/partner/MarketPulseSection";
 import PremiumValueStory from "@/components/partner/PremiumValueStory";
+import D365InsideSection from "@/components/D365InsideSection";
 import { PremiumInsights, PremiumInvestment } from "@/components/partner/PremiumInsightsAndInvestment";
 import heroScene from "@/assets/journey/scene5-partner.jpg";
 
@@ -464,6 +465,16 @@ const Partnerprogram = () => {
       />
 
       </details>
+
+      <section id="inside" aria-labelledby="inside-rubrik" className="py-10 md:py-14 scroll-mt-64">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 id="inside-rubrik" className="text-2xl md:text-3xl font-bold mb-3">Videointervju i d365.se INSIDE</h2>
+          <p className="max-w-3xl text-muted-foreground mb-6">
+            Låt era experter berätta med egna ord. Thomas Laine intervjuar er om specialisering, kundbehov och erfarenheter. Intervjun lyfts fram på startsidan, på sidan för d365.se INSIDE, på er partnerprofil och på YouTube, med en artikel som sammanfattar samtalet. INSIDE är ett tillval för Premiumpartners och kostar 4&nbsp;900 kr, exklusive moms.
+          </p>
+          <D365InsideSection headingLevel="h3" audience="partner" maxEarlier={3} />
+        </div>
+      </section>
 
       <section id="expertinnehall" className="py-10 md:py-14 scroll-mt-64">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">

@@ -79,6 +79,7 @@ const VideoComingSoon = () => (
 
 
 import LatestArticlesStrip from "@/components/LatestArticlesStrip";
+import D365InsideSection from "@/components/D365InsideSection";
 import RelatedPages, { indexRelatedPages } from "@/components/RelatedPages";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 import partnerData from "@/data/partnerData.json";
@@ -635,6 +636,13 @@ const Index = () => {
               </Link>
             </div>
             <LatestArticlesStrip />
+          </div>
+        </section>
+
+        {/* VIDEOINTERVJUER – d365.se INSIDE */}
+        <section className="section-divider py-14 sm:py-20 bg-secondary/40 border-b border-border">
+          <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+            <D365InsideSection maxEarlier={3} />
           </div>
         </section>
 

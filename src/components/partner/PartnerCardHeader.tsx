@@ -3,9 +3,11 @@ import type { MouseEventHandler, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { optimizedLogo } from "@/lib/optimizedLogo";
 import VerifiedPartnerBadge from "@/components/VerifiedPartnerBadge";
+import { PlayCircle } from "lucide-react";
+import { episodesForPartner } from "@/data/d365Inside";
 
 interface Props {
-  partner: { name: string; logo_url?: string | null; logo_dark_bg?: boolean | null; is_featured?: boolean | null; information_status?: string | null; information_verified_at?: string | null };
+  partner: { name: string; slug?: string | null; logo_url?: string | null; logo_dark_bg?: boolean | null; is_featured?: boolean | null; information_status?: string | null; information_verified_at?: string | null };
   to: string;
   verified?: boolean;
   compact?: boolean;
@@ -23,6 +25,13 @@ export default function PartnerCardHeader({ partner, to, verified = true, compac
       <div className="min-w-0 flex-1">
         <h3 className={`${compact ? "text-base" : "text-xl"} break-words font-bold leading-tight group-hover/header:text-primary`}>{partner.name}</h3>
         {verified && hasDatedVerification(partner) && <div className="mt-3"><VerifiedPartnerBadge logoDarkBg={partner.logo_dark_bg} /></div>}
+        {partner.slug && episodesForPartner(partner.slug).length > 0 && (
+          <div className="mt-2">
+            <span data-inside-badge className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground">
+              <PlayCircle className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Videointervju
+            </span>
+          </div>
+        )}
         {children}
       </div>
       <div className={`${compact ? "h-12 w-16" : "h-20 w-24"} flex shrink-0 items-center justify-center rounded-md border border-border p-2 ${partner.logo_dark_bg ? "bg-foreground" : "bg-background"}`}>

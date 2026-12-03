@@ -458,3 +458,7 @@ Beslut Thomas: ingen ny lagring (samlad vy), privata adresser tillåts för resu
 - [ ] Del 6: kompakt månadsbrevsruta med prislöftet
 - [ ] Del 7: inspelningsläge för webinarier på /webinar/
 - [ ] Del 8.2: mäthändelser för de nya stegen
+
+## Lyft fram d365.se INSIDE (2026-12-03)
+- [x] Avsnitt på startsidan, samlingssidan /d365-inside/ (meny, sidfot, sitemap), synligt avsnitt i Partnerprogram
+- [x] Märket "Videointervju" på partnerkort för partners med avsnitt (partnerSlug i d365Inside.ts), påverkar inte ordningen

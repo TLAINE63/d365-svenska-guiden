@@ -35,6 +35,7 @@ const STATIC_ROUTES = [
   { path: "/forfragan/", changefreq: "monthly", priority: "0.8" },
   { path: "/valjdynamics365partner/", changefreq: "weekly", priority: "0.9" },
   { path: "/guider/", changefreq: "monthly", priority: "0.7" },
+  { path: "/d365-inside/", changefreq: "weekly", priority: "0.7" },
   // Kompetensguider läggs till här först när de är publicerade (status published).
   { path: "/kompetens/", changefreq: "monthly", priority: "0.8" },
   { path: "/befintlig-kund/", changefreq: "monthly", priority: "0.7" },

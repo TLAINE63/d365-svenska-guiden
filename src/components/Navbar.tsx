@@ -142,6 +142,7 @@ const MENUS: NavMenu[] = [
         items: [
           { label: "AI med Copilot och agenter", path: "/aioversikt" },
           { label: "Kunskapscenter", path: "/kunskapscenter" },
+          { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },
           { label: "Översikt: alla guider", path: "/guider/" },
         ],
       },

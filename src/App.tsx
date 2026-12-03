@@ -134,6 +134,7 @@ const BudgetPrognosPlanering = lazy(() => import("./pages/BudgetPrognosPlanering
 const VadArDynamics365 = lazy(() => import("./pages/VadArDynamics365"));
 const VideoLanding = lazy(() => import("./pages/VideoLanding"));
 const VideoIndex = lazy(() => import("./pages/VideoIndex"));
+const D365Inside = lazy(() => import("./pages/D365Inside"));
 const Branscher = lazy(() => import("./pages/Branscher"));
 const IndustryPage = lazy(() => import("./pages/IndustryPage"));
 const DeepDiveArticle = lazy(() => import("./pages/DeepDiveArticle"));
@@ -438,6 +439,7 @@ const AppShell = () => {
           <Route path="/faltservicesystem" element={<CrmCategoryGuide guide="faltservicesystem" />} />
 
           <Route path="/kunskapscenter/videor" element={<VideoIndex />} />
+          <Route path="/d365-inside" element={<D365Inside />} />
           <Route path="/kunskapscenter/video/:slug" element={<VideoLanding />} />
           {/* Topical hubs – explicit slugs (registered before the generic 2-segment article route) */}
           <Route path="/kunskapscenter/business-central" element={<KunskapscenterHub slug="business-central" />} />

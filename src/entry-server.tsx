@@ -339,6 +339,16 @@ export const routes: PrerenderRoute[] = [
     meta: { title: hub.metaTitle, description: hub.metaDescription },
   })),
   {
+    path: '/d365-inside',
+    priority: '0.7',
+    changefreq: 'weekly' as const,
+    meta: {
+      title: 'd365.se INSIDE: videointervjuer med Dynamics\u00A0365-partners',
+      description:
+        'Thomas Laine intervjuar partners och experter i Dynamics\u00A0365-ekosystemet om vad köpare bör ha klart före projektstart och efter go-live. Se alla avsnitt.',
+    },
+  },
+  {
     path: '/kunskapscenter/videor',
     priority: '0.7',
     changefreq: 'daily' as const,

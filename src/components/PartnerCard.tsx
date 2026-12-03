@@ -425,7 +425,7 @@ const PartnerCard = ({
  {/* Card Content */}
  <div className="relative flex flex-1 flex-col p-6">
  <PartnerCardHeader
-   partner={{ information_status: isDatabasePartner(partner) ? partner.information_status : null, information_verified_at: isDatabasePartner(partner) ? partner.information_verified_at : null, name: partner.name || "Partner", logo_url: isDatabasePartner(partner) ? partner.logo_url : null, logo_dark_bg: isDatabasePartner(partner) ? partner.logo_dark_bg : false }}
+   partner={{ slug: isDatabasePartner(partner) ? partner.slug : null, information_status: isDatabasePartner(partner) ? partner.information_status : null, information_verified_at: isDatabasePartner(partner) ? partner.information_verified_at : null, name: partner.name || "Partner", logo_url: isDatabasePartner(partner) ? partner.logo_url : null, logo_dark_bg: isDatabasePartner(partner) ? partner.logo_dark_bg : false }}
    verified={isDatabasePartner(partner) && hasDatedVerification(partner)}
    to={cleanProfileUrl}
    onClick={handleCardClick}

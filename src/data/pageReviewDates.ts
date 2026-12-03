@@ -285,6 +285,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/kompetens/dynamics-365-support-och-servicedesk/": "2026-10-30",
   "/guider/budget-prognos-planering-dynamics-365/": "2026-10-30",
   "/guider/": "2026-10-30",
+  "/d365-inside/": "2026-12-03",
   "/business-central/tillagg/rapportering-fpa/": "2026-10-30",
   "/business-central/tillagg/dokument-frakt/": "2026-11-09",
   "/branscher/logistik-transport/": "2026-11-16",

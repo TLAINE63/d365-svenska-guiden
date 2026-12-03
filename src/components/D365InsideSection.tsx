@@ -19,6 +19,10 @@ interface Props {
   className?: string;
   /** Högst så många tidigare avsnitt (resten nås via biblioteket eller kanalen). */
   maxEarlier?: number;
+  /** "partner" döljer köparens nästa steg, t.ex. i Partnerprogram. */
+  audience?: "buyer" | "partner";
+  /** Länk till samlingssidan /d365-inside/ (av på själva samlingssidan). */
+  showAllLink?: boolean;
 }
 
 /** Sprint 2.1: relevanta köparnästa steg efter ett INSIDE-avsnitt. */
@@ -35,7 +39,7 @@ const channelLink = `${D365_INSIDE_CHANNEL_URL}?utm_source=d365.se&utm_medium=re
  * YouTube-kanalen. Publicerade avsnitt i videobiblioteket (kanalnamn med "INSIDE")
  * slås ihop med reservlistan så att nya avsnitt dyker upp utan kodändring.
  */
-export default function D365InsideSection({ headingLevel = "h2", className = "", maxEarlier }: Props) {
+export default function D365InsideSection({ headingLevel = "h2", className = "", maxEarlier, audience = "buyer", showAllLink = true }: Props) {
   const [dbEpisodes, setDbEpisodes] = useState<D365InsideEpisode[]>([]);
 
   useEffect(() => {
@@ -115,6 +119,14 @@ export default function D365InsideSection({ headingLevel = "h2", className = "",
             >
               Till YouTube-kanalen <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
+            {showAllLink && (
+              <Link
+                to="/d365-inside/"
+                className="inline-flex items-center gap-2 rounded-md border border-primary-foreground/30 px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-foreground/10"
+              >
+                Alla intervjuer <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
             {latest?.articlePath && (
               <Link
                 to={latest.articlePath}
@@ -169,6 +181,7 @@ export default function D365InsideSection({ headingLevel = "h2", className = "",
         </div>
       )}
 
+      {audience === "buyer" && (
       <div className="border-t border-primary-foreground/15 px-6 py-5 md:px-8" aria-label="Nästa steg efter avsnittet">
         <p className="text-sm font-semibold text-primary-foreground">Utvärderar ni själva? Nästa steg</p>
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -185,6 +198,7 @@ export default function D365InsideSection({ headingLevel = "h2", className = "",
           ))}
         </ul>
       </div>
+      )}
     </section>
   );
 }
