@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { validateBusinessEmail } from "@/lib/validateBusinessEmail";
 import { formContextBody, utmContextBody } from "@/lib/sessionPages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +15,6 @@ export default function NewsletterSignup({ placement = "article" }: { placement?
   const [error, setError] = useState<string | null>(null);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault(); setError(null);
-    const emailError = validateBusinessEmail(form.email);
-    if (emailError) return setError(emailError);
     const parsed = schema.safeParse(form);
     if (!parsed.success) return setError("Kontrollera uppgifterna och ange en giltig e-postadress.");
     setPending(true);

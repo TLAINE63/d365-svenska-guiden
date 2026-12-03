@@ -4,7 +4,6 @@ import { z } from "npm:zod@3";
 import { getCorsHeaders } from "./cors.ts";
 import { verifyAdminJWT } from "./isvAuth.ts";
 import { exportAuthOk } from "./demandExportAuth.ts";
-import { isFreeEmailDomain, FREE_EMAIL_ERROR_SV } from "./freeEmailDomains.ts";
 import { Resend } from "./branded-resend.ts";
 import { randomToken, sha256, escapeHtml } from "./webinar.ts";
 import { toCsv } from "./demandExport.ts";
@@ -96,7 +95,6 @@ export async function newsletterHandler(req: Request, forced?: "subscribe" | "co
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return json({ error: "Ange en giltig e-postadress." }, 400);
     const input = parsed.data;
-    if (isFreeEmailDomain(input.email)) return json({ error: FREE_EMAIL_ERROR_SV }, 400);
     const neutral = { ok: true, message: "Tack. Kontrollera din inkorg och bekräfta din anmälan." };
     const { data: suppressed, error: suppressionError } = await db.from("suppressed_emails").select("reason").eq("email", input.email).in("reason", ["bounce", "complaint"]).maybeSingle();
     if (suppressionError) throw suppressionError;

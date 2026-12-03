@@ -134,12 +134,13 @@ export default function CostNextSteps({ sourcePage, area, costAnchor, size, driv
         </Link>
       </p>
 
-      <EmailResultSummary
+      {/* Kalkylsidan har redan resultatrutan i ToolResultNextStep (hideAdvisory); visa inte samma formulär två gånger. */}
+      {!hideAdvisory && <EmailResultSummary
         className="mt-4"
         tool="kostnad"
         sourcePage={sourcePage}
         lines={[...lines, ...drivers.map((d) => `${d.label}: ${d.text}`)]}
-      />
+      />}
 
       {open && (
         <Suspense fallback={null}>

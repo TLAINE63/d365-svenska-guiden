@@ -446,3 +446,15 @@ Verifierat: passformsankare, BC-testets första fråga, jämförelse direkt till
 ## Vaam-webhooks (2026-11-30)
 - [x] Tabell vaam_events, funktionen vaam-webhook och vaam-handelser.csv i CRM-paketet
 - [ ] VAAM_WEBHOOK_SECRET väntar på värdet från Thomas (skapas i Vaam); därefter curl-test a, b och i med riktig signatur
+
+## Fångstpunkter för köpare (instruktion 2026-12-03)
+Beslut Thomas: ingen ny lagring (samlad vy), privata adresser tillåts för resultat och månadsbrev (partnerförfrågningar kräver jobbmejl), resultatmejl skickas direkt, knappen heter "Få partnerförslag" utan antal.
+- [x] Del 1 + 8.1: vyn Köparkontakter på /admin/kopare/ (statistik, filter, CSV); inloggad kontroll återstår för Thomas
+- [x] Del 2: resultatmejl direkt utan bekräftelselänk, privata adresser tillåtna, kryssruta för månadsbrev, namn och företag valfria (finns i verktygen, /kom-igang/ och /kostnad/)
+- [ ] Del 2: resultatrutan på /jamfor-partners/ och redigerbara partnerfrågor per verktyg i admin
+- [ ] Del 3: sidan /radgivning/, /forfragan/ med kalla, meny, sidfot, sitemap, llms.txt
+- [ ] Del 4: nästa steg-block (partnerförslag, fråga till Thomas, bokning) på partnerlistor, profiler och kostnadssidor
+- [ ] Del 5: "Mejla svaret till mig" och "Prata med en människa" på /fraga/
+- [ ] Del 6: kompakt månadsbrevsruta med prislöftet
+- [ ] Del 7: inspelningsläge för webinarier på /webinar/
+- [ ] Del 8.2: mäthändelser för de nya stegen

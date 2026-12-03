@@ -5592,38 +5592,50 @@ export type Database = {
       }
       result_summary_requests: {
         Row: {
+          company: string | null
           confirmed_at: string | null
+          consent_text: string | null
           created_at: string
           email: string
           expires_at: string
           follow_up: boolean
           id: string
           lines: NonNullable<Json>
+          name: string | null
+          newsletter_optin: boolean
           source_page: string | null
           token_hash: string
           tool: string
         }
         ComputedFields: never
         Insert: {
+          company?: string | null
           confirmed_at?: string | null
+          consent_text?: string | null
           created_at?: string
           email: string
           expires_at?: string
           follow_up?: boolean
           id?: string
           lines?: NonNullable<Json>
+          name?: string | null
+          newsletter_optin?: boolean
           source_page?: string | null
           token_hash: string
           tool: string
         }
         Update: {
+          company?: string | null
           confirmed_at?: string | null
+          consent_text?: string | null
           created_at?: string
           email?: string
           expires_at?: string
           follow_up?: boolean
           id?: string
           lines?: NonNullable<Json>
+          name?: string | null
+          newsletter_optin?: boolean
           source_page?: string | null
           token_hash?: string
           tool?: string

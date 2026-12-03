@@ -4,15 +4,15 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { brandEmail } from "../_shared/email-branding.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { isFreeEmailDomain, FREE_EMAIL_ERROR_SV } from "../_shared/freeEmailDomains.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const THOMAS = "thomas.laine@dynamicfactory.se";
 const PDF_BUCKET = "email-documents";
 const MAX_PDF_BASE64 = 2_000_000;
 
-const QUESTIONS: Record<string, { title: string; subject: string; questions: string[] }> = {
+const QUESTIONS: Record<string, { name: string; title: string; subject: string; questions: string[] }> = {
   kostnad: {
+    name: "Kostnadsuppskattning",
     title: "Er kostnadsuppskattning",
     subject: "Er kostnadsuppskattning för Dynamics 365 från d365.se",
     questions: [
@@ -22,6 +22,7 @@ const QUESTIONS: Record<string, { title: string; subject: string; questions: str
     ],
   },
   underlag: {
+    name: "Beslutsunderlag",
     title: "Ert beslutsunderlag",
     subject: "Ert beslutsunderlag från d365.se (PDF)",
     questions: [
@@ -31,6 +32,7 @@ const QUESTIONS: Record<string, { title: string; subject: string; questions: str
     ],
   },
   behovsguide: {
+    name: "Behovsguiden",
     title: "Ert resultat från behovsguiden",
     subject: "Ert resultat från behovsguiden på d365.se",
     questions: [
@@ -74,26 +76,35 @@ async function sha256(s: string) {
 
 const li = (items: string[]) => items.map((x) => `<li style="margin:0 0 8px">${esc(x)}</li>`).join("");
 
-function summaryHtml(cfg: { title: string; questions: string[] }, lines: string[]) {
+const BOOKING = "https://bookings.cloud.microsoft/bookwithme/user/027ef733216b4a968ff9253996264ec9@dynamicfactory.se/meetingtype/fvQuVhVNCUOsg-inCRUIIg2?anonymous&amp;ismsaljsauthenabled&amp;ep=mlink";
+/** Sökväg på d365.se utan frågesträng, annars tom: länken tillbaka får aldrig peka någon annanstans. */
+const sitePath = (p: string) => (/^\/[A-Za-z0-9\-_/]*$/.test(p) ? p : "");
+
+function summaryHtml(cfg: { title: string; questions: string[] }, lines: string[], opts: { name?: string; sourcePage?: string; newsletter?: boolean } = {}) {
+  const back = sitePath(opts.sourcePage || "");
   return `
     <h1 style="font-size:22px;margin:0 0 12px">${cfg.title}</h1>
-    <p style="margin:0 0 16px">Här är sammanställningen ni bad om från d365.se.</p>
+    <p style="margin:0 0 16px">${opts.name ? `Hej ${esc(opts.name)}, här` : "Här"} är sammanställningen du bad om från d365.se.</p>
     <ul style="padding-left:20px;margin:0 0 24px">${li(lines)}</ul>
-    <h2 style="font-size:18px;margin:0 0 8px">Tre frågor att ställa till leverantörerna</h2>
+    <h2 style="font-size:18px;margin:0 0 8px">Frågor att ställa till partners</h2>
     <ol style="padding-left:20px;margin:0 0 24px">${li(cfg.questions)}</ol>
-    <p style="margin:0 0 8px">Har ni redan fått ett förslag? <a href="https://d365.se/second-opinion/">Få en second opinion</a> innan ni skriver på.</p>
-    <p style="margin:0 0 16px">Vill ni gå igenom resultatet tillsammans? <a href="https://bookings.cloud.microsoft/bookwithme/user/027ef733216b4a968ff9253996264ec9@dynamicfactory.se/meetingtype/fvQuVhVNCUOsg-inCRUIIg2?anonymous&amp;ismsaljsauthenabled&amp;ep=mlink">Välj 20 minuter i Thomas kalender</a>.</p>
-    <p style="margin:0;color:#555;font-size:13px">Inga partners har fått era uppgifter. Svara på mejlet om ni vill prata med Thomas Laine på d365.se.</p>`;
+    <h2 style="font-size:18px;margin:0 0 8px">Nästa steg</h2>
+    <ul style="padding-left:20px;margin:0 0 24px">
+      <li style="margin:0 0 8px"><a href="https://d365.se/forfragan/?kalla=resultatmejl">Få partnerförslag</a> utifrån ert behov. Ni väljer själva vilka som får kontakta er.</li>
+      <li style="margin:0 0 8px"><a href="${BOOKING}">Boka 20 minuter med Thomas Laine</a></li>
+      ${back ? `<li style="margin:0 0 8px"><a href="https://d365.se${back}">Tillbaka till verktyget</a></li>` : ""}
+    </ul>
+    <p style="margin:0;color:#555;font-size:13px">Du får det här mejlet för att du bad om att få ditt resultat från d365.se skickat till den här adressen. Dina uppgifter har inte lämnats till någon partner. Läs mer i <a href="https://d365.se/dataskydd/">dataskyddspolicyn</a>.${opts.newsletter ? " Månadsbrevet bekräftar du i ett separat mejl, och varje brev har en länk för avregistrering." : ""} Svara på mejlet om du vill prata med Thomas Laine.</p>`;
 }
 
 /**
- * Dubbel bekräftelse: ett anrop med e-postadress sparar resultatet och skickar bara ett
- * bekräftelsemejl med fast text (inget innehåll från anroparen). Själva sammanfattningen
- * skickas först när mottagaren själv bekräftar via engångslänken (action "confirm").
+ * Resultatet skickas direkt till adressen besökaren anger (Thomas beslut 2026-12-03), efter uttryckligt samtycke.
+ * Skydd mot missbruk: högst tre mejl per adress och dygn, tre anrop per IP och minut, och radinnehållet städas.
+ * action "confirm" finns kvar för bekräftelselänkar som skickades före ändringen.
  */
 Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
-  const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  const json = (b: Record<string, unknown>, status = 200) => new Response(JSON.stringify("error" in b ? { ok: false, ...b } : b), { status, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -156,40 +167,42 @@ Deno.serve(async (req) => {
 
     if (!cfg) return json({ error: "Okänt verktyg" }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) return json({ error: "Ange en giltig e-postadress." }, 400);
-    if (isFreeEmailDomain(email)) return json({ error: FREE_EMAIL_ERROR_SV }, 400);
+    if (body.consent !== true) return json({ ok: false, error: "Godkänn att vi sparar uppgifterna för att kunna skicka resultatet." }, 400);
     if (!lines.length) return json({ error: "Inget resultat att skicka." }, 400);
 
-    // Högst tre bekräftelsemejl per adress och dygn.
+    // Högst tre mejl per adress och dygn.
     const since = new Date(Date.now() - 24 * 3600_000).toISOString();
     const { count } = await db.from("result_summary_requests").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
     if ((count ?? 0) >= 3) return json({ error: "Vi har redan skickat flera mejl till den adressen. Försök igen i morgon." }, 429);
 
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const token = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+    const name = clip(body.name, 100), company = clip(body.company, 200), consentText = clip(body.consent_text, 300);
+    const newsletter = body.newsletter_optin === true;
+    let attachments: { filename: string; content: string }[] | undefined;
     if (tool === "underlag") {
       const pdf = typeof body.pdf_base64 === "string" ? body.pdf_base64 : "";
       if (!pdf || pdf.length > MAX_PDF_BASE64 || !/^[A-Za-z0-9+/=]+$/.test(pdf)) return json({ error: "PDF-filen kunde inte tas emot." }, 400);
-      const bytes = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
-      if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return json({ error: "PDF-filen kunde inte tas emot." }, 400);
-      const { error: upErr } = await db.storage.from(PDF_BUCKET).upload(`resultat/${await sha256(token)}.pdf`, bytes, { contentType: "application/pdf", upsert: true });
-      if (upErr) throw upErr;
+      if (atob(pdf.slice(0, 8)).slice(0, 5) !== "%PDF-") return json({ error: "PDF-filen kunde inte tas emot." }, 400);
+      attachments = [{ filename: "d365-beslutsunderlag.pdf", content: pdf }];
     }
     const { error: insErr } = await db.from("result_summary_requests").insert({
       token_hash: await sha256(token), email, tool, lines, follow_up: followUp, source_page: sourcePage,
+      confirmed_at: new Date().toISOString(), name: name || null, company: company || null, newsletter_optin: newsletter, consent_text: consentText || null,
     });
     if (insErr) throw insErr;
 
-    const link = `https://d365.se/bekrafta-resultat/?t=${token}`;
+    await send({ from: "Thomas Laine på d365.se <info@d365.se>", to: [email], reply_to: THOMAS, subject: `Ditt resultat från d365.se: ${cfg.name}`, html: summaryHtml(cfg, lines, { name, sourcePage, newsletter }), ...(attachments ? { attachments } : {}) });
     await send({
-      from: "Thomas Laine på d365.se <info@d365.se>", to: [email], reply_to: THOMAS,
-      subject: "Bekräfta att ni vill få resultatet från d365.se",
-      html: `
-        <h1 style="font-size:22px;margin:0 0 12px">Bekräfta er e-postadress</h1>
-        <p style="margin:0 0 16px">Någon bad om att få ett verktygsresultat från d365.se skickat till den här adressen. Klicka på knappen för att få det.</p>
-        <p style="margin:0 0 24px"><a href="${link}" style="display:inline-block;background:#0E7C86;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600">Skicka resultatet till mig</a></p>
-        <p style="margin:0;color:#555;font-size:13px">Länken gäller i 24 timmar. Har ni inte bett om detta kan ni bortse från mejlet, inget mer skickas.</p>`,
-    });
-    return json({ ok: true, pending: true });
+      from: "d365.se <info@d365.se>", to: [THOMAS], reply_to: email,
+      subject: `Resultat mejlat: ${cfg.name}${followUp ? ", vill bli kontaktad" : ""} (${email.split("@")[1]})`,
+      html: `<p><strong>${esc(email)}</strong>${name ? `, ${esc(name)}` : ""}${company ? `, ${esc(company)}` : ""} fick ${esc(cfg.title.toLowerCase())} mejlat.</p>
+        <p>${followUp ? "<strong>Vill att du hör av dig.</strong>" : "Har inte bett om kontakt."}${newsletter ? " Valde även månadsbrevet." : ""}</p>
+        <p>Sida: ${esc(sourcePage || "okänd")}<br>Tid: ${new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })}</p>
+        <ul>${li(lines)}</ul>`,
+    }).catch((e) => console.error("notify failed", e));
+    return json({ ok: true });
   } catch (e) {
     console.error("send-result-summary", e);
     return json({ error: "Det gick inte att skicka. Försök igen." }, 500);

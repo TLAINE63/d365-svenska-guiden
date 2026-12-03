@@ -96,6 +96,7 @@ const PartnerBasicProfile = lazy(() => import("./pages/PartnerBasicProfile"));
 const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminExporter = lazy(() => import("./pages/AdminExporter"));
+const AdminKopare = lazy(() => import("./pages/AdminKopare"));
 const Redaktion = lazy(() => import("./pages/Redaktion"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminMcpTest = lazy(() => import("./pages/AdminMcpTest"));
@@ -384,6 +385,7 @@ const AppShell = () => {
           <Route path="/basic/:slug/" element={<PartnerBasicProfile />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/exporter" element={<AdminExporter />} />
+          <Route path="/admin/kopare" element={<AdminKopare />} />
           <Route path="/redaktion" element={<Redaktion />} />
           <Route path="/redaktion/" element={<Redaktion />} />
           <Route path="/redaktion/nyhetsbrev" element={<Redaktion />} />
