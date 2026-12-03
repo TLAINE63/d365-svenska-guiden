@@ -490,3 +490,9 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Del F: resultatadresser och buyer_events
 - [ ] Del G: signalpoäng, aktualitet och konfidens
 - [ ] Del H: utkast, förhandsgranskning och omräkning med backup
+
+## Navigering, Partnernytt och redaktionell kvalitet (instruktion 1.3, 2026-12-03)
+- [x] Leverans A.1–A.6 och A.8: menyer, startsidans fjärde kort och "Andra situationer", sidfot, second opinion-varianter, text om hur Min plan sparas. Kontrollerat på dator (1440) och mobil (390): menyerna öppnas inom skärmen, länkarna stämmer, 14 regeltester godkända. Inte kontrollerat: inloggad text i Min plan och curl mot d365.se (kräver publicering). Kvar att rapportera: produktfiltret i partnersöket fungerar bara i webbläsaren, CRM-menyn har /d365marketing två gånger (Thomas tidigare beslut), anonym plan kan skrivas över vid inloggning om kontot redan har en sparad plan.
+- [ ] A.7 nästa steg-regler: väntar på StageOfferBlock (stadiemärkning Del B) enligt Thomas beslut 2026-12-03.
+- [ ] Leverans B: B.0 metadata och B.1 stadieregel som utkast; B.2–B.5 kräver Etapp 1 Del D, E och G.
+- [ ] Leverans C: rubriker, ingresser och adresser i Partnernytt och Aktuellt, som utkast för Thomas godkännande. Påbörjas när A är klar.

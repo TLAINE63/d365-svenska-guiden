@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { HERO_NODES } from "@/components/home/DecisionModel";
+import { HERO_NODES, OTHER_SITUATIONS } from "@/components/home/DecisionModel";
+import { SYSTEMKOLLEN_PUBLISHED } from "@/lib/systemkollen";
 import { COMPETENCE_CHOICES } from "@/components/kompetens/CompetenceChoiceDialog";
 
 // Sprint 0.9 (Thomas 2026-10-30): fyra köparvägar i startsidans hero,
@@ -13,7 +14,7 @@ describe("Hero-korten på startsidan", () => {
       "hero_new_crm_erp",
       "hero_cost",
       "hero_existing_dynamics",
-      "hero_competence",
+      "hero_partner",
     ]);
   });
 
@@ -31,14 +32,18 @@ describe("Hero-korten på startsidan", () => {
     expect(n?.intentType).not.toBe("PartnerChange");
   });
 
-  it("kompetenskortet öppnar valet partner/expert i stället för att gå direkt till expertkompetens", () => {
-    const n = byId("hero_competence");
-    expect(n?.opensCompetenceChoice).toBe(true);
-    expect(n?.intentType).toBeUndefined();
+  // Thomas 2026-12-03 (instruktion 1.3): fjärde kortet går direkt till partnersöket.
+  it("fjärde kortet är Vi söker en implementationspartner och leder direkt till partnersöket", () => {
+    expect(byId("hero_partner")).toMatchObject({ title: "Vi söker en implementationspartner", cta: "Hitta partner", to: "/valjdynamics365partner/", intentType: "PartnerSearch" });
   });
 
-  it("inget kort leder direkt till partnerväljaren", () => {
-    expect(HERO_NODES.some((n) => n.to.startsWith("/valjdynamics365partner"))).toBe(false);
+  it("Andra situationer har fyra länkar, specialistkompetens bland dem, och ingen till Systemkollen före publicering", () => {
+    expect(OTHER_SITUATIONS.map((s) => s.to)).toEqual([
+      SYSTEMKOLLEN_PUBLISHED ? "/systemkollen/" : "/beslutsmognad/",
+      "/upphandlingsguiden/",
+      "/second-opinion/?typ=fore-avtal",
+      "/kompetens/",
+    ]);
   });
 });
 

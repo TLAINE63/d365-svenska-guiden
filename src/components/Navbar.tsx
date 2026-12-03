@@ -16,16 +16,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { hasPlanStarted, usePlanMeta } from "@/lib/d365Plan";
+import { SYSTEMKOLLEN_PUBLISHED } from "@/lib/systemkollen";
 
 type NavLinkItem = { label: string; path?: string; href?: string; strong?: boolean; /** Produktnamn som visas under behovet (behov först, produkt sedan). */ product?: string };
 type NavGroup = { heading?: string; items: NavLinkItem[] };
-type NavMenu = { label: string; groups: NavGroup[] };
+type NavMenu = { label: string; groups: NavGroup[]; /** Rad över hela menybredden under kolumnerna. */ footer?: NavGroup };
+
+/** Länken till Systemkollen visas först när sidan är publicerad. */
+const SYSTEMKOLLEN: NavLinkItem[] = SYSTEMKOLLEN_PUBLISHED ? [{ label: "Systemkollen", path: "/systemkollen/" }] : [];
+const PARTNER_SEARCH = "/valjdynamics365partner/";
 
 const ISV = "/kunskapscenter/dynamics-365-tillagg/";
 
 /** Huvudnavigation (6 block): ERP | CRM | Branscher | Tilläggslösningar | Guider & verktyg | Partners & kompetens.
  *  Inom varje meny: orientera → applikationer/fördjupning → partner. ERP och CRM har samma struktur. */
-const MENUS: NavMenu[] = [
+export const MENUS: NavMenu[] = [
   {
     label: "Affärssystem / ERP",
     groups: [
@@ -33,25 +38,28 @@ const MENUS: NavMenu[] = [
         heading: "Välja eller byta affärssystem",
         items: [
           { label: "Välja eller byta affärssystem", path: "/affarssystem/", strong: true },
+          { label: "Behovsanalys affärssystem", path: "/ERPbehovsanalys/" },
           { label: "Priser & kostnadskalkylator", path: "/kostnad/" },
-          { label: "Jämför: Business Central vs F&SCM", path: "/affarssystem/#comparison-intro" },
-          { label: "NAV/Navision till Business Central", path: "/nav-till-business-central/" },
+          { label: "Jämför: Business\u00A0Central vs F&SCM", path: "/affarssystem/#comparison-intro" },
+          { label: "NAV/Navision till Business\u00A0Central", path: "/nav-till-business-central/" },
+          { label: "Upphandlingsguiden", path: "/upphandlingsguiden/" },
+          ...SYSTEMKOLLEN,
         ],
       },
       {
-        heading: "Dynamics\u00A0365-applikationer",
+        heading: "Microsofts lösningar",
         items: [
-          { label: "Business Central", path: "/businesscentral" },
-          { label: "Finance & Supply Chain Management", path: "/finance-supply-chain" },
-          { label: "Project Operations", path: "/d365projectoperations" },
-          { label: "Commerce", path: "/d365commerce" },
-          { label: "Human Resources", path: "/d365humanresources" },
+          { label: "Ekonomi och affärssystem", product: "Dynamics\u00A0365 Business\u00A0Central", path: "/businesscentral" },
+          { label: "Ekonomi, produktion och logistik för större företag", product: "Dynamics\u00A0365 Finance & Supply Chain Management", path: "/finance-supply-chain" },
+          { label: "Projekt och resurser", product: "Dynamics\u00A0365 Project Operations", path: "/d365projectoperations" },
+          { label: "Handel och butik", product: "Dynamics\u00A0365 Commerce", path: "/d365commerce" },
+          { label: "Personal och HR", product: "Dynamics\u00A0365 Human Resources", path: "/d365humanresources" },
         ],
       },
       {
         heading: "Hitta partner",
         items: [
-          { label: "Jämför Business Central-partners", path: "/business-central-partners-sverige/" },
+          { label: "Jämför Business\u00A0Central-partners", path: "/business-central-partners-sverige/" },
           { label: "Jämför F&SCM-partners", path: "/finance-supply-chain-partners-sverige/" },
         ],
       },
@@ -64,6 +72,8 @@ const MENUS: NavMenu[] = [
         heading: "Välja eller byta system",
         items: [
           { label: "Välja eller byta CRM-system", path: "/crm/", strong: true },
+          { label: "Behovsanalys sälj och marknad", path: "/CRMbehovsanalys/" },
+          { label: "Behovsanalys kundservice", path: "/kundservice-behovsanalys/" },
           { label: "Priser & licenser för CRM", path: "/kostnad/" },
           { label: "Välj system för kundservice & ärenden", path: "/kundservicesystem/" },
           { label: "Välj system för marketing automation (MA)", path: "/d365marketing" },
@@ -81,7 +91,16 @@ const MENUS: NavMenu[] = [
           { label: "Service ute hos kund", product: "Field Service", path: "/d365fieldservice" },
         ],
       },
-      { heading: "Hitta partner", items: [{ label: "Hitta CRM-partner", path: "/dynamics-365-crm-partners-sverige/" }] },
+      {
+        heading: "Hitta partner",
+        items: [
+          { label: "Hitta CRM-partner", path: "/dynamics-365-crm-partners-sverige/" },
+          { label: "Partners för sälj och kundrelationer", path: `${PARTNER_SEARCH}?apps=Sales` },
+          { label: "Partners för kundservice", path: `${PARTNER_SEARCH}?apps=Customer%20Service` },
+          { label: "Partners för contact center", path: `${PARTNER_SEARCH}?apps=Contact%20Center` },
+          { label: "Partners för field service", path: `${PARTNER_SEARCH}?apps=Field%20Service` },
+        ],
+      },
     ],
   },
   {
@@ -122,31 +141,51 @@ const MENUS: NavMenu[] = [
       {
         heading: "Kom igång",
         items: [
-          { label: "Starta behovsguiden", path: "/kom-igang/", strong: true },
-          { label: "Välj ditt område", path: "/roller/" },
+          { label: "Upphandlingsguiden", path: "/upphandlingsguiden/", strong: true },
+          { label: "Min D365-plan", path: "/underlag/" },
+          { label: "Starta behovsguiden", path: "/kom-igang/" },
+          ...SYSTEMKOLLEN,
+          { label: "AI Readiness", path: "/ai-readiness/" },
           { label: "Redan Dynamics-kund", path: "/befintlig-kund/" },
+        ],
+      },
+      {
+        heading: "Förstå behovet",
+        items: [
+          { label: "Behovsanalys affärssystem", path: "/ERPbehovsanalys/" },
+          { label: "Behovsanalys sälj och marknad", path: "/CRMbehovsanalys/" },
+          { label: "Behovsanalys kundservice", path: "/kundservice-behovsanalys/" },
+          { label: "Kravspecifikation", path: "/kravspecifikation/" },
+          { label: "Beslutsmognadsindex", path: "/beslutsmognad/" },
         ],
       },
       {
         heading: "Planera investeringen",
         items: [
+          { label: "Vad kostar Dynamics\u00A0365?", path: "/kostnad/" },
           { label: "Pris- och omfattningskalkylator", path: "/implementationskalkylator/" },
           { label: "Affärsnytta & ROI", path: "/verksamhetsvardering/" },
-          { label: "Kravspecifikation", path: "/kravspecifikation/" },
-          { label: "Beslutsmognadsindex", path: "/beslutsmognad/" },
-          { label: "Min D365-plan", path: "/underlag/" },
+          { label: "Jämförelser", path: "/jamfor/" },
         ],
       },
       {
-        heading: "Fördjupa dig",
+        heading: "Inför beslut",
         items: [
-          { label: "AI med Copilot och agenter", path: "/aioversikt" },
-          { label: "Kunskapscenter", path: "/kunskapscenter" },
-          { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },
-          { label: "Översikt: alla guider", path: "/guider/" },
+          { label: "Min kortlista", path: "/kortlista/" },
+          { label: "Granska offert innan ni skriver på", path: "/second-opinion/?typ=fore-avtal" },
         ],
       },
     ],
+    footer: {
+      heading: "Fördjupa dig",
+      items: [
+        { label: "AI med Copilot och agenter", path: "/aioversikt" },
+        { label: "Kunskapscenter", path: "/kunskapscenter" },
+        { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },
+        { label: "Välj ditt område", path: "/roller/" },
+        { label: "Översikt: alla guider", path: "/guider/" },
+      ],
+    },
   },
   {
     label: "Partners & kompetens",
@@ -159,6 +198,7 @@ const MENUS: NavMenu[] = [
           { label: "Jämför partners", path: "/jamfor-partners/" },
           { label: "Partners per bransch", path: "/partners-per-bransch/" },
           { label: "Min kortlista", path: "/kortlista/" },
+          { label: "Granska offert innan ni skriver på", path: "/second-opinion/?typ=fore-avtal" },
         ],
       },
       {
@@ -166,7 +206,7 @@ const MENUS: NavMenu[] = [
         items: [
           { label: "Byta partner?", path: "/guider/byta-dynamics-partner/" },
           { label: "Hitta kompetens", path: "/kompetens/" },
-          { label: "Second opinion", path: "/second-opinion/" },
+          { label: "Second opinion", path: "/second-opinion/?typ=befintlig" },
         ],
       },
       { heading: "Om partnermarknaden", items: [{ label: "Partnernytt", path: "/partnernytt/" }] },
@@ -225,12 +265,12 @@ const DesktopMenu = ({ menu }: { menu: NavMenu }) => (
     <DropdownMenuContent
       align="start"
       className={`bg-background border border-border z-50 max-h-[80vh] overflow-y-auto p-2 rounded-xl shadow-xl ${
-        menu.groups.length >= 3 ? "w-[min(760px,95vw)]" : menu.groups.length === 2 ? "w-[min(540px,95vw)]" : "w-[380px]"
+        menu.groups.length >= 4 ? "w-[min(1040px,95vw)]" : menu.groups.length === 3 ? "w-[min(920px,95vw)]" : menu.groups.length === 2 ? "w-[min(540px,95vw)]" : "w-[380px]"
       }`}
     >
       <div
         className={`grid gap-1 ${
-          menu.groups.length >= 3 ? "grid-cols-3" : menu.groups.length === 2 ? "grid-cols-2" : "grid-cols-1"
+          menu.groups.length >= 4 ? "grid-cols-4" : menu.groups.length === 3 ? "grid-cols-[1fr_1.4fr_1fr]" : menu.groups.length === 2 ? "grid-cols-2" : "grid-cols-1"
         } divide-x divide-border`}
       >
         {menu.groups.map((g, gi) => (
@@ -257,6 +297,25 @@ const DesktopMenu = ({ menu }: { menu: NavMenu }) => (
           </div>
         ))}
       </div>
+      {menu.footer && (
+        <div className="mt-2 border-t border-border px-2 pt-2">
+          {menu.footer.heading && (
+            <DropdownMenuLabel className="px-2 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {menu.footer.heading}
+            </DropdownMenuLabel>
+          )}
+          <div className="flex flex-wrap gap-x-1 gap-y-0.5">
+            {menu.footer.items.map((item) => (
+              <DropdownMenuItem key={item.path ?? item.href} asChild>
+                <ItemLink
+                  item={item}
+                  className="group cursor-pointer rounded-lg px-3 py-2 text-sm leading-snug text-foreground transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary"
+                />
+              </DropdownMenuItem>
+            ))}
+          </div>
+        </div>
+      )}
     </DropdownMenuContent>
   </DropdownMenu>
 );
@@ -374,7 +433,7 @@ const MobileGroup = ({ menu }: { menu: NavMenu }) => (
   <AccordionItem value={menu.label}>
     <AccordionTrigger className="text-base font-semibold text-foreground hover:no-underline">{menu.label}</AccordionTrigger>
     <AccordionContent>
-      {menu.groups.map((g, gi) => (
+      {[...menu.groups, ...(menu.footer ? [menu.footer] : [])].map((g, gi) => (
         <div key={gi} className={gi > 0 ? "mt-3" : ""}>
           {g.heading && <p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">{g.heading}</p>}
           {g.items.map((item) => (

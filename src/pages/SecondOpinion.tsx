@@ -41,6 +41,12 @@ const reviewable = [
 ];
 const bring = ["Offert, avtal eller projektplan (om det finns)", "Vilka Dynamics\u00A0365-applikationer ni har eller överväger", "Vad som inte fungerar, med konkreta exempel", "Integrationer och tillägg som berörs", "Kostnader och tidsplan hittills", "Vad ni vill kunna besluta efter bedömningen"];
 const outcomes = ["Fortsätt med nuvarande partner, med tydligare underlag", "Förändra arbetssätt eller förvaltning", "Optimera den befintliga lösningen", "Ta in kompletterande specialistkompetens", "Utvärdera alternativa lösningar", "Utvärdera en annan partner"];
+/** Vad genomgången gäller. Förvalet kommer från ?typ= i länken; id:na är stabila ankare. */
+type Kind = "fore-avtal" | "befintlig";
+const KINDS: { id: Kind; title: string; text: string; cta: string }[] = [
+  { id: "fore-avtal", title: "Offert eller avtal, innan ni skriver på", text: "Ni har fått en eller flera offerter och vill få omfattning, antaganden, licenser och villkor granskade före beslut.", cta: "Granska offert innan ni skriver på" },
+  { id: "befintlig", title: "Befintlig lösning, förvaltning eller partner", text: "Ni använder redan Dynamics\u00A0365 och vill få lösningen, förvaltningen eller samarbetet bedömt.", cta: "Be om en second opinion" },
+];
 const faq = [
   { q: "Innebär en second opinion att vi bör byta partner?", a: "Nej. Ofta blir slutsatsen att fortsätta med nuvarande partner, med tydligare krav, förändrad förvaltning eller ett kompletterande specialistområde. Byte är ett av flera möjliga utfall." },
   { q: "Kontaktas någon partner när vi skickar förfrågan?", a: "Nej. Förfrågan går bara till d365.se. Ingen partner kontaktas utan ert uttryckliga godkännande." },
@@ -50,6 +56,7 @@ const faq = [
 const SecondOpinion = () => {
   const [params] = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<Kind | null>(null);
   const [ctx, setCtx] = useState<{ need: string | null; needLabel: string | null; product: string | null }>({ need: null, needLabel: null, product: null });
 
   useEffect(() => {
@@ -57,21 +64,25 @@ const SecondOpinion = () => {
     const c = secondOpinionContext(params.get("behov"));
     setCtx({ need: c?.need ?? null, needLabel: c?.label ?? null, product });
     const fromDx = params.get("kalla") === "diagnos";
+    const typ = params.get("typ");
+    if (typ === "fore-avtal" || typ === "befintlig") setKind(typ);
     track("second_opinion_view", { from_diagnosis: fromDx, need: c?.need ?? null, known_product: Boolean(product) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const productName = ctx.product ? shortProductName(ctx.product) ?? ctx.product : null;
-  const known = [productName && `Produkt: ${productName}`, ctx.needLabel && `Utgångsläge från diagnosen: ${ctx.needLabel}`].filter(Boolean) as string[];
-  const meta = { need: ctx.need, known_product: Boolean(ctx.product), from_diagnosis: params.get("kalla") === "diagnos" };
+  const chosen = KINDS.find((k) => k.id === kind) ?? null;
+  const ctaLabel = chosen?.cta ?? "Be om en second opinion";
+  const known = [chosen && `Vad gäller det: ${chosen.title}`, productName && `Produkt: ${productName}`, ctx.needLabel && `Utgångsläge från diagnosen: ${ctx.needLabel}`].filter(Boolean) as string[];
+  const meta = { typ: kind, need: ctx.need, known_product: Boolean(ctx.product), from_diagnosis: params.get("kalla") === "diagnos" };
   const topic: ContactTopic = {
-    title: "Be om en second opinion",
-    description: "d365.se går igenom ert läge och återkommer med hur en bedömning kan läggas upp. Ingen partner kontaktas.",
+    title: ctaLabel,
+    description: kind === "fore-avtal" ? "d365.se går igenom offerten eller avtalet och återkommer med vad ni bör reda ut innan ni skriver på. Ingen partner kontaktas." : "d365.se går igenom ert läge och återkommer med hur en bedömning kan läggas upp. Ingen partner kontaktas.",
     helpWith: "Second opinion",
     startEvent: "second_opinion_start",
     submitEvent: "second_opinion_submit",
     extra: known.length ? { key: "second_opinion", label: "Second opinion", lines: known } : undefined,
     metadata: meta,
-    advisory: { placement: "second_opinion", cta: "Be om en second opinion", pageType: "guide" },
+    advisory: { placement: "second_opinion", cta: ctaLabel, pageType: "guide" },
   };
   const start = () => { setOpen(true); };
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
@@ -92,13 +103,27 @@ const SecondOpinion = () => {
           <header className="max-w-3xl mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-4">{nowrapBrand("När behöver ni en second opinion på Dynamics 365?")}</h1>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-6">{nowrapBrand("En second opinion är en extra genomgång av er lösning, offert, implementation eller partnersamarbete innan ni beslutar. Målet är ett bättre beslut, inte automatiskt ett partnerbyte.")}</p>
+            <fieldset className="mb-6">
+              <legend className="mb-2 text-sm font-semibold text-foreground">Vad gäller det?</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {KINDS.map((k) => (
+                  <label key={k.id} id={k.id} className={`flex cursor-pointer gap-3 rounded-lg border p-4 scroll-mt-32 transition-colors ${kind === k.id ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}>
+                    <input type="radio" name="second-opinion-typ" value={k.id} checked={kind === k.id} onChange={() => { setKind(k.id); track("second_opinion_kind_selected", { typ: k.id }); }} className="mt-1 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]" />
+                    <span>
+                      <span className="block text-sm font-semibold text-foreground">{k.title}</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{nowrapBrand(k.text)}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {known.length > 0 && (
               <div className="mb-6 rounded-md border border-border bg-secondary/40 p-4 text-sm">
                 <p className="font-semibold text-foreground mb-1">Det här vet vi redan, ni behöver inte beskriva det igen</p>
                 <ul className="text-muted-foreground">{known.map((k) => <li key={k}>{nowrapBrand(k)}</li>)}</ul>
               </div>
             )}
-            <Button size="lg" onClick={start}>Be om en second opinion <ArrowRight className="h-4 w-4" /></Button>
+            <Button size="lg" onClick={start}>{ctaLabel} <ArrowRight className="h-4 w-4" /></Button>
             <p className="mt-2 text-xs text-muted-foreground">Förfrågan går bara till d365.se. Ingen partner kontaktas.</p>
           </header>
 
@@ -141,7 +166,7 @@ const SecondOpinion = () => {
             <h2 className="text-2xl font-bold text-foreground mb-2">Redo att få en bedömning?</h2>
             <p className="text-muted-foreground mb-5 max-w-3xl">Beskriv kort ert läge. Det ni redan valt på sajten följer med och ni ser exakt vad som delas innan ni skickar.</p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={start}>Be om en second opinion <ArrowRight className="h-4 w-4" /></Button>
+              <Button onClick={start}>{ctaLabel} <ArrowRight className="h-4 w-4" /></Button>
               <Button asChild variant="outline"><Link to="/guider/byta-dynamics-partner/" onClick={() => track("second_opinion_to_partner_switch")}>Läs partnerbytesguiden</Link></Button>
               <Button asChild variant="ghost"><Link to="/befintlig-kund/" onClick={() => track("second_opinion_to_existing")}>Tillbaka till diagnosen</Link></Button>
             </div>

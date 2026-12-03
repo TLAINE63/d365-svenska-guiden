@@ -592,7 +592,7 @@ const Index = () => {
               { n: `${identifiedPartnerCount}`, t: "Kartlagda Dynamics 365-partners", path: "/alla-d365-partners/" },
               { n: `${KNOWLEDGE_CONTENT_COUNT}`, t: "Guider, artiklar och branschinsikter", path: "/kunskapscenter/" },
               { n: `${HERO_INDUSTRIES.length}`, t: "Branscher", path: "/branscher/" },
-              { n: `${FREE_TOOL_COUNT}`, t: "Kostnadsfria beslutsverktyg", path: "/kunskapscenter/" },
+              { n: `${FREE_TOOL_COUNT}`, t: "Kostnadsfria beslutsverktyg", path: "/upphandlingsguiden/" },
             ].map((s) => (
               <Link key={s.t} to={s.path} className="border-l-2 border-accent pl-4 transition-colors hover:border-[hsl(var(--cta-orange))]">
                 <div className="text-xl font-bold text-foreground">{s.n}</div>

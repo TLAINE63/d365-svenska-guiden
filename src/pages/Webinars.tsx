@@ -27,6 +27,7 @@ export default function Webinars({ initialWebinars = null }: { initialWebinars?:
             <p className="text-sm font-semibold text-primary mb-3">d365.se webinar</p>
             <h1 className="text-3xl sm:text-5xl font-bold text-foreground mb-5">Lär dig mer om Dynamics{"\u00A0"}365, live eller i efterhand</h1>
             <p className="text-lg text-muted-foreground max-w-3xl">Praktiska genomgångar om partnerval, pris, migrering, CRM- och affärssystem (ERP) samt AI.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Letar du efter partnernas egna seminarier och event? <Link to="/events/" className="font-semibold text-primary underline underline-offset-4">Se eventkalendern</Link></p>
           </div>
         </section>
         <section className="py-10">

@@ -17,6 +17,7 @@ import {
 } from "@/lib/underlag";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
 import PlanSummary from "@/components/PlanSummary";
+import { useBuyerSignedIn } from "@/lib/useBuyerSignedIn";
 import { clearD365Plan, isPlanArea, updatePlan, usePlanMeta } from "@/lib/d365Plan";
 import { FitModelKey } from "@/data/fitModels";
 import FitModel from "@/components/FitModel";
@@ -80,6 +81,7 @@ export default function Underlag() {
   const profile = useBuyerProfile();
   const { items } = useShortlist();
   const { toast } = useToast();
+  const signedIn = useBuyerSignedIn();
   const [showEdit, setShowEdit] = useState(false);
   const any = hasAnyAnswer(profile);
   const area = params.get("area");
@@ -147,14 +149,14 @@ export default function Underlag() {
       <main className="plan-premium flex-1">
         <section className="plan-opening">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-28 sm:pt-36 pb-12 sm:pb-16">
-            <p className="plan-eyebrow mb-3 print:hidden">Anonymt, ingen inloggning</p>
+            <p className="plan-eyebrow mb-3 print:hidden">{signedIn ? "Inloggad på ditt konto" : "Anonymt, ingen inloggning"}</p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight [hyphens:manual]">Min D365-plan</h1>
             <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
               Samla behov, prioriteringar, bedömningar och sparade partners på ett ställe, som underlag för interna möten och partnersamtal.
             </p>
             <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-foreground print:hidden">
               {[
-                [HardDrive, "Sparas bara i den här webbläsaren"],
+                [HardDrive, signedIn ? "Din plan sparas på ditt konto. Du kan fortsätta där du slutade, även på en annan enhet." : "Din plan sparas i den här webbläsaren."],
                 [UserX, "Inga kontaktuppgifter behövs"],
                 [ShieldCheck, "Inget skickas utan ert godkännande"],
               ].map(([Icon, label]) => {

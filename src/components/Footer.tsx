@@ -32,7 +32,6 @@ const Footer = () => {
             <h2 className="text-base font-semibold text-white mb-4">Affärssystem (ERP)</h2>
             <ul className="space-y-2 text-sm">
               <li><Link to="/affarssystem/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Affärssystem & ERP – guide</Link></li>
-              <li><Link to="/affarssystem/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Business Central vs F&SCM</Link></li>
               <li><Link to="/businesscentral/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Dynamics 365 Business Central</Link></li>
               <li><Link to="/nav-till-business-central/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">NAV till Business Central – testet</Link></li>
               <li><Link to="/befintlig-kund/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Redan Dynamics-kund</Link></li>
@@ -77,11 +76,12 @@ const Footer = () => {
             <ul className="space-y-2 text-sm">
               <li><Link to="/kunskapscenter/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Kunskapscenter (Q&A & fördjupningar)</Link></li>
               <li><Link to="/d365-inside/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Videointervjuer: d365.se INSIDE</Link></li>
-              <li><Link to="/events/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Events & Webinars</Link></li>
+              <li><Link to="/webinar/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Events & Webinars</Link></li>
               <li><Link to="/kravspecifikation/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Kravspecifikationer</Link></li>
+              <li><Link to="/upphandlingsguiden/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Upphandlingsguiden</Link></li>
               <li><Link to="/guider/dynamics-365-support-forvaltning/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Support och förvaltning</Link></li>
               <li><Link to="/qa/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Vanliga frågor</Link></li>
-              <li><Link to="/branscher/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Hitta din bransch</Link></li>
+              <li><Link to="/branscher/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Branschlösningar</Link></li>
               <li><Link to="/valjdynamics365partner/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Hitta rätt partner</Link></li>
               <li><Link to="/alla-d365-partners/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Alla D365-partners</Link></li>
               <li><Link to="/partners-per-bransch/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Partners per bransch</Link></li>
@@ -102,7 +102,6 @@ const Footer = () => {
               <li><Link to="/jamfor-partners/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Jämför Partners</Link></li>
               <li><Link to="/dynamics-365-ai-copilot-partners-sverige/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Dynamics 365 AI- & Copilot-partners</Link></li>
               <li><Link to="/partnernytt/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Partnernytt</Link></li>
-              <li><Link to="/branscher/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Branschlösningar</Link></li>
               <li><Link to="/om-oss/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Om oss</Link></li>
               <li><Link to="/kontakt/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Kontakta oss</Link></li>
             </ul>
