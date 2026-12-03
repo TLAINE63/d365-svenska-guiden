@@ -3,9 +3,10 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { XMLParser } from "npm:fast-xml-parser";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { safeFetch } from "../_shared/safe-fetch.ts";
+import { aktuelltSlugify } from "../_shared/aktuellt-taxonomy.ts";
 
 const FEED = "https://www.microsoft.com/en-us/dynamics-365/blog/feed/";
-const strip = (v: unknown) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const strip = (v: unknown) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -36,7 +37,12 @@ Deno.serve(async req => {
       const { data: duplicate, error: dupError } = await db.from("knowledge_articles").select("id").eq("content_type", "aktuellt").eq("source_url", source).limit(1);
       if (dupError) throw dupError; if (duplicate?.length) continue;
       const date = new Date(item.pubDate); const published = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
-      const slug = "microsoft-" + Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source)))).map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      // Beskrivande adress från rubriken (dubbletter stoppas redan på käll-URL). Adressen följer rubriken tills inlägget publiceras första gången.
+      const root = aktuelltSlugify(title) || "microsoft-nyhet"; let slug = root;
+      for (let i = 2; i < 50; i++) {
+        const { data: taken, error: slugError } = await db.from("knowledge_articles").select("id").eq("content_type", "aktuellt").eq("slug", slug).limit(1);
+        if (slugError) throw slugError; if (!taken?.length) break; slug = `${root}-${i}`;
+      }
       const { error } = await db.from("knowledge_articles").insert({ title, description: lead || null, slug, content_type: "aktuellt", category: "aktuellt", format: "artikel", editorial_status: "draft", is_published: false, source_url: source, source_name: "Microsoft Dynamics\u00a0365 Blog", source_published_at: published, needs_verification: true, analysis: { what_happened: lead }, product_keys: [] });
       if (error) throw error; imported++;
     }

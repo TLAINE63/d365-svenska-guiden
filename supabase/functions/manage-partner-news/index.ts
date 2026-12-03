@@ -65,6 +65,8 @@ const NewsSchema = z.object({
   source_org: z.enum(["partner", "microsoft"]).default("partner"),
   editorial_title: z.string().trim().min(3).max(200),
   summary: z.string().trim().min(10).max(800),
+  // Redaktionell ingress. Tom sträng sparas som saknad; utelämnat fält lämnas orört vid uppdatering.
+  ingress: z.string().trim().max(600).nullish().transform((v) => (v === undefined ? undefined : v || null)),
   source_url: z.string().trim().url().max(1000).optional().nullable().or(z.literal("")),
   source_type: z.enum(["linkedin", "partner_web", "blog", "press", "webinar", "event", "other"]),
   product_area: PRODUCT_AREA_ENUM.optional(),

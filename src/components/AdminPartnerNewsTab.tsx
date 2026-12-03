@@ -59,6 +59,7 @@ type FormState = {
   source_org: "partner" | "microsoft";
   partner_id: string;
   editorial_title: string;
+  ingress: string;
   summary: string;
   source_url: string;
   source_type: PartnerNewsSourceType;
@@ -81,6 +82,7 @@ const emptyForm = (partnerId: string): FormState => ({
   source_org: "partner",
   partner_id: partnerId,
   editorial_title: "",
+  ingress: "",
   summary: "",
   source_url: "",
   source_type: "linkedin",
@@ -112,6 +114,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
   const [previewItem, setPreviewItem] = useState<PartnerNewsItem | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importPartnerId, setImportPartnerId] = useState<string>("");
+  const [importNotes, setImportNotes] = useState<string[]>([]);
   const [importUrl, setImportUrl] = useState("");
   const [importText, setImportText] = useState("");
   const [importNeedsPaste, setImportNeedsPaste] = useState(false);
@@ -220,12 +223,16 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
     setImporting(true);
     try {
       const { data, error } = await supabase.functions.invoke("import-partner-news-url", {
-        body: { token, url: importUrl.trim(), pasted_text: importText.trim() || undefined },
+        body: { token, url: importUrl.trim(), pasted_text: importText.trim() || undefined, partner_id: importPartnerId },
       });
       if (error) throw error;
       if (data?.error) {
         if (String(data.error).includes("gått ut") || String(data.error).includes("Ogiltig")) onSessionExpired();
         throw new Error(data.error);
+      }
+      if (data?.duplicate) {
+        toast({ title: "Finns redan i Partnernytt", description: data.message, variant: "destructive" });
+        return;
       }
       if (data?.needs_paste) {
         setImportNeedsPaste(true);
@@ -234,6 +241,9 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
       }
       const d = data.draft as {
         editorial_title: string;
+        ingress?: string;
+        needs_review?: boolean;
+        review_notes?: string[];
         summary: string;
         full_text: string;
         truncated: boolean;
@@ -249,6 +259,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
       setForm({
         ...emptyForm(importPartnerId),
         editorial_title: d.editorial_title,
+        ingress: d.ingress ?? "",
         summary: d.summary,
         source_url: d.source_url || importUrl.trim(),
         source_type: d.source_type,
@@ -257,7 +268,8 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
         industry: d.industry ?? "",
         image_url: d.image_url ?? "",
         news_date: d.news_date,
-        status: "draft",
+        // Förslag utan säkert stöd i källan läggs i granskning och kan inte publiceras av misstag.
+        status: d.needs_review ? "review" : "draft",
         ingest_method: "url",
         verbatim: true,
       });
@@ -265,11 +277,14 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
       setImportOpen(false);
       if (d.image_url) void persistImageUrl(d.image_url);
       setDialogOpen(true);
+      setImportNotes(d.needs_review ? d.review_notes ?? [] : []);
       toast({
-        title: "Importerad som utkast",
-        description: d.ai_categorised
-          ? "Texten är ordagrann från källan. Kategoriseringen är ett förslag – granska innan publicering."
-          : "Texten är ordagrann från källan. Kategorisera manuellt innan publicering.",
+        title: d.needs_review ? "Importerad för granskning" : "Importerad som utkast",
+        description: d.needs_review
+          ? "Rubrik och ingress behöver granskas innan publicering. Se anmärkningarna överst i formuläret."
+          : d.ai_categorised
+            ? "Rubrik, ingress och kategorisering är förslag. Partnerns text är ordagrann från källan."
+            : "Rubrik och ingress är förslag. Kategorisera manuellt innan publicering.",
       });
     } catch (err) {
       toast({ title: "Kunde inte importera", description: (err as Error).message, variant: "destructive" });
@@ -298,6 +313,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
   };
 
   const openNew = () => {
+    setImportNotes([]);
     setForm(emptyForm(publishedPartners[0]?.id ?? ""));
     setImportFullText(null);
     setDialogOpen(true);
@@ -305,11 +321,13 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
 
 
   const openEdit = (item: PartnerNewsItem) => {
+    setImportNotes([]);
     setForm({
       id: item.id,
       source_org: item.source_org ?? "partner",
       partner_id: item.partner_id ?? "",
       editorial_title: item.editorial_title,
+      ingress: item.ingress ?? "",
       summary: item.summary,
       source_url: item.source_url,
       source_type: item.source_type,
@@ -756,9 +774,22 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
               </div>
             )}
 
+            {importNotes.length > 0 && (
+              <div className="sm:col-span-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+                <p className="font-medium">Granska rubrik och ingress innan publicering</p>
+                <ul className="mt-1 list-disc pl-5">{importNotes.map((n) => <li key={n}>{n}</li>)}</ul>
+              </div>
+            )}
+
             <div className="sm:col-span-2">
               <Label>Redaktionell rubrik</Label>
               <Input value={form.editorial_title} onChange={(e) => setForm({ ...form, editorial_title: e.target.value })} maxLength={200} />
+            </div>
+
+            <div className="sm:col-span-2">
+              <Label htmlFor="news-ingress">Redaktionell ingress (max 600 tecken)</Label>
+              <Textarea id="news-ingress" value={form.ingress} onChange={(e) => setForm({ ...form, ingress: e.target.value })} rows={3} maxLength={600} />
+              <p className="text-xs text-muted-foreground mt-1">En till två meningar om varför inlägget är relevant för en köpare. Visas före partnerns egen text.</p>
             </div>
 
             <div className="sm:col-span-2">

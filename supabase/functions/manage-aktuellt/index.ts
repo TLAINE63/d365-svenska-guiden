@@ -443,6 +443,11 @@ serve(async (req) => {
         if (!s) return json({ error: "Ogiltig slug" }, 400);
         patch.slug = await uniqueSlug(supabase, s, id);
       }
+      else if (typeof patch.title === "string") {
+        // Adressen följer rubriken tills inlägget har publicerats första gången. Publicerade adresser ändras aldrig automatiskt.
+        const { data: current } = await supabase.from("knowledge_articles").select("title, is_published, published_at").eq("id", id).eq("content_type", "aktuellt").maybeSingle();
+        if (current && !current.is_published && !current.published_at && current.title !== patch.title) patch.slug = await uniqueSlug(supabase, patch.title as string, id);
+      }
       if (Array.isArray(patch.product_keys)) patch.product_keys = (patch.product_keys as unknown[]).filter((p) => typeof p === "string" && keys(AKTUELLT_PRODUCTS).includes(p as string));
       if (patch.cta_url !== undefined && patch.cta_url !== null && !AKTUELLT_CTA_DESTINATIONS.some((d) => d.url === patch.cta_url)) {
         return json({ error: "Ogiltig destination för nästa steg" }, 400);
