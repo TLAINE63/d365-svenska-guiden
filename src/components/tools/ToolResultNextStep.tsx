@@ -14,6 +14,8 @@ import { findTool } from "@/lib/toolUnderlag";
 import { recordTool, type ToolEntry } from "@/lib/toolContext";
 import type { ToolPdfOptions } from "@/utils/generateToolUnderlagPdf";
 import type { ContactSection } from "@/components/plan/PlanContactDialog";
+import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 
 const PlanContactDialog = lazy(() => import("@/components/plan/PlanContactDialog"));
 
@@ -79,7 +81,9 @@ export default function ToolResultNextStep({ tool, product, className = "", entr
       });
       if (error || !data?.ok) throw new Error(data?.error || "fel");
       setMailed(true);
+      onDownloaded?.();
       trackLeadStep("verktyg_sparat", tool);
+      trackFunnelEvent({ event_type: "engagement", event_name: "result_summary_emailed", metadata: { tool, follow_up: followUp, source_page: pathname } });
     } catch (x) {
       setMailError(x instanceof Error && x.message !== "fel" ? x.message : "Det gick inte att skicka. Försök igen.");
     }
@@ -91,45 +95,70 @@ export default function ToolResultNextStep({ tool, product, className = "", entr
     return `${inquiryHref({ product, industry: t?.industry, source: pathname })}&underlag=${encodeURIComponent(tool)}`;
   };
 
+  const aiCase = tool.includes("copilot") || tool.includes("agent");
+
   return (
-    <section data-next-step-block className={`rounded-xl border bg-card p-5 sm:p-6 ${className}`}>
-      <h2 className="text-lg font-semibold">Spara underlaget</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Ladda ner resultatet som PDF. Det sparas också i Min D365-plan.</p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button onClick={save} disabled={saving} variant="default">{saved ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}{saving ? "Skapar PDF…" : saved ? "Sparat" : "Spara underlaget"}</Button>
-        <Link to={href()} onClick={(e) => { (e.currentTarget as HTMLAnchorElement).href = href(); trackLeadStep("nasta_steg_klick", tool); }} className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">
-          Få förslag på partners utifrån underlaget <ArrowRight className="h-4 w-4" />
-        </Link>
+    <section data-next-step-block data-tool-result-block className={`overflow-hidden rounded-2xl border border-border bg-card shadow-sm print:hidden ${className}`}>
+      <div className="grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="p-6 sm:p-8 lg:p-10">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Ert underlag</p>
+          <h2 className="mt-2 text-xl font-semibold leading-snug sm:text-2xl">Få underlaget som PDF till er e-post</h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">Ta med resultatet till ledningsgruppen eller projektgruppen. Ni bekräftar adressen via en länk, sedan kommer PDF:en direkt.</p>
+          <ul className="mt-5 space-y-2.5 text-sm text-foreground">
+            {["Era val och resultat samlade i ett dokument", "Lätt att dela internt inför nästa beslut", "Inga partners får era uppgifter"].map((b) => (
+              <li key={b} className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />{b}</li>
+            ))}
+          </ul>
+          <div className="mt-7">
+            {mailed ? (
+              <p className="flex items-start gap-3 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm leading-relaxed" role="status"><Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden /><span>Vi har skickat en bekräftelselänk till {email}. Klicka på länken så får ni PDF:en. {followUp ? "Thomas hör av sig när ni bekräftat." : "Ingen kommer att kontakta er."}</span></p>
+            ) : (
+              <form onSubmit={mail} className="space-y-4">
+                <div>
+                  <label htmlFor={`underlag-mejl-${tool}`} className="mb-2 block text-sm font-medium">Er jobbmejl</label>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Input id={`underlag-mejl-${tool}`} type="email" required maxLength={255} autoComplete="email" placeholder="namn@foretag.se" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 bg-background text-base sm:flex-1" />
+                    <Button type="submit" disabled={mailing} className="h-12 shrink-0 px-6 text-base"><Mail className="h-4 w-4" aria-hidden />{mailing ? "Skickar…" : "Mejla mig underlaget"}</Button>
+                  </div>
+                </div>
+                <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+                  <Checkbox checked={followUp} onCheckedChange={(v) => setFollowUp(v === true)} className="mt-0.5 shrink-0" />
+                  <span>Thomas Laine på d365.se får gärna höra av sig om underlaget (frivilligt).</span>
+                </label>
+                {mailError && <p role="alert" className="text-sm text-destructive">{mailError}</p>}
+                <p className="text-xs leading-relaxed text-muted-foreground">Endast jobbmejl. Adressen används bara för att skicka underlaget. Läs mer i <a href="/dataskydd/" className="underline underline-offset-2">dataskyddspolicyn</a>.</p>
+              </form>
+            )}
+            {missing && <p className="mt-3 text-sm text-muted-foreground">Ändra något i kalkylen först, så finns ett underlag att spara.</p>}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 border-t border-border bg-secondary p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-10">
+          <h3 className="text-base font-semibold">Hellre ladda ner direkt?</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">Hämta samma PDF utan att lämna några uppgifter. Underlaget sparas också i Min D365-plan.</p>
+          <div>
+            <Button onClick={save} disabled={saving} variant="outline" className="h-11 bg-background">{saved ? <Check className="h-4 w-4" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}{saving ? "Skapar PDF…" : saved ? "Nedladdat och sparat" : "Ladda ner PDF"}</Button>
+          </div>
+          {failed && <p role="alert" className="text-sm text-destructive">PDF-filen kunde inte skapas. Försök igen.</p>}
+          <div className="mt-auto border-t border-border pt-5">
+            <Link to={href()} onClick={(e) => { (e.currentTarget as HTMLAnchorElement).href = href(); trackLeadStep("nasta_steg_klick", tool); }} className="inline-flex items-start gap-1.5 text-sm font-medium leading-relaxed text-primary underline-offset-4 hover:underline">
+              Få förslag på partners utifrån underlaget <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+        </div>
       </div>
-      {missing && <p className="mt-2 text-sm text-muted-foreground">Ändra något i kalkylen först, så finns ett underlag att spara.</p>}
-      {failed && <p role="alert" className="mt-2 text-sm text-destructive">PDF-filen kunde inte skapas. Försök igen.</p>}
-      <div className="mt-5 border-t border-border pt-4">
-        {mailed ? (
-          <p className="flex items-start gap-2 text-sm" role="status"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />Vi har skickat en bekräftelselänk till {email}. Klicka på länken så får ni PDF:en. {followUp ? "Thomas hör av sig när ni bekräftat." : "Ingen kommer att kontakta er."}</p>
-        ) : (
-          <form onSubmit={mail} className="space-y-2">
-            <p className="flex items-center gap-2 text-sm font-medium"><Mail className="h-4 w-4 text-accent" />Eller få PDF:en mejlad till er (frivilligt)</p>
-            <div className="flex flex-col gap-2 sm:flex-row sm:max-w-xl">
-              <Input type="email" required maxLength={255} placeholder="jobb-epost@foretag.se" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Jobbmejl" className="min-h-11" />
-              <Button type="submit" variant="outline" disabled={mailing} className="min-h-11 shrink-0">{mailing ? "Skickar…" : "Mejla PDF"}</Button>
-            </div>
-            <label className="flex items-start gap-2 text-sm text-muted-foreground cursor-pointer">
-              <Checkbox checked={followUp} onCheckedChange={(v) => setFollowUp(v === true)} className="mt-0.5" />
-              Thomas Laine på d365.se får gärna höra av sig om underlaget.
-            </label>
-            {mailError && <p role="alert" className="text-sm text-destructive">{mailError}</p>}
-            <p className="text-xs text-muted-foreground">Endast jobbmejl. Ni bekräftar adressen via en länk först. Inga partners får era uppgifter. Läs mer i <a href="/dataskydd/" className="underline">dataskyddspolicyn</a>.</p>
-          </form>
-        )}
-      </div>
-      <div className="mt-5 border-t border-border pt-4">
-        <h3 className="text-base font-semibold">Vilka frågor återstår inför ert nästa steg?</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Thomas kan hjälpa er att bedöma antaganden, avgränsa behovet eller jämföra alternativ. Kostnadsfritt. Ni väljer vad som skickas.</p>
-        <Button variant="outline" className="mt-3 h-auto min-h-10 whitespace-normal" onClick={() => {
+
+      <div className="flex flex-col gap-6 border-t border-border bg-muted/60 p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8 lg:p-10">
+        <img src={thomasPhoto} alt="Thomas Laine" width={80} height={80} loading="lazy" className="h-20 w-20 shrink-0 rounded-full border-2 border-background object-cover object-top shadow-sm" />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-semibold leading-snug">Osäker på något i resultatet? Fråga Thomas</h3>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Thomas Laine har arbetat med Dynamics i 30 år och svarar personligen via e-post. Kostnadsfritt. Ni väljer vad som skickas och ingen partner kontaktas.</p>
+        </div>
+        <Button variant="outline" className="h-auto min-h-12 shrink-0 whitespace-normal bg-background px-6 text-base" onClick={() => {
           const t = resolve();
           setHelpSections(t ? [{ key: `tool:${tool}`, label: t.label, lines: [...(t.industry ? [`Bransch: ${t.industry}`] : []), ...Object.entries(t.values).map(([k, v]) => `${k}: ${v}`)] }] : []);
           trackLeadStep("nasta_steg_klick", tool);
-        }}><MessageCircle className="h-4 w-4 shrink-0" />{tool.includes("copilot") || tool.includes("agent") ? "Diskutera ert AI-case i 20 minuter" : "Ställ en fråga om resultatet"}</Button>
+        }}><MessageCircle className="h-4 w-4 shrink-0" aria-hidden />{aiCase ? "Diskutera ert AI-case i 20 minuter" : "Ställ en fråga om resultatet"}</Button>
       </div>
       {helpSections && <Suspense fallback={null}><PlanContactDialog mode="advisory" onClose={() => setHelpSections(null)} topic={{
         title: "Ställ en fråga om ert underlag", description: "Skriv vad ni vill kontrollera. Thomas svarar personligen, ingen partner kontaktas.",

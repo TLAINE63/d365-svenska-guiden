@@ -1,3 +1,8 @@
+## Mer engagemang från besökare (2026-12-03)
+- [x] Steg 1: verktygens resultatruta leder med "Mejla mig underlaget" (befintligt bekräftelseflöde), nedladdning utan uppgifter bredvid och en luftigare frågeruta med Thomas. Kontrollerat på dator och mobil i implementations- och ROI-kalkylen; privat mejl nekas och frågeformuläret öppnas. Inget riktigt mejl skickat i kontrollen.
+- [ ] Steg 2: ämnesanpassade frågerutor i guider och artiklar. Väntar på att Thomas sett designen i steg 1.
+- [ ] Steg 3: uppsökande kontakt mot identifierade företag utifrån besökta sidor. Efter steg 2.
+
 ## Utökad partnerstatistik (2026-12-02)
 - [x] Jämförelser ersatta med 220 identifierade företag för d365.se; 88 393 Google-visningar, 1 033 partnerexponeringar och 179 unika verktygssessioner tillagda. Sex tester godkända, aktiv statistik kontrollerad på dator och mobil utan sidfel; publicering av sidan återstår.
 

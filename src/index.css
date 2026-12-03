@@ -290,6 +290,11 @@ All colors MUST be HSL.
     button, a, input, select, textarea {
       min-height: 44px;
     }
+
+    /* Kryssrutor, radioknappar och reglage behåller sin egen storlek */
+    button[role="checkbox"], button[role="radio"], button[role="switch"] {
+      min-height: 0;
+    }
   }
   
   /* Shadow pulse animation for CTA buttons */
