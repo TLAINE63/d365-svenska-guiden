@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const TOKEN_STORAGE_KEY = "admin_token";
@@ -59,9 +59,34 @@ const getStoredAuth = () => {
 
 export function useAdminAuth(): AdminAuthState {
   const initialAuth = getStoredAuth();
-  const [isAuthenticated, setIsAuthenticated] = useState(initialAuth.isAuthenticated);
-  const [isLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(!!initialAuth.token);
   const [token, setToken] = useState<string | null>(initialAuth.token);
+
+  useEffect(() => {
+    if (!token) { setIsLoading(false); return; }
+    let active = true;
+    setIsLoading(true);
+    void supabase.functions.invoke("manage-partners", {
+      body: { action: "check-admin-session", token },
+    }).then(({ data, error }) => {
+      if (!active) return;
+      if (!error && data?.success === true) {
+        setIsAuthenticated(true);
+      } else {
+        safeSessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        safeSessionStorage.removeItem(TOKEN_EXPIRY_KEY);
+        setToken(null);
+        setIsAuthenticated(false);
+      }
+      setIsLoading(false);
+    }).catch(() => {
+      if (!active) return;
+      setIsAuthenticated(false);
+      setIsLoading(false);
+    });
+    return () => { active = false; };
+  }, [token]);
 
   const login = useCallback(async (password: string): Promise<{ success: boolean; error?: string }> => {
     try {

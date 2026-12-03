@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { partnerActionAllowed, partnerReadColumns } from "./access.ts";
 
 // Check if origin is allowed
 function isAllowedOrigin(origin: string): boolean {
@@ -206,7 +207,7 @@ interface PartnerData {
 }
 
 interface RequestBody {
-  action: "create" | "update" | "delete" | "get-full" | "get-one" | "get-sales-pitch-segments" | "list-contact-blocked-counts";
+  action: "create" | "update" | "delete" | "get-full" | "get-one" | "get-sales-pitch-segments" | "list-contact-blocked-counts" | "check-admin-session";
   partner?: PartnerData;
   id?: string;
   token: string;
@@ -275,7 +276,20 @@ serve(async (req: Request): Promise<Response> => {
       }
     }
 
+    // Browser storage and signed editor claims never grant access to private fields.
+    if (!partnerActionAllowed(tokenRole, action, partner)) {
+      return new Response(
+        JSON.stringify({ error: "Administratörsbehörighet krävs för denna åtgärd." }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    const readColumns = partnerReadColumns(tokenRole);
+
     switch (action) {
+      case "check-admin-session":
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
       case "get-one": {
         // Get a single partner by ID
         if (!id) {
@@ -287,7 +301,7 @@ serve(async (req: Request): Promise<Response> => {
 
         const { data, error } = await supabase
           .from("partners")
-          .select("*")
+          .select(readColumns)
           .eq("id", id)
           .maybeSingle();
 
@@ -336,10 +350,10 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       case "get-full": {
-        // Get full partner data including admin fields (not from public view)
+        // Admins get private fields; editors get only allow-listed profile content.
         const { data, error } = await supabase
           .from("partners")
-          .select("*")
+          .select(readColumns)
           .order("name");
 
         if (error) {
@@ -606,7 +620,7 @@ serve(async (req: Request): Promise<Response> => {
           .from("partners")
           .update(updateData)
           .eq("id", id)
-          .select()
+          .select(readColumns)
           .single();
 
         if (error) {
@@ -614,7 +628,7 @@ serve(async (req: Request): Promise<Response> => {
           throw error;
         }
 
-        console.log("Partner updated:", data.name);
+        console.log("Partner updated:", id);
         return new Response(
           JSON.stringify({ success: true, partner: data }),
           { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
