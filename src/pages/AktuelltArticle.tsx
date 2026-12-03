@@ -28,6 +28,8 @@ import {
   type AktuelltArticle as AktuelltArticleType,
 } from "@/lib/aktuellt";
 import { trackAktuelltOutbound, trackAktuelltView } from "@/utils/trackAktuelltEvent";
+import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import { ORGANIZATION } from "@/data/organization";
 
 interface Props {
   initialData?: AktuelltArticleType | null;
@@ -170,7 +172,17 @@ export default function AktuelltArticle({ initialData = null }: Props) {
             </div>
             <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{nowrapBrand(displayTitle)}</h1>
             {lead && <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{nowrapBrand(lead)}</p>}
-            {ownLinkedInPost && <p className="mt-4 text-sm font-medium text-foreground">Thomas Laine · Publicerat först på LinkedIn</p>}
+            {ownLinkedInPost && (
+              <div className="mt-6 flex items-center gap-4">
+                <Link to="/om-thomas-laine/" aria-label={`Om ${ORGANIZATION.advisors[0].name}`} className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                  <img src={thomasPhoto} alt={ORGANIZATION.advisors[0].name} width={56} height={56} className="h-14 w-14 rounded-full object-cover object-top" />
+                </Link>
+                <div className="min-w-0 text-sm">
+                  <Link to="/om-thomas-laine/" className="font-semibold text-foreground hover:text-primary hover:underline">{ORGANIZATION.advisors[0].name}</Link>
+                  <p className="mt-1 text-muted-foreground">Publicerat först på LinkedIn</p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

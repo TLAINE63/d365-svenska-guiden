@@ -4,6 +4,9 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/aktuellt/": "2026-12-03",
+  "/aktuellt/thomas-laine-cloudahead-ab-5-likes-linkedin/": "2026-12-03",
+  "/aktuellt/thomas-laine-cloudahead-ab-51-likes-13-comments-linkedin/": "2026-12-03",
   "/kravspecifikation/": "2026-12-03",
   "/kravspecifikation-sales/": "2026-12-03",
   "/kravspecifikation-marketing/": "2026-12-03",

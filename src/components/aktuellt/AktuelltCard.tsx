@@ -1,6 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
+import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import { ORGANIZATION } from "@/data/organization";
 import {
   aktuelltAvailabilityLabel,
   aktuelltCardText,
@@ -8,6 +10,7 @@ import {
   aktuelltPath,
   aktuelltProductLabel,
   aktuelltTopicLabel,
+  isOwnLinkedInQuickPost,
   showsAvailability,
   type AktuelltArticle,
 } from "@/lib/aktuellt";
@@ -43,6 +46,12 @@ export default function AktuelltCard({ item, clickSource }: Props) {
       </div>
       <h3 className="text-lg font-semibold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(displayTitle)}</h3>
       {cardText && <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{nowrapBrand(cardText)}</p>}
+      {isOwnLinkedInQuickPost(item) && (
+        <div className="mt-4 flex items-center gap-3 text-sm font-medium text-foreground">
+          <img src={thomasPhoto} alt={ORGANIZATION.advisors[0].name} width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover object-top" />
+          <span>{ORGANIZATION.advisors[0].name}</span>
+        </div>
+      )}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted-foreground">
         {date ? <span>{dateLabel} {date}</span> : <span />}
         <span className="inline-flex items-center gap-1 font-semibold text-primary">

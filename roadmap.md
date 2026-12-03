@@ -1,4 +1,5 @@
 ## Läsbara egna LinkedIn-inlägg (2026-12-03)
+- [x] Thomas porträtt på egna LinkedIn-kort och artikelsidor; bilder och författarlänk kontrollerade på 1280/595/390 px utan sidöverbredd eller körfel. Åtta befintliga tester godkända.
 - [x] Rensa LinkedIns författar-, gilla- och kommentarsmetadata ur rubriker utan att ändra befintliga artikeladresser.
 - [x] Återställ de två avklippta originalinläggen, separera kort ingress från full text och rendera tomma rader som stycken.
 - [x] Förbättra redaktionens formulär för egna inlägg och märk Thomas som författare utan AI-text för originalinlägg.
