@@ -1,0 +1,3 @@
+ALTER TABLE public.webinar_registrations ADD COLUMN buying_stage text;
+ALTER TABLE public.webinar_registrations ADD CONSTRAINT webinar_registrations_buying_stage_valid CHECK (buying_stage IS NULL OR buying_stage = ANY (ARRAY['funderar','utvarderar','har_valt','i_drift']));
+COMMENT ON COLUMN public.webinar_registrations.buying_stage IS 'Valfritt svar på "Var befinner ni er?" i webinaranmälan: funderar, utvarderar, har_valt eller i_drift.';

@@ -6641,6 +6641,7 @@ export type Database = {
       }
       webinar_registrations: {
         Row: {
+          buying_stage: string | null
           cancel_token: string
           cancel_token_hash: string
           cancelled_at: string | null
@@ -6665,6 +6666,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          buying_stage?: string | null
           cancel_token?: string
           cancel_token_hash: string
           cancelled_at?: string | null
@@ -6688,6 +6690,7 @@ export type Database = {
           webinar_id: string
         }
         Update: {
+          buying_stage?: string | null
           cancel_token?: string
           cancel_token_hash?: string
           cancelled_at?: string | null

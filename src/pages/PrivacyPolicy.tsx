@@ -276,7 +276,7 @@ const PrivacyPolicy = () => {
               </p>
               <h3 className="text-xl font-semibold text-foreground mt-6 mb-2">Webinar och nyhetsbrev</h3>
               <p className="leading-relaxed">
-                Vid webinaranmälan sparar vi namn, företag, roll, e-post, samtyckestext och formulärets sid- och kampanjuppgifter för att skicka bekräftelse, deltagarlänk, påminnelser och eventuell inspelning. Uppgifterna sparas i 24 månader. Varje mejl innehåller en avanmälningslänk som stoppar fler mejl om webinaret. Kontakt efteråt om ditt Dynamics&nbsp;365-projekt sker bara om du aktivt väljer det.
+                Vid webinaranmälan sparar vi namn, företag, e-post, samtyckestext, roll och svaret på frågan om var ni befinner er (om du fyller i dem) samt formulärets sid- och kampanjuppgifter för att skicka bekräftelse, deltagarlänk, påminnelser och eventuell inspelning. Uppgifterna sparas i 24 månader. Varje mejl innehåller en avanmälningslänk som stoppar fler mejl om webinaret. Kontakt efteråt om ditt Dynamics&nbsp;365-projekt sker bara om du aktivt väljer det.
               </p>
               <p className="leading-relaxed mt-3">
                 För nyhetsbrevet krävs dubbel bekräftelse. Obekräftade adresser raderas efter sju dagar. Bekräftade adresser sparas tills du avregistrerar dig via den unika länken i utskicket. Nyhetsbrevsprenumerationer exporteras inte till Demand Engine.

@@ -1,6 +1,8 @@
 // Köparkontakter: en samlad läsvy över de listor där köpare redan lämnar uppgifter.
 // Ingen egen lagring: varje rad pekar på sin källa, så inget sparas dubbelt och CRM-paketet är oförändrat.
 
+import { buyingStageLabel } from "./webinarStage.ts";
+
 export type BuyerContactType = "resultat" | "partnerforslag" | "second_opinion" | "fraga" | "radgivning" | "nedladdning" | "manadsbrev" | "webinar";
 
 export const BUYER_CONTACT_LABELS: Record<BuyerContactType, string> = {
@@ -66,7 +68,7 @@ export function fromSubscriber(r: Row): BuyerContact | null {
 }
 
 export function fromWebinarRegistration(r: Row, titles: Record<string, string> = {}): BuyerContact {
-  return { id: `webinar_registrations:${s(r.id)}`, created_at: s(r.created_at), type: "webinar", email: s(r.email), name: [s(r.first_name), s(r.last_name)].filter(Boolean).join(" "), company: s(r.company), source_path: pathOnly(r.source_page), tool: "webinar", summary: short([titles[s(r.webinar_id)] || "", r.cancelled_at ? "avanmäld" : ""].filter(Boolean).join(" · ")), site: "d365.se", source_table: "webinar_registrations" };
+  return { id: `webinar_registrations:${s(r.id)}`, created_at: s(r.created_at), type: "webinar", email: s(r.email), name: [s(r.first_name), s(r.last_name)].filter(Boolean).join(" "), company: s(r.company), source_path: pathOnly(r.source_page), tool: "webinar", summary: short([titles[s(r.webinar_id)] || "", buyingStageLabel(r.buying_stage) ? `Köpfas: ${buyingStageLabel(r.buying_stage)}` : "", r.cancelled_at ? "avanmäld" : ""].filter(Boolean).join(" · ")), site: "d365.se", source_table: "webinar_registrations" };
 }
 
 /** Nyast först; typfilter bara när en känd typ anges. */

@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { exportHeaders as baseHeaders, isoStockholm, parseRange, str, toCsv } from "../_shared/demandExport.ts";
+import { buyingStageLabel } from "../_shared/webinarStage.ts";
 
 const COLUMNS = ["external_id", "site", "created_at", "request_type", "name", "company", "title", "email", "phone", "message", "product_areas", "selected_partners", "consent_partner_share", "consent_text_version", "source_page", "landing_page", "session_pages", "consent_followup", "utm_source", "utm_medium", "utm_campaign", "industry", "user_count", "tools_used", "tool_results"];
 
@@ -107,7 +108,7 @@ Deno.serve(async (req) => {
       between(sb.from("leads").select("id, created_at, source_type, contact_name, company_name, role, email, phone, source_page, landing_page, session_pages, tool_context").eq("consent_contact", true).not("source_type", "in", `(${Object.keys(LEAD_TYPES).join(",")})`)),
       between(sb.from("underlag_forward_requests").select("id, created_at, contact_name, company_name, email, phone, message, underlag_summary, products, partner_slugs, source_page, landing_page, session_pages, consent_partner_share, consent_text_version, tool_context")),
       between(sb.from("underlag_submissions").select("id, created_at, name, company, email, phone, underlag_text, profile, source_page, landing_page, session_pages, consent_text_version, tool_context")),
-      between(sb.from("webinar_registrations").select("id, created_at, first_name, last_name, company, title, email, consent_followup, consent_text_version, source_page, landing_page, session_pages, utm_source, utm_medium, utm_campaign, tool_context, webinars(title, starts_at, theme)")),
+      between(sb.from("webinar_registrations").select("id, created_at, first_name, last_name, company, title, email, buying_stage, consent_followup, consent_text_version, source_page, landing_page, session_pages, utm_source, utm_medium, utm_campaign, tool_context, webinars(title, starts_at, theme)")),
     ]);
     if (inq.error || leads.error || dl.error || fwd.error || sub.error || webinarRegistrations.error) return json({ ok: false, error: "query_failed" }, 500);
 
@@ -181,7 +182,7 @@ Deno.serve(async (req) => {
       rows.push({
         ...base("webinar_registrations", r), request_type: "webinar",
         name: `${str(r.first_name)} ${str(r.last_name)}`.trim(), company: company(r.company), title: str(r.title), email: str(r.email), phone: "",
-        message: `Webinar: ${str(webinar?.title)}, ${date}${r.consent_followup ? "\nVill bli kontaktad efter webinaret." : ""}`,
+        message: `Webinar: ${str(webinar?.title)}, ${date}${buyingStageLabel((r as any).buying_stage) ? `\nKöpfas: ${buyingStageLabel((r as any).buying_stage)}` : ""}${r.consent_followup ? "\nVill bli kontaktad efter webinaret." : ""}`,
         product_areas: themeProducts[str(webinar?.theme)] || "", selected_partners: "", consent_partner_share: "false",
       });
     }

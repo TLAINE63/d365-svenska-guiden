@@ -10,7 +10,7 @@ const SOURCES: [string, string][] = [
   ["forfragningar", "id,created_at,email,namn,source_page,kalla,produkt,bransch,antal_anstallda,tidplan,beskrivning"],
   ["result_summary_requests", "id,created_at,email,name,company,tool,source_page,follow_up,newsletter_optin,confirmed_at"],
   ["newsletter_subscribers", "id,created_at,email,first_name,last_name,company,source_page,list,status"],
-  ["webinar_registrations", "id,created_at,email,first_name,last_name,company,source_page,webinar_id,cancelled_at"],
+  ["webinar_registrations", "id,created_at,email,first_name,last_name,company,source_page,webinar_id,cancelled_at,buying_stage"],
 ];
 
 Deno.serve(async (req) => {

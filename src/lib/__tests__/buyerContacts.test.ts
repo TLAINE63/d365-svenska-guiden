@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { contactStats, fromInquiry, fromLead, fromResultRequest, fromSubscriber, sortAndFilter, weekStart } from "../../../supabase/functions/_shared/buyerContacts";
+import { cleanBuyingStage } from "../../../supabase/functions/_shared/webinarStage";
+import { contactStats, fromWebinarRegistration, fromInquiry, fromLead, fromResultRequest, fromSubscriber, sortAndFilter, weekStart } from "../../../supabase/functions/_shared/buyerContacts";
 
 describe("köparkontakter", () => {
+  it("visar webinaranmäldas köpfas och sparar aldrig ett okänt svar som köpfas", () => {
+    expect(fromWebinarRegistration({ id: "1", email: "a@b.se", webinar_id: "w", buying_stage: "utvarderar" }, { w: "Vad kostar Business Central 2027?" }).summary).toBe("Vad kostar Business Central 2027? · Köpfas: Utvärderar");
+    expect(fromWebinarRegistration({ id: "2", email: "a@b.se", webinar_id: "w", buying_stage: null }, { w: "Titel" }).summary).toBe("Titel");
+    expect(cleanBuyingStage("utvarderar")).toBe("utvarderar");
+    expect(cleanBuyingStage("har köpt")).toBeNull();
+    expect(cleanBuyingStage("")).toBeNull();
+  });
   it("räknar inte partners egna ärenden eller partner- och ISV-prenumeranter som köpare", () => {
     expect(fromLead({ id: "1", email: "a@b.se", is_partner_self: true })).toBeNull();
     expect(fromSubscriber({ id: "1", email: "a@b.se", list: "partner" })).toBeNull();

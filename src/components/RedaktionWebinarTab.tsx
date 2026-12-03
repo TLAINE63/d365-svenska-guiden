@@ -11,13 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { CONTENT_INVITE_THEMES } from "@/lib/contentInvite";
-import { formatWebinarDate, type PublicWebinar } from "@/lib/webinars";
+import { buyingStageLabel, formatWebinarDate, type PublicWebinar } from "@/lib/webinars";
 
 interface AdminWebinar extends PublicWebinar { registration_count: number; join_url: string | null }
-interface Registration { id: string; first_name: string; last_name: string; company: string; title: string; email: string; created_at: string; cancelled_at: string | null; consent_followup: boolean; utm_source: string | null; utm_medium: string | null; utm_campaign: string | null }
+interface Registration { id: string; first_name: string; last_name: string; company: string; title: string; email: string; buying_stage: string | null; created_at: string; cancelled_at: string | null; consent_followup: boolean; utm_source: string | null; utm_medium: string | null; utm_campaign: string | null }
 interface FormState { id?: string; slug: string; title: string; description: string; body: string; starts_at: string; duration_min: number; theme: string; speakers: string; join_url: string; recording_url: string; status: string }
 
-const blank = (): FormState => ({ slug: "", title: "", description: "", body: "", starts_at: "", duration_min: 45, theme: "partnerval", speakers: "", join_url: "", recording_url: "", status: "utkast" });
+const blank = (): FormState => ({ slug: "", title: "", description: "", body: "", starts_at: "", duration_min: 30, theme: "partnerval", speakers: "", join_url: "", recording_url: "", status: "utkast" });
 const slugify = (value: string) => value.toLowerCase().replace(/å|ä/g, "a").replace(/ö/g, "o").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
 
 export default function RedaktionWebinarTab({ token, onSessionExpired }: { token: string | null; onSessionExpired: () => void }) {
@@ -132,8 +132,8 @@ export default function RedaktionWebinarTab({ token, onSessionExpired }: { token
 
       <Dialog open={!!registrationsFor} onOpenChange={(open) => !open && setRegistrationsFor(null)}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Anmälningar: {registrationsFor?.title}</DialogTitle></DialogHeader>
-          <div className="flex justify-end"><Button variant="outline" onClick={downloadCsv}><Download className="h-4 w-4 mr-2" />Hämta CSV</Button></div>
-          {registrations.length === 0 ? <p className="text-sm text-muted-foreground">Inga anmälningar ännu.</p> : <Table><TableHeader><TableRow><TableHead>Namn</TableHead><TableHead>Företag och roll</TableHead><TableHead>E-post</TableHead><TableHead>Uppföljning</TableHead><TableHead>UTM</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{registrations.map((row) => <TableRow key={row.id}><TableCell>{row.first_name} {row.last_name}<div className="text-xs text-muted-foreground">{row.created_at.slice(0, 10)}</div></TableCell><TableCell>{row.company}<div className="text-xs text-muted-foreground">{row.title}</div></TableCell><TableCell>{row.email}</TableCell><TableCell>{row.consent_followup ? "Ja" : "Nej"}</TableCell><TableCell className="text-xs">{[row.utm_source, row.utm_medium, row.utm_campaign].filter(Boolean).join(" / ") || "–"}</TableCell><TableCell>{row.cancelled_at ? `Avanmäld ${row.cancelled_at.slice(0, 10)}` : "Anmäld"}</TableCell></TableRow>)}</TableBody></Table>}
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{registrations.filter((row) => row.buying_stage === "utvarderar" && !row.cancelled_at).length} av {registrations.filter((row) => !row.cancelled_at).length} anmälda har svarat att de utvärderar.</p><Button variant="outline" onClick={downloadCsv}><Download className="h-4 w-4 mr-2" />Hämta CSV</Button></div>
+          {registrations.length === 0 ? <p className="text-sm text-muted-foreground">Inga anmälningar ännu.</p> : <Table><TableHeader><TableRow><TableHead>Namn</TableHead><TableHead>Företag och roll</TableHead><TableHead>E-post</TableHead><TableHead>Köpfas</TableHead><TableHead>Uppföljning</TableHead><TableHead>UTM</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{registrations.map((row) => <TableRow key={row.id}><TableCell>{row.first_name} {row.last_name}<div className="text-xs text-muted-foreground">{row.created_at.slice(0, 10)}</div></TableCell><TableCell>{row.company}<div className="text-xs text-muted-foreground">{row.title}</div></TableCell><TableCell>{row.email}</TableCell><TableCell>{row.buying_stage ? <Badge variant={row.buying_stage === "utvarderar" ? "default" : "outline"}>{buyingStageLabel(row.buying_stage)}</Badge> : "–"}</TableCell><TableCell>{row.consent_followup ? "Ja" : "Nej"}</TableCell><TableCell className="text-xs">{[row.utm_source, row.utm_medium, row.utm_campaign].filter(Boolean).join(" / ") || "–"}</TableCell><TableCell>{row.cancelled_at ? `Avanmäld ${row.cancelled_at.slice(0, 10)}` : "Anmäld"}</TableCell></TableRow>)}</TableBody></Table>}
         </DialogContent>
       </Dialog>
     </Card>

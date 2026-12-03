@@ -1,3 +1,4 @@
+export { WEBINAR_BUYING_STAGES, buyingStageLabel, cleanBuyingStage, type WebinarBuyingStage } from "../../supabase/functions/_shared/webinarStage";
 export const WEBINAR_CONSENT_VERSION = "webinar-2026-11-v1";
 export const NEWSLETTER_CONSENT_VERSION = "nyhetsbrev-2026-11-v1";
 export const WEBINAR_PUBLIC_SELECT = "id,slug,title,description,body,starts_at,duration_min,theme,speakers,recording_url,status,created_at,updated_at";

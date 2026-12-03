@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cleanToolContext } from "../_shared/formContext.ts";
 import { z } from "npm:zod@3";
+import { cleanBuyingStage } from "../_shared/webinarStage.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isFreeEmailDomain, FREE_EMAIL_ERROR_SV } from "../_shared/freeEmailDomains.ts";
 import { Resend } from "../_shared/branded-resend.ts";
@@ -15,7 +16,8 @@ const registrationSchema = z.object({
   first_name: z.string().trim().min(1).max(100),
   last_name: z.string().trim().min(1).max(100),
   company: z.string().trim().min(1).max(200),
-  title: z.string().trim().min(1).max(150),
+  title: z.string().trim().max(150).optional().nullable().transform((value) => value || ""),
+  buying_stage: z.unknown().transform(cleanBuyingStage),
   email: z.string().trim().toLowerCase().email().max(255),
   consent_reminder: z.literal(true),
   consent_followup: z.boolean().default(false),
@@ -99,6 +101,7 @@ Deno.serve(async (req) => {
         last_name: input.last_name,
         company: input.company,
         title: input.title,
+        buying_stage: input.buying_stage,
         email: input.email,
         consent_reminder: true,
         consent_followup: input.consent_followup,

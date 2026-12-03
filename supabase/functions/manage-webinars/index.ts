@@ -3,6 +3,7 @@ import { z } from "npm:zod@3";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requestIsEditor } from "../_shared/editorAuth.ts";
 import { str, toCsv } from "../_shared/demandExport.ts";
+import { buyingStageLabel } from "../_shared/webinarStage.ts";
 
 const THEMES = ["partnerval", "pris", "migrering", "business-central", "fscm", "crm", "ai"] as const;
 const STATUSES = ["utkast", "publicerad", "genomford", "installd"] as const;
@@ -23,7 +24,7 @@ const webinarSchema = z.object({
 });
 
 const REGISTRATION_COLUMNS = [
-  "created_at", "first_name", "last_name", "company", "title", "email",
+  "created_at", "first_name", "last_name", "company", "title", "email", "buying_stage",
   "consent_reminder", "consent_followup", "consent_text_version", "source_page",
   "landing_page", "session_pages", "utm_source", "utm_medium", "utm_campaign", "cancelled_at",
 ];
@@ -95,6 +96,7 @@ Deno.serve(async (req) => {
         column,
         column === "session_pages"
           ? (Array.isArray(row.session_pages) ? row.session_pages.join(" | ") : "")
+          : column === "buying_stage" ? buyingStageLabel(row.buying_stage)
           : str(row[column as keyof typeof row]),
       ])));
       return new Response(toCsv(REGISTRATION_COLUMNS, rows), {
