@@ -5,8 +5,11 @@
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/aktuellt/": "2026-12-03",
-  "/aktuellt/thomas-laine-cloudahead-ab-5-likes-linkedin/": "2026-12-03",
-  "/aktuellt/thomas-laine-cloudahead-ab-51-likes-13-comments-linkedin/": "2026-12-03",
+  "/aktuellt/business-applications-i-work-iq-allmant-tillgangligt/": "2026-12-03",
+  "/aktuellt/microsoft-ignite-2026-dynamics-365-in-copilot/": "2026-12-03",
+  "/aktuellt/microsoft-contact-center-intelligence-allmant-tillgangligt/": "2026-12-03",
+  "/aktuellt/miljoner-pa-power-bi-budgeten-fortfarande-i-excel/": "2026-12-03",
+  "/aktuellt/behover-vi-verkligen-kopa-crm-system-i-framtiden/": "2026-12-03",
   "/kravspecifikation/": "2026-12-03",
   "/kravspecifikation-sales/": "2026-12-03",
   "/kravspecifikation-marketing/": "2026-12-03",

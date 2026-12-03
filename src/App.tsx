@@ -14,6 +14,7 @@ import CopyAttribution from "@/components/CopyAttribution";
 import PageStageMeta from "@/components/PageStageMeta";
 import RedirectTo from "@/components/RedirectTo";
 import { PARTNER_SLUG_RENAMES, partnerSlugTarget } from "@/data/partnerSlugRenames";
+import { AKTUELLT_SLUG_RENAMES, aktuelltSlugTarget } from "@/data/aktuelltSlugRenames";
 import TrailingSlashRedirect from "@/components/TrailingSlashRedirect";
 import { useDeferredLoad } from "@/hooks/useDeferredLoad";
 import { ContentInviteProvider } from "@/components/ContentInviteProvider";
@@ -512,6 +513,9 @@ const AppShell = () => {
           <Route path="/partnernytt" element={<Partnernytt />} />
           <Route path="/partnernytt/artikel/:id" element={<PartnerNewsDetail />} />
           <Route path="/aktuellt" element={<Aktuellt />} />
+          {AKTUELLT_SLUG_RENAMES.map((r) => (
+            <Route key={"aktuellt-" + r.from} path={"/aktuellt/" + r.from} element={<RedirectTo to={aktuelltSlugTarget(r)} />} />
+          ))}
           <Route path="/aktuellt/:slug" element={<AktuelltArticle />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

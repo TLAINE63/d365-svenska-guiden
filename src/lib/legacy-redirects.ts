@@ -1,4 +1,5 @@
 import { PARTNER_SLUG_RENAMES, partnerSlugTarget } from "@/data/partnerSlugRenames";
+import { AKTUELLT_SLUG_RENAMES, aktuelltSlugTarget } from "@/data/aktuelltSlugRenames";
 /**
  * Legacy URL redirect registry.
  *
@@ -147,6 +148,9 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
 for (const r of PARTNER_SLUG_RENAMES) {
   for (const base of ["/partner/", "/basic/"]) LEGACY_REDIRECTS.push({ from: `${base}${r.from}`, to: partnerSlugTarget(r), intendedStatus: 301 });
 }
+
+// Bytta adresser för Aktuellt-inlägg (2026-12-03)
+for (const r of AKTUELLT_SLUG_RENAMES) LEGACY_REDIRECTS.push({ from: `/aktuellt/${r.from}`, to: aktuelltSlugTarget(r), intendedStatus: 301 });
 
 const SITE_ORIGIN = "https://d365.se";
 
