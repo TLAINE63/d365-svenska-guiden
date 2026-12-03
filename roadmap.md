@@ -1,7 +1,8 @@
 ## Köpresa och köpsignaler, etapp 1 (instruktion v1.1, 2026-12-03)
 - [x] Del 0: inventering rapporterad. Del A: nya namn på stadierna.
-- [ ] Del H: utkast, förhandsgranskning, aktivering med omräkning och versionshistorik för stadiereglerna (pågår).
-- [ ] Granskning av Del H (Thomas 2026-12-03): 1) utkast, aktivering och versionskopior ska ta med alla kolumner automatiskt, 2) förhandsgranskningen ska utesluta intern trafik, partneradministration och sidor för partners när Del C är gjord, 3) bekräfta med siffror att återställning till version 1 ger samma fördelning som före versionshanteringen.
+- [x] Del H: utkast, förhandsgranskning, aktivering med omräkning och versionshistorik för stadiereglerna. Utkast med /vad-ar-dynamics-365/ på stadium 1 lämnade klassningen till CRM på stadium 2. Tom aktivering gav version 2 (12 471 äldre sidvisningar utan stadium fick ett), återställning av version 1 gav version 3 med 0 ändrade sidvisningar och samma fördelning som före. Besökare kan inte läsa utkast eller versioner eller köra aktiveringen. Inte kontrollerat: adminvyn inloggad (bara komponenttest) och märkningen på d365.se, som saknas tills sajten publiceras.
+- [x] Granskning av Del H, punkt 1 och 3: utkast, aktivering och versionskopior tar med alla fält automatiskt (nya fält läggs till i båda regeltabellerna i samma ändring); återställningen bekräftad med siffror.
+- [ ] Granskning av Del H, punkt 2: förhandsgranskningen ska utesluta intern trafik, partneradministration och sidor för partners. Görs i Del C. Taggreglerna (Del E) versionshanteras på samma sätt.
 - [ ] Del B: befintlig kund som sammanhang. Del C: intern trafik och partneradministration. Del D: justerade regler som utkast. Del E: produkttaggar (versionshanteras som stadiereglerna).
 - [ ] Del F pilot (Kom igång), invänta Thomas besked om Snitcher och CRM före F.6. Del G: signalpoäng. Slutkontroll.
 

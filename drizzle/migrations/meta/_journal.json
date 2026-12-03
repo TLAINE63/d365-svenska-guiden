@@ -512,6 +512,13 @@
       "when": 1796315095740,
       "tag": "0072_page_stage_versions_column_independent",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796315708020,
+      "tag": "0073_page_stage_activate_faster_recalc",
+      "breakpoints": true
     }
   ]
 }
