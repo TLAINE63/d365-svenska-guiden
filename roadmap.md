@@ -11,7 +11,9 @@
 - [x] Granskning av Del H, punkt 2: förhandsgranskningen tar bort intern trafik och visar partneradministration och sidor för partners som "räknas inte med"; andelar bara på stadium 1–7. Taggreglerna (Del E) versionshanteras på samma sätt.
 - [x] Del B: fältet "befintlig kund som sammanhang" på regler och sidvisningar, metatagg, existing_customer_signal i classify-pages (äldre namn kvar som alias). De sex reglerna ligger i utkastet. Regeltester godkända; classify-pages svarar med signalen. Väntar på att Thomas aktiverar utkastet; metataggen på d365.se följer med nästa publicering efter aktiveringen.
 - [x] Del C: värdet intern (/redaktion*, /admin*) och partneradmin (/partner-update, /partner-events, /partner-performance, /isv-profil) i utkastet; sidvisningar märks som interna via kaka efter inloggning, inloggad flik eller IP-lista; statistik per stadium utesluter intern trafik (kryssruta "Visa även intern trafik"). En testsidvisning sparades som intern och togs bort. Inte kontrollerat: adminvyn inloggad och kakan efter riktig inloggning (bara regeltest). Avvikelse att rapportera: Del D vill ha /isv-profil/* på stadium 5, men den adressen är leverantörens redigeringssida; publika produktsidor är /isv/produkt/*.
-- [ ] Del D: justerade regler som utkast. Del E: produkttaggar (versionshanteras som stadiereglerna).
+- [x] Del D.1: 2 ändrade och 11 nya regler i utkastet (123 regler). 20 adresser kontrollerade mot utkastet, alla rätt stadium, /kontakt/ kvar som neutral. Hoppade över: /kalkylator* och /losningar/power-bi-planering* (finns inte på sajten), /isv-profil/* (kvar som partneradministration, Thomas ok 2026-12-03). Väntar på att Thomas aktiverar utkastet; verifieringen mot d365.se görs efter aktivering och publicering.
+- [ ] Del D.2: förslag för omärkta sidor i .lovable/reviews/omarkta-sidor-forslag.md, läggs i utkastet först när Thomas godkänt.
+- [ ] Del E: produkttaggar (versionshanteras som stadiereglerna).
 - [ ] Del F pilot (Kom igång), invänta Thomas besked om Snitcher och CRM före F.6. Del G: signalpoäng. Slutkontroll.
 
 ## Läsbara egna LinkedIn-inlägg (2026-12-03)
