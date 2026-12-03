@@ -27,6 +27,7 @@ import IndustryBig5FAQ from "@/components/IndustryBig5FAQ";
 import { ARTICLE_TO_INDUSTRY_SLUG } from "@/data/branschguideIndustryMap";
 import { findIndustryBySlug } from "@/data/standardIndustries";
 import { ARTICLE_BODY_CLASS } from "@/lib/articleBodyClass";
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
 import { useEditorArticle } from "@/hooks/useEditorArticle";
 import { editorRowToBlogArticle, editorArticleSources, type EditorArticleRow } from "@/lib/editorArticle";
@@ -506,23 +507,7 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
           </section>
         )}
       </main>
-      <div className="container mx-auto max-w-6xl px-4 pb-10">
-        <AdvisoryOffer
-          variant="inline"
-          placement="question"
-          pageType="artikel"
-          eyebrow="Ställ en fråga"
-          heading="Ställ en fråga om Dynamics 365, partner eller kompetens"
-          text="Undrar ni något efter artikeln? Skicka en kort fråga så får ni ett rakt svar eller vägledning om nästa steg. Inget möte krävs."
-          cta="Ställ en fråga"
-          dialogTitle="Ställ en fråga till Thomas Laine"
-          dialogDescription="Skriv din fråga så svarar Thomas personligen via e-post. Ingen partner kontaktas."
-          messageLabel="Er fråga"
-          startEvent="question_started"
-          submitEvent="question_submitted"
-          metadata={{ article: article.slug }}
-        />
-      </div>
+      <ContextualQuestion title={article.title} category={article.category} tags={article.tags} pageType="artikel" context={article.slug} width="max-w-6xl" className="pb-10" />
       <div className="container mx-auto max-w-4xl px-4"><NewsletterSignup /></div>
       <ContinueEvaluation template="article" />
       <RelatedPages heading="Utforska Dynamics 365" pages={articleRelatedPages} />

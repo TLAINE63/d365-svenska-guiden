@@ -62,7 +62,7 @@ function usePlanSections(): Section[] {
 export type AdvisoryPlacement = "compare" | "partner_switch" | "needs_guide" | "tool_result" | "second_opinion" | "home" | "partner_search" | "expert_requirement" | "existing_dynamics" | "partner_relationship_review" | "solution_assessment" | "solution_advice" | "cost_help" | "next_step_help" | "isv_product_help" | "question" | "meeting_20min";
 /** Var rådgivningen bokas. Följer med till bokningen (Advisory Booking) och mätningen, inga personuppgifter. */
 export interface AdvisoryOrigin { placement: AdvisoryPlacement; cta: string; pageType: string }
-export interface ContactTopic { title: string; description: string; helpWith: string; startEvent: string; submitEvent: string; extra?: Section; extras?: Section[]; metadata?: Record<string, unknown>; advisory?: AdvisoryOrigin; messageLabel?: string; doneTitle?: string; doneNotes?: string[]; showDoneSummary?: boolean; hideFocus?: boolean; sourcePage?: string; onlyOwnContext?: boolean }
+export interface ContactTopic { title: string; description: string; helpWith: string; startEvent: string; submitEvent: string; extra?: Section; extras?: Section[]; metadata?: Record<string, unknown>; advisory?: AdvisoryOrigin; messageLabel?: string; doneTitle?: string; doneNotes?: string[]; showDoneSummary?: boolean; hideFocus?: boolean; sourcePage?: string; onlyOwnContext?: boolean; /** Förifylld text i meddelandefältet, t.ex. en vald exempelfråga. */ initialMessage?: string }
 export type { Section as ContactSection };
 
 export default function PlanContactDialog({ mode, onClose: closeDialog, topic }: { mode: PlanContactMode; onClose: () => void; topic?: ContactTopic }) {
@@ -77,7 +77,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic }:
   const [excluded, setExcluded] = useState<Record<string, boolean>>({});
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [focus, setFocus] = useState("");
-  const [f, setF] = useState({ name: "", company: "", email: "", phone: "", message: "" });
+  const [f, setF] = useState({ name: "", company: "", email: "", phone: "", message: topic?.initialMessage ?? "" });
   const [approve, setApprove] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);

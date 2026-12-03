@@ -8,7 +8,7 @@ import SEOHead from "@/components/SEOHead";
 import GuideBreadcrumb from "@/components/guides/GuideBreadcrumb";
 import EditorialSource from "@/components/EditorialSource";
 import ContinueEvaluation from "@/components/ContinueEvaluation";
-import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import { Button } from "@/components/ui/button";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
@@ -117,15 +117,7 @@ const KravspecErpGuide = () => {
             <Button asChild><Link to="/kravspecifikation/" onClick={() => track("kravspec_erp_guide_to_tool")}>Skapa kravspecifikation <ArrowRight className="h-4 w-4" /></Link></Button>
           </section>
 
-          <AdvisoryOffer
-            variant="inline"
-            placement="next_step_help"
-            pageType="erp"
-            cta="Boka 20 min rådgivning"
-            heading="Vill ni bolla kravbilden eller en offert?"
-            text="Boka 20 minuter med Thomas Laine. Ni får en genomgång av kravbild, ungefärlig budget och vilka partners som brukar passa, innan ni pratar med någon leverantör."
-            className="mb-12"
-          />
+          <ContextualQuestion area="affarssystem" pageType="erp" context="kravspec-guide" className="mb-12 !px-0" />
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-4">Vanliga frågor</h2>

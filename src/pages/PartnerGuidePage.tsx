@@ -1,3 +1,4 @@
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import ContinueEvaluation from "@/components/ContinueEvaluation";
 import { partnerQuestion } from "@/lib/guideHeadings";
@@ -329,6 +330,7 @@ const PartnerGuidePage = ({ guideKey }: Props) => {
             <p className="text-[15px] leading-relaxed text-muted-foreground">{content.about}</p>
           </section>
         </article>
+      <ContextualQuestion area="partner" pageType="guide" context={guide.key} />
       <ContinueEvaluation path={path} template="guide" />
       <SourcesAndMethod variant="partners" partnerEvidence={partnerSources} />
       </main>

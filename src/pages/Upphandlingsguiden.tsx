@@ -1,3 +1,4 @@
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import SourcesAndMethod from "@/components/SourcesAndMethod";
 import EditorialSource from "@/components/EditorialSource";
 import Navbar from "@/components/Navbar";
@@ -319,6 +320,7 @@ const Upphandlingsguiden = () => {
  </div>
  </div>
  </section>
+ <ContextualQuestion area="general" pageType="guide" context="upphandlingsguiden" />
  <SourcesAndMethod />
  </main>
       <EditorialSource sourceType="Köpguide" />

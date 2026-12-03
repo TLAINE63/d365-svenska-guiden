@@ -1,3 +1,4 @@
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import ShortAnswer from "@/components/ShortAnswer";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { buyerSectionHeading } from "@/lib/guideHeadings";
@@ -142,6 +143,7 @@ const BuyerGuide2026 = ({ variant }: Props) => {
         </section>
 
         <FunnelCTA stage="early" guide={variant} source={path} />
+      <ContextualQuestion area={variant === "crm" ? "crm" : "affarssystem"} pageType="guide" context={`koparguide-${variant}`} />
       <SourcesAndMethod />
       </main>
 

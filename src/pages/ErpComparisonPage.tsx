@@ -1,3 +1,4 @@
+import ContextualQuestion from "@/components/advisory/ContextualQuestion";
 import NastaSteg from "@/components/NastaSteg";
 import ShortAnswer from "@/components/ShortAnswer";
 import { nowrapBrand } from "@/lib/nowrapBrand";
@@ -328,6 +329,7 @@ const ErpComparisonPage = () => {
           </section>
         )}
       <NastaSteg typ="jamforelse" product={data.productKey} />
+      <ContextualQuestion area="affarssystem" pageType="jamforelse" context={data.productKey} />
       <SourcesAndMethod variant="comparison" />
       </main>
 
