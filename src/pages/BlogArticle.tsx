@@ -16,6 +16,7 @@ import RelatedPages, { articleRelatedPages } from "@/components/RelatedPages";
 import { ArrowLeft, Calendar, Clock, RefreshCw, Tag, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { KNOWLEDGE_CENTER_LAST_REVIEWED } from "@/lib/contentFreshness";
+import { pageReviewDate } from "@/data/pageReviewDates";
 import { BLOG_ARTICLES, getBlogArticleBySlug } from "@/data/blogArticles";
 import { buildMetaDescriptionDetailed } from "@/lib/metaDescription";
 import { buildMetaTitle } from "@/lib/metaTitle";
@@ -75,6 +76,10 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
 
   const canonicalPath = `/artiklar/${article.slug}`;
   const canonicalUrl = `https://d365.se${canonicalPath}/`;
+  const reviewDate = [pageReviewDate(canonicalPath), KNOWLEDGE_CENTER_LAST_REVIEWED, article.publishedAt]
+    .filter((date): date is string => !!date)
+    .sort()
+    .at(-1) ?? article.publishedAt;
 
   // Banner-specifik metadata: dynamisk titel inom 50–60 tecken med
   // primärt sökord (kategori) och brand-suffix när det får plats.
@@ -113,9 +118,7 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
     description: metaDescription,
     image: ogImage.url,
     datePublished: article.publishedAt,
-    dateModified: new Date(KNOWLEDGE_CENTER_LAST_REVIEWED) > new Date(article.publishedAt)
-      ? KNOWLEDGE_CENTER_LAST_REVIEWED
-      : article.publishedAt,
+    dateModified: reviewDate,
     inLanguage: "sv-SE",
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
     author: {
@@ -168,7 +171,7 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
         <meta name="author" content={article.author.name} />
         <meta property="article:author" content={article.author.name} />
         <meta property="article:published_time" content={article.publishedAt} />
-        <meta property="article:modified_time" content={new Date(KNOWLEDGE_CENTER_LAST_REVIEWED) > new Date(article.publishedAt) ? KNOWLEDGE_CENTER_LAST_REVIEWED : article.publishedAt} />
+        <meta property="article:modified_time" content={reviewDate} />
         <meta property="article:section" content={article.category} />
         {article.tags.map((tag) => (
           <meta key={tag} property="article:tag" content={tag} />
@@ -348,9 +351,6 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
               const haystack = `${article.title} ${article.category} ${article.tags.join(" ")}`.toLowerCase();
               const fastMoving = /(ai|copilot|agent|pris|kostnad|licens)/.test(haystack);
               if (!fastMoving) return null;
-              const reviewDate = new Date(KNOWLEDGE_CENTER_LAST_REVIEWED) > new Date(article.publishedAt)
-                ? KNOWLEDGE_CENTER_LAST_REVIEWED
-                : article.publishedAt;
               return (
                 <aside
                   aria-label="Redaktionell not"
@@ -528,7 +528,7 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
       <RelatedPages heading="Utforska Dynamics 365" pages={articleRelatedPages} />
       {/* Källor och redaktionsruta samlas längst ned, direkt ovanför footern. */}
       <SourcesAndMethod externalSources={!staticArticle && editorRow ? editorArticleSources(editorRow) : getArticleMicrosoftSources(article.content)} />
-      <EditorialSource sourceType={/migr|uppgradering|nav till|ax till/i.test(article.title) ? "Migrationsguide" : "Köpguide"} updatedAt={new Date(KNOWLEDGE_CENTER_LAST_REVIEWED) > new Date(article.publishedAt) ? KNOWLEDGE_CENTER_LAST_REVIEWED : article.publishedAt} />
+      <EditorialSource sourceType={/migr|uppgradering|nav till|ax till/i.test(article.title) ? "Migrationsguide" : "Köpguide"} updatedAt={reviewDate} />
       <Footer />
     </>
   );

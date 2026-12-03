@@ -555,6 +555,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           produktion och leveranskedja. CRM-system används främst för kundrelaterade processer som
           försäljning, marknadsföring, kundservice och uppföljning av kundrelationer.
         </p>
+        <p>
+          Ska du välja CRM-system? I vår översikt över <a href="/crm/">CRM i Sverige</a>{" "}
+          kan du jämföra behov inom försäljning, marknadsföring och kundservice innan
+          du går vidare till en enskild lösning eller partner.
+        </p>
         <h3>När passar Microsoft Dynamics 365?</h3>
         <p>
           Dynamics 365 kan vara relevant för företag som vill samla ekonomi, försäljning,
@@ -1745,6 +1750,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           blir slutsatsen tydlig: systemvalet måste klara mer än dagens behov.
         </p>
         <p>
+          För CRM-valet ger <a href="/crm/">CRM i Sverige</a> en samlad överblick
+          över säljstöd, marknadsföring och kundservice. Börja med verksamhetens
+          behov och bedöm sedan vilken roll Copilot ska ha.
+        </p>
+        <p>
           Det räcker inte att jämföra funktioner i traditionell mening. Man
           behöver också bedöma hur väl lösningen stödjer framtida AI-drivna
           arbetssätt.
@@ -1957,6 +1967,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         <p>
           Frontier Firm-tänkandet förändrar några av de frågor som länge har
           dominerat ERP- och CRM-val. Tre förskjutningar är värda att lyfta.
+        </p>
+        <p>
+          Utvärderar du kundrelaterade processer? Vår översikt över{" "}
+          <a href="/crm/">CRM i Sverige</a> hjälper dig skilja mellan behov inom
+          försäljning, marknadsföring och kundservice innan du väljer produkt.
         </p>
 
         <h3>1. Data blir en förutsättning, inte en bilaga</h3>
@@ -3215,6 +3230,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
 
         <h2>När systemvalet väger tyngst</h2>
         <p>
+          För kundrelaterade processer kan du börja med <a href="/crm/">CRM i Sverige</a>{" "}
+          och jämföra lösningsområden utifrån verksamhetens behov. Därefter blir det
+          lättare att bedöma vilken partnerkompetens projektet kräver.
+        </p>
+        <p>
           Systemvalet är fortfarande avgörande i verksamheter med avancerad
           produktion, specialiserade branschprocesser, omfattande regulatoriska
           krav, stora transaktionsvolymer eller komplex internationell struktur.
@@ -3598,6 +3618,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           Supply Chain på riktigt? Vilka har erfarenhet från tillverkning,
           distribution, retail, tjänstebolag eller offentlig verksamhet? Vilka
           är starka på CRM, kundservice, fältservice eller contact center?
+        </p>
+        <p>
+          Börja gärna med <a href="/crm/">CRM i Sverige</a> för att ringa in vilka
+          kundprocesser ni behöver stödja. Använd sedan behoven som grund när ni
+          jämför partners och deras erfarenhet.
         </p>
         <p>
           När kartläggningen görs av någon som inte själv vill vinna
