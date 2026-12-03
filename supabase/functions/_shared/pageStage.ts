@@ -1,7 +1,7 @@
 // Stadiemärkning av sidor: en regel = sökvägsmönster (* som jokertecken) + stadium. Första aktiva regeln i prioritetsordning gäller.
 // Samma modul används i webbläsaren, vid prerender och i classify-pages; SQL-funktionen page_stage_for_path följer samma regler.
 
-export const PAGE_STAGES = ["1", "2", "3", "4", "5", "6", "7", "efter", "partner", "neutral", "omarkt"] as const;
+export const PAGE_STAGES = ["1", "2", "3", "4", "5", "6", "7", "efter", "partner", "partneradmin", "neutral", "omarkt"] as const;
 export type PageStage = (typeof PAGE_STAGES)[number];
 export const ASSIGNABLE_STAGES = PAGE_STAGES.filter((s) => s !== "omarkt");
 export const BUYER_STAGES = ["1", "2", "3", "4", "5", "6", "7"] as const;
@@ -17,6 +17,7 @@ export const PAGE_STAGE_NAMES: Record<PageStage, string> = {
   "7": "Beslutsförberedelse",
   efter: "Befintlig kund",
   partner: "Sidor för partners",
+  partneradmin: "Partneradministration",
   neutral: "Navigation och information",
   omarkt: "Omärkt",
 };

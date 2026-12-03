@@ -86,7 +86,7 @@ export default function AdminStadier() {
 
   const rules = data?.rules ?? [];
   const nextPriority = (rules.length ? Math.max(...rules.map((r) => r.priority)) : 0) + 10;
-  const dist = (data?.distribution ?? []).filter((d) => d.stage !== "partner");
+  const dist = (data?.distribution ?? []).filter((d) => d.stage !== "partner" && d.stage !== "partneradmin");
   const total = dist.reduce((s, d) => s + Number(d.views), 0);
   const views = (stage: PageStage) => Number(dist.find((d) => d.stage === stage)?.views ?? 0);
 
@@ -124,7 +124,7 @@ export default function AdminStadier() {
                   <h2 id="fordelning" className="text-xl font-semibold">Sidvisningar per stadium, senaste 90 dagarna</h2>
                   <p className="mt-1 text-sm text-muted-foreground">Sidor för partners räknas inte med. Totalt {total.toLocaleString("sv-SE")} sidvisningar.</p>
                   <ul className="mt-4 space-y-2">
-                    {PAGE_STAGES.filter((s) => s !== "partner").map((s) => {
+                    {PAGE_STAGES.filter((s) => s !== "partner" && s !== "partneradmin").map((s) => {
                       const n = views(s);
                       const pct = total ? Math.round((n / total) * 100) : 0;
                       return (

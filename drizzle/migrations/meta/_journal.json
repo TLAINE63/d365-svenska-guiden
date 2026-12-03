@@ -526,6 +526,13 @@
       "when": 1796317159911,
       "tag": "0074_editorial_rewrites_partnernytt",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796317993005,
+      "tag": "0075_page_stage_partneradmin",
+      "breakpoints": true
     }
   ]
 }

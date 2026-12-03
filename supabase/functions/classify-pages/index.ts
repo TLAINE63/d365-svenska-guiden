@@ -3,8 +3,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { classifyPaths, DEFAULT_STAGE_RULES, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
+import { newsMeta, scoreVisits, type SignalContext } from "../_shared/pageSignals.ts";
 
-const Body = z.object({ paths: z.array(z.string().max(500)).max(500) });
+// Två format: { paths: [...] } (bara klassning, som tidigare) eller { visits: [{ path, ts }] } (klassning och signalpoäng).
+// Fältet domain tas emot men används och sparas inte.
+const Body = z.union([
+  z.object({ visits: z.array(z.object({ path: z.string().max(500), ts: z.string().max(40).nullish() })).max(500), domain: z.string().max(200).nullish() }),
+  z.object({ paths: z.array(z.string().max(500)).max(500) }),
+]);
 
 // Max 60 anrop per minut och IP. IP-adressen finns bara i minnet och sparas aldrig.
 const rate = new Map<string, { n: number; t: number }>();
@@ -17,10 +23,31 @@ function limited(ip: string) {
   return r.n > 60;
 }
 
+const client = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+// Publicerade inlägg i Partnernytt (typ, partner, produktområden) och partnernas adresser. Inget annat läses.
+let ctxCache: { ctx: SignalContext; t: number } | null = null;
+async function loadContext(): Promise<SignalContext> {
+  if (ctxCache && Date.now() - ctxCache.t < 300_000) return ctxCache.ctx;
+  const db = client();
+  const [news, partners] = await Promise.all([
+    db.from("partner_news").select("id,partner_id,news_type,product_areas").eq("status", "published").limit(5000),
+    db.from("partners").select("id,slug").limit(5000),
+  ]);
+  if (news.error || partners.error) throw news.error || partners.error;
+  const ctx: SignalContext = {
+    posts: new Map((news.data ?? []).map((n) => [String(n.id).toLowerCase(), newsMeta(n)])),
+    partnerIdBySlug: new Map((partners.data ?? []).filter((p) => p.slug).map((p) => [String(p.slug).toLowerCase(), p.id])),
+    partnerSlugById: new Map((partners.data ?? []).filter((p) => p.slug).map((p) => [p.id, p.slug])),
+  };
+  ctxCache = { ctx, t: Date.now() };
+  return ctx;
+}
+
 let cache: { rules: PageStageRule[]; t: number } | null = null;
 async function loadRules(): Promise<PageStageRule[]> {
   if (cache && Date.now() - cache.t < 60_000) return cache.rules;
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const db = client();
   const { data, error } = await db.from("page_stage_rules").select("pattern,stage,priority,active").eq("active", true);
   if (error || !data?.length) {
     if (error) console.error("classify-pages rules", error.message);
@@ -39,6 +66,10 @@ Deno.serve(async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   try {
+    if ("visits" in parsed.data) {
+      const [rules, ctx] = await Promise.all([loadRules(), loadContext()]);
+      return json(scoreVisits(rules, parsed.data.visits, ctx));
+    }
     return json(classifyPaths(await loadRules(), parsed.data.paths));
   } catch (e) {
     console.error("classify-pages", (e as Error)?.message);
