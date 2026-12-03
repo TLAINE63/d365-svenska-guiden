@@ -1,3 +1,6 @@
+## Fel i Admin → Stadier (2026-12-03)
+- [x] Stadiefördelning och omärkta sidor klassificerar varje unik sökväg en gång före filtrering. Ändringen är aktiv; riktig adminhämtning minskade från 8,32 till 3,28 sekunder. Förhandsgranskning gav samma aktiva fördelning, interntrafikfilter fungerade och obehörig hämtning gav 401. 54 befintliga tester godkända. Inga utkast eller regler ändrades eller aktiverades i felsökningen.
+
 ## Instruktion 1.3: Partnernytt och redaktionell kvalitet (2026-12-03)
 - [x] Leverans B: Partnernytt som utkast i stadiereglerna (stadium 6, Partneradministration med högre prioritet) och signalpoäng i klassningen. 13 regeltester godkända. Väntar på att Thomas aktiverar utkastet i Admin → Stadier; jämförelse, kortlista och kontakt får poäng först när resultatadresserna (Etapp 1 Del F) finns, direkt produktintresse när Del E finns.
 - [x] C.4: rubrik- och ingressförslag vid import från länk till Partnernytt, med dubblettkontroll och granskningsstatus när stöd i källan saknas. Nio regeltester godkända och förslagen provade på två exempeltexter. Inte kontrollerat: importen inloggad i redaktionen.
