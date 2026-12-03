@@ -3,7 +3,7 @@
 import snapshot from "@/data/pageStageRules.json";
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath, type PageStage, type PageStageRule } from "../../supabase/functions/_shared/pageStage";
 
-export { PAGE_STAGES, ASSIGNABLE_STAGES, PAGE_STAGE_LABELS, type PageStage, type PageStageRule } from "../../supabase/functions/_shared/pageStage";
+export { PAGE_STAGES, ASSIGNABLE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_NAMES, PAGE_STAGE_QUESTIONS, type PageStage, type PageStageRule } from "../../supabase/functions/_shared/pageStage";
 
 const rules = sortStageRules((snapshot as PageStageRule[]).length ? (snapshot as PageStageRule[]) : DEFAULT_STAGE_RULES);
 

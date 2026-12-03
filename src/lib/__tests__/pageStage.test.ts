@@ -62,4 +62,10 @@ describe("stadiemärkning av sidor", () => {
     expect(getStageForPath("/kostnad/")).toBe("5");
     expect(getStageForPath("/partnerprogram/")).toBe("partner");
   });
+
+  it("svarar med stadiets nya namn (stage_label) utan att ändra koden", () => {
+    const r = classifyPaths(sortStageRules(DEFAULT_STAGE_RULES), ["/nav-till-business-central/", "/partner/columbus/"]);
+    expect(r.pages[0]).toMatchObject({ stage: "3", stage_label: "Förändringsbehov" });
+    expect(r.pages[1]).toMatchObject({ stage: "6", stage_label: "Partnerutvärdering" });
+  });
 });

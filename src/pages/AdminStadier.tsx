@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, type PageStage } from "@/lib/pageStage";
+import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, type PageStage } from "@/lib/pageStage";
 
 interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean }
 interface StageData { rules: Rule[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[] }
@@ -120,7 +120,7 @@ export default function AdminStadier() {
                       const pct = total ? Math.round((n / total) * 100) : 0;
                       return (
                         <li key={s} className="grid grid-cols-[minmax(0,16rem)_minmax(0,1fr)_6rem] items-center gap-3 text-sm">
-                          <span className="truncate">{PAGE_STAGE_LABELS[s]}</span>
+                          <span className="min-w-0"><span className="block truncate">{PAGE_STAGE_LABELS[s]}</span>{PAGE_STAGE_QUESTIONS[s] && <span className="block truncate text-xs text-muted-foreground">{PAGE_STAGE_QUESTIONS[s]}</span>}</span>
                           <span className="h-2.5 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} /></span>
                           <span className="text-right tabular-nums">{n.toLocaleString("sv-SE")} ({pct} %)</span>
                         </li>

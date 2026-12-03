@@ -6,19 +6,36 @@ export type PageStage = (typeof PAGE_STAGES)[number];
 export const ASSIGNABLE_STAGES = PAGE_STAGES.filter((s) => s !== "omarkt");
 export const BUYER_STAGES = ["1", "2", "3", "4", "5", "6", "7"] as const;
 
-export const PAGE_STAGE_LABELS: Record<PageStage, string> = {
-  "1": "1 Fungerar, vill hålla sig uppdaterad",
-  "2": "2 Friktion, oklart varifrån",
-  "3": "3 Triggerhändelse tvingar fram utvärdering",
-  "4": "4 Strukturera vad som behövs",
-  "5": "5 Väga olika vägar framåt",
-  "6": "6 Jämföra partners",
-  "7": "7 Nära ett beslut",
+/** Stadiernas namn (koderna 1–7 är oförändrade, bara namnen byttes 2026-12-03). */
+export const PAGE_STAGE_NAMES: Record<PageStage, string> = {
+  "1": "Omvärldsorientering",
+  "2": "Problemidentifiering",
+  "3": "Förändringsbehov",
+  "4": "Behovsstrukturering",
+  "5": "Lösningsutvärdering",
+  "6": "Partnerutvärdering",
+  "7": "Beslutsförberedelse",
   efter: "Befintlig kund",
   partner: "Sidor för partners",
   neutral: "Navigation och information",
   omarkt: "Omärkt",
 };
+
+/** Köparens fråga i varje stadium. */
+export const PAGE_STAGE_QUESTIONS: Partial<Record<PageStage, string>> = {
+  "1": "Vad händer på marknaden?",
+  "2": "Varför fungerar det inte bättre?",
+  "3": "Behöver vi agera nu?",
+  "4": "Vad behöver vi egentligen?",
+  "5": "Vilken väg ska vi välja?",
+  "6": "Vem kan hjälpa oss?",
+  "7": "Hur kommer vi vidare till ett beslut?",
+};
+
+/** Namn med stadiets siffra först, för listor och väljare. */
+export const PAGE_STAGE_LABELS = Object.fromEntries(
+  PAGE_STAGES.map((s) => [s, /^[1-7]$/.test(s) ? `${s} ${PAGE_STAGE_NAMES[s]}` : PAGE_STAGE_NAMES[s]]),
+) as Record<PageStage, string>;
 
 export interface PageStageRule { pattern: string; stage: string; priority: number; active?: boolean }
 
@@ -80,14 +97,17 @@ export function stageForPath(rules: PageStageRule[], path: string): PageStage {
 }
 
 export interface PageClassification {
-  pages: { path: string; stage: PageStage }[];
+  pages: { path: string; stage: PageStage; stage_label: string }[];
   highest_buyer_stage: string | null;
   has_existing_customer_pages: boolean;
 }
 
 /** Klassar en lista sökvägar. Högsta köparstadium räknar bara 1–7. */
 export function classifyPaths(rules: PageStageRule[], paths: string[]): PageClassification {
-  const pages = paths.map((path) => ({ path, stage: stageForPath(rules, path) }));
+  const pages = paths.map((path) => {
+    const stage = stageForPath(rules, path);
+    return { path, stage, stage_label: PAGE_STAGE_NAMES[stage] };
+  });
   const buyer = pages.map((p) => Number(p.stage)).filter((n) => n >= 1 && n <= 7);
   return {
     pages,

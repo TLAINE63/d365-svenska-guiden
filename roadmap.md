@@ -470,3 +470,15 @@ En del i taget enligt instruktionen; nästa del startar när Thomas gett klartec
 - [ ] Del B: erbjudande per stadium (StageOfferBlock) och utökad /second-opinion/
 - [ ] Del C: /systemkollen/
 - [ ] Del D: company_domains, partnertrattens steg i classify-pages, flik i /admin/stadier/
+
+## Köpresa och köpsignaler, etapp 1 (instruktion v1, 2026-12-03)
+En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadiemärkningen ovan.
+- [x] Inventering rapporterad
+- [x] Del A: nya namn på stadierna (koder oförändrade), stage_label i classify-pages
+- [ ] Del B: befintlig kund som dimension (existing_customer), omräkning först efter Del H
+- [ ] Del C: intern trafik och partneradministration utesluts
+- [ ] Del D: justerade regler (saknade sökvägar rapporteras: /kalkylator*, /isv-profil/*, /losningar/power-bi-planering*, /kortlista*)
+- [ ] Del E: produkttaggar
+- [ ] Del F: resultatadresser och buyer_events
+- [ ] Del G: signalpoäng, aktualitet och konfidens
+- [ ] Del H: utkast, förhandsgranskning och omräkning med backup
