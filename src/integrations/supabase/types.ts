@@ -8136,6 +8136,14 @@ export type Database = {
       bc_isv_use_case: { Args: { _category: string }; Returns: string }
       bc_isv_use_case_label: { Args: { _key: string }; Returns: string }
       bc_source_label: { Args: { s: string }; Returns: string }
+      buyer_stage_month_counts: {
+        Args: { _since: string }
+        Returns: {
+          month: string
+          stage: string
+          views: number
+        }[]
+      }
       consent_log_event: {
         Args: { _event: string; _site: string; _version: string }
         Returns: undefined

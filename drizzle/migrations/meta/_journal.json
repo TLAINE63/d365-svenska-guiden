@@ -575,6 +575,13 @@
       "when": 1796381658566,
       "tag": "0081_public_buyer_stage_shares",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796382118404,
+      "tag": "0082_buyer_stage_month_counts",
+      "breakpoints": true
     }
   ]
 }
