@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bot, Sparkles, Search, Quote } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isInternalViewer } from "@/lib/internalView";
+import { getActiveStaffToken } from "@/lib/staffSession";
 
 interface SiteStats {
   botHits90: number;
@@ -45,12 +46,14 @@ export default function PartnerAiVisibilityCard({ slug, partnerName, forceVisibl
   }, [slug]);
 
   useEffect(() => {
+    setSite(null);
+    setPartner(null);
     if (!allowed) return;
     let cancelled = false;
     (async () => {
       let staffToken = "";
       try {
-        staffToken = sessionStorage.getItem("admin_token") || sessionStorage.getItem("editor_token") || "";
+        staffToken = getActiveStaffToken(sessionStorage) || "";
       } catch { /* ignore */ }
       if (!staffToken) return;
       const { data, error } = await supabase.functions.invoke("partner-ai-visibility", {
@@ -60,7 +63,9 @@ export default function PartnerAiVisibilityCard({ slug, partnerName, forceVisibl
       if (cancelled || error || !data || data.error) return;
       setSite(data.site as SiteStats);
       setPartner(data.partner as PartnerStats);
-    })();
+    })().catch(() => {
+      // An optional private statistics block must never break the public profile.
+    });
     return () => {
       cancelled = true;
     };
