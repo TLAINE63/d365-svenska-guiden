@@ -529,7 +529,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] F.6: fasta adresser för behovsanalyser, kravspecifikationer (påbörjad, genomförd, nedladdad), beslutsmognad, befintlig kund-diagnos, kalkyler, ROI, matchningstest, partnerjämförelse, kortlista, sparad plan, skickat resultat, förfrågan, second opinion, kontakt och bokningsklick.
 - [x] Del G: signalpoäng, aktualitetsviktning, indikerat stadium och säkerhet i classify-pages; poäng, vikter och aktiveringsdatum redigeras i Admin → Stadier.
 - [ ] Systemkollen (/systemkollen/paborjad/ och /resultat/): läggs till när sidan publiceras.
-- [ ] Thomas: aktivera utkastet i Redaktion → 5. Statistik & synlighet → Stadier (sex nya regler för de nya adresserna), publicera och kontrollera en genomförd aktivitet i Snitcher.
+- [x] Utkastet aktiverat av Thomas 2026-12-04 (version 10, 143 stadieregler, 117 taggregler).
+- [ ] Thomas: publicera och kontrollera en genomförd aktivitet i CRM-paketets Snitcher-fil.
 - [ ] Slutkontroll efter publicering: curl-kontrollerna för F.6 mot d365.se och fördelningen per stadium före och efter.
 
 
