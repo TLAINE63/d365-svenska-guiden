@@ -50,8 +50,12 @@ function RuleRow({ rule, onSave, onDelete, busy }: { rule: Rule; onSave: (r: Rul
   );
 }
 
-export default function AdminStadier() {
-  const { isAuthenticated, token, logout } = useAdminAuth();
+/** Egen sida på /admin/stadier och flik i Redaktion (embedded, med redaktionens admin-token). */
+export default function AdminStadier({ embedded = false, token: givenToken, onSessionExpired }: { embedded?: boolean; token?: string | null; onSessionExpired?: () => void } = {}) {
+  const adminAuth = useAdminAuth();
+  const token = givenToken ?? adminAuth.token;
+  const isAuthenticated = givenToken ? true : adminAuth.isAuthenticated;
+  const logout = onSessionExpired ?? adminAuth.logout;
   const qc = useQueryClient();
   const [message, setMessage] = useState("");
   const [newKey, setNewKey] = useState(0);
@@ -98,13 +102,16 @@ export default function AdminStadier() {
   const inGroup = (g: ReturnType<typeof stageGroup>) => PAGE_STAGES.filter((s) => stageGroup(s) === g && (g === "kopare" || views(s) > 0 || s === "neutral" || s === "omarkt"));
   const total = inGroup("kopare").reduce((s, st) => s + views(st), 0);
 
+  const Wrap = embedded ? "div" : "main";
+  const Title = embedded ? "h2" : "h1";
+
   return (
-    <div className="min-h-screen bg-background">
-      <Helmet>
+    <div className={embedded ? "" : "min-h-screen bg-background"}>
+      {!embedded && <Helmet>
         <title>Stadier | Admin</title>
         <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-      <main className="mx-auto max-w-6xl px-4 py-12">
+      </Helmet>}
+      <Wrap className={embedded ? "" : "mx-auto max-w-6xl px-4 py-12"}>
         {!isAuthenticated ? (
           <Card className="mx-auto max-w-xl">
             <CardHeader>
@@ -117,10 +124,10 @@ export default function AdminStadier() {
           <div className="space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="text-3xl font-semibold tracking-tight">Stadier i köpresan</h1>
+                <Title className={embedded ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight"}>Stadier i köpresan</Title>
                 <p className="mt-2 max-w-3xl text-muted-foreground">Varje sida får ett stadium av den första regel som matchar sökvägen. Tecknet * står för valfri text. Lägre prioritet prövas först.</p>
               </div>
-              <Button asChild variant="outline"><Link to="/admin">Till Admin</Link></Button>
+              {!embedded && <Button asChild variant="outline"><Link to="/admin">Till Admin</Link></Button>}
             </div>
             {isLoading && <p className="text-muted-foreground">Läser in…</p>}
             {error && <p role="alert" className="text-destructive">{(error as Error).message}</p>}
@@ -205,7 +212,7 @@ export default function AdminStadier() {
             )}
           </div>
         )}
-      </main>
+      </Wrap>
     </div>
   );
 }

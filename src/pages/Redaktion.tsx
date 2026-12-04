@@ -11,6 +11,7 @@ import RedaktionTermsTab from "@/components/RedaktionTermsTab";
 import RedaktionPartnerMonthlyReport from "@/components/RedaktionPartnerMonthlyReport";
 import { lazy, Suspense, useState } from "react";
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const AdminStadier = lazy(() => import("@/pages/AdminStadier"));
 
 /** Läser rollen ur redaktionstoken (servern kontrollerar alltid signaturen). */
 function tokenRole(token: string | null): string | null {
@@ -292,6 +293,7 @@ export default function Redaktion() {
                 ...(isAdmin ? [["budget", "Budget 2027", "Prognos och utfall"] as [string, string, string]] : [])] },
               { id: "insikter", label: "5. Statistik & synlighet", hint: "Hur sajten och partners presterar", tabs: [
                 ["stats", "Statistik", "Besök, köpresor och rapporter"],
+                ...(isAdmin ? [["stages", "Stadier", "Köpresestadier, produkttaggar och signalpoäng"] as [string, string, string]] : []),
                 ["ai", "AI-synlighet", "Hur AI-tjänster nämner sajten"],
                 ["backlinks", "Backlänkar", "Länkar från andra sajter"]] },
             ];
@@ -394,6 +396,14 @@ export default function Redaktion() {
           {isAdmin && (
             <TabsContent value="verify">
               <RedaktionQuickVerify token={token} onSessionExpired={logout} />
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="stages">
+              <Suspense fallback={<Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}>
+                <AdminStadier embedded token={token} onSessionExpired={logout} />
+              </Suspense>
             </TabsContent>
           )}
 

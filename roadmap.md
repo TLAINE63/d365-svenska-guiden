@@ -529,6 +529,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] F.6: fasta adresser för behovsanalyser, kravspecifikationer (påbörjad, genomförd, nedladdad), beslutsmognad, befintlig kund-diagnos, kalkyler, ROI, matchningstest, partnerjämförelse, kortlista, sparad plan, skickat resultat, förfrågan, second opinion, kontakt och bokningsklick.
 - [x] Del G: signalpoäng, aktualitetsviktning, indikerat stadium och säkerhet i classify-pages; poäng, vikter och aktiveringsdatum redigeras i Admin → Stadier.
 - [ ] Systemkollen (/systemkollen/paborjad/ och /resultat/): läggs till när sidan publiceras.
-- [ ] Thomas: aktivera utkastet i Admin → Stadier (sex nya regler för de nya adresserna), publicera och kontrollera en genomförd aktivitet i Snitcher.
+- [ ] Thomas: aktivera utkastet i Redaktion → 5. Statistik & synlighet → Stadier (sex nya regler för de nya adresserna), publicera och kontrollera en genomförd aktivitet i Snitcher.
 - [ ] Slutkontroll efter publicering: curl-kontrollerna för F.6 mot d365.se och fördelningen per stadium före och efter.
 
+
+## Mötesavgift borta och Stadier i Redaktion (2026-12-04)
+- [x] Sista spåren av 3 500 kr per möte borttagna (budgetens äldre rader, expertförmedling, säljunderlag, test). 3 500 kr finns bara kvar som ISV Presence introduktionspris.
+- [x] Stadier är en flik i Redaktion (5. Statistik & synlighet, endast admin); /admin/stadier/ är samma vy.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { orderPrice, orderValidation, orderSnapshot, termsDisplayText, ORDER_AREAS, ADDON_PRODUCTS, ADDON_PRODUCT_NOTE, SUBSCRIPTION_TERMS, MEDIATION_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_RATE, FINDERS_FEE_RATE_GRUND, FINDERS_FEE_CAP, type OrderSelection } from '../partnerOrder';
-import { MONTH_PRICE, YEAR_PRICE } from '../budget2027';
+import { MONTH_PRICE, YEAR_PRICE, EXPERT_FEES } from '../budget2027';
 const base: OrderSelection = { level: 'premium', period: 'month', areas: ['bc'], mediation: false, start_date: '2099-01-01' };
 describe('partnerbeställning', () => {
   it('både abonnemangs- och förmedlingsavtal gäller tills vidare', () => {
@@ -48,11 +48,12 @@ describe('partnerbeställning', () => {
     expect(snapshot.mediation).toBeNull();
     expect(orderSnapshot({...base,mediation:true}).mediation).toBeTruthy();
   });
-  it('meetings: Premium 0 kr, Grundprofil 3 500 kr; deal fee Premium 2,5 %, Grundprofil 5 %', () => {
+  it('no meeting fee for any partner level; deal fee Premium 2,5 %, Grundprofil 5 %', () => {
     expect(FINDERS_FEE_VARIANTS[0].premium).toBe(0);
     expect(FINDERS_FEE_RATE).toBe(0.025);
     expect(FINDERS_FEE_RATE_GRUND).toBe(0.05);
-    expect(FINDERS_FEE_VARIANTS[0].grund).toBe(3500);
+    expect(FINDERS_FEE_VARIANTS[0].grund).toBe(0);
+    expect(EXPERT_FEES).toEqual({ shortPremium: 0, shortBasic: 0, longPremium: 0, longBasic: 0 });
     for (const app of ['Business\u00a0Central', 'Sales', 'Customer Service', 'Contact Center', 'Field Service', 'Customer Insights']) expect(FINDERS_FEE_VARIANTS[0].scope).toContain(app);
   });
   it('one variant covers F&SCM and all additional products', () => {
