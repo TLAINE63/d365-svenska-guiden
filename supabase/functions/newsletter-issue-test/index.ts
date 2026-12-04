@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     }
     const partnerSlug = issue.type === "partner" ? parsed.data.partner_slug || testSubscriber?.partner_slug || null : null;
     const rendered = renderNewsletterIssue(issue, {
-      firstName: testSubscriber?.first_name || null,
+      firstName: issue.type === "partner" ? null : testSubscriber?.first_name || null,
       partnerSlug,
       unsubscribeUrl: testSubscriber?.unsubscribe_token ? subscriberUnsubscribeUrl(testSubscriber.unsubscribe_token) : TEST_UNSUBSCRIBE_URL,
     });

@@ -2876,6 +2876,48 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_partner_deliveries: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          issue_id: string
+          message_id: string | null
+          partner_slug: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          issue_id: string
+          message_id?: string | null
+          partner_slug: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          issue_id?: string
+          message_id?: string | null
+          partner_slug?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_partner_deliveries_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: false
+            referencedRelation: "newsletter_issues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       newsletter_subscribers: {
         Row: {
           company: string | null
@@ -2899,6 +2941,7 @@ export type Database = {
           status: string
           subscribed_at: string
           title: string | null
+          unsubscribe_requested_at: string | null
           unsubscribe_token: string
           unsubscribe_token_hash: string
           unsubscribed_at: string | null
@@ -2930,6 +2973,7 @@ export type Database = {
           status?: string
           subscribed_at?: string
           title?: string | null
+          unsubscribe_requested_at?: string | null
           unsubscribe_token?: string
           unsubscribe_token_hash?: string
           unsubscribed_at?: string | null
@@ -2960,6 +3004,7 @@ export type Database = {
           status?: string
           subscribed_at?: string
           title?: string | null
+          unsubscribe_requested_at?: string | null
           unsubscribe_token?: string
           unsubscribe_token_hash?: string
           unsubscribed_at?: string | null

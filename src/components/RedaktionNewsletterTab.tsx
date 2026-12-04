@@ -11,7 +11,7 @@ import RedaktionNewsletterIssues from "@/components/RedaktionNewsletterIssues";
 const labels: Record<NewsletterList, string> = { kopare: "Köpare", partner: "Partners", isv: "ISV" };
 const statuses: Record<NewsletterStatus, string> = { vantar: "Väntar på bekräftelse", aktiv: "Aktiv", avregistrerad: "Avregistrerad" };
 type Stats = { list: NewsletterList; active: number; new: number; unsubscribed: number };
-export default function RedaktionNewsletterTab({ token, isAdmin, onSessionExpired }: { token: string | null; isAdmin: boolean; onSessionExpired: () => void }) {
+export default function RedaktionNewsletterTab({ token, isAdmin, onSessionExpired, defaultTab = "subscribers" }: { token: string | null; isAdmin: boolean; onSessionExpired: () => void; defaultTab?: "subscribers" | "issues" }) {
   const [rows, setRows] = useState<Subscriber[]>([]);
   const [stats, setStats] = useState<Stats[]>([]);
   const [search, setSearch] = useState("");
@@ -48,7 +48,7 @@ export default function RedaktionNewsletterTab({ token, isAdmin, onSessionExpire
   return (
     <section className="space-y-6 min-w-0">
       <div className="flex justify-between gap-3 flex-wrap"><h2 className="text-2xl font-semibold">Nyhetsbrev</h2><div className="flex gap-2"><Button variant="outline" size="icon" onClick={load} disabled={busy} aria-label="Uppdatera listorna" title="Uppdatera listorna"><RefreshCw className="h-4 w-4" /></Button><Button variant="outline" onClick={download}><Download className="h-4 w-4 mr-2" />Prenumeranter CSV</Button></div></div>
-      <Tabs defaultValue="subscribers">
+      <Tabs defaultValue={defaultTab}>
         <TabsList><TabsTrigger value="subscribers">Prenumeranter</TabsTrigger><TabsTrigger value="issues">Utskick</TabsTrigger></TabsList>
         <TabsContent value="subscribers" className="space-y-6 pt-5">
           {error && <p role="alert" className="text-destructive">{error}</p>}

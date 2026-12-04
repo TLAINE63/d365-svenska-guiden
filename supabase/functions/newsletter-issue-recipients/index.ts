@@ -12,8 +12,32 @@ const querySchema = z.object({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: issueCors(req) });
-  if (req.method !== "GET") return issueJson(req, { error: "Method not allowed" }, 405);
   if (!(await issueAdminOk(req))) return issueJson(req, { error: "Unauthorized" }, 401);
+  if (req.method === "POST") {
+    const parsed = z.object({ email: z.string().trim().toLowerCase().email().max(255), partner_slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,149}$/), first_name: z.string().trim().max(100).optional(), business_contact_confirmed: z.literal(true) }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return issueJson(req, { error: "Ange en giltig företagskontakt och bekräfta kopplingen till partnern." }, 400);
+    try {
+      const db = issueDb();
+      const { data: partner, error } = await db.from("partners").select("slug,name").eq("slug", parsed.data.partner_slug).maybeSingle();
+      if (error) throw error;
+      if (!partner) return issueJson(req, { error: "Partnern hittades inte." }, 404);
+      const { data: existing, error: readError } = await db.from("newsletter_subscribers").select("id,partner_slug,status,contact_optout").eq("email", parsed.data.email).eq("list", "partner").maybeSingle();
+      if (readError) throw readError;
+      if (existing?.partner_slug && existing.partner_slug !== partner.slug) return issueJson(req, { error: "Adressen är redan kopplad till en annan partner." }, 409);
+      if (existing && !existing.partner_slug) {
+        const { error: updateError } = await db.from("newsletter_subscribers").update({ partner_slug: partner.slug, company: partner.name }).eq("id", existing.id);
+        if (updateError) throw updateError;
+      } else if (!existing) {
+        const { error: addError } = await db.rpc("newsletter_register_contact", { _email: parsed.data.email, _list: "partner", _slug: partner.slug, _company: partner.name, _name: parsed.data.first_name || null });
+        if (addError) throw addError;
+      }
+      const { data: saved, error: savedError } = await db.from("newsletter_subscribers").select("status,contact_optout").eq("email", parsed.data.email).eq("list", "partner").maybeSingle();
+      if (savedError) throw savedError;
+      if (!saved) return issueJson(req, { error: "Adressen kunde inte läggas till. Faktura- och administrationsadresser ingår inte i partnerbrevet." }, 400);
+      return issueJson(req, { ok: true, active: saved.status === "aktiv" && !saved.contact_optout, existing: !!existing });
+    } catch { return issueJson(req, { error: "Mottagaren kunde inte sparas." }, 500); }
+  }
+  if (req.method !== "GET") return issueJson(req, { error: "Method not allowed" }, 405);
   const params = new URL(req.url).searchParams;
   const parsed = querySchema.safeParse({
     issue: params.get("issue") ?? undefined, type: params.get("type") ?? undefined,
@@ -35,7 +59,7 @@ Deno.serve(async (req) => {
     const names = (issue.partner_names || {}) as Record<string, string>;
     return issueJson(req, rows.map((row) => ({
       email: row.email, partner_slug: row.partner_slug, partner_name: row.partner_slug ? names[row.partner_slug] || row.partner_slug : null,
-      level: row.level, level_known: row.level_known, already_sent: row.already_sent, delivered: row.delivered,
+      level: row.level, level_known: row.level_known, already_sent: row.already_sent, delivered: row.delivered, partner_delivered: row.partner_delivered,
     })));
   } catch (error) {
     console.error("newsletter-issue-recipients failed", error instanceof Error ? error.message : "unknown");

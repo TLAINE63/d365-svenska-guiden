@@ -6,6 +6,7 @@ const corsHeaders = {
 import { Resend } from "../_shared/branded-resend.ts";
 import { z } from "npm:zod@3";
 import { verifyAdminJWT } from "../_shared/isvAuth.ts";
+import { PARTNER_UNSUBSCRIBE_URL } from "../_shared/partnerNewsletterGroups.ts";
 
 const PUBLIC_BASE_URL = "https://www.d365.se";
 const REVIEW_RECIPIENT = "thomas.laine@dynamicfactory.se";
@@ -427,7 +428,7 @@ Deno.serve(async (req) => {
       const newsletterSubscribers: Array<{email: string; partner_slug: string; unsubscribe_token: string}> = [];
       if (NEWSLETTER_ACTIONS.includes(rawBody.action)) {
         for (let offset = 0; ; offset += 1000) {
-          const { data, error } = await sb.from("newsletter_subscribers").select("email,partner_slug,unsubscribe_token").eq("list", "partner").eq("status", "aktiv").order("id").range(offset, offset + 999);
+          const { data, error } = await sb.from("newsletter_subscribers").select("email,partner_slug,unsubscribe_token").eq("list", "partner").eq("status", "aktiv").eq("contact_optout", false).order("id").range(offset, offset + 999);
           if (error) throw error;
           newsletterSubscribers.push(...(data || []));
           if (!data || data.length < 1000) break;
@@ -557,30 +558,29 @@ Deno.serve(async (req) => {
           const subject = live ? baseSubject : `[Granskning${unv ? " ej verifierad" : ""}: ${p.name}] ${baseSubject}`;
           const to = live ? p.recipients : [REVIEW_RECIPIENT];
           const stats = await statsFor(p, content);
-          for (const recipient of to) {
-            const subscriber = newsletterSubscribers.find(n => n.partner_slug === p.slug && n.email === recipient);
-            // Recheck immediately before sending; never reuse profile addresses after opt-out.
-            if (live && subscriber) {
-              const { data: current, error: currentError } = await sb.from("newsletter_subscribers").select("status").eq("email", recipient).eq("list", "partner").maybeSingle();
-              if (currentError) throw currentError;
-              if (current?.status !== "aktiv") continue;
-            }
-            const unsubscribe = subscriber ? `${PUBLIC_BASE_URL}/nyhetsbrev/avregistrera/?t=${subscriber.unsubscribe_token}` : null;
-            const html = newsletterEmail(p.name, p.token ?? "", content, stats, audience).replace("</body>", `${unsubscribe ? `<p style="text-align:center"><a href="${escapeHtml(unsubscribe)}">Avregistrera dig från partnerbrevet</a></p>` : ""}</body>`);
+          let addresses = [...new Set(to)];
+          if (live) {
+            const { data: current, error: currentError } = await sb.from("newsletter_subscribers").select("email")
+              .eq("list", "partner").eq("partner_slug", p.slug).eq("status", "aktiv").eq("contact_optout", false).in("email", addresses);
+            if (currentError) throw currentError;
+            addresses = (current || []).map((row) => row.email);
+          }
+          if (!addresses.length) continue;
+            const unsubscribe = live ? PARTNER_UNSUBSCRIBE_URL : "https://d365.se/nyhetsbrev/avregistrera/?test=1";
+            const html = newsletterEmail(p.name, p.token ?? "", content, stats, audience).replace("</body>", `<p style="text-align:center"><a href="${escapeHtml(unsubscribe)}">Avregistrera dig från partnerbrevet</a></p></body>`);
             const { data, error } = await rsNl.emails.send({
               from: "Thomas Laine | D365.SE <info@d365.se>",
-              to: [recipient], reply_to: REVIEW_RECIPIENT, subject, html,
+              to: addresses, reply_to: REVIEW_RECIPIENT, subject, html,
             });
             const status = error ? "failed" : "sent";
             resultsNl.push({ partner: p.name, status });
-            await sb.from("email_send_log").insert({
+            await sb.from("email_send_log").insert(addresses.map((recipient) => ({
               recipient_email: recipient, template_name: live ? "partner-newsletter" : "partner-newsletter-review", subject, status,
               message_id: data?.id ?? null,
               error_message: error ? JSON.stringify(error).slice(0, 1000) : null,
               metadata: { partner_id: p.id, partner_name: p.name, audience },
-            });
+            })));
             await new Promise(r => setTimeout(r, 600));
-          }
           await new Promise((r) => setTimeout(r, 600));
         }
         const failedNl = resultsNl.filter((r) => r.status === "failed");

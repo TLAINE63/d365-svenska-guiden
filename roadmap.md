@@ -1,3 +1,9 @@
+## Ett månadsbrev per partnerföretag (2026-12-04)
+- [x] Gruppera aktiva mottagare per partner, ett mejl med gemensam Till-rad och företagets egna innehåll. Även det äldre utskicksflödet skickar ett mejl per företag.
+- [x] Lägg till fler partnermottagare i Redaktion → Månadsbrev, med adresserna synliga före utskick.
+- [x] Individuell avregistrering via personlig länk till egen inkorg, utan delade token. Utskicksskydd per partner och separata leveransrader per mottagare.
+- [x] 30 regeltester och nio säkerhetstester godkända. Verkligt test till endast Thomas två egna adresser gav ett meddelande-id för två mottagare; efter omladdning kan partnern inte få numret igen. Avregistreringsbegäran på 603/390 px skickade en personlig länk utan att ändra någon prenumeration. Testpaketet och den tillfälliga extra prenumerationen är rensade; originalkontakten är kvar. Redaktionsformuläret kontrollerat på 603/390 px utan sidöverbredd. Inga partnerföretag har fått testmejl.
+
 ## Tre valda säkerhetsfynd (2026-12-04)
 - [x] Knyt admininloggning och rapportåtkomst till Thomas befintliga personliga konto, med samma lösenord. Kontot och administratörsrollen kontrolleras på servern; gamla rapporttoken utan personligt konto nekas.
 - [x] Skydda classify-pages med befintlig exportnyckel eller adminsession, oförändrat svarsformat. Klassning utan behörighet ger 401; personlig adminsession ger 200. Befintlig nyckelkontroll och tillåten x-export-key verifierade i regeltester.

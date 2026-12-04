@@ -8,6 +8,8 @@ import { Resend } from "./branded-resend.ts";
 import { randomToken, sha256, escapeHtml } from "./webinar.ts";
 import { toCsv } from "./demandExport.ts";
 import { NEWSLETTER_COLUMNS, NEWSLETTER_VERSION, newsletterExportRow, newsletterStats, shouldIssueConfirmation, type Subscriber } from "./newsletterModel.ts";
+import { EMAIL_FROM, EMAIL_OWNER } from "./email-branding.ts";
+import { subscriberUnsubscribeUrl } from "./newsletterIssue.ts";
 
 // Preserve the existing endpoint's ephemeral five-attempts/minute guard.
 const rate = new Map<string, { count: number; reset: number }>();
@@ -70,6 +72,30 @@ export async function newsletterHandler(req: Request, forced?: "subscribe" | "co
     catch { return json({ error: "Ogiltig förfrågan." }, 400); }
     if (!raw || typeof raw !== "object") return json({ error: "Ogiltig förfrågan." }, 400);
     const mode = forced || raw.action || "subscribe";
+    if (forced === "unsubscribe" && raw.action === "request-link") {
+      const parsed = z.object({ email: z.string().trim().toLowerCase().email().max(255) }).safeParse(raw);
+      if (!parsed.success) return json({ error: "Ange en giltig e-postadress." }, 400);
+      const neutral = { ok: true, message: "Om adressen får partnerbrevet skickar vi en personlig avregistreringslänk till din inkorg." };
+      const { data: row, error } = await db.from("newsletter_subscribers").select("id,email,unsubscribe_token")
+        .eq("email", parsed.data.email).eq("list", "partner").eq("status", "aktiv").eq("contact_optout", false).maybeSingle();
+      if (error) throw error;
+      if (!row?.unsubscribe_token) return json(neutral);
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      if (!resendKey) return json(neutral);
+      const { data: claim, error: claimError } = await db.from("newsletter_subscribers").update({ unsubscribe_requested_at: new Date().toISOString() })
+        .eq("id", row.id).or(`unsubscribe_requested_at.is.null,unsubscribe_requested_at.lt.${new Date(Date.now() - 3600_000).toISOString()}`).select("id").maybeSingle();
+      if (claimError) throw claimError;
+      if (!claim) return json(neutral);
+      const subject = "Avregistrera din adress från partnerbrevet";
+      const link = subscriberUnsubscribeUrl(row.unsubscribe_token);
+      const provider = new Resend(resendKey);
+      const { data: sent, error: sendError } = await provider.emails.send({
+        from: EMAIL_FROM, reply_to: EMAIL_OWNER, to: [row.email], subject,
+        html: `<h1>Avregistrera din adress</h1><p>Du har begärt en personlig avregistreringslänk för partnerbrevet från d365.se.</p><p><a href="${escapeHtml(link)}">Avregistrera mig från partnerbrevet</a></p><p>Länken påverkar endast din egen adress. Dina kollegor får fortfarande brevet. Om du inte har begärt detta behöver du inte göra något.</p>`,
+      });
+      await db.from("email_send_log").insert({ recipient_email: row.email, template_name: "newsletter_unsubscribe_link", subject, status: sendError ? "failed" : "sent", message_id: sent?.id || null });
+      return json(neutral);
+    }
     if (mode === "confirm" || mode === "unsubscribe") {
       const token = z.string().regex(/^[a-f0-9]{64}$/).safeParse(raw.token);
       if (!token.success) return json({ error: "Länken är ogiltig." }, 400);

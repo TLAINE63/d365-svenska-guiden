@@ -4,6 +4,8 @@ import { z } from "npm:zod@3";
 import { EMAIL_FROM, EMAIL_OWNER } from "../_shared/email-branding.ts";
 import { issueAdminOk, issueCors, issueDb, issueJson, issueLevelRecipients, safeEmailError, type LevelRecipient } from "../_shared/newsletterIssueServer.ts";
 import { findPlaceholderProblem, parseLevelChoices, renderNewsletterIssue, selectByLevels, subscriberUnsubscribeUrl, type LevelChoice, type NewsletterIssueRow } from "../_shared/newsletterIssue.ts";
+import { partnerMailGroups } from "../_shared/partnerNewsletterGroups.ts";
+import { runPartnerIssue } from "./partner.ts";
 
 const bodySchema = z.object({ issue_id: z.string().uuid(), levels: z.array(z.string().max(20)).min(1).max(5).optional() });
 const BATCH_SIZE = 50;
@@ -14,6 +16,7 @@ async function recordDelivery(db: SupabaseClient, deliveryId: string, values: Re
 }
 
 async function runIssue(db: SupabaseClient, issue: NewsletterIssueRow, recipients: LevelRecipient[]) {
+  if (issue.type === "partner") return runPartnerIssue(db, issue, recipients);
   const provider = new Resend(Deno.env.get("RESEND_API_KEY") || "");
   const { data: previous, error: previousError } = await db.from("newsletter_deliveries").select("subscriber_id").eq("issue_id", issue.id);
   if (previousError) throw previousError;
@@ -27,7 +30,7 @@ async function runIssue(db: SupabaseClient, issue: NewsletterIssueRow, recipient
     // Claim before contacting the provider. A crash can cause a failed row, never a duplicate email.
     const { data: delivery, error: claimError } = await db.from("newsletter_deliveries").insert({
       issue_id: issue.id, subscriber_id: intended.id, email: intended.email,
-      level: issue.type === "partner" ? intended.level : null,
+      level: null,
       status: "misslyckad", error: "Utskicket påbörjades men slutstatus saknas.",
     }).select("id").maybeSingle();
     if (claimError) {
@@ -118,7 +121,7 @@ Deno.serve(async (req) => {
     const runtime = (globalThis as unknown as { EdgeRuntime?: { waitUntil: (promise: Promise<unknown>) => void } }).EdgeRuntime;
     if (runtime?.waitUntil) runtime.waitUntil(task);
     else await task;
-    return issueJson(req, { ok: true, status: "skickas", recipients: recipients.length, skipped: skipped.length }, 202);
+    return issueJson(req, { ok: true, status: "skickas", recipients: recipients.length, emails: issue.type === "partner" ? partnerMailGroups(recipients).length : recipients.length, skipped: skipped.length }, 202);
   } catch (error) {
     console.error("newsletter-issue-send failed", safeEmailError(error));
     return issueJson(req, { error: "Utskicket kunde inte startas." }, 500);

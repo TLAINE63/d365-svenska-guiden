@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LEVEL_CHOICES, LEVEL_LABELS, PARTNER_LEVELS, missingPersonalizationFields, renderNewsletterIssue, selectByLevels, TEST_UNSUBSCRIBE_URL, type LevelChoice, type NewsletterIssueRow, type PartnerLevel } from "../../supabase/functions/_shared/newsletterIssue";
+import { partnerMailGroups } from "../../supabase/functions/_shared/partnerNewsletterGroups";
 
 type Issue = NewsletterIssueRow & { personalized_count: number };
-type Recipient = { email: string; partner_slug: string | null; partner_name: string | null; level: PartnerLevel; level_known: boolean; already_sent: boolean; delivered: boolean };
+type Recipient = { email: string; partner_slug: string | null; partner_name: string | null; level: PartnerLevel; level_known: boolean; already_sent: boolean; delivered: boolean; partner_delivered?: boolean };
 const levelNames: Record<PartnerLevel, string> = { premium: "Premium", prov: "Provavtal", grund: "Grundprofil" };
-const partnerCount = (rows: Recipient[]) => new Set(rows.map((row) => row.partner_slug || "")).size;
+const partnerCount = (rows: Recipient[]) => partnerMailGroups(rows.map((row) => ({ ...row, id: row.email }))).length;
 type ListResponse = { issues: Issue[]; legacy_partner_confirmed: boolean };
 const statusLabels: Record<Issue["status"], string> = { inlast: "Inlast", testad: "Testad", skickas: "Skickas", skickad: "Skickad" };
 const typeLabels: Record<Issue["type"], string> = { kund: "Kundbrev", partner: "Partnerbrev", fpaa: "FPAA" };
@@ -33,6 +34,9 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
   const [legacyConfirmed, setLegacyConfirmed] = useState(false);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [choices, setChoices] = useState<LevelChoice[]>(["premium"]);
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactName, setContactName] = useState("");
+  const [businessContact, setBusinessContact] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
@@ -88,18 +92,19 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     return [choice, { people: rows.length, partners: partnerCount(rows) }];
   })) as Record<LevelChoice, { people: number; partners: number }>, [recipients]);
   const selectedPartners = useMemo(() => {
-    const groups = new Map<string, { name: string; level: PartnerLevel; count: number }>();
+    const groups = new Map<string, { name: string; level: PartnerLevel; count: number; emails: string[] }>();
     for (const row of selection.send) {
-      const key = row.partner_slug || "";
-      const group = groups.get(key) || { name: row.partner_name || "Utan kopplad partner", level: row.level, count: 0 };
+      const key = row.partner_slug || row.email;
+      const group = groups.get(key) || { name: row.partner_name || "Utan kopplad partner", level: row.level, count: 0, emails: [] };
       group.count += 1;
+      group.emails.push(row.email);
       groups.set(key, group);
     }
     return [...groups.values()].sort((a, b) => PARTNER_LEVELS.indexOf(a.level) - PARTNER_LEVELS.indexOf(b.level) || a.name.localeCompare(b.name, "sv"));
   }, [selection]);
   const progress = useMemo(() => PARTNER_LEVELS.map((level) => {
     const rows = recipients.filter((row) => row.level === level);
-    return { level, total: partnerCount(rows), sent: partnerCount(rows.filter((row) => row.delivered)) };
+    return { level, total: partnerCount(rows), sent: partnerCount(rows.filter((row) => row.delivered || row.partner_delivered)) };
   }), [recipients]);
   const withoutLevel = useMemo(() => new Set(recipients.filter((row) => row.partner_slug && !row.level_known).map((row) => row.partner_slug)).size, [recipients]);
   const toggleChoice = (choice: LevelChoice, checked: boolean) => setChoices((current) => checked ? [...new Set([...current, choice])] : current.filter((item) => item !== choice));
@@ -118,7 +123,7 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
   const preview = useMemo(() => {
     if (!issue) return null;
     try {
-      return renderNewsletterIssue(issue, { firstName: "Förnamn", partnerSlug, unsubscribeUrl: TEST_UNSUBSCRIBE_URL });
+      return renderNewsletterIssue(issue, { firstName: issue.type === "partner" ? null : "Förnamn", partnerSlug, unsubscribeUrl: TEST_UNSUBSCRIBE_URL });
     } catch (cause) {
       return { subject: issue.subject, html: "", error: cause instanceof Error ? cause.message : "Förhandsvisningen misslyckades." };
     }
@@ -161,11 +166,24 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     if (!issue) return;
     setConfirmOpen(false); setBusy("send"); setError(null); setNotice(null);
     try {
-      const data = await request<{ recipients: number; skipped: number }>("newsletter-issue-send", { method: "POST", body: JSON.stringify({ issue_id: issue.id, ...(issue.type === "partner" ? { levels: choices } : {}) }) });
+      const data = await request<{ recipients: number; emails?: number; skipped: number }>("newsletter-issue-send", { method: "POST", body: JSON.stringify({ issue_id: issue.id, ...(issue.type === "partner" ? { levels: choices } : {}) }) });
       const skipped = data.skipped ? ` ${data.skipped} mottagare hoppades över eftersom de redan har fått det här numret.` : "";
-      setNotice(data.recipients ? `Utskicket till ${data.recipients} mottagare har startat. Sidan uppdateras medan mottagarna behandlas.${skipped}` : `Inget skickades.${skipped}`);
+      setNotice(data.recipients ? `Utskicket med ${data.emails ?? data.recipients} mejl till ${data.recipients} mottagare har startat.${skipped}` : `Inget skickades.${skipped}`);
       await load(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Utskicket kunde inte startas."); }
+    finally { setBusy(null); }
+  };
+
+  const addContact = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!partnerSlug) return;
+    setBusy("contact"); setError(null); setNotice(null);
+    try {
+      const data = await request<{ active: boolean }>("newsletter-issue-recipients", { method: "POST", body: JSON.stringify({ email: contactEmail, first_name: contactName, partner_slug: partnerSlug, business_contact_confirmed: businessContact }) });
+      setNotice(data.active ? "Mottagaren finns nu på partnerns Till-rad för kommande utskick." : "Kontakten finns redan men är avregistrerad eller har tackat nej till kontakt. Den tidigare spärren behålls.");
+      setContactEmail(""); setContactName(""); setBusinessContact(false);
+      await loadRecipients(); await load(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Mottagaren kunde inte sparas."); }
     finally { setBusy(null); }
   };
 
@@ -208,7 +226,7 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
           <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Status</p><p className="font-semibold mt-1">{statusLabels[issue.status]}</p></div>
           <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Aktiva mottagare</p><p className="font-semibold mt-1">{issue.recipients}</p></div>
           <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Egna partnersektioner</p><p className="font-semibold mt-1">{issue.type === "partner" ? issue.personalized_count : "Ej partnerbrev"}</p></div>
-          <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Resultat</p><p className="font-semibold mt-1">{issue.sent_count} skickade · {issue.failed_count} misslyckade</p></div>
+          <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Resultat</p><p className="font-semibold mt-1">Skickat till {issue.sent_count} mottagare · {issue.failed_count} misslyckade</p></div>
         </div>
 
         {issue.type === "partner" && <div className="max-w-md"><Label htmlFor="issue-partner">Partner i förhandsvisning och test</Label><p className="text-xs text-muted-foreground mt-1">Märken i sidhuvudet, inledning och partnersektion visas för den valda partnern.</p><Select value={partnerSlug} onValueChange={setPartnerSlug}><SelectTrigger id="issue-partner" className="mt-1"><SelectValue placeholder="Välj partner" /></SelectTrigger><SelectContent>{partnerSlugs.map((slug) => <SelectItem key={slug} value={slug}>{issue.partner_names[slug] || slug}</SelectItem>)}</SelectContent></Select></div>}
@@ -222,7 +240,13 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
         </div>
 
         {isPartner && <div className="rounded-lg border border-border bg-card p-5 space-y-4">
-          <div><h3 className="font-semibold">Välj mottagare</h3><p className="text-sm text-muted-foreground mt-1">Rekommenderad ordning: steg 1 Premiumpartners (och provavtal om du vill), steg 2 Alla som inte fått brevet. Ingen får samma nummer två gånger.</p></div>
+          <div><h3 className="font-semibold">Välj mottagare</h3><p className="text-sm text-muted-foreground mt-1">Ett mejl per partnerföretag, med alla aktiva mottagare på samma Till-rad. Varje partner får det här numret högst en gång.</p></div>
+          <form onSubmit={addContact} className="space-y-3 border-b border-border pb-4">
+            <h4 className="font-medium">Lägg till mottagare hos {issue.partner_names[partnerSlug] || partnerSlug || "vald partner"}</h4>
+            <div className="grid gap-3 sm:grid-cols-2"><div><Label htmlFor="partner-contact-email">E-postadress</Label><Input id="partner-contact-email" type="email" required value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} /></div><div><Label htmlFor="partner-contact-name">Förnamn (valfritt)</Label><Input id="partner-contact-name" value={contactName} onChange={(event) => setContactName(event.target.value)} /></div></div>
+            <label className="flex items-start gap-2 text-sm"><Checkbox checked={businessContact} onCheckedChange={(checked) => setBusinessContact(checked === true)} /><span>Jag bekräftar att personen är en befintlig företagskontakt hos den valda partnern.</span></label>
+            <Button type="submit" variant="outline" disabled={!!busy || !partnerSlug || !contactEmail || !businessContact}>Lägg till mottagare</Button>
+          </form>
           <p className="text-sm font-medium" data-testid="level-progress">Skickat till {progress.reduce((sum, item) => sum + item.sent, 0)} av {progress.reduce((sum, item) => sum + item.total, 0)} partners ({progress.map((item) => `${levelNames[item.level]} ${item.sent} av ${item.total}`).join(", ")})</p>
           {withoutLevel > 0 && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{withoutLevel} {withoutLevel === 1 ? "partner saknar" : "partners saknar"} nivå i paketet och behandlas som Grundprofil.</p>}
           <div className="grid gap-2 sm:grid-cols-2">
@@ -232,19 +256,19 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
             </label>)}
           </div>
           <div>
-            <p className="text-sm font-medium">Valt nu: {selection.send.length} mottagare hos {selectedPartners.length} partners{selection.skipped.length ? `. ${selection.skipped.length} hoppas över eftersom de redan har fått numret.` : ""}</p>
-            {selectedPartners.length > 0 && <div className="mt-2 max-h-64 overflow-auto rounded-md border border-border"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Partner</th><th className="p-2 font-medium">Nivå</th><th className="p-2 font-medium text-right">Mottagare</th></tr></thead><tbody>{selectedPartners.map((partner) => <tr key={`${partner.name}-${partner.level}`} className="border-t border-border"><td className="p-2 break-words">{partner.name}</td><td className="p-2">{levelNames[partner.level]}</td><td className="p-2 text-right">{partner.count}</td></tr>)}</tbody></table></div>}
+            <p className="text-sm font-medium">Valt nu: {selectedPartners.length} mejl till {selection.send.length} mottagare{selection.skipped.length ? `. ${selection.skipped.length} hoppas över eftersom partnern redan har fått numret.` : ""}</p>
+            {selectedPartners.length > 0 && <div className="mt-2 max-h-64 overflow-auto rounded-md border border-border"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Partner</th><th className="p-2 font-medium">Nivå</th><th className="p-2 font-medium">Till</th><th className="p-2 font-medium text-right">Mottagare</th></tr></thead><tbody>{selectedPartners.map((partner) => <tr key={`${partner.name}-${partner.level}-${partner.emails[0]}`} className="border-t border-border"><td className="p-2 break-words">{partner.name}</td><td className="p-2">{levelNames[partner.level]}</td><td className="p-2 break-all">{partner.emails.join(", ")}</td><td className="p-2 text-right">{partner.count}</td></tr>)}</tbody></table></div>}
           </div>
         </div>}
 
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between border-t border-border pt-5">
           <p className="text-sm text-muted-foreground">{issue.status === "inlast" ? "Ett lyckat test krävs innan utskick." : issue.status === "testad" ? "Godkänn testmejlet i inkorgen innan du fortsätter." : issue.status === "skickas" ? "Utskicket pågår i bakgrunden och statusen uppdateras automatiskt." : isPartner ? `Senaste utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}. Du kan skicka till fler mottagare ovan.` : `Utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}.`}</p>
-          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || !canSend}><Send className="h-4 w-4 mr-2" />Skicka till {sendCount} mottagare</Button>
+          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || !canSend}><Send className="h-4 w-4 mr-2" />{isPartner ? `Skicka ${selectedPartners.length} partnermejl` : `Skicka till ${sendCount} mottagare`}</Button>
         </div>
         {issue.type === "partner" && issue.status === "skickad" && !legacyConfirmed && <div className="rounded-md border border-primary/30 bg-primary/5 p-4"><p className="text-sm mb-3">Det nya partnerbrevet har skickats. Bekräfta först när du har kontrollerat resultatet. Då stängs det gamla partnerbrevet.</p><Button variant="outline" onClick={confirmLegacy} disabled={!!busy}><CheckCircle2 className="h-4 w-4 mr-2" />Bekräfta byte av partnerbrev</Button></div>}
       </>}
 
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Starta det riktiga utskicket?</AlertDialogTitle><AlertDialogDescription>{sendCount} aktiva mottagare{isPartner ? ` hos ${selectedPartners.length} partners (${choices.map((choice) => LEVEL_LABELS[choice]).join(", ")})` : ""} får brevet med ämnet “{preview?.subject || issue?.subject}”. Kontrollera att du har godkänt testmejlet. Den här åtgärden kan inte ångras.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={sendIssue}>Ja, starta utskicket</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Starta det riktiga utskicket?</AlertDialogTitle><AlertDialogDescription>{isPartner ? `${selectedPartners.length} mejl skickas till ${sendCount} aktiva mottagare. Adresserna hos samma partner syns för varandra på Till-raden.` : `${sendCount} aktiva mottagare får brevet.`} Kontrollera att du har godkänt testmejlet. Den här åtgärden kan inte ångras.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={sendIssue}>Ja, starta utskicket</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   );
 }

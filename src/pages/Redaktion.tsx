@@ -65,7 +65,6 @@ import LeadStepsReportCard from "@/components/LeadStepsReportCard";
 import JourneyFunnelsCard from "@/components/JourneyFunnelsCard";
 import HelpRequestsCard from "@/components/admin/HelpRequestsCard";
 import AiLibraryStatsCard from "@/components/AiLibraryStatsCard";
-import AdminNewsletterCard from "@/components/AdminNewsletterCard";
 import RedaktionWebinarTab from "@/components/RedaktionWebinarTab";
 import RedaktionNewsletterTab from "@/components/RedaktionNewsletterTab";
 import AdminAdvisoryTab from "@/components/admin/AdminAdvisoryTab";
@@ -344,7 +343,7 @@ export default function Redaktion() {
           </TabsContent>
 
           <TabsContent value="newsletter">
-            <AdminNewsletterCard token={token} />
+            <RedaktionNewsletterTab token={token || null} isAdmin={isAdmin} onSessionExpired={logout} defaultTab="issues" />
           </TabsContent>
 
           <TabsContent value="texts">

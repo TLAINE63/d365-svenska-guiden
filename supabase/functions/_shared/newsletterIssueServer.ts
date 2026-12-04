@@ -60,6 +60,7 @@ export interface LevelRecipient extends IssueRecipient {
   /** A delivery row exists for this issue (sent or failed), so the recipient is never mailed this issue again. */
   already_sent: boolean;
   delivered: boolean;
+  partner_delivered: boolean;
 }
 
 /** Active recipients of an issue with the level from the package and what has already been sent for this issue. */
@@ -77,12 +78,17 @@ export async function issueLevelRecipients(
     if (!data || data.length < 1000) break;
   }
   const levels = issue.partner_levels || {};
+  const { data: partnerDeliveries, error: partnerError } = await db.from("newsletter_partner_deliveries")
+    .select("partner_slug,status").eq("issue_id", issue.id);
+  if (partnerError) throw new Error("Partnerutskicken kunde inte hämtas.");
+  const partnerStatus = new Map((partnerDeliveries || []).map((row) => [row.partner_slug, row.status]));
   return recipients.map((recipient) => ({
     ...recipient,
     level: partnerLevel(levels, recipient.partner_slug),
     level_known: !!recipient.partner_slug && !!levels[recipient.partner_slug],
-    already_sent: status.has(recipient.id),
+    already_sent: status.has(recipient.id) || (!!recipient.partner_slug && partnerStatus.has(recipient.partner_slug)),
     delivered: status.get(recipient.id) === "skickad",
+    partner_delivered: !!recipient.partner_slug && partnerStatus.get(recipient.partner_slug) === "skickad",
   }));
 }
 
