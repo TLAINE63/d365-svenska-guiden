@@ -19,7 +19,7 @@ function TagRuleRow({ rule, onSave, onDelete, busy }: { rule: TagRule; onSave: (
   const name = rule.id ?? "ny";
   const toggle = (tag: string, on: boolean) => set({ tags: PAGE_TAGS.filter((t) => (t === tag ? on : draft.tags.includes(t))) });
   return (
-    <tr className="border-b border-border align-top">
+    <tr className={`border-b border-border align-top ${!rule.id ? "bg-accent/5" : ""}`}>
       <td className="py-1.5 pr-2">
         <Input aria-label={`Taggmönster ${name}`} className="h-9 min-w-[16rem] font-mono text-xs" value={draft.pattern} placeholder="/exempel/* eller *ord*" onChange={(e) => set({ pattern: e.target.value })} />
         {rule.status && rule.status !== "oforandrad" && <span className="mt-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">{rule.status === "ny" ? "Ny i utkastet" : "Ändrad i utkastet"}</span>}
@@ -31,10 +31,10 @@ function TagRuleRow({ rule, onSave, onDelete, busy }: { rule: TagRule; onSave: (
               <span key={t} className="mb-1 mr-1 inline-block whitespace-nowrap rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium">{tagLabel(t)}</span>
             ))}
           </summary>
-          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 rounded-md border border-border p-3 lg:grid-cols-3">
+          <div className="mt-2 grid min-w-[38rem] grid-cols-[repeat(2,minmax(max-content,1fr))] gap-x-6 gap-y-2 rounded-md border border-border p-4">
             {PAGE_TAGS.map((t) => (
               <label key={t} className="flex items-center gap-2 whitespace-nowrap text-xs">
-                <input type="checkbox" className="h-3.5 w-3.5" aria-label={`${PAGE_TAG_LABELS[t]} ${name}`} checked={draft.tags.includes(t)} onChange={(e) => toggle(t, e.target.checked)} />
+                <input type="checkbox" className="h-4 w-4 shrink-0" aria-label={`${PAGE_TAG_LABELS[t]} ${name}`} checked={draft.tags.includes(t)} onChange={(e) => toggle(t, e.target.checked)} />
                 {PAGE_TAG_LABELS[t]}
               </label>
             ))}
@@ -83,6 +83,7 @@ export default function AdminTagRules({ rules, removed, request, onMessage }: Pr
             </tr>
           </thead>
           <tbody>
+            <tr className="bg-accent/5"><th colSpan={5} className="px-2 pt-3 pb-2 text-left text-sm font-semibold">Ny taggregel</th></tr>
             <TagRuleRow key={`ny-${newKey}`} rule={{ pattern: "", tags: [], comment: null, active: true }} busy={change.isPending} onSave={(rule) => change.mutate({ action: "save-tag", rule })} />
             {rules.map((r) => (
               <TagRuleRow key={`${r.id}-${r.pattern}-${r.tags.join(",")}-${r.active}-${r.comment}-${r.status}`} rule={r} busy={change.isPending}

@@ -4,6 +4,7 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/admin/stadier/": "2026-12-04",
   "/aktuellt/": "2026-12-03",
   "/aktuellt/business-applications-i-work-iq-allmant-tillgangligt/": "2026-12-03",
   "/aktuellt/microsoft-ignite-2026-dynamics-365-in-copilot/": "2026-12-03",

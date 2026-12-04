@@ -1,3 +1,6 @@
+## Stadievyn, tydligare regelinmatning (2026-12-04)
+- [x] Luftig taggväljare utan överlappningar och markerade inmatningsrader för nya regler. Taggväljaren och kryssrutorna kontrollerade separat vid 698 och 1280 px. Full adminvy kunde inte kontrolleras inloggad eftersom den kräver separat adminsession.
+
 ## Rena adresser (2026-12-04)
 - [x] source=startsida tas bort i adressfältet på alla sidor och vid verktygens stegbyten. Funktionella parametrar och kampanjmätning bevaras. Åtta tester godkända; behovsguidens start, påbörjad, resultat och omstart verifierade på 726 px utan körfel. Formulärval typ=fore-avtal bevaras.
 

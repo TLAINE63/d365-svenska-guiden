@@ -25,7 +25,7 @@ function RuleRow({ rule, onSave, onDelete, busy }: { rule: Rule; onSave: (r: Rul
   const set = (patch: Partial<Rule>) => setDraft((d) => ({ ...d, ...patch }));
   const name = rule.id ?? "ny";
   return (
-    <tr className="border-b border-border align-top">
+    <tr className={`border-b border-border align-top ${!rule.id ? "bg-accent/5" : ""}`}>
       <td className="py-1.5 pr-2"><Input aria-label={`Prioritet ${name}`} type="number" className="h-9 w-20" value={draft.priority} onChange={(e) => set({ priority: Number(e.target.value) || 0 })} /></td>
       <td className="py-1.5 pr-2">
         <Input aria-label={`Mönster ${name}`} className="h-9 min-w-[16rem] font-mono text-xs" value={draft.pattern} placeholder="/exempel/*" onChange={(e) => set({ pattern: e.target.value })} />
@@ -186,6 +186,7 @@ export default function AdminStadier() {
                         </tr>
                       </thead>
                       <tbody>
+                        <tr className="bg-accent/5"><th colSpan={7} className="px-2 pt-3 pb-2 text-left text-sm font-semibold">Ny stadieregel</th></tr>
                         <RuleRow key={`ny-${newKey}`} rule={{ pattern: "", stage: "4", priority: nextPriority, comment: null, active: true, existing_customer_context: false }} busy={change.isPending} onSave={(rule) => change.mutate({ action: "save", rule })} />
                         {rules.map((r) => (
                           <RuleRow key={`${r.id}-${r.pattern}-${r.stage}-${r.priority}-${r.active}-${r.comment}-${r.existing_customer_context}`} rule={r} busy={change.isPending}
