@@ -3,6 +3,7 @@ import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { trackPartnerEvent } from "@/utils/trackPartnerEvent";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
 import { toast } from "sonner";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
 
 export type ShortlistEntry = {
   slug: string;
@@ -88,6 +89,8 @@ export const ShortlistProvider = ({ children }: { children: ReactNode }) => {
           metadata: { partner: entry.slug, size: next.length, verified: entry.verified ?? false },
         });
         if (!exists) {
+          // Köpresan F.6: kortlistan räknas som skapad när den första partnern sparas.
+          if (prev.length === 0) signalBuyerActivity("shortlist_created", "kortlista");
           trackUnderlagEvent("partner_saved", { partner: entry.slug });
           trackPartnerEvent({
             event: "partner_saved",

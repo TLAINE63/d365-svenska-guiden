@@ -11,10 +11,11 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import AdminInternalTraffic, { type InternalTraffic } from "@/components/AdminInternalTraffic";
 import AdminTagRules, { type TagRule } from "@/components/AdminTagRules";
 import AdminBuyerEvents, { type BuyerEventRow } from "@/components/AdminBuyerEvents";
+import AdminSignalSettings, { type SignalSettingsData } from "@/components/AdminSignalSettings";
 import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, stageGroup, type PageStage } from "@/lib/pageStage";
 
 interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean; existing_customer_context?: boolean; status?: "ny" | "andrad" | "oforandrad" }
-interface StageData { tag_rules?: TagRule[]; tag_removed?: { id: string; pattern: string }[]; rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[]; internal?: InternalTraffic; buyer_events?: BuyerEventRow[] }
+interface StageData { signal_settings?: SignalSettingsData; tag_rules?: TagRule[]; tag_removed?: { id: string; pattern: string }[]; rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[]; internal?: InternalTraffic; buyer_events?: BuyerEventRow[] }
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-page-stages`;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -162,6 +163,7 @@ export default function AdminStadier() {
                 {data.internal && <AdminInternalTraffic internal={data.internal} request={request} onMessage={setMessage} />}
 
                 <AdminBuyerEvents events={data.buyer_events ?? []} />
+                {data.signal_settings && <AdminSignalSettings key={JSON.stringify(data.signal_settings)} settings={data.signal_settings} request={request} onMessage={setMessage} />}
 
                 <section aria-labelledby="omarkta">
                   <h2 id="omarkta" className="text-xl font-semibold">Omärkta sökvägar, senaste 30 dagarna</h2>

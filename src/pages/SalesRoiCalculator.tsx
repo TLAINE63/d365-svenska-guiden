@@ -223,7 +223,7 @@ export default function SalesRoiCalculator() {
   }, [v, perSellerPrice, perOpsPrice, activeDrivers, implementationOverride, supportPercent, bvaRes, itFees]);
   useRecordTool({ tool: "roi_sales", label: "ROI-kalkyl Sales", industry: v.industry, users: v.sellers + v.salesOps, values: {
     Licens: v.license, Komplexitet: v.complexity, Integrationer: String(v.integrations), "Omsättning": kr(v.revenue), "Snittaffär": kr(v.avgDealSize),
-    Implementation: kr(calc.implementation), "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaRes.hoursFreed)) } });
+    Implementation: kr(calc.implementation), "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaRes.hoursFreed)) } }, true, "roi-sales");
 
   const priceMissing = perSellerPrice == null;
 

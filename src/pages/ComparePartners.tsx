@@ -118,6 +118,7 @@ import finansForsakringImg from "@/assets/industries/finans-forsakring.webp";
 import lakemedelImg from "@/assets/industries/lakemedel-life-science.webp";
 import itTechImg from "@/assets/industries/it-tech.webp";
 import transportLogistikImg from "@/assets/industries/transport-logistik.webp";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
 import mediaPublishingImg from "@/assets/industries/media-publishing.webp";
 import jordbrukImg from "@/assets/industries/jordbruk-skogsbruk.webp";
 import halsaImg from "@/assets/industries/halsa-sjukvard.webp";
@@ -1379,7 +1380,7 @@ const ComparePartners = () => {
   const inquiry = useInquiry();
   const comparedKey = comparedPartners.map((p) => p.slug).join(",");
   useEffect(() => {
-    if (comparedPartners.length >= 2) track("compare_view", { partners: comparedKey.split(",") });
+    if (comparedPartners.length >= 2) { track("compare_view", { partners: comparedKey.split(",") }); signalBuyerActivity("partner_compare", "jamfor-partners"); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comparedKey]);
   useTrackFilterExposure({

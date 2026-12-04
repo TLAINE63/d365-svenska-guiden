@@ -76,7 +76,7 @@ const BcMatchningstest = () => {
     () => (showResult ? calculateBcResult(answers) : null),
     [answers, showResult],
   );
-  useToolResultSignal({ base: "/businesscentral/matchningstest", hasResult: showResult && !!result, object: "bc-matchningstest" });
+  useToolResultSignal({ base: "/businesscentral/matchningstest", hasResult: showResult && !!result, object: "bc-matchningstest", tool: "matchningstest-bc" });
 
   useEffect(() => {
     if (!showResult || submitted || !result) return;

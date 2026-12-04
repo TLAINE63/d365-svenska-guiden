@@ -3,7 +3,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, buyerEventPath } from "../_shared/buyerEvents.ts";
-import { existingCustomerContextForPath, sortStageRules, stageForPath, type PageStageRule } from "../_shared/pageStage.ts";
+import { activityStage } from "../_shared/pageSignals.ts";
+import { existingCustomerContextForPath, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
 import { tagsForPath, type PageTagRule } from "../_shared/pageTags.ts";
 
 function isAllowedOrigin(origin: string | null): boolean {
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
     const { event_type, tool, session_id, internal } = parsed.data;
     const path = buyerEventPath(event_type, tool);
-    // I piloten finns bara händelser som har en egen adress.
+    // Bara händelser som har en egen fast adress för verktyget tas emot.
     if (!path) return json({ error: { event_type: ["Händelsen stöds inte för verktyget."] } }, 400);
 
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -58,9 +59,9 @@ Deno.serve(async (req) => {
       session_id,
       event_type,
       tool,
-      stage: stageForPath(rules, path),
+      stage: activityStage(rules, { path, base: BUYER_EVENT_TOOLS[tool].base }),
       product_tags: tagsForPath((tagRules.data ?? []) as PageTagRule[], path),
-      existing_customer_context: existingCustomerContextForPath(rules, path),
+      existing_customer_context: existingCustomerContextForPath(rules, path) || existingCustomerContextForPath(rules, BUYER_EVENT_TOOLS[tool].base),
       is_internal: internal === true || (ips.data ?? []).length > 0,
     }, { onConflict: "session_id,event_type,tool", ignoreDuplicates: true }).select("id");
     if (error) throw error;

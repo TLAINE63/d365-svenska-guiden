@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from "../../../supabase/functions/_shared/pageStage";
-import { newsMeta, scoreVisits, type SignalContext } from "../../../supabase/functions/_shared/pageSignals";
+import { newsMeta, recencyWeight, scoreVisits, type SignalContext } from "../../../supabase/functions/_shared/pageSignals";
+import { parseSignalSettings } from "../../../supabase/functions/_shared/signalSettings";
 
 // Reglerna så som de ser ut när utkastet för Partnernytt har aktiverats.
 const rules = sortStageRules([
@@ -106,5 +107,95 @@ describe("signalpoäng för Partnernytt", () => {
     ]);
     expect(r.assessed.signal_score).toBe(4);
     expect(r.pages.map((p) => p.points)).toEqual([2, 0, 2, 0]);
+  });
+});
+
+// Etapp 1 Del G: verifieringsfallen i instruktionen, med de regler som gäller på sajten.
+describe("signalpoäng, aktualitet och indikerat stadium (Del G)", () => {
+  const g = sortStageRules(DEFAULT_STAGE_RULES);
+  const gctx: SignalContext = { ...ctx, tagRules: [{ pattern: "/businesscentral/*", tags: ["bc"], active: true }, { pattern: "/businesscentral/", tags: ["bc"], active: true }] };
+  const run = (visits: { path: string; ts?: string | null }[]) => scoreVisits(g, visits, gctx);
+
+  it("bara orientering under två dagar ger stadium 1 med medelhög säkerhet och 3 poäng", () => {
+    const r = run([{ path: "/aktuellt/x/", ts: "2026-11-20T09:00:00Z" }, { path: "/aktuellt/y/", ts: "2026-11-21T09:00:00Z" }, { path: "/aktuellt/z/", ts: "2026-11-21T09:05:00Z" }]);
+    expect(r.indicated).toMatchObject({ indicated_stage: "1", stage_confidence: "medel", has_contact_signal: false, signal_score: 3 });
+  });
+
+  it("genomförd guide och partnerjämförelse ger stadium 6 med hög säkerhet och 22 poäng", () => {
+    const r = run([
+      { path: "/businesscentral/", ts: "2026-12-05T09:00:00Z" }, { path: "/kom-igang/resultat/", ts: "2026-12-05T09:10:00Z" },
+      { path: "/partner/columbus/", ts: "2026-12-08T14:00:00Z" }, { path: "/jamfor-partners/resultat/", ts: "2026-12-08T14:10:00Z" },
+    ]);
+    expect(r.indicated).toMatchObject({ indicated_stage: "6", stage_confidence: "hög", signal_score: 2 + 10 + 4 + 6 });
+    expect(r.observed.completed_activities.map((a) => a.tool)).toEqual(["kom-igang", "jamfor-partners"]);
+    expect(r.product_interest_direct[0]?.tag).toBe("bc");
+    expect(r.assessed_stage).toBe("6");
+    expect(r.completion_tracking_since).toBe("2026-12-04");
+  });
+
+  it("två partnerprofiler samma dag ger inte hög eller medelhög säkerhet", () => {
+    const r = run([{ path: "/partner/columbus/", ts: "2026-11-28T14:00:00Z" }, { path: "/partner/fellowmind/", ts: "2026-11-28T14:05:00Z" }]);
+    expect(r.indicated.stage_confidence).toBe("låg");
+  });
+
+  it("sökvägar utan tidpunkt räknas oviktat men aldrig i den viktade poängen", () => {
+    const r = run([{ path: "/kostnad/" }, { path: "/partner/columbus/" }]);
+    expect(r.highest_buyer_stage).toBe("6");
+    expect(r.signal_score).toBe(2 + 4);
+    expect(r.signal_score_weighted).toBe(0);
+    expect(r.last_signal_at).toBeNull();
+  });
+
+  it("bokningsklick ger 8 poäng och räknas som kontaktsignal, förfrågan ger 20", () => {
+    const booking = run([{ path: "/bokning/klick/", ts: "2026-12-05T10:00:00Z" }]);
+    expect(booking.indicated).toMatchObject({ signal_score: 8, has_contact_signal: true });
+    expect(run([{ path: "/forfragan/skickad/", ts: "2026-12-05T10:00:00Z" }]).signal_score).toBe(20);
+  });
+
+  it("många sidvisningar i ett lägre stadium flyttar inte upp bolaget, och en dag i ett högre räcker inte", () => {
+    const r = run([
+      { path: "/aktuellt/a/", ts: "2026-12-05T09:00:00Z" }, { path: "/aktuellt/b/", ts: "2026-12-06T09:00:00Z" },
+      { path: "/aktuellt/c/", ts: "2026-12-07T09:00:00Z" }, { path: "/partner/columbus/", ts: "2026-12-07T09:10:00Z" },
+    ]);
+    expect(r.indicated).toMatchObject({ indicated_stage: "1", stage_confidence: "medel" });
+    expect(r.highest_buyer_stage).toBe("6");
+  });
+
+  it("resultatadresser före aktiveringsdatumet, eller utan tidpunkt, är vanliga sidvisningar", () => {
+    const old = run([{ path: "/kostnad/resultat/", ts: "2026-11-20T09:00:00Z" }]);
+    expect(old.observed.completed_activities).toEqual([]);
+    expect(old.signal_score).toBeLessThan(8);
+    expect(run([{ path: "/kostnad/resultat/" }]).observed.completed_activities).toEqual([]);
+    expect(run([{ path: "/kostnad/resultat/", ts: "2026-12-05T09:00:00Z" }]).signal_score).toBe(8);
+    // Nya adresser kan bara ha nåtts efter en aktivitet och räknas därför oavsett datum.
+    expect(run([{ path: "/jamfor-partners/resultat/", ts: "2026-11-20T09:00:00Z" }]).signal_score).toBe(6);
+  });
+
+  it("samma aktivitet räknas högst en gång per dag, och påbörjat verktyg ger 4 utan att höja säkerheten", () => {
+    const r = run([{ path: "/kravspecifikation/paborjad/", ts: "2026-12-05T09:00:00Z" }, { path: "/kravspecifikation/paborjad/", ts: "2026-12-05T11:00:00Z" }]);
+    expect(r.signal_score).toBe(4);
+    expect(r.observed.started_activities).toHaveLength(1);
+    expect(r.indicated.stage_confidence).not.toBe("hög");
+  });
+
+  it("aktualitetsviktningen följer åldern: 100, 75, 50, 25, 10 och 0 procent", () => {
+    const at = (days: number) => new Date(Date.parse("2026-12-03T12:00:00Z") - days * 86_400_000).toISOString();
+    const w = (days: number) => scoreVisits(g, [{ path: "/aktuellt/x/", ts: at(days) }], gctx).signal_score_weighted;
+    expect([3, 10, 20, 45, 80, 120].map(w)).toEqual([1, 0.75, 0.5, 0.25, 0.1, 0]);
+    expect(recencyWeight(null)).toBe(0);
+  });
+
+  it("samma produkttagg en annan dag ger 3 extra, en gång per tagg", () => {
+    const r = run([{ path: "/businesscentral/", ts: "2026-12-01T09:00:00Z" }, { path: "/businesscentral/", ts: "2026-12-02T09:00:00Z" }, { path: "/businesscentral/", ts: "2026-12-03T09:00:00Z" }]);
+    expect(r.signal_score).toBe(2 + 2 + 2 + 3);
+  });
+
+  it("poäng och vikter från admin ersätter startvärdena, och ogiltiga värden ignoreras", () => {
+    const s = parseSignalSettings({ points: { stage1: 5, bookingClick: -3, okand: 9 }, recency: [{ max_days: 10, weight: 0.5 }], completion_since: "igår" });
+    expect(s.points.stage1).toBe(5);
+    expect(s.points.bookingClick).toBe(8);
+    expect(s.recency).toEqual([{ max_days: 10, weight: 0.5 }]);
+    expect(s.completionSince).toBe("2026-12-04");
+    expect(scoreVisits(g, [{ path: "/aktuellt/x/", ts: "2026-12-03T09:00:00Z" }], { ...gctx, ...s }).signal_score).toBe(5);
   });
 });

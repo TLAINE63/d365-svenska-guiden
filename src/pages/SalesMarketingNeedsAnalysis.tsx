@@ -542,7 +542,7 @@ const SalesMarketingNeedsAnalysis = () => {
  const { data: allPartners = [] } = usePartners();
  const [data, setData] = useState<SalesMarketingAnalysisData>(initialData);
  const [isComplete, setIsComplete] = useState(false);
- useToolResultSignal({ base: "/CRMbehovsanalys", hasResult: currentStep >= 9 || isComplete });
+ useToolResultSignal({ base: "/CRMbehovsanalys", hasResult: currentStep >= 9 || isComplete, tool: "crm-behovsanalys", hasStarted: currentStep > 1 });
  const [contactErrors, setContactErrors] = useState<ContactFormErrors>({});
  const [isSendingEmail, setIsSendingEmail] = useState(false);
  const { toast } = useToast();

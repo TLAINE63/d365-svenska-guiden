@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { formContextBody } from "@/lib/sessionPages";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
+import { signalBuyerActivityForPath } from "@/lib/buyerEvents";
 
 export const SEND_RESULT_CONSENT = "Jag godkänner att d365.se sparar mina uppgifter för att skicka resultatet.";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,6 +57,7 @@ export default function SendResultForm({ build, sourcePage, trackTool, onSent, o
       }
       trackFunnelEvent({ event_type: "engagement", event_name: "send_result_submit", metadata: { tool: trackTool, follow_up: followUp, newsletter, source_page: sourcePage } });
       if (newsletter) trackFunnelEvent({ event_type: "engagement", event_name: "newsletter_submit", metadata: { placement: "send_result", source_page: sourcePage } });
+      signalBuyerActivityForPath("send_result_submitted", window.location.pathname);
       setDone(true);
       onSent?.();
     } catch (x) {

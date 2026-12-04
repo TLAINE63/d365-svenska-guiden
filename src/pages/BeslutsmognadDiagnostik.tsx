@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Check, Boxes, Users, Megaphone, Headset, LayoutGrid } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
+import { expectActivityPush, recordBuyerEvent, signalBuyerActivity } from "@/lib/buyerEvents";
+import { isInternalBrowser } from "@/lib/internalTraffic";
 import {
   BMI_INTRO, BMI_STEP3_INTRO, BMI_B0, BMI_B5, BMI_B3, BMI_B1, BMI_B2, BMI_B4, BMI_HINT,
   BMI_QUESTIONS, BMI_SECTIONS, BMI_DRAFT_KEY, BMI_RESULT_KEY, bmiQuestionText, bmiTrack,
@@ -98,6 +100,8 @@ export default function BeslutsmognadDiagnostik() {
   const timer = useRef<number | null>(null);
 
   useEffect(() => { setDraft(loadDraft()); setHydrated(true); }, []);
+  // Köpresan F.6: påbörjad när besökaren har lämnat första frågan.
+  useEffect(() => { if (hydrated && draft.pos > 0) signalBuyerActivity("tool_started", "beslutsmognad"); }, [hydrated, draft.pos]);
   useEffect(() => { if (hydrated) try { sessionStorage.setItem(BMI_DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignore */ } }, [draft, hydrated]);
 
   const step = FLOW[draft.pos];
@@ -140,6 +144,7 @@ export default function BeslutsmognadDiagnostik() {
     const payload = { result: data as BmiResponse, input: body, date: new Date().toISOString().slice(0, 10) };
     try { sessionStorage.setItem(BMI_RESULT_KEY, JSON.stringify(payload)); sessionStorage.removeItem(BMI_DRAFT_KEY); } catch { /* ignore */ }
     bmiTrack("analysis_complete", "bmi_complete", { b0: draft.b0, phase: data.phase, total: data.total });
+    if (recordBuyerEvent("tool_completed", "beslutsmognad", isInternalBrowser())) expectActivityPush("/beslutsmognad/resultat/");
     navigate("/beslutsmognad/resultat", { state: payload });
   };
 

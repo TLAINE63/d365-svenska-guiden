@@ -45,7 +45,7 @@ export default function AdminBuyerEvents({ events }: { events: BuyerEventRow[] }
       <h2 id="genomforda-aktiviteter" className="text-xl font-semibold">Genomförda aktiviteter, senaste 30 dagarna</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
         En påbörjad eller genomförd aktivitet sparas högst en gång per besökssession och verktyg. Här sparas ingen bolagsidentitet och inga kontaktuppgifter.
-        Piloten omfattar verktyget Kom igång. Interna besök visas här men är märkta.
+        Här ingår guider, behovsanalyser, kravspecifikationer, kalkyler, jämförelse, kortlista, sparad plan, formulär och bokningsklick. Interna besök visas här men är märkta.
       </p>
       {events.length === 0 ? <p className="mt-3 text-sm">Inga händelser än.</p> : (
         <>

@@ -5,6 +5,8 @@
  * när dialogen stängs. Formulär som bara visar en toast går till tacksidan.
  */
 
+import { ACTIVITY_STATE_MARK, BUYER_EVENT_TOOLS, signalBuyerActivity } from "@/lib/buyerEvents";
+
 export const THANKS_KINDS = ["radgivning", "second-opinion", "partnermatchning", "kompetens", "skicka-underlag", "underlag", "kontakt"] as const;
 export type ThanksKind = (typeof THANKS_KINDS)[number];
 
@@ -24,13 +26,36 @@ export function thanksKindForAdvisory(placement: string | null | undefined): Tha
 }
 
 const MARK = "d365ThanksMarker";
+const ACTIVITY_MARK = ACTIVITY_STATE_MARK;
+const ACTIVITY_HOLD_MS = 2500;
+
+/**
+ * Byter in en tack- eller nedladdningsadress. Har en aktivitetsadress (köpresan F.6) nyss bytts in för samma
+ * händelse får den ligga kvar en stund och ersätts sedan, så att det blir ett enda steg i webbläsarhistoriken.
+ */
+function pushMarked(path: string): void {
+  if (window.location.pathname === path) return;
+  const state = window.history.state || {};
+  const activity = state[ACTIVITY_MARK];
+  if (typeof activity === "string" && window.location.pathname === activity) {
+    const { [ACTIVITY_MARK]: _a, ...rest } = state;
+    // Märket för aktiviteten tas bort direkt, så att den egna återställningen inte hinner före.
+    window.history.replaceState({ ...rest, [MARK]: true }, "", activity);
+    window.setTimeout(() => {
+      try {
+        if (window.location.pathname === activity && window.history.state?.[MARK]) window.history.replaceState(window.history.state, "", path);
+      } catch { /* tyst */ }
+    }, ACTIVITY_HOLD_MS);
+    return;
+  }
+  window.history.pushState({ ...state, [MARK]: true }, "", path);
+}
 
 /** Visar tacksidans adress medan bekräftelsen i dialogen visas. */
 export function markThanksUrl(kind: ThanksKind): void {
   if (typeof window === "undefined") return;
   try {
-    if (window.location.pathname === thanksPath(kind)) return;
-    window.history.pushState({ ...(window.history.state || {}), [MARK]: true }, "", thanksPath(kind));
+    pushMarked(thanksPath(kind));
   } catch {
     /* adressen byts inte, bekräftelsen visas ändå */
   }
@@ -66,9 +91,9 @@ export function downloadSlug(sourceType: string): string {
 export function markDownloadUrl(slug: string): void {
   if (typeof window === "undefined") return;
   try {
-    const path = `/hamtat/${slug}/`;
-    if (window.location.pathname === path) return;
-    window.history.pushState({ ...(window.history.state || {}), [MARK]: true }, "", path);
+    // Köpresan F.6: nedladdad kravspecifikation får först sin egen adress.
+    if (BUYER_EVENT_TOOLS[slug]?.paths.kravspec_downloaded) signalBuyerActivity("kravspec_downloaded", slug);
+    pushMarked(`/hamtat/${slug}/`);
   } catch {
     /* tyst */
   }

@@ -524,3 +524,11 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] B.1 stadieregel för /partnernytt/ som utkast med förhandsgranskning; B.2–B.5 kräver Etapp 1 Del D, E och G.
 - [x] C.1, C.2, C.5 Partnernytt: 45 rubrik- och ingressförslag i granskningslistan i Redaktion → Partnernytt (2 märkta för extra granskning). Inget publicerat. Listan är inte kontrollerad inloggad; utan inloggning svarar servern 401.
 - [ ] C.4 importflöde med automatiska förslag för nya inlägg, C.6 nya adresser för 17 Aktuellt-inlägg (kräver godkännande och 301), kontroll av Aktuellt-rubriker.
+
+## Köpresa och köpsignaler: F.6 och Del G (2026-12-04)
+- [x] F.6: fasta adresser för behovsanalyser, kravspecifikationer (påbörjad, genomförd, nedladdad), beslutsmognad, befintlig kund-diagnos, kalkyler, ROI, matchningstest, partnerjämförelse, kortlista, sparad plan, skickat resultat, förfrågan, second opinion, kontakt och bokningsklick.
+- [x] Del G: signalpoäng, aktualitetsviktning, indikerat stadium och säkerhet i classify-pages; poäng, vikter och aktiveringsdatum redigeras i Admin → Stadier.
+- [ ] Systemkollen (/systemkollen/paborjad/ och /resultat/): läggs till när sidan publiceras.
+- [ ] Thomas: aktivera utkastet i Admin → Stadier (sex nya regler för de nya adresserna), publicera och kontrollera en genomförd aktivitet i Snitcher.
+- [ ] Slutkontroll efter publicering: curl-kontrollerna för F.6 mot d365.se och fördelningen per stadium före och efter.
+

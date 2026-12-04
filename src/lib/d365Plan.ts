@@ -4,6 +4,7 @@ import { type BuyerProfile, clearProfile } from "@/lib/buyerProfile";
 import { deriveCompareFilters, filtersToSearch, industrySlugFromName } from "@/lib/underlag";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { clearSystemvalContext } from "@/lib/systemvalHandoff";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
 
 export type PlanArea = "erp" | "crm" | "migration" | "partner";
 export type PlanPriority = "important" | "investigate";
@@ -110,11 +111,13 @@ export function savePlanCalculation(calc: Omit<PlanCalculation, "savedAt">) {
   const savedAt = new Date().toISOString().slice(0, 10);
   const rest = (snapshot().calculations || []).filter((c) => c.id !== calc.id);
   updatePlan({ calculations: [{ ...calc, savedAt }, ...rest].slice(0, 10) });
+  signalBuyerActivity("plan_saved", "min-plan");
 }
 /** Sparar Behovsguidens resultat i planen och markerar steget som genomfört. */
 export function savePlanSolution(solution: Omit<PlanSolution, "savedAt">, needs: string[]) {
   const done = new Set(snapshot().completedSteps || []); done.add("behovsguide");
   updatePlan({ solution: { ...solution, savedAt: new Date().toISOString().slice(0, 10) }, needs, completedSteps: [...done] });
+  signalBuyerActivity("plan_saved", "min-plan");
 }
 /** Loggar en kontaktaktivitet köparen själv har skickat. */
 export function recordPlanContact(type: PlanContactType, partners: string[] = []) {

@@ -1042,7 +1042,7 @@ const NeedsAnalysis = () => {
   const { data: allPartners = [] } = usePartners();
   const [data, setData] = useState<AnalysisData>(initialData);
   const [isComplete, setIsComplete] = useState(false);
-  useToolResultSignal({ base: "/ERPbehovsanalys", hasResult: currentStep >= 9 || isComplete });
+  useToolResultSignal({ base: "/ERPbehovsanalys", hasResult: currentStep >= 9 || isComplete, tool: "erp-behovsanalys", hasStarted: currentStep > 1 });
   const [isvAddons, setIsvAddons] = useState<SelectedIsvAddon[]>([]);
   const [contactErrors, setContactErrors] = useState<ContactFormErrors>({});
   const [isSendingEmail, setIsSendingEmail] = useState(false);

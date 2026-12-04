@@ -227,7 +227,7 @@ export default function BcRoiCalculator() {
   useRecordTool({ tool: "roi_bc", label: "ROI-kalkyl Business Central", industry: v.industry, users: v.fullUsers + v.teamMembers + v.deviceUsers, values: {
     Licens: v.license, Komplexitet: v.complexity, Integrationer: String(v.integrations), "Omsättning": kr(v.revenue),
     Implementation: kr(calc.implementation), "Licens/år": kr(calc.licenseYearly), "Årlig nytta": kr(calc.annualBenefit),
-    "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaResult.hoursFreed)) } });
+    "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaResult.hoursFreed)) } }, true, "roi-bc");
 
   const priceMissing = perFullUser == null || teamPrice == null;
   const tillverkningEssentialsWarning = modelIndustry === "Tillverkning" && v.license === "Essentials";

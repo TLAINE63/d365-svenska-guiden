@@ -1,4 +1,5 @@
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
 
 /**
  * Sprint Conversion & Trust: tre kontaktnivåer som mäts likadant i alla formulär.
@@ -19,7 +20,18 @@ export function contactLevelFor(advisoryPlacement: string | null | undefined): C
   return advisoryPlacement === "question" ? "question" : "advisory";
 }
 
+/** Köpresan F.6: inskickade formulär som fast adress. Partnerförfrågan, second opinion och kontakt med d365.se hålls isär. */
+export function contactActivityFor(level: ContactLevel, placement: string | null | undefined): { type: "request_submitted" | "second_opinion_submitted" | "contact_submitted"; tool: string } {
+  if (level === "partner") return { type: "request_submitted", tool: "forfragan" };
+  if (placement === "second_opinion") return { type: "second_opinion_submitted", tool: "second-opinion" };
+  return { type: "contact_submitted", tool: "kontakt" };
+}
+
 export function trackContactLevel(stage: ContactStage, level: ContactLevel, meta: { placement?: string | null; page_type?: string | null; partner_count?: number } = {}) {
+  if (stage === "submitted") {
+    const activity = contactActivityFor(level, meta.placement);
+    signalBuyerActivity(activity.type, activity.tool);
+  }
   trackFunnelEvent({
     event_type: "engagement",
     event_name: CONTACT_LEVEL_EVENTS[stage],

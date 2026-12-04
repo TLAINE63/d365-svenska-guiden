@@ -2,8 +2,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { classifyPaths, DEFAULT_STAGE_RULES, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
-import { newsMeta, productInterest, scoreVisits, type SignalContext } from "../_shared/pageSignals.ts";
+import { DEFAULT_STAGE_RULES, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
+import { newsMeta, scoreVisits, type SignalContext } from "../_shared/pageSignals.ts";
+import { parseSignalSettings, type SignalSettings } from "../_shared/signalSettings.ts";
 import type { PageTagRule } from "../_shared/pageTags.ts";
 
 // Två format: { paths: [...] } (bara klassning, som tidigare) eller { visits: [{ path, ts }] } (klassning och signalpoäng).
@@ -51,6 +52,17 @@ async function loadContext(): Promise<SignalContext> {
   return ctx;
 }
 
+// Poäng, aktualitetsviktning och aktiveringsdatum som redigeras i admin. Saknas raden gäller startvärdena.
+let settingsCache: { v: SignalSettings; t: number } | null = null;
+async function loadSettings(): Promise<SignalSettings> {
+  if (settingsCache && Date.now() - settingsCache.t < 60_000) return settingsCache.v;
+  const { data, error } = await client().from("signal_settings").select("points,recency,completion_since").eq("id", "current").maybeSingle();
+  if (error) console.error("classify-pages settings", error.message);
+  const v = parseSignalSettings(error ? null : data);
+  if (!error) settingsCache = { v, t: Date.now() };
+  return v;
+}
+
 let cache: { rules: PageStageRule[]; t: number } | null = null;
 async function loadRules(): Promise<PageStageRule[]> {
   if (cache && Date.now() - cache.t < 60_000) return cache.rules;
@@ -73,20 +85,10 @@ Deno.serve(async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   try {
-    if ("visits" in parsed.data) {
-      const [rules, ctx] = await Promise.all([loadRules(), loadContext()]);
-      return json(scoreVisits(rules, parsed.data.visits, ctx));
-    }
-    const [rules, ctx] = await Promise.all([loadRules(), loadContext()]);
-    const result = classifyPaths(rules, parsed.data.paths);
-    const interest = productInterest(rules, parsed.data.paths.map((path) => ({ path })), ctx);
-    return json({
-      ...result,
-      pages: result.pages.map((p, i) => ({ ...p, tags: interest.page_tags[i] })),
-      product_interest: interest.direct,
-      product_interest_direct: interest.direct,
-      product_interest_indirect: interest.indirect,
-    });
+    // Båda formaten ger samma svar. Sökvägar utan tidpunkt räknas i den oviktade poängen men inte i den aktualitetsviktade.
+    const visits = "visits" in parsed.data ? parsed.data.visits : parsed.data.paths.map((path) => ({ path, ts: null }));
+    const [rules, ctx, settings] = await Promise.all([loadRules(), loadContext(), loadSettings()]);
+    return json(scoreVisits(rules, visits, { ...ctx, ...settings }));
   } catch (e) {
     console.error("classify-pages", (e as Error)?.message);
     return json({ error: "Klassningen misslyckades." }, 500);

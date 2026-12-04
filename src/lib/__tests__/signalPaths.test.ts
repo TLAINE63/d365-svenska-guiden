@@ -12,7 +12,9 @@ describe("signal paths noindex", () => {
     expect(isSignalPath("/tack-nedladdning/")).toBe(false);
   });
   it("lists the verified addresses", () => {
-    for (const p of ["/tack/radgivning/", "/forfragan/tack/", "/hamtat/kopparguide-2026/", "/kostnad/resultat/"]) expect(SIGNAL_PATHS).toContain(p);
+    for (const p of ["/tack/radgivning/", "/forfragan/tack/", "/hamtat/kopparguide-2026/", "/ai-readiness/resultat/"]) expect(SIGNAL_PATHS).toContain(p);
+    // Köpresan F.6: /kostnad/resultat/ är en aktivitetsadress som vidarebefordras, inte en egen sida.
+    expect(SIGNAL_PATHS).not.toContain("/kostnad/resultat/");
   });
   it("injects exactly one noindex, follow", () => {
     const out = withSignalNoindex('<html><head><meta name="robots" content="index" /></head></html>');

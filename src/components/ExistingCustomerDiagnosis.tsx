@@ -21,7 +21,7 @@ export default function ExistingCustomerDiagnosis() {
   const answers = { ...a, knownProduct: product };
   const follow = followUpFor(a.symptom);
   const result = diagnose(answers);
-  useToolResultSignal({ base: "/befintlig-kund", hasResult: !!result, object: "befintlig-kund" });
+  useToolResultSignal({ base: "/befintlig-kund", hasResult: !!result, object: "befintlig-kund", tool: "befintlig-kund", hasStarted: Object.keys(a).length > 0 });
 
   useEffect(() => {
     if (result && completed.current !== result.need) {

@@ -9,6 +9,7 @@ import SEOHead from "@/components/SEOHead";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { deadEndMeta, NOT_FOUND_STEPS } from "@/lib/nextSteps";
+import { activityRedirectTarget } from "@/lib/buyerEvents";
 
 const NotFound = () => {
   const location = useLocation();
@@ -17,7 +18,7 @@ const NotFound = () => {
   const viewed = useRef(false);
   // Besökare från d365guide.com:s språkväljare landar på engelska/norska/
   // danska/finska adresser; led dem till motsvarande svenska sida.
-  const guideTarget = resolveD365GuidePath(location.pathname) ?? resolveNotFoundAlias(location.pathname);
+  const guideTarget = activityRedirectTarget(location.pathname) ?? resolveD365GuidePath(location.pathname) ?? resolveNotFoundAlias(location.pathname);
   const redirectTo =
     guideTarget && guideTarget.replace(/\/+$/, "") !== location.pathname.replace(/\/+$/, "")
       ? guideTarget

@@ -174,7 +174,7 @@ const FscmMatchningstest = () => {
  () => (showResult ? calculateScore(answers) : null),
  [answers, showResult],
  );
- useToolResultSignal({ base: "/finance-supply-chain-management/matchningstest", hasResult: showResult && !!score, object: "fscm-matchningstest" });
+ useToolResultSignal({ base: "/finance-supply-chain-management/matchningstest", hasResult: showResult && !!score, object: "fscm-matchningstest", tool: "matchningstest-fscm" });
 
  // Persist anonymously when results are first shown.
  useEffect(() => {

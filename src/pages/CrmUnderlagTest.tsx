@@ -20,7 +20,7 @@ export default function CrmUnderlagTest() {
   const total = CRM_TEST_QUESTIONS.length;
   const answered = CRM_TEST_QUESTIONS.filter((q) => profile[q.section]?.[q.key] !== undefined).length;
   const done = answered === total;
-  useToolResultSignal({ base: "/crm/matchningstest", hasResult: done, object: "crm-matchningstest" });
+  useToolResultSignal({ base: "/crm/matchningstest", hasResult: done, object: "crm-matchningstest", tool: "matchningstest-crm" });
   const apps = useMemo(() => relevantCrmApps(profile), [profile]);
 
   useEffect(() => {

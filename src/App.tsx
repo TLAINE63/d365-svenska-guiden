@@ -278,6 +278,7 @@ const AppShell = () => {
           <Route path="/roller" element={<RoleGuidance />} />
           <Route path="/verksamhetsvardering" element={<BusinessValuePage />} />
           <Route path="/befintlig-kund" element={<BefintligKund />} />
+          <Route path="/befintlig-kund/paborjad" element={<BefintligKund />} />
           <Route path="/befintlig-kund/resultat" element={<BefintligKund />} />
           <Route path="/guider/byta-dynamics-partner" element={<BytaPartner />} />
           <Route path="/guider/kravspecifikation-crm" element={<KravspecCrmGuide />} />
@@ -331,6 +332,7 @@ const AppShell = () => {
           <Route path="/rapporter/dynamics-365-partnersverige-2026" element={<PartnerMarketReport2026 />} />
           <Route path="/dataskydd" element={<PrivacyPolicy />} />
           <Route path="/ERPbehovsanalys" element={<NeedsAnalysis />} />
+          <Route path="/ERPbehovsanalys/paborjad" element={<NeedsAnalysis />} />
           <Route path="/ERPbehovsanalys/resultat" element={<NeedsAnalysis />} />
           <Route path="/behovsanalys" element={<RedirectTo to="/ERPbehovsanalys" />} />
           <Route path="/kom-igang" element={<Systemval />} />
@@ -346,10 +348,12 @@ const AppShell = () => {
           <Route path="/isv/produkt/:id" element={<IsvProduct />} />
           
           <Route path="/CRMbehovsanalys" element={<SalesMarketingNeedsAnalysis />} />
+          <Route path="/CRMbehovsanalys/paborjad" element={<SalesMarketingNeedsAnalysis />} />
           
           <Route path="/CRMbehovsanalys/resultat" element={<SalesMarketingNeedsAnalysis />} />
           <Route path="/salj-marknad-behovsanalys" element={<RedirectTo to="/CRMbehovsanalys" />} />
           <Route path="/kundservice-behovsanalys" element={<CustomerServiceNeedsAnalysis />} />
+          <Route path="/kundservice-behovsanalys/paborjad" element={<CustomerServiceNeedsAnalysis />} />
           <Route path="/kundservice-behovsanalys/resultat" element={<CustomerServiceNeedsAnalysis />} />
           <Route path="/branschlosningar" element={<RedirectTo to="/branscher" />} />
           <Route path="/branschlosningar/*" element={<RedirectTo to="/branscher" />} />
@@ -481,12 +485,16 @@ const AppShell = () => {
           <Route path="/nyhetsbrev/avregistrera" element={<NewsletterTokenAction mode="unsubscribe" />} />
           <Route path="/events" element={<Events />} />
           <Route path="/kravspecifikation" element={<RequirementsSpec />} />
+          <Route path="/kravspecifikation/paborjad" element={<RequirementsSpec />} />
           <Route path="/kravspecifikation/resultat" element={<RequirementsSpec />} />
           <Route path="/kravspecifikation-sales" element={<RequirementsSpecSales />} />
+          <Route path="/kravspecifikation-sales/paborjad" element={<RequirementsSpecSales />} />
           <Route path="/kravspecifikation-sales/resultat" element={<RequirementsSpecSales />} />
           <Route path="/kravspecifikation-marketing" element={<RequirementsSpecMarketing />} />
+          <Route path="/kravspecifikation-marketing/paborjad" element={<RequirementsSpecMarketing />} />
           <Route path="/kravspecifikation-marketing/resultat" element={<RequirementsSpecMarketing />} />
           <Route path="/kravspecifikation-kundservice" element={<RequirementsSpecCustomerService />} />
+          <Route path="/kravspecifikation-kundservice/paborjad" element={<RequirementsSpecCustomerService />} />
           <Route path="/kravspecifikation-kundservice/resultat" element={<RequirementsSpecCustomerService />} />
           <Route path="/events/:eventId" element={<EventDetail />} />
           <Route path="/partner-events/:token" element={<PartnerEvents />} />

@@ -6377,6 +6377,31 @@ export type Database = {
         }
         Relationships: []
       }
+      signal_settings: {
+        Row: {
+          completion_since: string
+          id: string
+          points: NonNullable<Json>
+          recency: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completion_since?: string
+          id?: string
+          points?: NonNullable<Json>
+          recency?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          completion_since?: string
+          id?: string
+          points?: NonNullable<Json>
+          recency?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_backlink_snapshots: {
         Row: {
           authority_score: number | null

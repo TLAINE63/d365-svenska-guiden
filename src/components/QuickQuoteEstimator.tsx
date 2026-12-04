@@ -65,7 +65,7 @@ export default function QuickQuoteEstimator({ onEstimateShown }: { onEstimateSho
   const [integrations, setIntegrations] = useState(0);
   const [industry, setIndustry] = useState<string>("");
   const [showEstimate, setShowEstimate] = useState(false);
-  useToolResultSignal({ base: "/kostnad", hasResult: showEstimate, object: "kostnad" });
+  useToolResultSignal({ base: "/kostnad", hasResult: showEstimate, object: "kostnad", tool: "kostnad" });
 
   const priceLookup = useMemo(
     () => (key: string) => {

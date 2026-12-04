@@ -118,7 +118,7 @@ const RequirementsSpecSales = () => {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<RequirementsData | null>(null);
-  useToolResultSignal({ base: "/kravspecifikation-sales", hasResult: step === 4 && !!result, object: "kravspec-sales" });
+  useToolResultSignal({ base: "/kravspecifikation-sales", hasResult: step === 4 && !!result, object: "kravspec-sales", tool: "kravspec-sales", hasStarted: !!industry || step > 1 });
   const [isvAddons, setIsvAddons] = useState<SelectedIsvAddon[]>([]);
   const isvAddonText = isvAddons.length
     ? `Valda tilläggslösningar att offerera: ${isvAddons.map((a) => `${a.name} (${a.vendor})`).join(", ")}\n\n`

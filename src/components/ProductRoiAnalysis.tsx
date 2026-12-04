@@ -58,6 +58,12 @@ const parseNum = (s: string): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/** Köpresan F.6: verktygets namn i buyer_events per produkt. Produkter utan egen ROI-sida ger ingen händelse. */
+const ROI_ACTIVITY_TOOL: Record<string, string | undefined> = {
+  "finance-scm": "roi-fscm", "customer-service": "roi-customer-service", "customer-insights": "roi-marketing",
+  "contact-center": "roi-contact-center", "field-service": "roi-field-service",
+};
+
 export default function ProductRoiAnalysis({
   productKey,
   id = "roi-tco",
@@ -193,7 +199,7 @@ export default function ProductRoiAnalysis({
   ]);
   useRecordTool({ tool: `roi_${productKey}`.slice(0, 40), label: `ROI-kalkyl ${productKey}`, users: totalUsers, values: {
     Komplexitet: String(complexity), Integrationer: String(integrations), "Omsättning": kr(revenue),
-    Implementation: kr(calc.implementation), "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaRes.hoursFreed)) } });
+    Implementation: kr(calc.implementation), "Payback": months(calc.paybackMonths), "ROI 5 år": pct(calc.roiPct), "Frigjorda timmar/år": String(Math.round(bvaRes.hoursFreed)) } }, true, ROI_ACTIVITY_TOOL[productKey]);
 
   return (
     <section

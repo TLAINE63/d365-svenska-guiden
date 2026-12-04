@@ -514,7 +514,7 @@ const CustomerServiceNeedsAnalysis = () => {
  const { data: allPartners = [] } = usePartners();
  const [data, setData] = useState<CustomerServiceAnalysisData>(initialData);
  const [isComplete, setIsComplete] = useState(false);
- useToolResultSignal({ base: "/kundservice-behovsanalys", hasResult: currentStep >= 8 || isComplete });
+ useToolResultSignal({ base: "/kundservice-behovsanalys", hasResult: currentStep >= 8 || isComplete, tool: "kundservice-behovsanalys", hasStarted: currentStep > 1 });
  const [contactErrors, setContactErrors] = useState<ContactFormErrors>({});
  const [isSendingEmail, setIsSendingEmail] = useState(false);
  const { toast } = useToast();

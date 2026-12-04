@@ -3,8 +3,9 @@
  * under besöket (sessionStorage). Skickas bara med när besökaren själv skickar ett formulär.
  * Inga personuppgifter: företagsnamn och fritext sparas aldrig här.
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { isInternalTraffic } from "@/lib/sessionPages";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
 
 export const TOOL_CONTEXT_KEY = "d365_tool_context";
 const MAX_TOOLS = 8;
@@ -54,14 +55,30 @@ export function recordTool(entry: Omit<ToolEntry, "at">): void {
 }
 
 /** Sparar verktygets läge efter att besökaren slutat ändra (debounce), aldrig vid första render. */
-export function useRecordTool(entry: Omit<ToolEntry, "at">, enabled = true): void {
+export function useRecordTool(entry: Omit<ToolEntry, "at">, enabled = true, activityTool?: string): void {
   const key = JSON.stringify(entry);
+  const initial = useRef(key);
+  const touched = useRef(0);
+  useEffect(() => {
+    if (!activityTool) return;
+    const mark = () => { touched.current = Date.now(); };
+    window.addEventListener("pointerdown", mark, true);
+    window.addEventListener("keydown", mark, true);
+    return () => { window.removeEventListener("pointerdown", mark, true); window.removeEventListener("keydown", mark, true); };
+  }, [activityTool]);
   useEffect(() => {
     if (!enabled) return;
-    const t = window.setTimeout(() => recordTool(JSON.parse(key)), 1200);
+    // Köpresan F.6: kalkylen räknas som genomförd när besökaren själv har ändrat värdena, inte när sidan bara visas.
+    const byVisitor = !!activityTool && key !== initial.current && Date.now() - touched.current < CALC_TOUCH_MS;
+    const t = window.setTimeout(() => {
+      recordTool(JSON.parse(key));
+      if (byVisitor && activityTool) signalBuyerActivity("tool_completed", activityTool);
+    }, 1200);
     return () => window.clearTimeout(t);
-  }, [key, enabled]);
+  }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 }
+/** Så nära inpå en ändring måste besökaren ha klickat eller skrivit för att ändringen ska räknas som besökarens egen. */
+const CALC_TOUCH_MS = 5000;
 
 export const kr = (n: number | null | undefined) =>
   n == null || !Number.isFinite(n) ? "" : `${Math.round(n / 1000).toLocaleString("sv-SE").replace(/\u00A0/g, " ")} tkr`;

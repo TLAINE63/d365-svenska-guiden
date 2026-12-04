@@ -5,6 +5,8 @@ import { z } from "npm:zod@3";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { ASSIGNABLE_STAGES, diffStageRules, previewStageChange, type StageRuleRow } from "../_shared/pageStage.ts";
 import { normalizeTags, PAGE_TAGS, previewTagChange, type PageTagRule } from "../_shared/pageTags.ts";
+import { SIGNAL_POINT_KEYS } from "../_shared/pageSignals.ts";
+import { parseSignalSettings } from "../_shared/signalSettings.ts";
 
 const Rule = z.object({
   id: z.string().uuid().optional(),
@@ -36,6 +38,13 @@ const Body = z.discriminatedUnion("action", [
   // Valfri lista med IP-adresser som alltid räknas som intern trafik (Del C).
   z.object({ action: z.literal("add-ip"), ip: z.string().trim().regex(/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]{3,45}$/, "Ogiltig IP-adress."), note: z.string().trim().max(100).nullish() }),
   z.object({ action: z.literal("remove-ip"), ip: z.string().trim().max(45) }),
+  // Signalpoäng och aktualitetsviktning (Del G). Gäller direkt, eftersom de inte ändrar någon sparad statistik.
+  z.object({
+    action: z.literal("save-signal-settings"),
+    points: z.record(z.enum(SIGNAL_POINT_KEYS as [string, ...string[]]), z.number().int().min(0).max(100)),
+    recency: z.array(z.object({ max_days: z.number().int().min(0).max(3650), weight: z.number().min(0).max(1) })).min(1).max(12),
+    completion_since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ange datum som ÅÅÅÅ-MM-DD."),
+  }),
 ]);
 
 // Alla kolumner läses, så fält som tillkommer på reglerna följer med i jämförelsen mellan aktiv version och utkast.
@@ -86,6 +95,11 @@ Deno.serve(async (req) => {
         if (error) return json({ error: error.code === "23505" ? "Det finns redan en taggregel med det mönstret i utkastet." : "Taggregeln kunde inte sparas." }, 400);
         return json({ ok: true });
       }
+      if (body.action === "save-signal-settings") {
+        const { error } = await db.from("signal_settings").upsert({ id: "current", points: body.points, recency: body.recency, completion_since: body.completion_since, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        return json({ ok: true });
+      }
       if (body.action === "add-ip") {
         const { error } = await db.from("internal_traffic_ips").upsert({ ip: body.ip.toLowerCase(), note: body.note || null });
         if (error) throw error;
@@ -131,7 +145,7 @@ Deno.serve(async (req) => {
     // Intern trafik räknas inte med om man inte ber om det (?internal=1).
     const includeInternal = new URL(req.url).searchParams.get("internal") === "1";
     const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips, buyerEvents] = await Promise.all([
+    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips, buyerEvents, signalSettings] = await Promise.all([
       loadRules(),
       loadTagRules(),
       db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules,tag_rules").order("version", { ascending: false }).limit(50),
@@ -143,8 +157,9 @@ Deno.serve(async (req) => {
       // Genomförda aktiviteter (Del F), senaste 30 dagarna. Interna visas alltid, märkta, så att egna test går att följa.
       db.from("buyer_events").select("created_at,session_id,event_type,tool,stage,product_tags,existing_customer_context,is_internal")
         .gte("created_at", new Date(Date.now() - 30 * 86400_000).toISOString()).order("created_at", { ascending: false }).limit(1000),
+      db.from("signal_settings").select("points,recency,completion_since").eq("id", "current").maybeSingle(),
     ]);
-    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error || buyerEvents.error;
+    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error || buyerEvents.error || signalSettings.error;
     if (err) throw err;
     const diff = diffStageRules(active, draft);
     // Samma jämförelse som för stadiereglerna: alla fält utom id och tidsstämplar.
@@ -163,6 +178,7 @@ Deno.serve(async (req) => {
       include_internal: includeInternal,
       internal: { views_90: internalCount.count ?? 0, recent: internalRecent.data ?? [], ips: ips.data ?? [] },
       buyer_events: buyerEvents.data ?? [],
+      signal_settings: parseSignalSettings(signalSettings.data),
     });
   } catch (e) {
     console.error("manage-page-stages", (e as Error)?.message);

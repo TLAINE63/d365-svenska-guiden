@@ -16,6 +16,8 @@ import {
 import { trackFunnelEvent, trackFunnelEventOnce } from "@/lib/funnelTracking";
 import { addScopeApps } from "@/lib/buyerProfile";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
+import { expectActivityPush, recordBuyerEvent } from "@/lib/buyerEvents";
+import { isInternalBrowser } from "@/lib/internalTraffic";
 
 const SCOPE_APP: Record<string, string> = { sales: "sales", "customer-service": "customer_service", marketing: "customer_insights", "field-service": "field_service", "contact-center": "contact_center" };
 
@@ -73,6 +75,8 @@ const CrmMatchningstest = ({ productKey }: Props) => {
   const goToResult = () => {
     addScopeApps([SCOPE_APP[productKey]]);
     trackUnderlagEvent("test_completed", { track: "crm", product: productKey });
+    // Köpresan F.6: genomfört test räknas en gång per besök; resultatsidan räknas bara efter detta adressbyte.
+    if (recordBuyerEvent("tool_completed", `matchningstest-${productKey}`, isInternalBrowser())) expectActivityPush(resultPath);
     navigate(resultPath);
   };
 
