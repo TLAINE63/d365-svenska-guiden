@@ -597,4 +597,5 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Texus och United Hours (2026-12-04)
 - [x] Underlag från partnernas webbplatser sparat i Files.
 - [x] Thomas bekräftade uppgifter inlagda (Texus: Tillverkningsindustri; United Hours: Retail & E-handel, Commerce). Båda hittas på sin branschsida och i hela partnerlistan i förhandsvisningen.
-- [ ] Väntar på Thomas: huvudprodukter (F&SCM, Business Central) och övriga uppgifter ur underlaget.
+- [x] F&SCM inlagt för båda enligt Thomas (inte Business Central för United Hours).
+- [ ] Väntar på Thomas eller partnerna: övriga uppgifter ur underlaget (geografi, kundstorlek, kundnamn, styrkor, kontaktperson).
