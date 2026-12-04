@@ -3,6 +3,7 @@ import { z } from "npm:zod@3";
 import { EMAIL_FROM, EMAIL_OWNER } from "../_shared/email-branding.ts";
 import { issueAdminOk, issueCors, issueDb, issueJson, issueRecipients, personalizedRecipientCount, safeEmailError } from "../_shared/newsletterIssueServer.ts";
 import { renderNewsletterIssue, subscriberUnsubscribeUrl, TEST_UNSUBSCRIBE_URL } from "../_shared/newsletterIssue.ts";
+import { isAllowedNewsletterTestRecipient } from "../_shared/newsletterTestRecipient.ts";
 
 const bodySchema = z.object({
   issue_id: z.string().uuid(),
@@ -27,9 +28,8 @@ Deno.serve(async (req) => {
     const { data: testSubscriber, error: subscriberError } = await db.from("newsletter_subscribers")
       .select("first_name,partner_slug,unsubscribe_token").eq("email", parsed.data.email).eq("list", issue.list).maybeSingle();
     if (subscriberError) throw subscriberError;
-    // Test goes only to the site's own addresses or to someone already on this list, never to an arbitrary address.
-    const ownDomains = [EMAIL_OWNER.split("@")[1], "d365.se"];
-    if (!testSubscriber && !ownDomains.includes(parsed.data.email.split("@")[1])) {
+    // Test goes only to own domains, explicitly approved addresses or existing list recipients.
+    if (!isAllowedNewsletterTestRecipient(parsed.data.email, EMAIL_OWNER, Boolean(testSubscriber))) {
       return issueJson(req, { error: "Testmejl kan bara skickas till en egen adress eller till en adress som redan finns på listan." }, 400);
     }
     const partnerSlug = issue.type === "partner" ? parsed.data.partner_slug || testSubscriber?.partner_slug || null : null;
