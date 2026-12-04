@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { exportHeaders as baseHeaders, toCsv } from "../_shared/demandExport.ts";
 import { exportMonths } from "../_shared/siteTraffic.ts";
-import { JOURNEY_EXPORT_COLUMNS, monthlyJourneys, type JourneyCaseRow, type JourneyEventRow } from "../_shared/journeyExport.ts";
+import { JOURNEY_EXPORT_COLUMNS, journeyPathRow, monthlyJourneys, type JourneyCaseRow, type JourneyEventRow } from "../_shared/journeyExport.ts";
 
 const SITE = "d365.se";
 
@@ -37,11 +37,7 @@ Deno.serve(async (req) => {
     const direct = await page<{ created_at: string }>((from) => sb.from("inquiries").select("created_at")
       .eq("is_advisory", false).gte("created_at", since).order("id", { ascending: true }).range(from, from + 999), "inquiries");
 
-    const csv = toCsv(JOURNEY_EXPORT_COLUMNS, monthlyJourneys(events, cases, direct.map((d) => d.created_at), months).map((r) => {
-      const row: Record<string, string> = { site: SITE };
-      for (const [k, v] of Object.entries(r)) row[k] = String(v);
-      return row;
-    }));
+    const csv = toCsv(JOURNEY_EXPORT_COLUMNS, monthlyJourneys(events, cases, direct.map((d) => d.created_at), months).map((r) => journeyPathRow(r, SITE)));
     return new Response(csv, { status: 200, headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="kopresor.csv"' } });
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "export_failed" }), { status: 500, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });

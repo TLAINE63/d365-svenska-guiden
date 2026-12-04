@@ -41,4 +41,26 @@ describe("CRM-export: köpresor per månad", () => {
     expect(get("partner").direct_partner_requests).toBe(1);
     expect(rows.reduce((a, r) => a + r.registered_cases, 0)).toBe(2);
   });
+
+  it("ger kopresor.csv exakt åtta kolumner och håller slutförda och självservice inom påbörjade", async () => {
+    const { monthlyJourneys, journeyPathRow, JOURNEY_EXPORT_COLUMNS } = await load();
+    expect(JOURNEY_EXPORT_COLUMNS).toEqual(["month", "site", "journey_path", "started", "progressed", "completed", "self_service", "advice"]);
+    const orig = (event_name: string, journey_type: string, id: string, original_event: string) =>
+      ({ event_name, session_id: "s", occurred_at: "2026-11-03T10:00:00Z", metadata: { journey_type, journey_id: id, original_event } });
+    const rows = monthlyJourneys([
+      orig("journey_started", "cost", "a", "cost_journey_started"),
+      orig("journey_progressed", "cost", "a", "cost_calculation_completed"),
+      orig("journey_progressed", "cost", "b", "cost_calculation_completed"),
+      orig("contact_d365_submitted", "cost", "a", "cost_help_requested"),
+      orig("journey_progressed", "partner", "c", "partner_filters_applied"),
+    ], [], [], ["2026-11"]);
+    const cost = journeyPathRow(rows.find((r) => r.journey === "cost")!, "d365.se");
+    expect(cost).toEqual({ month: "2026-11", site: "d365.se", journey_path: "Kostnad", started: "2", progressed: "2", completed: "2", self_service: "2", advice: "1" });
+    const partner = journeyPathRow(rows.find((r) => r.journey === "partner")!, "d365.se");
+    expect(partner).toMatchObject({ started: "1", progressed: "1", completed: "0", self_service: "1", advice: "0" });
+    for (const r of rows) {
+      expect(r.journeys_progressed).toBeLessThanOrEqual(r.journeys_started);
+      expect(r.journeys_completed).toBeLessThanOrEqual(r.journeys_started);
+    }
+  });
 });

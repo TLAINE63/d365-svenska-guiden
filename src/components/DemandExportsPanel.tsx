@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CRM_LAST_DOWNLOAD_KEY, crmFromDate, crmLastDownload, previousMonth } from "@/lib/adminExports";
 import { supabase } from "@/integrations/supabase/client";
 import { zipSync, strToU8 } from "fflate";
-import { focusAreas, journeyStage, JOURNEY_STAGE_LABEL } from "@/lib/snitcherJourney";
+import { focusAreas, journeyStage, journeyStepCells, JOURNEY_STAGE_LABEL, JOURNEY_STEP_COLUMNS } from "@/lib/snitcherJourney";
 
 const stockholmToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
 
@@ -28,7 +28,7 @@ interface SnitcherCompany {
 }
 
 function snitcherCsv(companies: SnitcherCompany[]): string {
-      const header = ["Företag", "Domän", "Bransch", "Storlek", "Omsättning", "Ort", "Land", "Först sedd", "Senast sedd", "Besök", "Sidvisningar", "Besökta sidor", "Partner-besök", "Köpresesteg (observerat)", "Fokusområden"];
+      const header = ["Företag", "Domän", "Bransch", "Storlek", "Omsättning", "Ort", "Land", "Först sedd", "Senast sedd", "Besök", "Sidvisningar", "Besökta sidor", "Partner-besök", "Köpresesteg (observerat)", "Fokusområden", ...JOURNEY_STEP_COLUMNS];
       const toPath = (u: string) => { try { const x = new URL(u); return x.pathname + x.search; } catch { return u; } };
       return [header.join(";")].concat(companies.map((r) => [
         r.company_name ?? "",
@@ -46,6 +46,7 @@ function snitcherCsv(companies: SnitcherCompany[]): string {
         r.partner_slugs.join("|"),
         JOURNEY_STAGE_LABEL[journeyStage(r.urls ?? [])],
         focusAreas(r.urls ?? []).join(" | "),
+        ...journeyStepCells(r.urls ?? [], r.last_seen),
       ].map((v) => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; }).join(";"))).join("\n");
 }
 
