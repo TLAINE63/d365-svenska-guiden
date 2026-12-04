@@ -578,6 +578,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 # Premiumprofiler, kundperspektiv
 
+## Thomas porträtt vid rådgivning (2026-12-04)
+- [x] Lägg till befintligt porträtt i det gemensamma bokningserbjudandet, på partnerjämförelse och andra befintliga bokningsytor. Övriga rådgivningskort har redan porträtt och lämnas oförändrade.
+- [x] Partnerjämförelsen kontrollerad på 921 och 390 px: porträttet laddas, inget innehåll klipps och kontaktformuläret öppnas utan körfel. F&SCM-kalkylens porträtt också verifierat; granskningsdatum uppdaterade för berörda bokningssidor.
+
 ## INSIDE i kundmånadsbrevet (2026-12-04)
 - [x] Lägg till källbaserat intervjuunderlag och instruktioner i CRM-paketet, utan att ändra uppladdade brev eller skicka mejl.
 - [x] Tio regeltester godkända; inloggad driftsatt intervjuexport gav HTTP 200 med två avsnitt och Vivictas explicita artikellänk. INSIDE-sidan visar sin rubrik. Full CRM-nedladdning i admin är inte verifierad.
