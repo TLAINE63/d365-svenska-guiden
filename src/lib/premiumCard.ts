@@ -118,3 +118,40 @@ export function differentiator(keyPoints?: string | null, positioning?: string |
     .find(Boolean);
   return first || positioning?.trim() || null;
 }
+
+/** Two supporting strengths, without repeating the opening or mixing products. */
+export function supportingStrengths(keyPoints?: string | null): string[] {
+  return Array.from(new Set((keyPoints || "").split("\n")
+    .map((line) => line.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean))).slice(1, 3);
+}
+
+// Editorial summaries checked against the linked partner cases on 2026-12-04.
+// Never infer a case's scope from a customer's name or the product tab.
+const FELLOWMIND_STORIES: Partial<Record<PremiumProductKey, {
+  fit: string; customer: string; summary: string; source: string;
+}>> = {
+  bc: {
+    fit: "Vill utveckla grossist-, retail- eller tjänsteverksamheten med stöd från analys till support.",
+    customer: "ViaCon",
+    summary: "Från olika system och arbetssätt till en gemensam grund för processer och data med Business Central och Dynamics 365 Sales, utrullad land för land.",
+    source: "https://www.fellowmind.com/sv-se/cases/viacon/",
+  },
+  fsc: {
+    fit: "Behöver knyta ihop ekonomi, produktion och logistik inom tillverkning eller distribution.",
+    customer: "Swecon",
+    summary: "Behovet av en stabil affärsplattform möttes med Dynamics 365 och branschlösningen Annata 365, i samarbete med Fellowmind, Microsoft och Annata.",
+    source: "https://www.fellowmind.com/sv-se/cases/swecon/",
+  },
+  sales: {
+    fit: "Vill utveckla försäljning och kundinsikter inom fastighet, tillverkning eller konsulttjänster.",
+    customer: "Lejonfastigheter",
+    summary: "Från utspridd information och äldre system till samlad fastighetsdata, ärenden och förvaltningsprocesser i en gemensam Dynamics 365-plattform.",
+    source: "https://www.fellowmind.com/sv-se/cases/lejonfastigheter/",
+  },
+};
+
+export function premiumCustomerStory(slug: string, product: PremiumProductKey | null,
+  references: string[], caseLinks: string[]) {
+  const story = slug === "fellowmind" && product ? FELLOWMIND_STORIES[product] : undefined;
+  return story && references.includes(story.customer) && caseLinks.includes(story.source) ? story : null;
+}

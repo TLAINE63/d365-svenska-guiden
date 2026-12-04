@@ -1,6 +1,7 @@
 import { useState, type MouseEventHandler } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, ExternalLink, Globe2, Mail, MapPin, Puzzle, Star, Users } from "lucide-react";
+import { ArrowRight, Building2, Check, ExternalLink, Globe2, Mail, MapPin, Puzzle, Star, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { DatabasePartner, ProductFilterInput } from "@/hooks/usePartners";
 import { hasDatedVerification } from "@/lib/publicationLevel";
 import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
@@ -24,6 +25,8 @@ import {
   initialPremiumProduct,
   orderedGeography,
   targetSegment,
+  supportingStrengths,
+  premiumCustomerStory,
   type PremiumProductKey,
 } from "@/lib/premiumCard";
 
@@ -73,6 +76,9 @@ export default function PremiumPartnerCard({
   const offices = (partner.office_cities || []) as string[];
   const references = ((pf?.customerExamples?.length ? pf.customerExamples : !active ? partner.customer_examples : []) || []) as string[];
   const statement = differentiator(pf?.keyPoints, partner.positioning_statement);
+  const strengths = supportingStrengths(pf?.keyPoints);
+  const story = premiumCustomerStory(partner.slug, active, references, pf?.customerCaseLinks || []);
+  const otherReferences = references.filter((name) => name !== story?.customer);
 
   const isvTab = active === "bc" || active === "fsc" ? active : "crm";
   const ownApps = (partner.industry_apps || [])
@@ -119,7 +125,7 @@ export default function PremiumPartnerCard({
               const icon = getApplicationIcon(PREMIUM_PRODUCT_ICON_APP[key]);
               const selected = key === active;
               return (
-                <button
+                <Button variant="ghost"
                   key={key}
                   type="button"
                   role="tab"
@@ -127,22 +133,34 @@ export default function PremiumPartnerCard({
                   onClick={() => setActive(key)}
                   className={`inline-flex min-h-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
                     selected
-                      ? "border-foreground bg-foreground text-background"
+                      ? "border-foreground bg-foreground text-background hover:bg-foreground hover:text-background"
                       : "border-border bg-card text-muted-foreground hover:border-foreground/50 hover:text-foreground"
                   }`}
                 >
                   {icon && <img src={icon} alt="" aria-hidden="true" width="14" height="14" loading="lazy" decoding="async" className="h-3.5 w-3.5" />}
                   {PREMIUM_PRODUCT_LABELS[key]}
-                </button>
+                </Button>
               );
             })}
           </div>
         )}
 
-        {statement && (
+        {(story || statement) && (
           <div className="mb-5 border-l-2 border-primary pl-3">
-            <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Partnerns profil inom {productLabel || "Dynamics\u00A0365"}</h3>
-            <p className="text-base font-semibold leading-relaxed text-foreground">{nowrapBrand(statement)}</p>
+            <h3 className="mb-1 text-xs font-semibold text-muted-foreground">{story ? "Bäst för er som…" : `Partnerns inriktning inom ${productLabel || "Dynamics\u00A0365"}`}</h3>
+            <p className="text-base font-semibold leading-relaxed text-foreground">{nowrapBrand(story?.fit || statement || "")}</p>
+          </div>
+        )}
+
+        {strengths.length > 0 && (
+          <div className="mb-5">
+            <h3 className="mb-2 text-xs font-semibold text-muted-foreground">Styrkor att ta med er</h3>
+            <ul className="space-y-2">
+              {strengths.map((strength) => <li key={strength} className="flex items-start gap-2 text-sm leading-snug">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span>{nowrapBrand(strength)}</span>
+              </li>)}
+            </ul>
           </div>
         )}
 
@@ -172,14 +190,23 @@ export default function PremiumPartnerCard({
 
         {references.length > 0 && (
           <div className="mb-4">
+            {story && <div className="mb-3 border-l-2 border-accent pl-3">
+              <h3 className="text-sm font-semibold">Så gjorde {story.customer}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(story.summary)}</p>
+              <a href={story.source} target="_blank" rel="noopener noreferrer"
+                onClick={() => trackPartnerClick(partner.name || "Partner", story.source, "premium-card-customer-case", { product: active || undefined })}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-4">
+                Läs kundberättelsen hos {partner.name}<ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
+            </div>}
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Kunder att jämföra er med{productLabel ? ` inom ${productLabel}` : ""}
             </p>
             <ul className="flex flex-wrap gap-1.5">
-              {references.slice(0, 5).map((name) => (
+              {otherReferences.slice(0, 5).map((name) => (
                 <li key={name} className="rounded border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground">{name}</li>
               ))}
-              {references.length > 5 && <li className="px-1 py-0.5 text-xs text-muted-foreground">+{references.length - 5}</li>}
+              {otherReferences.length > 5 && <li className="px-1 py-0.5 text-xs text-muted-foreground">+{otherReferences.length - 5}</li>}
             </ul>
           </div>
         )}
@@ -201,17 +228,20 @@ export default function PremiumPartnerCard({
             </div>
           )}
 
+          <p className="text-sm leading-snug text-muted-foreground">Nyfiken på hur {partner.name} skulle ta sig an ert behov?</p>
+          <Button asChild className="h-auto">
           <Link
             to={profileUrl}
             onClick={onProfileClick}
             className="flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Visa partnerprofil
+            Utforska {partner.name}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
+          </Button>
 
           <div className="flex gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => {
                 trackPartnerFunnel("partner_selfservice_clicked", { partner_slug: partner.slug, via: "fa_kontakt" });
@@ -221,8 +251,8 @@ export default function PremiumPartnerCard({
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               Få kontakt
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               aria-pressed={saved}
               onClick={() => toggle({ slug: partner.slug, name: partner.name || "Partner" })}
@@ -232,7 +262,7 @@ export default function PremiumPartnerCard({
             >
               <Star className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
               {saved ? "I kortlistan" : "Spara i kortlista"}
-            </button>
+            </Button>
           </div>
 
           {landingUrl && active && (

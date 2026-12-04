@@ -5,9 +5,24 @@ import {
   differentiator,
   initialPremiumProduct,
   targetSegment,
+  supportingStrengths,
+  premiumCustomerStory,
 } from "@/lib/premiumCard";
 
 describe("Premiumkortets produktvisa uppgifter", () => {
+  it("keeps two own strengths without repeating the opening", () => {
+    expect(supportingStrengths("Första.\nAndra.\nAndra.\nTredje.\nFjärde.")).toEqual(["Andra.", "Tredje."]);
+    expect(supportingStrengths(null)).toEqual([]);
+  });
+
+  it("only shows a sourced customer story registered for the selected product", () => {
+    const url = "https://www.fellowmind.com/sv-se/cases/viacon/";
+    expect(premiumCustomerStory("fellowmind", "bc", ["ViaCon"], [url])?.customer).toBe("ViaCon");
+    expect(premiumCustomerStory("fellowmind", "fsc", ["ViaCon"], [url])).toBeNull();
+    expect(premiumCustomerStory("fellowmind", "bc", ["ViaCon"], [])).toBeNull();
+    expect(premiumCustomerStory("fellowmind", "bc", [], [url])).toBeNull();
+    expect(premiumCustomerStory("other", "bc", ["ViaCon"], [url])).toBeNull();
+  });
   it("beskriver målgruppen som mindre, medelstora, större eller enterprise", () => {
     expect(targetSegment(["1-49"])?.label).toBe("Mindre företag");
     expect(targetSegment(["50-99", "100-249", "250-999"])).toEqual({

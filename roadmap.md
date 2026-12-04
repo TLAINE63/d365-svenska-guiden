@@ -578,6 +578,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 # Premiumprofiler, kundperspektiv
 
+- [x] Premiumkortet har kundpassning, två egna styrkor, källbelagda kundberättelser och en nyfikenhetskrok. Fellowminds BC-, F&SCM- och Sälj-byte samt profilklick kontrollerade på 1280 och 390 px utan sidöverbredd eller körfel. Sex tester godkända. Kundcase summeras bara när både kundnamn och källänk är registrerade för produkten; produkt- och branschsidornas bedömningskort är oförändrade.
+
 - [x] Lyft registrerade styrkor och kundrelevanta fakta på Premiumkortet.
 - [x] Gör produktens erbjudande och leveransinformation lättare att ta till sig.
 - [x] Fellowminds produktprofil och utfällbara beskrivningar kontrollerade på 1280 och 390 px utan sidöverbredd eller körfel. 11 befintliga tester godkända. Listkortets visuella slutkontroll kunde inte göras: söksidan visade inte Premiumvarianten i kontrollen.
