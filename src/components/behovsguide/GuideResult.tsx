@@ -46,43 +46,43 @@ export default function GuideResult({ result: r, answers, partnerUrl, canDeepen,
         )}
       </div>
 
-      {r.why.length > 0 && <><H2>Varför</H2><div className="mt-2 space-y-2 text-[15px] leading-relaxed text-foreground max-w-3xl">{r.why.map((w) => <p key={w}>{nowrapBrand(w)}</p>)}</div></>}
+      {r.why.length > 0 && <><H2>Varför</H2><div className="mt-2 space-y-2 text-[15px] leading-relaxed text-foreground max-w-6xl">{r.why.map((w) => <p key={w}>{nowrapBrand(w)}</p>)}</div></>}
 
       {r.alternatives.length > 0 && <>
         <H2>Alternativ att utvärdera</H2>
-        <ul className="mt-2 space-y-2 text-[15px] max-w-3xl">
+        <ul className="mt-2 space-y-2 text-[15px] max-w-6xl">
           {r.alternatives.map((x) => <li key={x.label}><span className="font-semibold"><GuideA link={x} /></span>: {nowrapBrand(x.when.charAt(0).toLowerCase() + x.when.slice(1))}.</li>)}
         </ul>
       </>}
 
-      {r.inMindComment && <><H2>Lösningen ni har i åtanke</H2><p className="mt-2 text-[15px] leading-relaxed max-w-3xl">{nowrapBrand(r.inMindComment)}</p></>}
+      {r.inMindComment && <><H2>Lösningen ni har i åtanke</H2><p className="mt-2 text-[15px] leading-relaxed max-w-6xl">{nowrapBrand(r.inMindComment)}</p></>}
 
       {r.complements.length > 0 && <>
         <H2>Kompletterande områden</H2>
-        <ul className="mt-2 space-y-1.5 text-[15px] max-w-3xl">{r.complements.map((c) => <li key={c.label}><span className="font-semibold"><GuideA link={c} /></span>: {nowrapBrand(c.reason.charAt(0).toLowerCase() + c.reason.slice(1))}.</li>)}</ul>
+        <ul className="mt-2 space-y-1.5 text-[15px] max-w-6xl">{r.complements.map((c) => <li key={c.label}><span className="font-semibold"><GuideA link={c} /></span>: {nowrapBrand(c.reason.charAt(0).toLowerCase() + c.reason.slice(1))}.</li>)}</ul>
       </>}
 
       {r.ai && <>
         <H2>AI i er lösning</H2>
-        {r.ai.mainMessage && r.kind !== "ai" && <p className="mt-2 text-[15px] font-medium max-w-3xl">{r.ai.mainMessage}</p>}
-        <ul className="mt-2 space-y-1.5 text-[15px] max-w-3xl">{r.ai.useCases.map((u) => <li key={u.use}><span className="font-semibold">{u.use}</span>: {nowrapBrand(u.suggestion.charAt(0).toLowerCase() + u.suggestion.slice(1))}.</li>)}</ul>
-        {r.ai.mainMessage && <p className="mt-2 text-sm text-muted-foreground max-w-3xl">Förslagen ovan är steg två, när underlaget är samlat.</p>}
-        {r.ai.notes.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] max-w-3xl">{r.ai.notes.map((n) => <li key={n}>{nowrapBrand(n)}</li>)}</ul>}
+        {r.ai.mainMessage && r.kind !== "ai" && <p className="mt-2 text-[15px] font-medium max-w-6xl">{r.ai.mainMessage}</p>}
+        <ul className="mt-2 space-y-1.5 text-[15px] max-w-6xl">{r.ai.useCases.map((u) => <li key={u.use}><span className="font-semibold">{u.use}</span>: {nowrapBrand(u.suggestion.charAt(0).toLowerCase() + u.suggestion.slice(1))}.</li>)}</ul>
+        {r.ai.mainMessage && <p className="mt-2 text-sm text-muted-foreground max-w-6xl">Förslagen ovan är steg två, när underlaget är samlat.</p>}
+        {r.ai.notes.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] max-w-6xl">{r.ai.notes.map((n) => <li key={n}>{nowrapBrand(n)}</li>)}</ul>}
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">{r.ai.links.map((l) => <span key={l.label}><GuideA link={l} /></span>)}</p>
       </>}
 
       {r.scopeToMap.length > 0 && <>
         <H2>Omfattning att kartlägga</H2>
-        <p className="mt-2 text-[15px] max-w-3xl">Ni har inte avgränsat omfattningen ännu. De här områdena behöver ni ta ställning till: {r.scopeToMap.map((s) => s.toLowerCase()).join(", ")}.</p>
+        <p className="mt-2 text-[15px] max-w-6xl">Ni har inte avgränsat omfattningen ännu. De här områdena behöver ni ta ställning till: {r.scopeToMap.map((s) => s.toLowerCase()).join(", ")}.</p>
       </>}
 
       {r.openQuestions.length > 0 && <>
         <H2>Frågor som återstår att utreda</H2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] max-w-3xl">{r.openQuestions.map((q) => <li key={q}>{nowrapBrand(q)}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] max-w-6xl">{r.openQuestions.map((q) => <li key={q}>{nowrapBrand(q)}</li>)}</ul>
       </>}
 
       <H2>Er föreslagna handlingsplan</H2>
-      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px] max-w-3xl">{r.actionPlan.map((s) => <li key={s.label}><GuideA link={s} /></li>)}</ol>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[15px] max-w-6xl">{r.actionPlan.map((s) => <li key={s.label}><GuideA link={s} /></li>)}</ol>
 
       <H2>Nästa steg</H2>
       <EmailResultSummary className="mt-3" tool="behovsguide" sourcePage="/kom-igang/" lines={summaryLines(r)} onSent={() => onNext("mejl")} />

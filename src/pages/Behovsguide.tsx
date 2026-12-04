@@ -213,7 +213,7 @@ export default function Behovsguide() {
       />
       <Navbar />
       <main className="flex-1 pt-32 sm:pt-36 pb-16">
-        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
+        <div className="container mx-auto w-full max-w-6xl px-4 sm:px-6">
           {mode === "start" && (
             <section aria-labelledby="guide-start-h">
               <p className="text-sm font-medium text-accent mb-2">Behovsguiden</p>
