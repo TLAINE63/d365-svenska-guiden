@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 // ─────────────────────────── Auth ───────────────────────────
 function base64UrlToBase64(str: string): string {
@@ -35,7 +36,7 @@ async function verifyAdminJWT(token: string, secret: string): Promise<boolean> {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
-    return payload.role === "admin";
+    return payload.role === "admin" && (await sessionRoleIsCurrent(payload));
   } catch {
     return false;
   }

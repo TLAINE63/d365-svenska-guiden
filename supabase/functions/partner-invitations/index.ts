@@ -1333,6 +1333,12 @@ D365.se`;
 
     // Admin: Approve submission
     if (action === "approve" && req.method === "POST") {
+      if (verification.role !== "admin") {
+        return new Response(
+          JSON.stringify({ error: "Endast admin får godkänna partneransökningar" }),
+          { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
       const body = await req.json();
       const { submission_id } = body;
 

@@ -46,6 +46,17 @@ function isProductionOrigin(origin: string | null): boolean {
   return origin === "https://d365.se" || origin === "https://www.d365.se";
 }
 
+// Högst 20 visningar per minut för samma nätverk och partner. Nyckeln finns bara i minnet.
+const viewRate = new Map<string, { n: number; t: number }>();
+function viewLimited(key: string): boolean {
+  const now = Date.now();
+  if (viewRate.size > 5000) for (const [k, v] of viewRate) if (now > v.t) viewRate.delete(k);
+  const r = viewRate.get(key);
+  if (!r || now > r.t) { viewRate.set(key, { n: 1, t: now + 60_000 }); return false; }
+  r.n++;
+  return r.n > 20;
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -97,15 +108,22 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Resolve partner_id from slug if not provided
-    let resolvedPartnerId: string | null = partner_id || null;
-    if (!resolvedPartnerId) {
-      const { data } = await supabase
-        .from("partners")
-        .select("id")
-        .eq("slug", partner_slug)
-        .maybeSingle();
-      resolvedPartnerId = data?.id || null;
+    // The partner is always looked up from the slug; an id sent by the caller is never trusted.
+    const { data: partnerRow } = await supabase
+      .from("partners")
+      .select("id")
+      .eq("slug", partner_slug)
+      .maybeSingle();
+    if (!partnerRow?.id) {
+      return new Response(JSON.stringify({ success: true, filtered: "unknown_partner" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const resolvedPartnerId: string = partnerRow.id;
+    if (viewLimited(`${anonIp}|${partner_slug}`)) {
+      return new Response(JSON.stringify({ success: true, filtered: "rate_limited" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const { error } = await supabase.from("partner_profile_views").insert({

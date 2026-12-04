@@ -27,6 +27,11 @@ Deno.serve(async (req) => {
     const { data: testSubscriber, error: subscriberError } = await db.from("newsletter_subscribers")
       .select("first_name,partner_slug,unsubscribe_token").eq("email", parsed.data.email).eq("list", issue.list).maybeSingle();
     if (subscriberError) throw subscriberError;
+    // Test goes only to the site's own addresses or to someone already on this list, never to an arbitrary address.
+    const ownDomains = [EMAIL_OWNER.split("@")[1], "d365.se"];
+    if (!testSubscriber && !ownDomains.includes(parsed.data.email.split("@")[1])) {
+      return issueJson(req, { error: "Testmejl kan bara skickas till en egen adress eller till en adress som redan finns på listan." }, 400);
+    }
     const partnerSlug = issue.type === "partner" ? parsed.data.partner_slug || testSubscriber?.partner_slug || null : null;
     const rendered = renderNewsletterIssue(issue, {
       firstName: testSubscriber?.first_name || null,

@@ -118,7 +118,7 @@ serve(async (req: Request): Promise<Response> => {
     
     // Check rate limit
     if (isRateLimited(clientIp)) {
-      console.log(`Rate limit exceeded for IP: ${clientIp}`);
+      console.log("Rate limit exceeded");
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
@@ -146,7 +146,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Honeypot check - if filled, it's likely a bot
     if (honeypot && honeypot.length > 0) {
-      console.log(`Honeypot triggered from IP: ${clientIp}`);
+      console.log("Honeypot triggered");
       // Return success to confuse bots, but don't send email
       return new Response(JSON.stringify({ success: true }), {
         status: 200,

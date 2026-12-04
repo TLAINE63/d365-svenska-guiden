@@ -216,8 +216,9 @@ serve(async (req) => {
 
     // ============ SNAPSHOT ============
     if (action === "snapshot") {
-      const domain = String(body.domain || DEFAULT_DOMAIN);
-      const database = String(body.database || DEFAULT_DB);
+      // Domän och databas väljs av servern, aldrig av anropet, så betalda anrop bara gäller den egna sajten.
+      const domain = DEFAULT_DOMAIN;
+      const database = DEFAULT_DB;
 
       const { data: kws, error: kErr } = await supabase
         .from("seo_tracked_keywords")

@@ -1071,8 +1071,8 @@ Senior Rådgivare inom Microsoft CRM- och Affärssystem
 D365.se`;
 
         let processedTemplate = rawTemplate
-          .replace(/\{\{contact_name\}\}/g, contactName)
-          .replace(/\{\{partner_name\}\}/g, partner.name)
+          .replace(/\{\{contact_name\}\}/g, () => escHtml(contactName))
+          .replace(/\{\{partner_name\}\}/g, () => escHtml(partner.name))
           .replace(/\{\{custom_message\}\}/g, '');
 
         const portalButton = `<div style="text-align: center; margin: 30px 0;">
@@ -1236,8 +1236,8 @@ Senior Rådgivare inom Microsoft CRM- och Affärssystem
 D365.se`;
 
         let processedTemplate = rawTemplate
-          .replace(/\{\{contact_name\}\}/g, contactName)
-          .replace(/\{\{partner_name\}\}/g, partner.name)
+          .replace(/\{\{contact_name\}\}/g, () => escHtml(contactName))
+          .replace(/\{\{partner_name\}\}/g, () => escHtml(partner.name))
           .replace(/\{\{custom_message\}\}/g, '');
 
         const portalButton = `<div style="text-align: center; margin: 30px 0;">
@@ -1402,8 +1402,8 @@ D365.se`;
 
           // Replace placeholders
           let processedTemplate = rawTemplate
-            .replace(/\{\{contact_name\}\}/g, contactName)
-            .replace(/\{\{partner_name\}\}/g, partner.name)
+            .replace(/\{\{contact_name\}\}/g, () => escHtml(contactName))
+            .replace(/\{\{partner_name\}\}/g, () => escHtml(partner.name))
             .replace(/\{\{custom_message\}\}/g, escHtml(String(custom_message ?? '').slice(0, 5000)).replace(/\n/g, '<br>'));
 
           // Build HTML: split on {{PORTAL_LINK}}, convert paragraphs, insert button

@@ -250,9 +250,10 @@ Deno.serve(async (req) => {
     }
 
     // Tidigare sidvisningar i samma session (innan inloggningen) räknas också som interna.
-    if (isInternal && typeof session_id === "string" && session_id.length >= 16) {
+    // Bara rader från samma nätverk som anropet rörs, så ett känt sessions-id räcker inte för att märka om någon annans besök.
+    if (isInternal && anonymizedIp !== "unknown" && typeof session_id === "string" && session_id.length >= 16) {
       await supabase.from("visitor_analytics").update({ is_internal: true })
-        .eq("session_id", session_id).eq("is_internal", false)
+        .eq("session_id", session_id).eq("ip_anonymized", anonymizedIp).eq("is_internal", false)
         .gte("visited_at", new Date(Date.now() - 12 * 3600_000).toISOString());
     }
 

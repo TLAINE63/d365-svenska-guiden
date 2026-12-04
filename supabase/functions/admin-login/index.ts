@@ -117,7 +117,7 @@ serve(async (req: Request): Promise<Response> => {
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     
     if (isLoginRateLimited(clientIp)) {
-      console.log(`Rate limited login attempt from IP: ${clientIp}`);
+      console.log("Rate limited login attempt");
       return new Response(
         JSON.stringify({ error: "För många inloggningsförsök. Försök igen om 5 minuter." }),
         { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -148,7 +148,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Validate password with constant-time comparison
     if (!constantTimeCompare(password || "", ADMIN_PASSWORD)) {
-      console.log(`Invalid password attempt from IP: ${clientIp}`);
+      console.log("Invalid password attempt");
       return new Response(
         JSON.stringify({ error: "Ogiltigt lösenord" }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -162,7 +162,7 @@ serve(async (req: Request): Promise<Response> => {
       JWT_EXPIRES_IN_MS
     );
 
-    console.log(`Admin login successful from IP: ${clientIp}`);
+    console.log("Admin login successful");
 
     return new Response(
       JSON.stringify({ 

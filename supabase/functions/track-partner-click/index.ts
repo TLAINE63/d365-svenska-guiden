@@ -158,7 +158,7 @@ const handler = async (req: Request): Promise<Response> => {
     
     // Check rate limit
     if (isRateLimited(clientIp)) {
-      console.log(`Rate limit exceeded for IP: ${clientIp}`);
+      console.log("Rate limit exceeded");
       return new Response(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
