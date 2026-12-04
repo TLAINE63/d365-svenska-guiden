@@ -10,6 +10,7 @@ import { InquiryProvider } from "@/contexts/InquiryContext";
 
 import PartnerCompareBar from "@/components/PartnerCompareBar";
 import ScrollToTop from "@/components/ScrollToTop";
+import CleanAddress from "@/components/CleanAddress";
 import CopyAttribution from "@/components/CopyAttribution";
 import PageStageMeta from "@/components/PageStageMeta";
 import RedirectTo from "@/components/RedirectTo";
@@ -196,6 +197,7 @@ const AppShell = () => {
   return (
     <>
       <ScrollToTop />
+      <CleanAddress />
       <SessionPagesRecorder />
       <CopyAttribution />
       <PageStageMeta />

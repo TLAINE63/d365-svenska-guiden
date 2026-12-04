@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { DEMAND_TOOL_OBJECTS } from "@/lib/demandEvents";
 import { buyerEventPath, expectActivityPush, isExpectedActivityPush, recordBuyerEvent } from "@/lib/buyerEvents";
 import { isInternalBrowser } from "@/lib/internalTraffic";
+import { cleanAddressSearch } from "@/lib/cleanAddress";
 
 interface Options {
   /** Verktygets ursprungliga sökväg, t.ex. "/kostnad". */
@@ -37,6 +38,7 @@ export function resultPath(base: string): string {
 export function useToolResultSignal({ base, hasResult, object, tool, hasStarted }: Options) {
   void object;
   const location = useLocation();
+  const cleanSearch = cleanAddressSearch(location.search);
   const navigate = useNavigate();
   const onResultUrl = norm(location.pathname) === norm(resultPath(base));
   const startedUrl = tool ? buyerEventPath("tool_started", tool) : null;
@@ -60,7 +62,7 @@ export function useToolResultSignal({ base, hasResult, object, tool, hasStarted 
   // Del F.2: en aktivitetsadress som öppnas direkt eller nås med bakåtknappen går till huvudsidan.
   useEffect(() => {
     if (!tool || !(onResultUrl || onStartedUrl)) return;
-    if (!isExpectedActivityPush(location.pathname)) navigate(`${norm(base)}/${location.search}`, { replace: true });
+    if (!isExpectedActivityPush(location.pathname)) navigate(`${norm(base)}/${cleanSearch}`, { replace: true });
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -72,10 +74,10 @@ export function useToolResultSignal({ base, hasResult, object, tool, hasStarted 
       // Första svaret: en händelse och ett adressbyte, bara första gången i sessionen.
       if (startedUrl && recordBuyerEvent("tool_started", tool, isInternalBrowser())) {
         expectActivityPush(startedUrl);
-        navigate(`${startedUrl}${location.search}`, { state: location.state });
+        navigate(`${startedUrl}${cleanSearch}`, { state: location.state });
       }
     } else if (was && !hasStarted && onStartedUrl) {
-      navigate(`${norm(base)}/${location.search}`, { replace: true });
+      navigate(`${norm(base)}/${cleanSearch}`, { replace: true });
     }
   }, [hasStarted]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -88,7 +90,7 @@ export function useToolResultSignal({ base, hasResult, object, tool, hasStarted 
       // sparad progress hinner återställas innan vi skickar besökaren till startvyn.
       if (onResultUrl && !hasResult) {
         const t = window.setTimeout(() => {
-          if (!latest.current) navigate(`${norm(base)}/${location.search}`, { replace: true });
+          if (!latest.current) navigate(`${norm(base)}/${cleanSearch}`, { replace: true });
         }, 0);
         return () => window.clearTimeout(t);
       }
@@ -98,13 +100,13 @@ export function useToolResultSignal({ base, hasResult, object, tool, hasStarted 
     if (!was && hasResult && tool) {
       if (recordBuyerEvent("tool_completed", tool, isInternalBrowser()) && !onResultUrl) {
         expectActivityPush(resultPath(base));
-        navigate(`${resultPath(base)}${location.search}`, { state: location.state });
+        navigate(`${resultPath(base)}${cleanSearch}`, { state: location.state });
       }
     } else if (!was && hasResult) {
-      if (!onResultUrl) navigate(`${resultPath(base)}${location.search}`, { state: location.state });
+      if (!onResultUrl) navigate(`${resultPath(base)}${cleanSearch}`, { state: location.state });
     } else if (was && !hasResult && onResultUrl) {
       // Besökaren börjar om: tillbaka till startadressen.
-      navigate(`${norm(base)}/${location.search}`, { replace: true });
+      navigate(`${norm(base)}/${cleanSearch}`, { replace: true });
     }
   }, [hasResult]); // eslint-disable-line react-hooks/exhaustive-deps
 }

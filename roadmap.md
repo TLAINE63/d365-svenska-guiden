@@ -1,3 +1,6 @@
+## Rena adresser (2026-12-04)
+- [x] source=startsida tas bort i adressfältet på alla sidor och vid verktygens stegbyten. Funktionella parametrar och kampanjmätning bevaras. Åtta tester godkända; behovsguidens start, påbörjad, resultat och omstart verifierade på 726 px utan körfel. Formulärval typ=fore-avtal bevaras.
+
 ## Min plan, behovsguiden och samtyckesknappar (2026-12-04)
 - [x] Min plan leder till den anonyma planen i både sidhuvud och mobilmeny.
 - [x] Alternativ 2: direktlänk till behovsguiden under startsidans rubrik, befintliga kort oförändrade.
