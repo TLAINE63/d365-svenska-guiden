@@ -58,7 +58,7 @@ export default function MarketInterestCharts() {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
       <Bars title="Intresse per produktområde" subtitle="Andel av sidvisningarna" rows={d.products} />
-      <Bars title="Var köparna befinner sig" subtitle="Vad besökarna gör, utifrån sidorna de läser" rows={d.situations} />
+      <Bars title="Köparnas situation" subtitle="Vad besökarna gör, utifrån sidorna de läser" rows={d.situations} />
       <Bars title="Mest använda verktyg och guider" subtitle="Antal sidvisningar" rows={d.tools} unit="count" />
     </div>
   );

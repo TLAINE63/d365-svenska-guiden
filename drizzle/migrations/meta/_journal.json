@@ -568,6 +568,13 @@
       "when": 1796380474720,
       "tag": "0080_signal_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796381658566,
+      "tag": "0081_public_buyer_stage_shares",
+      "breakpoints": true
     }
   ]
 }

@@ -8254,6 +8254,10 @@ export type Database = {
         Args: { target_month?: string }
         Returns: undefined
       }
+      public_buyer_stage_shares: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       public_isv_contacts_d365: {
         Args: Record<PropertyKey, never>
         Returns: {

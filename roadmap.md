@@ -537,3 +537,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Mötesavgift borta och Stadier i Redaktion (2026-12-04)
 - [x] Sista spåren av 3 500 kr per möte borttagna (budgetens äldre rader, expertförmedling, säljunderlag, test). 3 500 kr finns bara kvar som ISV Presence introduktionspris.
 - [x] Stadier är en flik i Redaktion (5. Statistik & synlighet, endast admin); /admin/stadier/ är samma vy.
+
+## Köpresan i partnerstatistiken (2026-12-04)
+- [x] /partnerstatistik/ visar andel sidvisningar per stadium 1–7 enligt aktiva stadieregler (bara totalsiffror).
+- [ ] Köparpuls i månadsbrevet: väntar på Thomas besked, kräver en ny fil i CRM-paketet eftersom brevet skapas i Claude CRM.

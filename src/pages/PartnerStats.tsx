@@ -16,6 +16,7 @@ import {
 import { Globe, Users, Eye, Info, TrendingUp, Award, ClipboardCheck, FileText, Building2, Search, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import MarketInterestCharts from "@/components/partner/MarketInterestCharts";
+import BuyerStageShares from "@/components/partner/BuyerStageShares";
 
 interface Section { id: string; title: string; body: string; }
 interface Config {
@@ -190,6 +191,7 @@ export default function PartnerStats() {
           {data && (
             <section className="space-y-3">
               <h2 className="text-xl font-semibold">Vad intresserar köparna? Senaste 90 dagarna</h2>
+              <BuyerStageShares />
               <MarketInterestCharts />
             </section>
           )}
