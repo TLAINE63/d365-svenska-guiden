@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CRM_LAST_DOWNLOAD_KEY, crmFromDate, crmLastDownload, previousMonth } from "@/lib/adminExports";
 import { supabase } from "@/integrations/supabase/client";
 import { zipSync, strToU8 } from "fflate";
+import { INSIDE_NEWSLETTER_RULES } from "../../supabase/functions/_shared/insideExport.ts";
 import { focusAreas, journeyStepCells, observedStageCell, JOURNEY_STEP_COLUMNS, type CompanySignalCells } from "@/lib/snitcherJourney";
 
 const stockholmToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
@@ -164,6 +165,9 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
       await get("vaam-handelser.csv", "export-vaam-events");
       await get("samtycke.csv", "export-consent-stats?file=samtycke.csv");
       await get("artiklar.csv", "export-articles?file=artiklar.csv");
+      await get("inside-intervjuer.csv", "export-articles?file=inside-intervjuer.csv");
+      if (!files["inside-intervjuer.csv"]) throw new Error("inside_export_failed");
+      files["kundbrev-inside-instruktion.txt"] = strToU8(INSIDE_NEWSLETTER_RULES);
       await get("prenumeranter.csv", "newsletter-subscription?action=csv");
       if (!files["prenumeranter.csv"]) throw new Error("Prenumerantlistan kunde inte hämtas. CRM-paketet avbröts för att inte missa avregistreringar.");
       const names = Object.keys(files);
@@ -261,6 +265,10 @@ export default function DemandExportsPanel({ token, onUnauthorized }: Props) {
           <Button variant="secondary" disabled={!!busy} onClick={() => download("articles", "export-articles?file=artiklar.csv", "artiklar")}>
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
             {busy === "articles" ? "Hämtar…" : "Artiklar (12 månader)"}
+          </Button>
+          <Button variant="secondary" disabled={!!busy} onClick={() => download("inside", "export-articles?file=inside-intervjuer.csv", "inside-intervjuer")}>
+            <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+            {busy === "inside" ? "Hämtar…" : "INSIDE-intervjuer"}
           </Button>
           <Button variant="secondary" disabled={!!busy} onClick={() => download("filters", "export-filter-stats", "d365se-filterstatistik")}>
             <Download className="w-4 h-4 mr-2" />

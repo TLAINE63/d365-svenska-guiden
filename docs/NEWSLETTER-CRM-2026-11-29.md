@@ -2,6 +2,16 @@
 
 ## Omfattning
 
+### INSIDE i kundmånadsbrevet (2026-12-04)
+
+CRM-paketet innehåller `inside-intervjuer.csv` med publicerade INSIDE-avsnitt och befintliga artikellänkar samt `kundbrev-inside-instruktion.txt` för Claude CRM. Befintliga artikelfält och brevets JSON-format är oförändrade.
+
+- Lyft högst en relevant intervju efter månadens viktigaste guide eller förändringsanalys. Utelämna inslaget om ingen intervju passar.
+- Led med kundens fråga och en källkontrollerad insikt, inte partnernamnet. Betalstatus styr aldrig urvalet.
+- Märk inslaget **Partnerintervju · d365.se INSIDE** och länka till artikeln på d365.se (eller INSIDE-sidan när separat artikel saknas).
+- CSV-beskrivningen är befintlig avsnittsbeskrivning, inte ett citat. Kontrollera samtalet eller artikeln innan en konkret insikt formuleras.
+- Claude CRM behöver använda de två nya filerna när nästa kundbrev skapas. Uppladdat innehåll ändras inte automatiskt och inget brev skickas av denna ändring.
+
 DEL 1–6 är införda för d365.se. DEL 7 för fpaa.se hör till ett annat projekt och är inte ändrad.
 
 - `/redaktion/nyhetsbrev`, fliken **Utskick**, hanterar JSON-paket, förhandsvisning, testmejl och utskick.

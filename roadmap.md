@@ -578,6 +578,11 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 # Premiumprofiler, kundperspektiv
 
+## INSIDE i kundmånadsbrevet (2026-12-04)
+- [x] Lägg till källbaserat intervjuunderlag och instruktioner i CRM-paketet, utan att ändra uppladdade brev eller skicka mejl.
+- [x] Tio regeltester godkända; inloggad driftsatt intervjuexport gav HTTP 200 med två avsnitt och Vivictas explicita artikellänk. INSIDE-sidan visar sin rubrik. Full CRM-nedladdning i admin är inte verifierad.
+- [ ] Claude CRM måste använda de nya filerna när nästa kundbrev skapas; extern brevproduktion kan inte ändras här.
+
 - [x] Misslyckad laddning av chatt och övriga senare sidfunktioner isoleras med befintligt omladdningsskydd och tom reservvy. Blockerad chatt släckte sidan före ändringen; efter ändringen bevaras partnerprofil och CRM-sida även vid upprepat laddningsfel. Normal laddning också kontrollerad, fyra regressionstester godkända och build OK.
 
 - [x] Premiumkortet har kundpassning, två egna styrkor, källbelagda kundberättelser och en nyfikenhetskrok. Fellowminds BC-, F&SCM- och Sälj-byte samt profilklick kontrollerade på 1280 och 390 px utan sidöverbredd eller körfel. Sex tester godkända. Kundcase summeras bara när både kundnamn och källänk är registrerade för produkten; produkt- och branschsidornas bedömningskort är oförändrade.
