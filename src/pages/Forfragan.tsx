@@ -25,7 +25,7 @@ const PRODUKT_SLUG: Record<string, string> = {
   "customer-insights": "Customer Insights (Marketing)", "marketing": "Customer Insights (Marketing)", "contact-center": "Contact Center", "project-operations": "Project Operations", "commerce": "Commerce", "human-resources": "Human Resources",
 };
 
-/** Tolkar ?produkt=, ?bransch=, ?partner= och ?kalla=; okända värden ignoreras. */
+/** Tolkar ?produkt=, ?bransch=, ?storlek=, ?tidplan=, ?kompetens=, ?partner= och ?kalla=; okända värden ignoreras. */
 export function parseForfraganParams(sp: URLSearchParams) {
   const p = (sp.get("produkt") || "").trim();
   const produkt = PRODUKT_SLUG[p.toLowerCase()] || FORFRAGAN_PRODUKTER.find((x) => x.toLowerCase() === p.toLowerCase()) || "";
@@ -34,7 +34,10 @@ export function parseForfraganParams(sp: URLSearchParams) {
   const partners = sp.getAll("partner").flatMap((v) => v.split(",")).map((s) => s.trim().toLowerCase())
     .filter((s) => /^[a-z0-9-]{1,80}$/.test(s)).filter((s, i, a) => a.indexOf(s) === i).slice(0, 3);
   const kalla = (sp.get("kalla") || "").trim();
-  return { produkt, bransch: ind?.name || "", partners, kalla: /^\/[^\s]{0,299}$/.test(kalla) ? kalla : "" };
+  const storlek = STORLEK.find((x) => x === (sp.get("storlek") || "").trim()) || "";
+  const tidplan = TID.find((x) => x === (sp.get("tidplan") || "").trim()) || "";
+  const kompetens = (sp.get("kompetens") || "").trim() === "ai" ? "AI och Copilot" : "";
+  return { produkt, bransch: ind?.name || "", partners, kalla: /^\/[^\s]{0,299}$/.test(kalla) ? kalla : "", storlek, tidplan, kompetens };
 }
 
 const selectCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -42,7 +45,7 @@ const selectCls = "flex h-10 w-full rounded-md border border-input bg-background
 const Forfragan = () => {
   const [sp] = useSearchParams();
   const [f, setF] = useState({ produkt: "", bransch: "", antal_anstallda: "", tidplan: "", beskrivning: "", namn: "", roll: "", email: "", samtycke: false, honeypot: "" });
-  const [pre, setPre] = useState<ReturnType<typeof parseForfraganParams>>({ produkt: "", bransch: "", partners: [], kalla: "" });
+  const [pre, setPre] = useState<ReturnType<typeof parseForfraganParams>>({ produkt: "", bransch: "", partners: [], kalla: "", storlek: "", tidplan: "", kompetens: "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -51,8 +54,10 @@ const Forfragan = () => {
     const p = parseForfraganParams(sp);
     setPre({ ...p, partners: p.partners.length ? p.partners : readInquiryPartners() });
     const u = (sp.get("underlag") || "").trim();
-    const t = /^[a-z0-9_-]{1,40}$/.test(u) ? findTool(u) : undefined;
-    setF((s) => ({ ...s, produkt: s.produkt || p.produkt, bransch: s.bransch || p.bransch, beskrivning: s.beskrivning || (t ? toolSummary(t) : "") }));
+    // Behovsguiden sparar guidens bedömning och besökarens svar som två poster, så att de hålls isär.
+    const tools = /^[a-z0-9_-]{1,40}$/.test(u) ? [findTool(u), findTool(`${u}-svar`)].filter(Boolean) : [];
+    const summary = [p.kompetens ? `Kompetenskrav: ${p.kompetens}.` : "", ...tools.map((t) => toolSummary(t!))].filter(Boolean).join(" ").slice(0, 1000);
+    setF((s) => ({ ...s, produkt: s.produkt || p.produkt, bransch: s.bransch || p.bransch, antal_anstallda: s.antal_anstallda || p.storlek, tidplan: s.tidplan || p.tidplan, beskrivning: s.beskrivning || summary }));
   }, [sp]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>

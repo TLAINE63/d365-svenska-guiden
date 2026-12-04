@@ -3,6 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
 import { buildDraftStats, renderStatsHtml, renderVisibilityHtml, renderCompanyBlockHtml, renderProfileCompletionHtml, chooseCta, computeMonthlyMetrics, exposuresOf, type DraftStats } from "./stats.ts";
 import { computePartnerMetrics } from "../_shared/partnerMonthlyMetrics.ts";
+import { companySignal, visitPath } from "../_shared/snitcherSignals.ts";
+import { loadSignalInputs } from "../_shared/signalInputs.ts";
 import { buildBasicTeaserStats, renderBasicTeaserHtml, DEFAULT_TEASER_BENEFITS, type BasicTeaserStats } from "./basicTeaser.ts";
 
 // Test/preview mails may only go to the site's own mailboxes, never arbitrary recipients.
@@ -1188,6 +1190,7 @@ serve(async (req) => {
               last_seen: v.session_ended_at,
               partner_slugs: new Set<string>(),
               urls: new Set<string>(),
+              visits: [] as { path: string; ts: string | null }[],
               session_count: 0,
             };
             byOrg.set(v.organisation_uuid, entry);
@@ -1200,14 +1203,19 @@ serve(async (req) => {
           }
 
           urlList.forEach(u => entry.urls.add(u));
+          // Snitcher tidsstämplar inte varje sida: sidan får besökets starttid.
+          for (const u of urlList) { const path = visitPath(u); if (path) entry.visits.push({ path, ts: v.session_started_at ?? v.session_ended_at ?? null }); }
           entry.session_count += 1;
           if (v.session_started_at && (!entry.first_seen || v.session_started_at < entry.first_seen)) entry.first_seen = v.session_started_at;
           if (v.session_ended_at && (!entry.last_seen || v.session_ended_at > entry.last_seen)) entry.last_seen = v.session_ended_at;
         }
 
+        // Samma sju stadier och samma bedömning av indikerat stadium som classify-pages (Etapp 1 Del A och G.4).
+        const signalInputs = await loadSignalInputs(supabase).catch((e) => { console.error("list_all_visitors signal", (e as Error)?.message); return null; });
         const companies = Array.from(byOrg.values())
-          .map(c => ({
+          .map(({ visits: companyVisits, ...c }) => ({
             ...c,
+            signal: signalInputs ? companySignal(signalInputs.rules, companyVisits, signalInputs.ctx) : null,
             partner_slugs: Array.from(c.partner_slugs),
             urls: Array.from(c.urls),
             url_count: c.urls.size,

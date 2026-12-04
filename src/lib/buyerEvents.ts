@@ -1,11 +1,13 @@
 // Genomförda köparaktiviteter (köpresan Del F): högst en händelse per session och verktyg, och en fast adress
 // som bara nås via pushState. Regler och adresser delas med funktionen track-buyer-event.
 import { activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
+import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEvents";
 import { isInternalBrowser } from "@/lib/internalTraffic";
 
 export { ACTIVITY_REDIRECTS, BUYER_ACTIVITIES, BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, STANDALONE_RESULT_PAGES, activityForPath, activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
+import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEvents";
 
-const flagKey = (type: BuyerEventType, tool: string) => `d365_buyer_event:${type}:${tool}`;
+const flagKey = (type: BuyerEventType | BuyerMeasureType, tool: string) => `d365_buyer_event:${type}:${tool}`;
 const SESSION_KEY = "visitor_session_id";
 
 /** Samma anonyma sessionsnyckel som besöksmätningen använder. */
@@ -22,16 +24,16 @@ export function getVisitorSessionId(): string {
  * Registrerar händelsen en gång per session och verktyg. Svarar true första gången, annars false,
  * så att anroparen vet om adressen ska bytas. Omladdning och ny rendering ger alltså ingen ny händelse.
  */
-export function recordBuyerEvent(type: BuyerEventType, tool: string, internal = false): boolean {
+export function recordBuyerEvent(type: BuyerEventType | BuyerMeasureType, tool: string, internal = false, step = ""): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const key = flagKey(type, tool);
+    const key = `${flagKey(type, tool)}${step ? `:${step}` : ""}`;
     if (sessionStorage.getItem(key)) return false;
     sessionStorage.setItem(key, "1");
     void fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-buyer-event`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-      body: JSON.stringify({ event_type: type, tool, session_id: getVisitorSessionId(), internal }),
+      body: JSON.stringify({ event_type: type, tool, session_id: getVisitorSessionId(), internal, ...(step ? { step } : {}) }),
       keepalive: true,
     }).catch(() => undefined);
     return true;

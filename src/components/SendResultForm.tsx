@@ -48,7 +48,7 @@ export default function SendResultForm({ build, sourcePage, trackTool, onSent, o
       const payload = await build();
       if (!payload) { onMissing?.(); setSending(false); return; }
       const { data, error: fnErr } = await supabase.functions.invoke("send-result-summary", {
-        body: { ...payload, email, name: f.name.trim(), company: f.company.trim(), consent: true, consent_text: SEND_RESULT_CONSENT, newsletter_optin: newsletter, follow_up: followUp, source_page: sourcePage },
+        body: { ...payload, email, name: f.name.trim(), company: f.company.trim(), consent: true, consent_text: SEND_RESULT_CONSENT, newsletter_optin: newsletter, follow_up: followUp, source_page: sourcePage, tool_context: formContextBody().tool_context },
       });
       if (fnErr || !data?.ok) throw new Error(data?.error || "fel");
       if (newsletter) {

@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { brandEmail } from "../_shared/email-branding.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { cleanToolContext } from "../_shared/formContext.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const THOMAS = "thomas.laine@dynamicfactory.se";
@@ -190,6 +191,8 @@ Deno.serve(async (req) => {
     const { error: insErr } = await db.from("result_summary_requests").insert({
       token_hash: await sha256(token), email, tool, lines, follow_up: followUp, source_page: sourcePage,
       confirmed_at: new Date().toISOString(), name: name || null, company: company || null, newsletter_optin: newsletter, consent_text: consentText || null,
+      // Verktygens underlag (uppgivet av besökaren och härlett av guiden, åtskilda med prefix). Aldrig kontaktuppgifter.
+      tool_context: cleanToolContext(body.tool_context),
     });
     if (insErr) throw insErr;
 

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { focusAreas, journeyPath, journeyPathName, journeyStage, journeyStep, journeyStepCells, pageType, primaryInterest } from "@/lib/snitcherJourney";
+import { focusAreas, journeyPath, journeyPathName, journeyStage, journeyStepCells, observedStageCell, pageType, primaryInterest, JOURNEY_STEP_COLUMNS } from "@/lib/snitcherJourney";
+import { companySignal, visitPath } from "../../../supabase/functions/_shared/snitcherSignals";
+import { DEFAULT_STAGE_RULES, sortStageRules } from "../../../supabase/functions/_shared/pageStage";
+import type { SignalContext } from "../../../supabase/functions/_shared/pageSignals";
 
 describe("Köpresesteg i Snitcher-exporten", () => {
   it("läser sökvägen oavsett värdnamn, fråga och snedstreck", () => {
@@ -40,7 +43,7 @@ describe("Köpresesteg i Snitcher-exporten", () => {
   });
 });
 
-describe("Köpresesteg 1–5 i Snitcher-exporten", () => {
+describe("Köpresestadium 1–7 i Snitcher-exporten", () => {
   const u = (p: string) => `https://d365.se${p}`;
   it("klassar sidor i de fem sidtyperna och lämnar övriga sidor utan typ", () => {
     expect(pageType("/artiklar/x")).toBe("artikel");
@@ -56,37 +59,61 @@ describe("Köpresesteg 1–5 i Snitcher-exporten", () => {
     expect(pageType("/partnerprogram")).toBeNull();
     expect(pageType("/admin/exporter")).toBeNull();
   });
-  it("steg 1: bara artiklar", () => {
-    expect(journeyStep([u("/artiklar/x/"), u("/kunskapscenter/")])).toMatchObject({ stage: 1, label: "Orienterar" });
+  // Samma sju stadier och samma bedömning som classify-pages (Etapp 1 Del A och G.4).
+  const rules = sortStageRules(DEFAULT_STAGE_RULES);
+  const ctx: SignalContext = { posts: new Map(), partnerIdBySlug: new Map(), partnerSlugById: new Map(), now: new Date("2026-12-10T12:00:00Z") };
+  const sig = (visits: { path: string; ts?: string | null }[]) => companySignal(rules, visits, ctx);
+
+  it("genomförd behovsguide ger stadium 4 Behovsstrukturering med hög säkerhet och 10 poäng", () => {
+    const r = sig([{ path: "/kom-igang/", ts: "2026-12-05T09:00:00Z" }, { path: "/kom-igang/resultat/", ts: "2026-12-05T09:00:00Z" }]);
+    expect(r).toMatchObject({ indicated_stage: "4", indicated_stage_label: "Behovsstrukturering", stage_confidence: "hög" });
+    expect(r.signals).toEqual(["Behovsguiden genomförd"]);
+    expect(sig([{ path: "/kom-igang/resultat/", ts: "2026-12-05T09:00:00Z" }]).signal_score).toBe(10);
   });
-  it("steg 2: minst en guide, eller en enda partnerprofil", () => {
-    expect(journeyStep([u("/artiklar/x/"), u("/businesscentral/")])).toMatchObject({ stage: 2, label: "Utvärderar" });
-    expect(journeyStep([u("/partner/knowit/")])).toMatchObject({ stage: 2, signals: ["en partnerprofil"] });
+  it("två partnerprofiler samma dag ger låg säkerhet, och underlaget står bland signalerna", () => {
+    const r = sig([{ path: "/partner/knowit/", ts: "2026-12-05T09:00:00Z" }, { path: "/partner/columbus/", ts: "2026-12-05T09:00:00Z" }]);
+    expect(r).toMatchObject({ indicated_stage: "6", indicated_stage_label: "Partnerutvärdering", stage_confidence: "låg" });
+    expect(r.signals).toEqual(["Sidvisningar i stadiet under en dag"]);
   });
-  it("steg 3: kalkyl eller kostnadssida, och ett slutfört verktyg räcker ensamt", () => {
-    expect(journeyStep([u("/kostnad/resultat/")])).toEqual({ stage: 3, label: "Räknar på kostnad", signals: ["kostnadskalkyl slutförd"] });
-    expect(journeyStep([u("/businesscentral/"), u("/businesscentral/roi-kalkylator/")])).toMatchObject({ stage: 3, signals: ["ROI-kalkyl öppnad"] });
+  it("många artiklar flyttar inte upp företaget: stadium med stöd under två dagar vinner över en enda dag i ett högre", () => {
+    const r = sig([
+      { path: "/aktuellt/a/", ts: "2026-12-05T09:00:00Z" }, { path: "/aktuellt/b/", ts: "2026-12-06T09:00:00Z" }, { path: "/partner/knowit/", ts: "2026-12-06T09:00:00Z" },
+    ]);
+    expect(r).toMatchObject({ indicated_stage: "1", indicated_stage_label: "Omvärldsorientering", stage_confidence: "medel", highest_buyer_stage: "6" });
+    expect(r.signals[0]).toBe("Sidvisningar i stadiet under 2 dagar");
   });
-  it("steg 4: partnerjämförelse, filtrering eller minst två partnerprofiler", () => {
-    expect(journeyStep([u("/kostnad/resultat/"), u("/jamfor-partners/")])).toMatchObject({ stage: 4, label: "Jämför partners", signals: ["partnerjämförelse"] });
-    expect(journeyStep([u("/partner/knowit/"), u("/partner/columbus/")])).toMatchObject({ stage: 4, signals: ["2 partnerprofiler"] });
-    expect(journeyStep([u("/valjdynamics365partner/?apps=bc")])).toMatchObject({ stage: 4, signals: ["partnerfiltrering"] });
-    expect(journeyStep([u("/valjdynamics365partner/")])).toMatchObject({ stage: 2 });
+  it("partnerjämförelse och bokningsklick: stadium 6 med hög säkerhet, kontaktsignalen redovisas", () => {
+    const r = sig([{ path: "/jamfor-partners/resultat/", ts: "2026-12-05T09:00:00Z" }, { path: "/bokning/klick/", ts: "2026-12-05T09:00:00Z" }]);
+    expect(r).toMatchObject({ indicated_stage: "6", stage_confidence: "hög", has_contact_signal: true });
+    expect(r.signals).toEqual(expect.arrayContaining(["Partnerjämförelse genomförd", "Klick på bokningslänk"]));
   });
-  it("steg 5: en kontakthändelse vinner över allt annat", () => {
-    expect(journeyStep([u("/partner/knowit/"), u("/partner/columbus/"), u("/bokning/klick/")])).toEqual({ stage: 5, label: "Har tagit kontakt", signals: ["mötesbokning"] });
+  it("företag utan köparsidor får inget stadium", () => {
+    expect(sig([{ path: "/", ts: "2026-12-05T09:00:00Z" }, { path: "/om-oss/", ts: "2026-12-05T09:00:00Z" }])).toMatchObject({ indicated_stage: null, indicated_stage_label: "", stage_confidence: null });
   });
-  it("lämnar steget tomt för företag utan klassade sidor", () => {
-    expect(journeyStepCells([u("/"), u("/om-oss/")], "2026-12-01T10:00:00Z")).toEqual(["", "", "", "", "", ""]);
+  it("läser sökvägen ur Snitchers adresser", () => {
+    expect(visitPath("https://d365.se/kom-igang/resultat/?x=1")).toBe("/kom-igang/resultat/");
+    expect(visitPath("inte en adress")).toBe("");
+  });
+  it("lämnar stadiet tomt när bedömningen saknas, i stället för att gissa", () => {
+    expect(journeyStepCells([u("/"), u("/om-oss/")], null)).toEqual(["", "", "", "", "", "", ""]);
+    expect(JOURNEY_STEP_COLUMNS).toHaveLength(7);
+  });
+  it("observerat steg visar högsta besökta stadium med sajtens namn, och märker leverantörer för sig", () => {
+    const signal = sig([{ path: "/partner/knowit/", ts: "2026-12-05T09:00:00Z" }]);
+    expect(observedStageCell([u("/partner/knowit/")], signal)).toBe("6 Partnerutvärdering");
+    expect(observedStageCell([u("/partner-update/abc"), u("/partner/knowit/")], signal)).toBe("Leverantör (egen profil)");
+    expect(observedStageCell([u("/partnerprogram/")], null)).toBe("Intresse för partnerprogram");
   });
   it("anger intresseområde först vid minst två sidor", () => {
     expect(primaryInterest([u("/businesscentral/"), u("/d365sales/")])).toBe("");
     expect(primaryInterest([u("/businesscentral/"), u("/businesscentral/roi-kalkylator/"), u("/d365sales/")])).toBe("Business Central");
     expect(primaryInterest([u("/partner/knowit/"), u("/partner/columbus/")])).toBe("Partnerval");
   });
-  it("anger köpvägen med flest sidor och fyller de sex kolumnerna", () => {
+  it("anger köpvägen med flest sidor och fyller kolumnerna med sajtens stadium", () => {
     expect(journeyPathName([u("/artiklar/x/")])).toBe("");
-    expect(journeyStepCells([u("/kostnad/"), u("/kostnad/resultat/"), u("/partner/knowit/")], "2026-12-01T10:00:00Z"))
-      .toEqual(["3", "Räknar på kostnad", "", "Kostnad", "kostnadskalkyl öppnad, kostnadskalkyl slutförd", "2026-12-01T10:00:00Z"]);
+    const visits = ["/kostnad/", "/kostnad/resultat/", "/partner/knowit/"].map((path) => ({ path, ts: "2026-12-05T10:00:00Z" }));
+    expect(journeyStepCells(visits.map((v) => u(v.path)), sig(visits)))
+      .toEqual(["5", "Lösningsutvärdering", "", "Kostnad", "Kostnadskalkyl genomförd", "2026-12-05T10:00:00.000Z", "hög"]);
   });
+
 });

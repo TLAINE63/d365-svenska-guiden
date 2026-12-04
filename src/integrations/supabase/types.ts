@@ -362,6 +362,7 @@ export type Database = {
           product_tags: string[]
           session_id: string
           stage: string | null
+          step: string
           tool: string
         }
         ComputedFields: never
@@ -374,6 +375,7 @@ export type Database = {
           product_tags?: string[]
           session_id: string
           stage?: string | null
+          step?: string
           tool?: string
         }
         Update: {
@@ -385,6 +387,7 @@ export type Database = {
           product_tags?: string[]
           session_id?: string
           stage?: string | null
+          step?: string
           tool?: string
         }
         Relationships: []
@@ -1121,6 +1124,7 @@ export type Database = {
           source_page: string | null
           status: string
           tidplan: string
+          tool_context: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -1142,6 +1146,7 @@ export type Database = {
           source_page?: string | null
           status?: string
           tidplan: string
+          tool_context?: Json | null
         }
         Update: {
           antal_anstallda?: string
@@ -1162,6 +1167,7 @@ export type Database = {
           source_page?: string | null
           status?: string
           tidplan?: string
+          tool_context?: Json | null
         }
         Relationships: []
       }
@@ -5954,6 +5960,7 @@ export type Database = {
           source_page: string | null
           token_hash: string
           tool: string
+          tool_context: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -5971,6 +5978,7 @@ export type Database = {
           source_page?: string | null
           token_hash: string
           tool: string
+          tool_context?: Json | null
         }
         Update: {
           company?: string | null
@@ -5987,6 +5995,7 @@ export type Database = {
           source_page?: string | null
           token_hash?: string
           tool?: string
+          tool_context?: Json | null
         }
         Relationships: []
       }

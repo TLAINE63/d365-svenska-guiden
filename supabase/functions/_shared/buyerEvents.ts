@@ -8,6 +8,23 @@ export const BUYER_EVENT_TYPES = [
 ] as const;
 export type BuyerEventType = (typeof BUYER_EVENT_TYPES)[number];
 
+/**
+ * Mäthändelser i Behovsguiden (instruktion 2.3 Del 6): visad skärm och genomförd fördjupning. De har ingen egen
+ * adress, ger inga signalpoäng och sparar aldrig svar; tool_step har skärmens namn i fältet step.
+ */
+export const BUYER_MEASURE_TYPES = ["tool_step", "tool_deepened"] as const;
+export type BuyerMeasureType = (typeof BUYER_MEASURE_TYPES)[number];
+export const GUIDE_STEPS = [
+  "skarm1", "skarm2A", "skarm2B", "skarm2AB", "skarm2C", "skarm2D", "skarm2E", "skarm3", "skarm4", "skarm5", "skarm6", "resultat",
+  "A1", "A2", "A3", "A4", "S1", "S2", "S3", "V1", "V2", "V3", "AI1", "AI2", "AI3", "AI4", "P1", "P2",
+] as const;
+/** Mäthändelser tas bara emot för verktyg som har dem, med ett känt skärmnamn. */
+export function measureEventOk(type: string, tool: string, step: string): boolean {
+  if (tool !== "kom-igang") return false;
+  if (type === "tool_deepened") return step === "";
+  return type === "tool_step" && (GUIDE_STEPS as readonly string[]).includes(step);
+}
+
 /** Poänggrupp för genomförda verktyg (Del G): behovsanalyser och diagnoser väger tyngre än kalkyler och tester. */
 export type BuyerToolKind = "analysis" | "calc" | "other";
 

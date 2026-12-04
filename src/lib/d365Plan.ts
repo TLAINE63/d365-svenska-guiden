@@ -47,6 +47,12 @@ export interface PlanSolution {
   implementationNote?: string;
   openQuestions: string[];
   nextSteps: { label: string; path: string }[];
+  /** Behovsguiden 2.3: rubriken för huvudspåret som den visades, styrkan i ord och det besökaren uppgett. */
+  headline?: string;
+  strength?: string;
+  currentSystems?: string;
+  companySize?: string;
+  industry?: string;
 }
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
@@ -61,6 +67,7 @@ function parseSolution(v: any): PlanSolution | undefined {
     explore: arr(v.explore).map(link).filter(Boolean).slice(0, 6) as PlanSolution["explore"],
     isvNote: v.isvNote && typeof v.isvNote.text === "string" && String(v.isvNote.path || "").startsWith("/") ? { text: v.isvNote.text, path: v.isvNote.path } : undefined,
     aiSummary: str(v.aiSummary), implementationNote: str(v.implementationNote),
+    headline: str(v.headline), strength: str(v.strength), currentSystems: str(v.currentSystems), companySize: str(v.companySize), industry: str(v.industry),
     openQuestions: arr(v.openQuestions).filter((q) => typeof q === "string").slice(0, 8),
     nextSteps: arr(v.nextSteps).map(link).filter(Boolean).slice(0, 6).map((l: any) => ({ label: l.label, path: l.path })),
   };
@@ -118,6 +125,14 @@ export function savePlanSolution(solution: Omit<PlanSolution, "savedAt">, needs:
   const done = new Set(snapshot().completedSteps || []); done.add("behovsguide");
   updatePlan({ solution: { ...solution, savedAt: new Date().toISOString().slice(0, 10) }, needs, completedSteps: [...done] });
   signalBuyerActivity("plan_saved", "min-plan");
+}
+/**
+ * Fyller planen med Behovsguidens resultat medan besökaren går igenom guiden. Räknas inte som att planen sparats:
+ * signalen "plan sparad" ges bara när besökaren själv väljer att spara.
+ */
+export function fillPlanFromGuide(solution: Omit<PlanSolution, "savedAt">, needs: string[]) {
+  const done = new Set(snapshot().completedSteps || []); done.add("behovsguide");
+  updatePlan({ solution: { ...solution, savedAt: new Date().toISOString().slice(0, 10) }, needs, completedSteps: [...done] });
 }
 /** Loggar en kontaktaktivitet köparen själv har skickat. */
 export function recordPlanContact(type: PlanContactType, partners: string[] = []) {

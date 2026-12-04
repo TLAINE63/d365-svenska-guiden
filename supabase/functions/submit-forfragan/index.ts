@@ -1,9 +1,10 @@
 import { brandEmail } from "../_shared/email-branding.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { formContextFields } from "../_shared/formContext.ts";
+import { cleanToolContext, formContextFields } from "../_shared/formContext.ts";
 import { isFreeEmailDomain, FREE_EMAIL_ERROR_SV } from "../_shared/freeEmailDomains.ts";
 
-const PRODUKTER = ["Business Central", "Finance & Supply Chain", "Sales", "Customer Service", "Field Service", "Annat", "Vet inte ännu"];
+// Samma lista som formuläret på /forfragan/ (FORFRAGAN_PRODUKTER), så att inget val i formuläret avvisas.
+const PRODUKTER = ["Business Central", "Finance & Supply Chain", "Sales", "Customer Service", "Field Service", "Customer Insights (Marketing)", "Contact Center", "Project Operations", "Commerce", "Human Resources", "Annat", "Vet inte ännu"];
 const STORLEK = ["1-24", "25-99", "100-249", "250-999", "1000+"];
 const TID = ["Inom 3 mån", "3-6 mån", "6-12 mån", "Senare", "Oklart"];
 
@@ -48,6 +49,8 @@ Deno.serve(async (req) => {
       produkt, bransch: bransch || null, antal_anstallda: storlek, tidplan: tid, beskrivning, namn, roll: roll || null, email,
       samtycke: true, prefill, partner_slugs: slugs, kalla: prefill.kalla || null,
       source_page: ctx.source_page, landing_page: ctx.landing_page, session_pages: ctx.session_pages,
+      // Verktygens underlag (uppgivet av besökaren och härlett av guiden, åtskilda med prefix). Aldrig kontaktuppgifter.
+      tool_context: cleanToolContext(b.tool_context),
     }).select("id").single();
     if (error) { console.error("insert failed", error.message); throw new Error("store"); }
     const rows: [string, string][] = [["Gäller", produkt], ["Bransch", bransch || "-"], ["Anställda", storlek], ["Igång", tid], ["Namn", namn], ["Roll", roll || "-"], ["E-post", email], ["Partners", slugs.join(", ") || "-"], ["Kom från", prefill.kalla || ctx.source_page || "-"]];

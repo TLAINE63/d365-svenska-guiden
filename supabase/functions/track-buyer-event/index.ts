@@ -2,7 +2,7 @@
 // Stadium, produkttaggar och sammanhang räknas ut här från den fasta adressen, aldrig från det webbläsaren skickar.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, buyerEventPath } from "../_shared/buyerEvents.ts";
+import { BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, BUYER_MEASURE_TYPES, buyerEventPath, measureEventOk } from "../_shared/buyerEvents.ts";
 import { activityStage } from "../_shared/pageSignals.ts";
 import { existingCustomerContextForPath, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
 import { tagsForPath, type PageTagRule } from "../_shared/pageTags.ts";
@@ -17,7 +17,8 @@ function isAllowedOrigin(origin: string | null): boolean {
 const BOT = /bot\b|headlesschrome|crawl|spider|slurp|lighthouse|pagespeed|phantomjs|selenium|puppeteer|python-|wget\/|node-fetch|axios\/|go-http-client|scrapy|httpclient|okhttp|java\//i;
 
 const Body = z.object({
-  event_type: z.enum(BUYER_EVENT_TYPES),
+  event_type: z.enum([...BUYER_EVENT_TYPES, ...BUYER_MEASURE_TYPES]),
+  step: z.string().regex(/^[A-Za-z0-9]{0,20}$/).optional(),
   tool: z.enum(Object.keys(BUYER_EVENT_TOOLS) as [string, ...string[]]),
   session_id: z.string().trim().min(8).max(100).regex(/^[A-Za-z0-9_-]+$/),
   internal: z.boolean().optional(),
@@ -41,8 +42,11 @@ Deno.serve(async (req) => {
     const parsed = Body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
     const { event_type, tool, session_id, internal } = parsed.data;
-    const path = buyerEventPath(event_type, tool);
-    // Bara händelser som har en egen fast adress för verktyget tas emot.
+    const measure = (BUYER_MEASURE_TYPES as readonly string[]).includes(event_type);
+    const step = measure ? parsed.data.step ?? "" : "";
+    // Mäthändelser (visad skärm, genomförd fördjupning) har ingen adress: de hör till verktygets huvudsida.
+    const path = measure ? (measureEventOk(event_type, tool, step) ? BUYER_EVENT_TOOLS[tool].base : null) : buyerEventPath(event_type, tool);
+    // Bara händelser som har en egen fast adress för verktyget, eller en känd mäthändelse, tas emot.
     if (!path) return json({ error: { event_type: ["Händelsen stöds inte för verktyget."] } }, 400);
 
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -59,11 +63,12 @@ Deno.serve(async (req) => {
       session_id,
       event_type,
       tool,
+      step,
       stage: activityStage(rules, { path, base: BUYER_EVENT_TOOLS[tool].base }),
       product_tags: tagsForPath((tagRules.data ?? []) as PageTagRule[], path),
       existing_customer_context: existingCustomerContextForPath(rules, path) || existingCustomerContextForPath(rules, BUYER_EVENT_TOOLS[tool].base),
       is_internal: internal === true || (ips.data ?? []).length > 0,
-    }, { onConflict: "session_id,event_type,tool", ignoreDuplicates: true }).select("id");
+    }, { onConflict: "session_id,event_type,tool,step", ignoreDuplicates: true }).select("id");
     if (error) throw error;
     return json({ ok: true, recorded: (data ?? []).length > 0 });
   } catch (e) {

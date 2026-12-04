@@ -66,7 +66,7 @@ export function focusAreas(urls: string[], max = 3): string[] {
   return [...count.entries()].sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0])).slice(0, max).map(([l]) => l);
 }
 
-// ── Köpresesteg 1–5 för CRM-paketet (nya kolumner sist i snitcher-besokare.csv) ──────────────────────────────
+// ── Sidtyper, intresseområde och köpväg för CRM-paketet. Stadiet kommer från servern (sajtens sju stadier). ──
 
 export type PageType = "artikel" | "guide" | "kalkyl" | "partnerval" | "kontakt";
 
@@ -90,72 +90,6 @@ export const PAGE_TYPE_RULES: { type: PageType; label: string; pattern: RegExp }
 export function pageType(path: string): PageType | null {
   if (!path || INTERNAL.test(path) || VENDOR_PROFILE.test(path) || PROGRAM.test(path)) return null;
   return PAGE_TYPE_RULES.find((rule) => rule.pattern.test(path))?.type ?? null;
-}
-
-export const JOURNEY_STEP_LABEL: Record<number, string> = {
-  1: "Orienterar", 2: "Utvärderar", 3: "Räknar på kostnad", 4: "Jämför partners", 5: "Har tagit kontakt",
-};
-
-const PARTNER_PROFILE = /^\/(partner|basic)\/([^/]+)$/;
-const PARTNER_COMPARE = /^\/(jamfor-partners|compare|kortlista|shortlist)(\/|$)/;
-const PARTNER_LIST = /^\/(valjdynamics365partner|valj-partner|valjpartner|alla-d365-partners|kompetens|tillagg)$/;
-const PARTNER_FILTERED_PAGE = /-partners-sverige$|^\/partners-per-bransch\/.+|^\/affarssystem\/partners\/.+/;
-const TOOL_NAME: [RegExp, string][] = [
-  [/roi-kalkylator/, "ROI-kalkyl"], [/matchningstest/, "matchningstest"], [/^\/(kostnad|kostnadskalkylator)/, "kostnadskalkyl"],
-  [/^\/implementationskalkylator/, "implementationskalkyl"], [/^\/verksamhetsvardering/, "verksamhetsvärdering"],
-  [/^\/kom-igang/, "Kom igång"], [/behovsanalys/, "behovsanalys"], [/^\/beslutsmognad/, "beslutsmognadsindex"],
-  [/^\/befintlig-kund/, "diagnos för befintlig kund"], [/^\/ai-/, "AI-mognadsanalys"], [/^\/underlag/, "Min D365-plan"],
-];
-const CONTACT_NAME: [RegExp, string][] = [
-  [/^\/bokning\/klick$/, "mötesbokning"], [/^\/second-opinion\/skickad$|^\/tack\/second-opinion$/, "second opinion skickad"],
-  [/^\/forfragan\/skickad$|^\/tack\/partnermatchning$|^\/bekrafta-forfragan/, "partnerförfrågan skickad"],
-  [/^\/tack\/radgivning$|^\/kontakt\/skickad$|^\/tack\/kontakt$/, "fråga eller rådgivning skickad"],
-  [/^\/tack\/kompetens$/, "kompetensbehov skickat"], [/resultat-skickat$/, "resultat mejlat"],
-  [/^\/hamtat\/|\/nedladdad$|^\/tack\/(underlag|skicka-underlag)$/, "underlag hämtat eller skickat"],
-];
-
-export interface JourneyStep { stage: number | null; label: string; signals: string[] }
-
-/**
- * Högsta steg 1–5 ur företagets sidor under perioden. Adresser med frågesträng på en partnerlista räknas som
- * filtrering. Steget är en observation av beteende, aldrig bekräftad projektavsikt.
- */
-export function journeyStep(urls: string[]): JourneyStep {
-  const seen = new Map<string, boolean>(); // sökväg → hade frågesträng
-  for (const raw of urls) {
-    const path = journeyPath(raw);
-    if (!path) continue;
-    seen.set(path, (seen.get(path) || false) || /\?./.test(String(raw)));
-  }
-  const paths = [...seen.keys()];
-  const typed = paths.map((path) => ({ path, type: pageType(path) })).filter((item) => item.type);
-  if (!typed.length) return { stage: null, label: "", signals: [] };
-  const uniq = (items: string[]) => [...new Set(items)];
-  const done = (stage: number, signals: string[]): JourneyStep => ({ stage, label: JOURNEY_STEP_LABEL[stage], signals: uniq(signals) });
-
-  const contact = typed.filter((item) => item.type === "kontakt");
-  if (contact.length) return done(5, contact.map((item) => CONTACT_NAME.find(([re]) => re.test(item.path))?.[1] ?? "kontakt"));
-
-  const partnerSignals: string[] = [];
-  if (paths.some((path) => PARTNER_COMPARE.test(path))) partnerSignals.push("partnerjämförelse");
-  if (paths.some((path) => PARTNER_FILTERED_PAGE.test(path) || (PARTNER_LIST.test(path) && seen.get(path)))) partnerSignals.push("partnerfiltrering");
-  const profiles = uniq(paths.map((path) => PARTNER_PROFILE.exec(path)?.[2] ?? "").filter(Boolean));
-  if (profiles.length >= 2) partnerSignals.push(`${profiles.length} partnerprofiler`);
-  if (partnerSignals.length) return done(4, partnerSignals);
-
-  const tools = typed.filter((item) => item.type === "kalkyl");
-  if (tools.length) {
-    return done(3, tools.map(({ path }) => {
-      const name = TOOL_NAME.find(([re]) => re.test(path))?.[1];
-      if (!name) return "kostnadssida läst";
-      if (/\/resultat$/.test(path)) return `${name} slutförd`;
-      if (/\/paborjad$/.test(path)) return `${name} påbörjad`;
-      return `${name} öppnad`;
-    }));
-  }
-  if (typed.some((item) => item.type === "guide")) return done(2, ["guide eller produktsida läst"]);
-  if (typed.some((item) => item.type === "partnerval")) return done(2, [profiles.length ? "en partnerprofil" : "partnerlista utan filtrering"]);
-  return done(1, ["artikel läst"]);
 }
 
 const INTEREST: [string, RegExp][] = [
@@ -204,10 +138,32 @@ export function journeyPathName(urls: string[]): string {
   return top.label;
 }
 
-export const JOURNEY_STEP_COLUMNS = ["journey_stage", "journey_stage_label", "primary_interest", "journey_path", "journey_signals", "last_signal_at"];
+/** Bedömningen från servern (samma som classify-pages): sajtens sju stadier och indikerat stadium enligt Etapp 1 Del G.4. */
+export interface CompanySignalCells {
+  indicated_stage: string | null;
+  indicated_stage_label: string;
+  stage_confidence: string | null;
+  highest_buyer_stage: string | null;
+  highest_buyer_stage_label: string;
+  signals: string[];
+  last_signal_at: string | null;
+}
 
-/** Värdena för de sex nya kolumnerna. Senaste signal är företagets senaste besök, eftersom Snitcher inte tidsstämplar varje sida. */
-export function journeyStepCells(urls: string[], lastSeen: string | null): string[] {
-  const step = journeyStep(urls);
-  return [step.stage ? String(step.stage) : "", step.label, primaryInterest(urls), journeyPathName(urls), step.signals.join(", "), step.stage && lastSeen ? lastSeen : ""];
+export const JOURNEY_STEP_COLUMNS = ["journey_stage", "journey_stage_label", "primary_interest", "journey_path", "journey_signals", "last_signal_at", "stage_confidence"];
+
+/**
+ * Värdena för kolumnerna sist i filen. journey_stage är indikerat stadium 1–7 med sajtens namn; saknas bedömningen
+ * (äldre server eller inga köparsidor) lämnas stadiet tomt i stället för att gissas.
+ */
+export function journeyStepCells(urls: string[], signal: CompanySignalCells | null | undefined): string[] {
+  const stage = signal?.indicated_stage ?? "";
+  return [stage, signal?.indicated_stage_label ?? "", primaryInterest(urls), journeyPathName(urls), (signal?.signals ?? []).join(", "), stage ? signal?.last_signal_at ?? "" : "", signal?.stage_confidence ?? ""];
+}
+
+/** Kolumnen "Köpresesteg (observerat)": högsta besökta stadium med sajtens namn. Leverantörer och intresse för partnerprogrammet märks för sig. */
+export function observedStageCell(urls: string[], signal: CompanySignalCells | null | undefined): string {
+  const kind = journeyStage(urls);
+  if (kind === "vendor_profile") return JOURNEY_STAGE_LABEL.vendor_profile;
+  if (signal?.highest_buyer_stage) return `${signal.highest_buyer_stage} ${signal.highest_buyer_stage_label}`;
+  return kind === "program" ? JOURNEY_STAGE_LABEL.program : "";
 }

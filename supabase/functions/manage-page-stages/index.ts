@@ -7,6 +7,7 @@ import { ASSIGNABLE_STAGES, diffStageRules, previewStageChange, type StageRuleRo
 import { normalizeTags, PAGE_TAGS, previewTagChange, type PageTagRule } from "../_shared/pageTags.ts";
 import { SIGNAL_POINT_KEYS } from "../_shared/pageSignals.ts";
 import { parseSignalSettings } from "../_shared/signalSettings.ts";
+import { guideStats, type GuideEventRow, type GuideFunnelRow } from "../_shared/guideStats.ts";
 
 const Rule = z.object({
   id: z.string().uuid().optional(),
@@ -45,7 +46,11 @@ const Body = z.discriminatedUnion("action", [
     recency: z.array(z.object({ max_days: z.number().int().min(0).max(3650), weight: z.number().min(0).max(1) })).min(1).max(12),
     completion_since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Ange datum som ÅÅÅÅ-MM-DD."),
   }),
+  // Behovsguidens regler (instruktion 2.3 Del 3). Guiden läser dem direkt och ersätter ogiltiga värden med startvärdena.
+  z.object({ action: z.literal("save-guide-rules"), rules: z.record(z.unknown()) }),
+  z.object({ action: z.literal("reset-guide-rules") }),
 ]);
+const GUIDE_RULES_KEY = "behovsguide_rules";
 
 // Alla kolumner läses, så fält som tillkommer på reglerna följer med i jämförelsen mellan aktiv version och utkast.
 const COLS = "*";
@@ -100,6 +105,18 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return json({ ok: true });
       }
+      if (body.action === "save-guide-rules") {
+        const value = JSON.stringify(body.rules);
+        if (value.length > 20000) return json({ error: "Reglerna är för stora." }, 400);
+        const { error } = await db.from("site_settings").upsert({ key: GUIDE_RULES_KEY, value, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        return json({ ok: true });
+      }
+      if (body.action === "reset-guide-rules") {
+        const { error } = await db.from("site_settings").delete().eq("key", GUIDE_RULES_KEY);
+        if (error) throw error;
+        return json({ ok: true });
+      }
       if (body.action === "add-ip") {
         const { error } = await db.from("internal_traffic_ips").upsert({ ip: body.ip.toLowerCase(), note: body.note || null });
         if (error) throw error;
@@ -145,7 +162,8 @@ Deno.serve(async (req) => {
     // Intern trafik räknas inte med om man inte ber om det (?internal=1).
     const includeInternal = new URL(req.url).searchParams.get("internal") === "1";
     const since = new Date(Date.now() - 90 * 86400_000).toISOString();
-    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips, buyerEvents, signalSettings] = await Promise.all([
+    const guideSince = new Date(Date.now() - 90 * 86400_000).toISOString();
+    const [{ active, draft }, tagRules, versions, unmarked, distribution, internalCount, internalRecent, ips, buyerEvents, signalSettings, guideRules, guideEvents, guideFunnel] = await Promise.all([
       loadRules(),
       loadTagRules(),
       db.from("page_stage_versions").select("version,created_at,comment,kind,restored_from,changed_views,rules,tag_rules").order("version", { ascending: false }).limit(50),
@@ -156,10 +174,16 @@ Deno.serve(async (req) => {
       db.from("internal_traffic_ips").select("ip,note,created_at").order("created_at"),
       // Genomförda aktiviteter (Del F), senaste 30 dagarna. Interna visas alltid, märkta, så att egna test går att följa.
       db.from("buyer_events").select("created_at,session_id,event_type,tool,stage,product_tags,existing_customer_context,is_internal")
-        .gte("created_at", new Date(Date.now() - 30 * 86400_000).toISOString()).order("created_at", { ascending: false }).limit(1000),
+        .gte("created_at", new Date(Date.now() - 30 * 86400_000).toISOString()).neq("event_type", "tool_step").order("created_at", { ascending: false }).limit(1000),
       db.from("signal_settings").select("points,recency,completion_since").eq("id", "current").maybeSingle(),
+      db.from("site_settings").select("value,updated_at").eq("key", GUIDE_RULES_KEY).maybeSingle(),
+      // Behovsguidens mätning: bara händelsetyp, skärmnamn och tidpunkt. Intern trafik räknas inte.
+      db.from("buyer_events").select("session_id,event_type,step,created_at").eq("tool", "kom-igang").eq("is_internal", false)
+        .gte("created_at", guideSince).order("created_at", { ascending: false }).limit(20000),
+      db.from("funnel_events").select("session_id,event_name,occurred_at,metadata").in("event_name", ["behovsguide_result", "behovsguide_next_step"])
+        .gte("occurred_at", guideSince).order("occurred_at", { ascending: false }).limit(20000),
     ]);
-    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error || buyerEvents.error || signalSettings.error;
+    const err = versions.error || unmarked.error || distribution.error || internalCount.error || internalRecent.error || ips.error || buyerEvents.error || signalSettings.error || guideRules.error || guideEvents.error || guideFunnel.error;
     if (err) throw err;
     const diff = diffStageRules(active, draft);
     // Samma jämförelse som för stadiereglerna: alla fält utom id och tidsstämplar.
@@ -179,6 +203,9 @@ Deno.serve(async (req) => {
       internal: { views_90: internalCount.count ?? 0, recent: internalRecent.data ?? [], ips: ips.data ?? [] },
       buyer_events: buyerEvents.data ?? [],
       signal_settings: parseSignalSettings(signalSettings.data),
+      guide_rules: (() => { try { return guideRules.data?.value ? JSON.parse(guideRules.data.value) : null; } catch { return null; } })(),
+      guide_rules_updated_at: guideRules.data?.updated_at ?? null,
+      guide_stats: [30, 90].map((days) => guideStats((guideEvents.data ?? []) as GuideEventRow[], (guideFunnel.data ?? []) as GuideFunnelRow[], days)),
     });
   } catch (e) {
     console.error("manage-page-stages", (e as Error)?.message);

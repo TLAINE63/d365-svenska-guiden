@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CRM_LAST_DOWNLOAD_KEY, crmFromDate, crmLastDownload, previousMonth } from "@/lib/adminExports";
 import { supabase } from "@/integrations/supabase/client";
 import { zipSync, strToU8 } from "fflate";
-import { focusAreas, journeyStage, journeyStepCells, JOURNEY_STAGE_LABEL, JOURNEY_STEP_COLUMNS } from "@/lib/snitcherJourney";
+import { focusAreas, journeyStepCells, observedStageCell, JOURNEY_STEP_COLUMNS, type CompanySignalCells } from "@/lib/snitcherJourney";
 
 const stockholmToday = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
 
@@ -20,6 +20,7 @@ interface SnitcherCompany {
   company_city?: string | null;
   company_revenue?: string | null;
   urls?: string[];
+  signal?: CompanySignalCells | null;
   session_count: number;
   url_count: number;
   partner_slugs: string[];
@@ -44,9 +45,9 @@ function snitcherCsv(companies: SnitcherCompany[]): string {
         r.url_count,
         [...new Set((r.urls ?? []).map(toPath))].slice(0, 150).join(" | "),
         r.partner_slugs.join("|"),
-        JOURNEY_STAGE_LABEL[journeyStage(r.urls ?? [])],
+        observedStageCell(r.urls ?? [], r.signal),
         focusAreas(r.urls ?? []).join(" | "),
-        ...journeyStepCells(r.urls ?? [], r.last_seen),
+        ...journeyStepCells(r.urls ?? [], r.signal),
       ].map((v) => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; }).join(";"))).join("\n");
 }
 
