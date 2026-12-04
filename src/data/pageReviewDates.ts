@@ -250,6 +250,8 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/partner/dizparc/": "2026-12-04",
   "/partner/fellowmind/": "2026-12-04",
   "/partner/fellowmind/business-central/": "2026-12-04",
+  "/partner/fellowmind/finance-supply-chain/": "2026-12-04",
+  "/partner/fellowmind/crm/": "2026-12-04",
   "/partner/implema/": "2026-12-04",
   "/partner/inbiz/": "2026-12-04",
   "/partner/modia/": "2026-12-04",

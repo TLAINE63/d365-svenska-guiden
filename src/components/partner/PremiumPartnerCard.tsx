@@ -91,11 +91,11 @@ export default function PremiumPartnerCard({
   const landingUrl = pf?.landingPageUrl?.trim() || "";
 
   const facts: { icon: typeof Users; label: string; value: string; note?: string }[] = [];
-  if (industries.length) facts.push({ icon: Building2, label: "Fokusbranscher", value: list(industries, 3) });
-  if (segment) facts.push({ icon: Users, label: "Målgrupp", value: segment.label, note: segment.range });
-  if (geo.length) facts.push({ icon: Globe2, label: "Geografi", value: geo.join(", "), note: international ? "Tar internationella projekt" : undefined });
-  if (offices.length) facts.push({ icon: MapPin, label: "Kontor", value: list(offices, 3) });
-  if (addOns.length) facts.push({ icon: Puzzle, label: "Tilläggslösningar", value: list(addOns, 3) });
+  if (industries.length) facts.push({ icon: Building2, label: "Branscher de arbetar med", value: list(industries, 3) });
+  if (segment) facts.push({ icon: Users, label: "Kunder de riktar sig till", value: segment.label, note: segment.range });
+  if (geo.length) facts.push({ icon: Globe2, label: "Här kan de leverera", value: geo.join(", "), note: international ? "Även internationella projekt" : undefined });
+  if (offices.length) facts.push({ icon: MapPin, label: "Här finns teamet", value: list(offices, 3) });
+  if (addOns.length) facts.push({ icon: Puzzle, label: "Tillägg för fler verksamhetsbehov", value: list(addOns, 3) });
 
   return (
     <article
@@ -140,18 +140,19 @@ export default function PremiumPartnerCard({
         )}
 
         {statement && (
-          <p className="mb-4 border-l-2 border-primary pl-3 text-[15px] font-medium leading-snug text-foreground line-clamp-3">
-            {nowrapBrand(statement)}
-          </p>
+          <div className="mb-5 border-l-2 border-primary pl-3">
+            <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Partnerns profil inom {productLabel || "Dynamics\u00A0365"}</h3>
+            <p className="text-base font-semibold leading-relaxed text-foreground">{nowrapBrand(statement)}</p>
+          </div>
         )}
 
         {facts.length > 0 && (
           <dl data-partner-selection-facts className="mb-4 space-y-2.5">
             {facts.map(({ icon: Icon, label, value, note }) => (
               <div key={label} className="flex items-start gap-2.5">
-                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <div className="min-w-0 text-[13px] leading-snug">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
+                  <dt className="mb-0.5 text-xs font-medium text-muted-foreground">{label}</dt>
                   <dd className="break-words text-foreground">
                     {nowrapBrand(value)}
                     {note && <span className="block text-muted-foreground">{note}</span>}
@@ -164,7 +165,7 @@ export default function PremiumPartnerCard({
 
         {moreApps.length > 0 && (
           <p className="mb-4 text-xs leading-snug text-muted-foreground">
-            <span className="font-semibold text-foreground">Fler appar: </span>
+            <span className="font-semibold text-foreground">Kan även leverera: </span>
             {nowrapBrand(moreApps.join(", "))}
           </p>
         )}
@@ -172,7 +173,7 @@ export default function PremiumPartnerCard({
         {references.length > 0 && (
           <div className="mb-4">
             <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Kundreferenser{productLabel ? ` inom ${productLabel}` : ""}
+              Kunder att jämföra er med{productLabel ? ` inom ${productLabel}` : ""}
             </p>
             <ul className="flex flex-wrap gap-1.5">
               {references.slice(0, 5).map((name) => (
@@ -195,7 +196,7 @@ export default function PremiumPartnerCard({
               )}
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{contactName}</p>
-                <p className="text-xs text-muted-foreground">Kontaktperson{productLabel ? ` för ${productLabel}` : ""}</p>
+                <p className="text-xs text-muted-foreground">Prata om ert behov{productLabel ? ` inom ${productLabel}` : ""}</p>
               </div>
             </div>
           )}

@@ -576,3 +576,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Städning: den äldre guidemotorn (src/lib/systemval, components/systemval) används inte längre av någon sida och kan tas bort när nya guiden är godkänd. Panelen "Det här kan vara relevant att utforska", den korta bedömningen och Lösningsvägvalet visas därmed inte längre på /kom-igang/.
 - [x] Slutkontroll: 49 guide-, CRM- och mätningstester samt 14 menytester godkända. Det äldre datumtestet för F&SCM rättat till sidans bekräftade granskningsdatum 2026-11-27.
 
+# Premiumprofiler, kundperspektiv
+
+- [x] Lyft registrerade styrkor och kundrelevanta fakta på Premiumkortet.
+- [x] Gör produktens erbjudande och leveransinformation lättare att ta till sig.
+- [x] Fellowminds produktprofil och utfällbara beskrivningar kontrollerade på 1280 och 390 px utan sidöverbredd eller körfel. 11 befintliga tester godkända. Listkortets visuella slutkontroll kunde inte göras: söksidan visade inte Premiumvarianten i kontrollen.

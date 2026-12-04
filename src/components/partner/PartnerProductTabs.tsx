@@ -1,4 +1,5 @@
 import type { TabKey } from "./types";
+import { nowrapBrand } from "@/lib/nowrapBrand";
 import ProtectedContact from "@/components/partner/ProtectedContact";
 import { track as trackEvent } from "@/lib/track";
 export type { TabKey } from "./types";
@@ -565,7 +566,7 @@ export default function PartnerProductTabs({
 
             <section>
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight mb-2">
-                {swedishPossessive(partner.name)} erbjudande inom {tabMeta.label}
+                Vad kan {partner.name} göra för er inom {nowrapBrand(tabMeta.label)}?
               </h2>
               {(data.productProfile?.positioning || partner.positioning_statement) ? (
                 <p className="text-base text-muted-foreground mb-5 max-w-[68ch] leading-relaxed">
@@ -573,21 +574,22 @@ export default function PartnerProductTabs({
                 </p>
               ) : null}
 
-              {data.whyChoose && (
-                <div className="mt-4 text-[15px] sm:text-base text-foreground leading-relaxed max-w-[72ch] whitespace-pre-line">
-                  {data.whyChoose}
-                </div>
-              )}
-
               {data.keyPoints.length > 0 && (
-                <ul className="mt-5 space-y-2 max-w-[72ch]">
+                <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                   {data.keyPoints.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-3 text-[15px] text-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                      <span>{point}</span>
+                    <li key={idx} className="flex items-start gap-3 border-t border-border pt-4 text-base font-medium leading-relaxed text-foreground">
+                      <CheckCircle2 className="w-5 h-5 text-accent mt-0.5 shrink-0" />
+                      <span>{nowrapBrand(point)}</span>
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {data.whyChoose && (
+                <details className="mt-5 text-sm">
+                  <summary className="cursor-pointer font-semibold text-accent">Därför väljer kunder {partner.name}, enligt partnern</summary>
+                  <div className="mt-4 text-[15px] sm:text-base text-foreground leading-relaxed max-w-[72ch] whitespace-pre-line">{data.whyChoose}</div>
+                </details>
               )}
 
               {data.productDescription && (
@@ -628,7 +630,7 @@ export default function PartnerProductTabs({
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-primary" />
-                Branscherfarenhet
+                Förstår de er bransch?
               </h2>
               <ul className="space-y-2.5">
 
@@ -703,7 +705,7 @@ export default function PartnerProductTabs({
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <Briefcase className="w-5 h-5 text-primary" />
-                Kompetenser
+                Kompetens för fler delar av er verksamhet
               </h2>
 
               {(() => {
@@ -766,7 +768,7 @@ export default function PartnerProductTabs({
             {/* Customer cases */}
             {data.customerCaseLinks.length > 0 && (
               <section>
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">Kundcase</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">Se vad de gjort hos andra kunder</h2>
                 <ul className="grid sm:grid-cols-2 gap-2">
                   {data.customerCaseLinks.map((url, idx) => (
                     <li key={idx}>
@@ -797,13 +799,13 @@ export default function PartnerProductTabs({
                 <section>
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
                     <MapPin className="w-5 h-5 text-primary" />
-                    Kontor
+                    Här kan ni möta teamet
                   </h2>
                   <div className="flex flex-wrap gap-2">
                     {cities.map((city) => (
                       <span
                         key={city}
-                        className="inline-flex items-center px-3 py-1.5 rounded bg-white border border-slate-200 text-sm font-semibold text-slate-700"
+                        className="inline-flex items-center px-3 py-1.5 rounded bg-card border border-border text-sm font-semibold text-foreground"
                       >
                         {city}
                       </span>
@@ -836,11 +838,11 @@ export default function PartnerProductTabs({
             {/* 7. CTA */}
             <section className="rounded-xl border border-border bg-gradient-to-br from-card to-muted/40 p-6 sm:p-8">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">
-                Ta första dialogen med {partner.name}
+                Vad vill ni få hjälp med av {partner.name}?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground mb-5 max-w-[60ch]">
-                Vi förmedlar din förfrågan direkt till {partner.name} – kostnadsfritt och utan
-                förpliktelser. Du behåller alltid kontrollen över processen.
+                Beskriv ert behov och fråga hur {partner.name} skulle ta sig an det.
+                Förfrågan är kostnadsfri och skickas bara om ni godkänner det i formuläret.
               </p>
 
               {data.contact && (data.contact.name || data.contact.email || data.contact.phone) && (
