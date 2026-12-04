@@ -179,9 +179,9 @@ const CookieBanner = () => {
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button autoFocus size="sm" className="w-full" onClick={() => choose(true, true, "accepted")}>Godkänn</Button>
-            <Button variant="secondary" size="sm" className="w-full border border-border" onClick={() => choose(false, false, "declined")}>Nej tack</Button>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button variant="secondary" size="sm" className="order-2 w-full border border-border sm:order-1" onClick={() => choose(false, false, "declined")}>Nej tack</Button>
+            <Button autoFocus size="sm" className="order-1 w-full sm:order-2" onClick={() => choose(true, true, "accepted")}>Godkänn</Button>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs leading-none text-muted-foreground">
             {!showDetails && (
