@@ -1,3 +1,9 @@
+## Min plan, behovsguiden och samtyckesknappar (2026-12-04)
+- [x] Min plan leder till den anonyma planen i både sidhuvud och mobilmeny.
+- [x] Alternativ 2: direktlänk till behovsguiden under startsidans rubrik, befintliga kort oförändrade.
+- [x] Endast Godkänn har primär röd/orange stil; inget samtycke förvalt och Nej tack fortsatt lika lätt att välja.
+- [x] Kontrollerat på 1280, 726 och 390 px: behovsguiden öppnas, Min plan nås utan inloggning och båda samtyckesvalen sparas rätt. Tre befintliga samtyckestester godkända.
+
 ## Fel i Admin → Stadier (2026-12-03)
 - [x] Stadiefördelning och omärkta sidor klassificerar varje unik sökväg en gång före filtrering. Ändringen är aktiv; riktig adminhämtning minskade från 8,32 till 3,28 sekunder. Förhandsgranskning gav samma aktiva fördelning, interntrafikfilter fungerade och obehörig hämtning gav 401. 54 befintliga tester godkända. Inga utkast eller regler ändrades eller aktiverades i felsökningen.
 

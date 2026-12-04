@@ -116,7 +116,7 @@ const VERIFIED_PARTNER_COUNT_FALLBACK = VERIFIED_PARTNER_COUNT;
 
 
 // Senast granskat innehåll på startsidan. Ändras manuellt vid innehållsändringar.
-const HOME_LAST_UPDATED = "2026-11-09";
+const HOME_LAST_UPDATED = "2026-12-04";
 
 const HOME_SOURCES = [
   { label: "Microsoft Learn: Dynamics 365-dokumentation", url: "https://learn.microsoft.com/sv-se/dynamics365/" },
@@ -333,6 +333,12 @@ const Index = () => {
             <h1 id="beslutsmodell" className="text-[21px] sm:text-[28px] lg:text-[40px] font-bold text-primary-foreground leading-tight tracking-tight mb-3 sm:mb-4 text-balance">
               Rätt Microsoft <span className="whitespace-nowrap">Dynamics&nbsp;365-beslut</span> börjar här.
             </h1>
+            <Button asChild variant="link" className="mb-3 h-auto max-w-full justify-start whitespace-normal p-0 text-sm text-primary-foreground underline underline-offset-4 hover:text-primary-foreground/80">
+              <Link to="/kom-igang/?source=startsida">
+                <span>Osäker på var ni ska börja? Starta behovsguiden</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </Button>
             <p className="mb-5 sm:mb-6 max-w-2xl sm:max-w-3xl text-[14px] sm:text-[15px] lg:text-[17px] leading-relaxed text-primary-foreground/75">
               Ska ni välja nytt CRM- eller affärssystem (ERP), förstå vad Dynamics&nbsp;365 kostar eller få ut mer av en lösning ni redan använder? Här får ni hjälp att förstå alternativen och hitta rätt nästa steg utifrån era behov.
             </p>
