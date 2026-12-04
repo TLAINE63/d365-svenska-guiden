@@ -1,3 +1,9 @@
+## Tre valda säkerhetsfynd (2026-12-04)
+- [x] Knyt admininloggning och rapportåtkomst till Thomas befintliga personliga konto, med samma lösenord. Kontot och administratörsrollen kontrolleras på servern; gamla rapporttoken utan personligt konto nekas.
+- [x] Skydda classify-pages med befintlig exportnyckel eller adminsession, oförändrat svarsformat. Klassning utan behörighet ger 401; personlig adminsession ger 200. Befintlig nyckelkontroll och tillåten x-export-key verifierade i regeltester.
+- [x] Inloggning med samma lösenord, båda rapportvyerna, sparat och godkänt testutkast samt återläsning verifierade i admin. Testutkast rensat, 9 tester godkända och grundläggande säkerhetskontroll utan fynd. Endast de tre valda fynden åtgärdas.
+- [ ] Claude CRM måste skicka sin befintliga nyckel i x-export-key vid classify-pages. Externt anrop kan inte verifieras här: sandboxens nyckel nekas även av oförändrad export, ingen nyckel har ändrats.
+
 ## Stadievyn, tydligare regelinmatning (2026-12-04)
 - [x] Luftig taggväljare utan överlappningar och markerade inmatningsrader för nya regler. Taggväljaren och kryssrutorna kontrollerade separat vid 698 och 1280 px. Full adminvy kunde inte kontrolleras inloggad eftersom den kräver separat adminsession.
 

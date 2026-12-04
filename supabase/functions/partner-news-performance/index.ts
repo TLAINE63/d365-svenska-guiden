@@ -60,7 +60,7 @@ async function verifyJWT(token: string, secret: string) {
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin") return { valid: false, error: "Insufficient permissions" };
-    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Insufficient permissions" };
+    if (!(await sessionRoleIsCurrent(payload, true))) return { valid: false, error: "Insufficient permissions" };
     return { valid: true };
   } catch {
     return { valid: false, error: "Token verification failed" };

@@ -16,8 +16,8 @@ export function roleStillGranted(claimedRole: unknown, currentRoles: string[]): 
  * record to check and pass. Tokens with one must still hold the role;
  * a failed lookup denies access.
  */
-export async function sessionRoleIsCurrent(payload: { sub?: unknown; role?: unknown }): Promise<boolean> {
-  if (payload.sub === undefined || payload.sub === null) return true;
+export async function sessionRoleIsCurrent(payload: { sub?: unknown; role?: unknown }, requireUser = false): Promise<boolean> {
+  if (payload.sub === undefined || payload.sub === null) return !requireUser;
   if (typeof payload.sub !== "string" || !UUID.test(payload.sub)) return false;
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

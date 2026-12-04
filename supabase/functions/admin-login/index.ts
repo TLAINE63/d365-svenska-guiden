@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { timingSafeEqual } from "https://deno.land/std@0.190.0/crypto/timing_safe_equal.ts";
-import { encode as base64Encode } from "https://deno.land/std@0.190.0/encoding/base64.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { EMAIL_OWNER } from "../_shared/email-branding.ts";
 
 // Rate limiting for brute-force protection
 const loginRateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -22,18 +22,6 @@ function isLoginRateLimited(ip: string): boolean {
   
   record.count++;
   return false;
-}
-
-// Constant-time password comparison to prevent timing attacks
-function constantTimeCompare(a: string, b: string): boolean {
-  try {
-    const maxLen = Math.max(a.length, b.length, 64);
-    const aBytes = new TextEncoder().encode(a.padEnd(maxLen, '\0'));
-    const bBytes = new TextEncoder().encode(b.padEnd(maxLen, '\0'));
-    return timingSafeEqual(aBytes, bBytes);
-  } catch {
-    return false;
-  }
 }
 
 // Check if origin is allowed
@@ -65,6 +53,7 @@ function getCorsHeaders(req: Request): Record<string, string> {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Credentials": "true",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
   };
 }
 
@@ -112,6 +101,11 @@ serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Använd POST." }), {
+      status: 405, headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
+  }
 
   try {
     const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -124,40 +118,48 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const { password } = await req.json();
-
-    // Validate admin password
-    const ADMIN_PASSWORD = Deno.env.get("PARTNER_ADMIN_PASSWORD");
-    if (!ADMIN_PASSWORD) {
-      console.error("PARTNER_ADMIN_PASSWORD environment variable is not configured");
-      return new Response(
-        JSON.stringify({ error: "Serverfel: Autentisering ej konfigurerad" }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+    const body = await req.json().catch(() => null);
+    const password = body?.password;
+    if (typeof password !== "string" || !password || password.length > 1024) {
+      return new Response(JSON.stringify({ error: "Ange ett giltigt lösenord." }), {
+        status: 400, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
     }
 
     // Get or generate JWT secret (using service role key as base)
     const JWT_SECRET = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!JWT_SECRET) {
+    const url = Deno.env.get("SUPABASE_URL");
+    if (!JWT_SECRET || !url) {
       console.error("JWT secret not available");
       return new Response(
-        JSON.stringify({ error: "Serverfel: JWT-konfiguration saknas" }),
+        JSON.stringify({ error: "Inloggningen är inte tillgänglig just nu." }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    // Validate password with constant-time comparison
-    if (!constantTimeCompare(password || "", ADMIN_PASSWORD)) {
-      console.log("Invalid password attempt");
+    // Authenticate the owner's existing personal account, not a shared password.
+    // Keep this auth client separate so role reads always use the service client.
+    const auth = createClient(url, JWT_SECRET, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error: loginError } = await auth.auth.signInWithPassword({ email: EMAIL_OWNER, password });
+    if (loginError || !data.user) {
       return new Response(
         JSON.stringify({ error: "Ogiltigt lösenord" }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
+    const db = createClient(url, JWT_SECRET, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: roles, error: roleError } = await db.from("user_roles")
+      .select("role").eq("user_id", data.user.id).eq("role", "admin");
+    if (roleError || !roles?.length) {
+      return new Response(JSON.stringify({ error: "Kontot saknar administratörsbehörighet." }), {
+        status: 403, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     // Generate JWT token
     const token = await createJWT(
-      { role: "admin", ip: clientIp },
+      { role: "admin", sub: data.user.id, ip: clientIp },
       JWT_SECRET,
       JWT_EXPIRES_IN_MS
     );
@@ -174,11 +176,10 @@ serve(async (req: Request): Promise<Response> => {
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: unknown) {
-    console.error("Error in admin-login:", error);
+    console.error("admin-login failed");
     const corsHeaders = getCorsHeaders(req);
-    const message = error instanceof Error ? error.message : "Ett fel uppstod";
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Inloggningen kunde inte genomföras." }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }

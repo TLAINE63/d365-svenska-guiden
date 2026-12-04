@@ -1,6 +1,6 @@
-// Publik klassning av sökvägar per stadium i köpresan (för CRM). Returnerar aldrig annat än klassningen.
+// Nyckelskyddad klassning av sökvägar per stadium i köpresan (för CRM).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { z } from "npm:zod@3";
 import { DEFAULT_STAGE_RULES, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
 import { newsMeta, scoreVisits, type SignalContext } from "../_shared/pageSignals.ts";
@@ -77,9 +77,11 @@ async function loadRules(): Promise<PageStageRule[]> {
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = { ...exportCors(req), "Access-Control-Allow-Methods": "POST, OPTIONS" };
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Använd POST." }, 405);
+  if (!(await exportAuthOk(req))) return json({ error: "Unauthorized" }, 401);
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (limited(ip)) return json({ error: "För många anrop. Försök igen om en minut." }, 429);
   const parsed = Body.safeParse(await req.json().catch(() => null));

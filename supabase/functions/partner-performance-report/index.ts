@@ -36,7 +36,7 @@ async function verifyAdminJWT(token: string, secret: string): Promise<boolean> {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
-    return payload.role === "admin" && (await sessionRoleIsCurrent(payload));
+    return payload.role === "admin" && (await sessionRoleIsCurrent(payload, true));
   } catch {
     return false;
   }
