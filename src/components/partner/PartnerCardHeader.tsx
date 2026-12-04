@@ -34,7 +34,7 @@ export default function PartnerCardHeader({ partner, to, verified = true, compac
         )}
         {children}
       </div>
-      <div className={`${compact ? "h-12 w-16" : "h-20 w-24"} flex shrink-0 items-center justify-center rounded-md border border-border p-2 ${partner.logo_dark_bg ? "bg-foreground" : "bg-background"}`}>
+      <div className={`${compact ? "h-12 w-16" : "h-20 w-24"} flex shrink-0 items-center justify-center rounded-md border border-border p-2 ${partner.logo_dark_bg ? "bg-foreground" : "bg-background"}`} data-partner-logo-tile={partner.logo_dark_bg ? "dark" : "light"}>
         {partner.logo_url ? <img src={optimizedLogo(partner.logo_url)} alt={`${partner.name} logotyp`} loading="lazy" className="max-h-full max-w-full object-contain" /> : <span className="text-xs font-semibold text-muted-foreground">{partner.name.slice(0, 2).toUpperCase()}</span>}
       </div>
     </Link>

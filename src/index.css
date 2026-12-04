@@ -548,6 +548,27 @@ All colors MUST be HSL.
   }
 }
 
+/* Premiumkort i partnerlistor: Executive Navy (Thomas 2026-12-04). Kortets
+   barn läser samma semantiska tokens, så färgerna gäller bara inom kortet. */
+.premium-partner-card {
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+  --card: 217 33% 17%;
+  --card-foreground: 210 40% 98%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 72%;
+  --border: 217 25% 27%;
+  --primary: 14 82% 46%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 168 53% 60%;
+  --premium-logo-light: 0 0% 100%;
+  --premium-logo-dark: 222 47% 6%;
+  box-shadow: 0 1px 2px hsl(var(--background) / 0.2), 0 24px 48px -28px hsl(var(--background) / 0.55);
+}
+.premium-partner-card [data-partner-logo-tile="light"] { background: hsl(var(--premium-logo-light)); }
+.premium-partner-card [data-partner-logo-tile="dark"] { background: hsl(var(--premium-logo-dark)); }
+.premium-partner-card [data-partner-card-header]:hover h3 { color: hsl(var(--foreground)); }
+
 /* Scoped partner opening, independent of basic profiles and list cards.
    Min D365-plan (.plan-premium) shares the same approved premium palette. */
 .partner-profile-premium, .plan-premium, .isv-product-premium {

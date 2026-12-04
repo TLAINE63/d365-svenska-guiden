@@ -1,0 +1,278 @@
+import { useState, type MouseEventHandler } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Building2, ExternalLink, Globe2, Mail, MapPin, Puzzle, Star, Users } from "lucide-react";
+import type { DatabasePartner, ProductFilterInput } from "@/hooks/usePartners";
+import { hasDatedVerification } from "@/lib/publicationLevel";
+import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
+import { useIsvSolutions } from "@/hooks/useIsvSolutions";
+import { resoldProductsFor } from "@/components/isv/PartnerResoldIsvProducts";
+import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
+import RelatedPartyBadge from "@/components/RelatedPartyBadge";
+import PartnerRequestDialog from "@/components/PartnerRequestDialog";
+import { displayApplicationName, getApplicationIcon, normalizeApplications, sortApplications } from "@/lib/applicationLabels";
+import { nowrapBrand } from "@/lib/nowrapBrand";
+import { swedishPossessive } from "@/lib/utils";
+import { trackPartnerClick } from "@/utils/trackPartnerClick";
+import { trackPartnerFunnel } from "@/lib/partnerSearchFunnel";
+import {
+  PREMIUM_PRODUCT_ICON_APP,
+  PREMIUM_PRODUCT_LABELS,
+  availablePremiumProducts,
+  deliversInternationally,
+  differentiator,
+  extraApplications,
+  initialPremiumProduct,
+  orderedGeography,
+  targetSegment,
+  type PremiumProductKey,
+} from "@/lib/premiumCard";
+
+interface Props {
+  partner: DatabasePartner;
+  profileUrl: string;
+  onProfileClick: MouseEventHandler<HTMLAnchorElement>;
+  productKey?: string | null;
+  highlightedIndustry?: string;
+  highlightedGeography?: string;
+  highlightedCompanySize?: string;
+  highlightedRevenue?: string;
+}
+
+const list = (items: string[], max: number) =>
+  items.length > max ? `${items.slice(0, max).join(", ")} +${items.length - max}` : items.join(", ");
+
+/**
+ * Premiumkort för publicerade partners. Branscher, målgrupp, referenser,
+ * tilläggslösningar och kontaktperson följer vald Dynamics-produkt.
+ */
+export default function PremiumPartnerCard({
+  partner,
+  profileUrl,
+  onProfileClick,
+  productKey,
+  highlightedIndustry,
+  highlightedGeography,
+  highlightedCompanySize,
+  highlightedRevenue,
+}: Props) {
+  const filters = (partner.product_filters || {}) as Record<string, ProductFilterInput | undefined>;
+  const products = availablePremiumProducts(filters);
+  const [active, setActive] = useState<PremiumProductKey | null>(() => initialPremiumProduct(products, productKey));
+  const [contactOpen, setContactOpen] = useState(false);
+  const { isSelected, toggle } = usePartnerCompare();
+  const saved = isSelected(partner.slug);
+  const solutions = useIsvSolutions();
+
+  const pf = active ? filters[active] : undefined;
+  const productLabel = active ? PREMIUM_PRODUCT_LABELS[active] : null;
+
+  const industries = (pf?.industries?.length ? pf.industries : partner.industries || []) as string[];
+  const segment = targetSegment(pf?.companySize);
+  const geo = orderedGeography(pf?.geography?.length ? pf.geography : partner.geography);
+  const international = deliversInternationally(geo);
+  const offices = (partner.office_cities || []) as string[];
+  const references = ((pf?.customerExamples?.length ? pf.customerExamples : !active ? partner.customer_examples : []) || []) as string[];
+  const statement = differentiator(pf?.keyPoints, partner.positioning_statement);
+
+  const isvTab = active === "bc" || active === "fsc" ? active : "crm";
+  const ownApps = (partner.industry_apps || [])
+    .filter((a) => !active || !a.application || PREMIUM_PRODUCT_ICON_APP[active] === a.application || (active === "fsc" && /finance|supply/i.test(a.application)))
+    .map((a) => a.name?.trim())
+    .filter(Boolean) as string[];
+  const addOns = Array.from(new Set([...ownApps, ...(active ? resoldProductsFor(solutions, partner.slug, isvTab).map((s) => s.name) : [])]));
+
+  const moreApps = extraApplications(
+    sortApplications(normalizeApplications((partner.applications || []).map(displayApplicationName))),
+    products,
+  );
+
+  const contactName = pf?.contactName?.trim() || (!active ? partner.contactPerson?.trim() : "") || "";
+  const contactPhoto = pf?.contactPhotoUrl?.trim() || (!active ? partner.contact_photo_url?.trim() : "") || "";
+  const landingUrl = pf?.landingPageUrl?.trim() || "";
+
+  const facts: { icon: typeof Users; label: string; value: string; note?: string }[] = [];
+  if (industries.length) facts.push({ icon: Building2, label: "Fokusbranscher", value: list(industries, 3) });
+  if (segment) facts.push({ icon: Users, label: "Målgrupp", value: segment.label, note: segment.range });
+  if (geo.length) facts.push({ icon: Globe2, label: "Geografi", value: geo.join(", "), note: international ? "Tar internationella projekt" : undefined });
+  if (offices.length) facts.push({ icon: MapPin, label: "Kontor", value: list(offices, 3) });
+  if (addOns.length) facts.push({ icon: Puzzle, label: "Tilläggslösningar", value: list(addOns, 3) });
+
+  return (
+    <article
+      data-premium-partner-card
+      className="premium-partner-card group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background text-foreground transition-transform duration-300 hover:-translate-y-1"
+    >
+      <PartnerCardHeader
+        partner={partner}
+        verified={hasDatedVerification(partner)}
+        to={profileUrl}
+        onClick={onProfileClick}
+        className="border-b border-border px-6 py-5"
+      />
+
+      <div className="flex flex-1 flex-col px-6 pb-6 pt-4">
+        {partner.related_party && <div className="mb-3"><RelatedPartyBadge /></div>}
+
+        {products.length > 0 && (
+          <div role="tablist" aria-label={`Dynamics 365-produkter hos ${partner.name}`} className="mb-4 flex flex-wrap gap-1.5">
+            {products.map((key) => {
+              const icon = getApplicationIcon(PREMIUM_PRODUCT_ICON_APP[key]);
+              const selected = key === active;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActive(key)}
+                  className={`inline-flex min-h-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    selected
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-card text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                  }`}
+                >
+                  {icon && <img src={icon} alt="" aria-hidden="true" width="14" height="14" loading="lazy" decoding="async" className="h-3.5 w-3.5" />}
+                  {PREMIUM_PRODUCT_LABELS[key]}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {statement && (
+          <p className="mb-4 border-l-2 border-primary pl-3 text-[15px] font-medium leading-snug text-foreground line-clamp-3">
+            {nowrapBrand(statement)}
+          </p>
+        )}
+
+        {facts.length > 0 && (
+          <dl data-partner-selection-facts className="mb-4 space-y-2.5">
+            {facts.map(({ icon: Icon, label, value, note }) => (
+              <div key={label} className="flex items-start gap-2.5">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0 text-[13px] leading-snug">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
+                  <dd className="break-words text-foreground">
+                    {nowrapBrand(value)}
+                    {note && <span className="block text-muted-foreground">{note}</span>}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {moreApps.length > 0 && (
+          <p className="mb-4 text-xs leading-snug text-muted-foreground">
+            <span className="font-semibold text-foreground">Fler appar: </span>
+            {nowrapBrand(moreApps.join(", "))}
+          </p>
+        )}
+
+        {references.length > 0 && (
+          <div className="mb-4">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Kundreferenser{productLabel ? ` inom ${productLabel}` : ""}
+            </p>
+            <ul className="flex flex-wrap gap-1.5">
+              {references.slice(0, 5).map((name) => (
+                <li key={name} className="rounded border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground">{name}</li>
+              ))}
+              {references.length > 5 && <li className="px-1 py-0.5 text-xs text-muted-foreground">+{references.length - 5}</li>}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-auto space-y-3">
+          {contactName && (
+            <div className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
+              {contactPhoto ? (
+                <img src={contactPhoto} alt={`Porträtt av ${contactName}`} width="48" height="48" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-full border border-border object-cover" />
+              ) : (
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border text-sm font-semibold text-muted-foreground">
+                  {contactName.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">{contactName}</p>
+                <p className="text-xs text-muted-foreground">Kontaktperson{productLabel ? ` för ${productLabel}` : ""}</p>
+              </div>
+            </div>
+          )}
+
+          <Link
+            to={profileUrl}
+            onClick={onProfileClick}
+            className="flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Visa partnerprofil
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                trackPartnerFunnel("partner_selfservice_clicked", { partner_slug: partner.slug, via: "fa_kontakt" });
+                setContactOpen(true);
+              }}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-foreground/60"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              Få kontakt
+            </button>
+            <button
+              type="button"
+              aria-pressed={saved}
+              onClick={() => toggle({ slug: partner.slug, name: partner.name || "Partner" })}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+                saved ? "border-foreground bg-foreground text-background" : "border-border text-foreground hover:border-foreground/60"
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
+              {saved ? "I kortlistan" : "Spara i kortlista"}
+            </button>
+          </div>
+
+          {landingUrl && active && (
+            <a
+              href={landingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackPartnerFunnel("partner_selfservice_clicked", { partner_slug: partner.slug, via: "landningssida" });
+                trackPartnerClick(
+                  partner.name || "Partner",
+                  landingUrl,
+                  typeof window !== "undefined" ? `${window.location.pathname}-landing-${active}` : `landing-${active}`,
+                  { product: active },
+                );
+              }}
+              className="flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              {productLabel} på {swedishPossessive(partner.name)} webbplats
+            </a>
+          )}
+
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Partnerns registrerade uppgifter, inte en AI-bedömning.
+          </p>
+        </div>
+      </div>
+
+      <PartnerRequestDialog
+        open={contactOpen}
+        onOpenChange={setContactOpen}
+        partnerSlug={partner.slug}
+        partnerName={partner.name || "Partner"}
+        selectedProduct={productLabel?.replace(/\u00A0/g, " ") || undefined}
+        industry={highlightedIndustry}
+        geography={highlightedGeography}
+        companySize={highlightedCompanySize}
+        revenue={highlightedRevenue}
+        mode="contact"
+      />
+    </article>
+  );
+}

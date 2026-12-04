@@ -22,6 +22,7 @@ import {
 import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
 import RelatedPartyBadge from "@/components/RelatedPartyBadge";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
+import PremiumPartnerCard from "@/components/partner/PremiumPartnerCard";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 
 import PartnerRequestDialog from "@/components/PartnerRequestDialog";
@@ -392,6 +393,22 @@ const PartnerCard = ({
 
   const displayApplications = getDisplayApplications();
 
+
+ // Publicerade partners får Premiumkortet: produktvisa uppgifter, kort text.
+ if (isDatabasePartner(partner) && partner.is_featured === true) {
+  return (
+   <PremiumPartnerCard
+    partner={partner}
+    profileUrl={cleanProfileUrl}
+    onProfileClick={handleCardClick}
+    productKey={productKey}
+    highlightedIndustry={highlightedIndustry}
+    highlightedGeography={highlightedGeography}
+    highlightedCompanySize={highlightedCompanySize}
+    highlightedRevenue={highlightedRevenue}
+   />
+  );
+ }
 
  return (
  <article 
