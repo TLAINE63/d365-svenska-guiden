@@ -6,11 +6,13 @@ export type NewsletterIssueList = "kopare" | "partner" | "nyhetsbrev";
 export type NewsletterIssueStatus = "inlast" | "testad" | "skickas" | "skickad";
 
 export type PartnerLevel = "premium" | "prov" | "grund";
-export type LevelChoice = PartnerLevel | "unsent" | "all";
+/** "extern" = a Microsoft or Microsoft CSP contact without a partner link; never comes from the package. */
+export type RecipientLevel = PartnerLevel | "extern";
+export type LevelChoice = RecipientLevel | "unsent" | "all";
 export const PARTNER_LEVELS: PartnerLevel[] = ["premium", "prov", "grund"];
-export const LEVEL_CHOICES: LevelChoice[] = ["premium", "prov", "grund", "unsent", "all"];
+export const LEVEL_CHOICES: LevelChoice[] = ["premium", "prov", "grund", "extern", "unsent", "all"];
 export const LEVEL_LABELS: Record<LevelChoice, string> = {
-  premium: "Premiumpartners", prov: "Provavtal", grund: "Grundprofil", unsent: "Alla som inte fått brevet", all: "Alla",
+  premium: "Premiumpartners", prov: "Provavtal", grund: "Grundprofil", extern: "Microsoft och Microsoft CSP", unsent: "Alla som inte fått brevet", all: "Alla",
 };
 
 export interface NewsletterPackage {
@@ -150,7 +152,7 @@ export function partnerLevel(levels: Record<string, PartnerLevel> | null | undef
  * Splits recipients for one send. A recipient who already has a delivery row for this issue is never sent again:
  * they are reported as skipped when a chosen level includes them, and left out entirely by "unsent".
  */
-export function selectByLevels<T extends { level: PartnerLevel; already_sent: boolean }>(rows: T[], choices: LevelChoice[]): { send: T[]; skipped: T[] } {
+export function selectByLevels<T extends { level: RecipientLevel; already_sent: boolean }>(rows: T[], choices: LevelChoice[]): { send: T[]; skipped: T[] } {
   const send: T[] = [];
   const skipped: T[] = [];
   for (const row of rows) {

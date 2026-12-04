@@ -1,0 +1,3 @@
+ALTER TABLE public.newsletter_subscribers ADD COLUMN IF NOT EXISTS audience text;
+ALTER TABLE public.newsletter_subscribers ADD CONSTRAINT newsletter_subscribers_audience_check CHECK (audience IS NULL OR (audience IN ('microsoft','csp') AND list = 'partner' AND partner_slug IS NULL));
+COMMENT ON COLUMN public.newsletter_subscribers.audience IS 'Extern mottagare av partnerbrevet utan partnerkoppling: microsoft eller csp. Får alltid eget mejl.';

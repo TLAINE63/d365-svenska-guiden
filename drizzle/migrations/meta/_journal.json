@@ -603,6 +603,13 @@
       "when": 1796390581548,
       "tag": "0085_partner_newsletter_group_deliveries",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796391487008,
+      "tag": "0086_newsletter_external_audience",
+      "breakpoints": true
     }
   ]
 }

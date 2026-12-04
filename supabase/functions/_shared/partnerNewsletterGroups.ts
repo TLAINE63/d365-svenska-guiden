@@ -1,7 +1,7 @@
-import { renderNewsletterIssue, type RenderableIssue } from "./newsletterIssue.ts";
+import { renderNewsletterIssue, subscriberUnsubscribeUrl, type RenderableIssue } from "./newsletterIssue.ts";
 
 export const PARTNER_UNSUBSCRIBE_URL = "https://d365.se/nyhetsbrev/avregistrera/?list=partner";
-export interface PartnerMailRecipient { id: string; email: string; partner_slug: string | null }
+export interface PartnerMailRecipient { id: string; email: string; partner_slug: string | null; unsubscribe_token?: string | null }
 
 /** Only an explicit partner link can put two people on the same To line. */
 export function partnerMailGroups<T extends PartnerMailRecipient>(rows: T[]) {
@@ -16,8 +16,11 @@ export function partnerMailGroups<T extends PartnerMailRecipient>(rows: T[]) {
 }
 
 export function partnerMailContent(issue: RenderableIssue, group: { partner_slug: string | null; recipients: PartnerMailRecipient[] }) {
-  const rendered = renderNewsletterIssue(issue, { partnerSlug: group.partner_slug, firstName: null, unsubscribeUrl: PARTNER_UNSUBSCRIBE_URL });
-  return { ...rendered, to: [...new Set(group.recipients.map((row) => row.email.trim().toLowerCase()))] };
+  // A person without a partner is alone on the To line, so the personal link exposes nobody else's token.
+  const own = !group.partner_slug && group.recipients.length === 1 ? group.recipients[0].unsubscribe_token : null;
+  const unsubscribeUrl = own ? subscriberUnsubscribeUrl(own) : PARTNER_UNSUBSCRIBE_URL;
+  const rendered = renderNewsletterIssue(issue, { partnerSlug: group.partner_slug, firstName: null, unsubscribeUrl });
+  return { ...rendered, personalUnsubscribeUrl: own ? unsubscribeUrl : null, to: [...new Set(group.recipients.map((row) => row.email.trim().toLowerCase()))] };
 }
 
 export interface ActivePartnerRecipient extends PartnerMailRecipient { status: string; contact_optout: boolean }
@@ -43,4 +46,10 @@ export async function deliverPartnerGroups<T extends ActivePartnerRecipient>(iss
     } catch (caught) { error = caught; }
     await actions.finish(group, current, messageId, error);
   }
+}
+
+/** aktiv = gets the letter, pausad = removed by the editor and can be re-added, sparrad = the person's own opt-out, which the editor cannot undo. */
+export function externalState(row: { status: string; contact_optout?: boolean | null; unsubscribed_at?: string | null }): "aktiv" | "pausad" | "sparrad" {
+  if (row.contact_optout || row.unsubscribed_at || row.status === "avregistrerad") return "sparrad";
+  return row.status === "aktiv" ? "aktiv" : "pausad";
 }

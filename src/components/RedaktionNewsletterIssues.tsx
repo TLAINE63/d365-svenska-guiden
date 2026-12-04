@@ -6,12 +6,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LEVEL_CHOICES, LEVEL_LABELS, PARTNER_LEVELS, missingPersonalizationFields, renderNewsletterIssue, selectByLevels, TEST_UNSUBSCRIBE_URL, type LevelChoice, type NewsletterIssueRow, type PartnerLevel } from "../../supabase/functions/_shared/newsletterIssue";
+import { LEVEL_CHOICES, LEVEL_LABELS, PARTNER_LEVELS, missingPersonalizationFields, renderNewsletterIssue, selectByLevels, TEST_UNSUBSCRIBE_URL, type LevelChoice, type NewsletterIssueRow, type PartnerLevel, type RecipientLevel } from "../../supabase/functions/_shared/newsletterIssue";
 import { partnerMailGroups } from "../../supabase/functions/_shared/partnerNewsletterGroups";
 
 type Issue = NewsletterIssueRow & { personalized_count: number };
-type Recipient = { email: string; partner_slug: string | null; partner_name: string | null; level: PartnerLevel; level_known: boolean; already_sent: boolean; delivered: boolean; partner_delivered?: boolean };
-const levelNames: Record<PartnerLevel, string> = { premium: "Premium", prov: "Provavtal", grund: "Grundprofil" };
+type Recipient = { email: string; partner_slug: string | null; partner_name: string | null; audience?: string | null; company?: string | null; level: RecipientLevel; level_known: boolean; already_sent: boolean; delivered: boolean; partner_delivered?: boolean };
+const levelNames: Record<RecipientLevel, string> = { premium: "Premium", prov: "Provavtal", grund: "Grundprofil", extern: "Microsoft/CSP" };
+const LEVEL_ORDER: RecipientLevel[] = [...PARTNER_LEVELS, "extern"];
+/** Preview and test without any partner, as Microsoft and CSP contacts get the letter. */
+const NO_PARTNER = "__utan-partner";
+type Audience = "microsoft" | "csp";
+type ExternalContact = { email: string; first_name: string | null; company: string | null; audience: Audience; state: "aktiv" | "pausad" | "sparrad" };
+const audienceNames: Record<Audience, string> = { microsoft: "Microsoft", csp: "Microsoft CSP" };
+const stateNames: Record<ExternalContact["state"], string> = { aktiv: "Får brevet", pausad: "Borttagen", sparrad: "Har avregistrerat sig" };
 const partnerCount = (rows: Recipient[]) => partnerMailGroups(rows.map((row) => ({ ...row, id: row.email }))).length;
 type ListResponse = { issues: Issue[]; legacy_partner_confirmed: boolean };
 const statusLabels: Record<Issue["status"], string> = { inlast: "Inlast", testad: "Testad", skickas: "Skickas", skickad: "Skickad" };
@@ -37,6 +44,12 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
   const [contactEmail, setContactEmail] = useState("");
   const [contactName, setContactName] = useState("");
   const [businessContact, setBusinessContact] = useState(false);
+  const [externals, setExternals] = useState<ExternalContact[]>([]);
+  const [extEmail, setExtEmail] = useState("");
+  const [extName, setExtName] = useState("");
+  const [extCompany, setExtCompany] = useState("");
+  const [extAudience, setExtAudience] = useState<Audience>("microsoft");
+  const [extConfirmed, setExtConfirmed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
@@ -85,6 +98,10 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     } catch { setRecipients([]); }
   }, [issue?.id, issue?.issue, issue?.type, request]);
   useEffect(() => { loadRecipients(); }, [issue?.id, issue?.status, issue?.sent_count, issue?.uploaded_at]);
+  const loadExternals = useCallback(async () => {
+    try { setExternals(await request<ExternalContact[]>("newsletter-issue-recipients?external=1")); } catch { setExternals([]); }
+  }, [request]);
+  useEffect(() => { if (isPartner) loadExternals(); }, [isPartner, issue?.id]);
 
   const selection = useMemo(() => selectByLevels(recipients, choices), [recipients, choices]);
   const choiceCounts = useMemo(() => Object.fromEntries(LEVEL_CHOICES.map((choice) => {
@@ -92,20 +109,24 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     return [choice, { people: rows.length, partners: partnerCount(rows) }];
   })) as Record<LevelChoice, { people: number; partners: number }>, [recipients]);
   const selectedPartners = useMemo(() => {
-    const groups = new Map<string, { name: string; level: PartnerLevel; count: number; emails: string[] }>();
+    const groups = new Map<string, { name: string; level: RecipientLevel; count: number; emails: string[] }>();
     for (const row of selection.send) {
       const key = row.partner_slug || row.email;
-      const group = groups.get(key) || { name: row.partner_name || "Utan kopplad partner", level: row.level, count: 0, emails: [] };
+      const group = groups.get(key) || { name: row.partner_name || (row.level === "extern" ? row.company || audienceNames[row.audience as Audience] || "Microsoft" : "Utan kopplad partner"), level: row.level, count: 0, emails: [] };
       group.count += 1;
       group.emails.push(row.email);
       groups.set(key, group);
     }
-    return [...groups.values()].sort((a, b) => PARTNER_LEVELS.indexOf(a.level) - PARTNER_LEVELS.indexOf(b.level) || a.name.localeCompare(b.name, "sv"));
+    return [...groups.values()].sort((a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || a.name.localeCompare(b.name, "sv"));
   }, [selection]);
   const progress = useMemo(() => PARTNER_LEVELS.map((level) => {
     const rows = recipients.filter((row) => row.level === level);
     return { level, total: partnerCount(rows), sent: partnerCount(rows.filter((row) => row.delivered || row.partner_delivered)) };
   }), [recipients]);
+  const externProgress = useMemo(() => {
+    const rows = recipients.filter((row) => row.level === "extern");
+    return { total: rows.length, sent: rows.filter((row) => row.delivered).length };
+  }, [recipients]);
   const withoutLevel = useMemo(() => new Set(recipients.filter((row) => row.partner_slug && !row.level_known).map((row) => row.partner_slug)).size, [recipients]);
   const toggleChoice = (choice: LevelChoice, checked: boolean) => setChoices((current) => checked ? [...new Set([...current, choice])] : current.filter((item) => item !== choice));
   const sendCount = isPartner ? selection.send.length : issue?.recipients || 0;
@@ -116,18 +137,19 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
       .sort((a, b) => (issue.partner_names[a] || a).localeCompare(issue.partner_names[b] || b, "sv"))
     : [], [issue]);
   useEffect(() => {
-    if (issue?.type === "partner" && !partnerSlugs.includes(partnerSlug)) setPartnerSlug(partnerSlugs[0] || "");
+    if (issue?.type === "partner" && partnerSlug !== NO_PARTNER && !partnerSlugs.includes(partnerSlug)) setPartnerSlug(partnerSlugs[0] || "");
     if (issue?.type !== "partner") setPartnerSlug("");
   }, [issue?.id, issue?.type, partnerSlugs, partnerSlug]);
 
+  const realSlug = partnerSlug === NO_PARTNER ? "" : partnerSlug;
   const preview = useMemo(() => {
     if (!issue) return null;
     try {
-      return renderNewsletterIssue(issue, { firstName: issue.type === "partner" ? null : "Förnamn", partnerSlug, unsubscribeUrl: TEST_UNSUBSCRIBE_URL });
+      return renderNewsletterIssue(issue, { firstName: issue.type === "partner" ? null : "Förnamn", partnerSlug: realSlug, unsubscribeUrl: TEST_UNSUBSCRIBE_URL });
     } catch (cause) {
       return { subject: issue.subject, html: "", error: cause instanceof Error ? cause.message : "Förhandsvisningen misslyckades." };
     }
-  }, [issue, partnerSlug]);
+  }, [issue, realSlug]);
 
   const fieldWarnings = useMemo(() => (issue?.type === "partner" ? missingPersonalizationFields(issue) : []), [issue]);
 
@@ -154,7 +176,7 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     setBusy("test"); setError(null); setNotice(null);
     try {
       const data = await request<{ test_unsubscribe: boolean }>("newsletter-issue-test", {
-        method: "POST", body: JSON.stringify({ issue_id: issue.id, email: testEmail, partner_slug: issue.type === "partner" ? partnerSlug || null : null }),
+        method: "POST", body: JSON.stringify({ issue_id: issue.id, email: testEmail, partner_slug: issue.type === "partner" ? realSlug || null : null }),
       });
       setNotice(`Testmejlet har skickats till ${testEmail}.${data.test_unsubscribe ? " Testadressen saknar prenumeration, så testlänken ändrar ingen prenumeration." : " Kontrollera mejlet innan du skickar."}`);
       await load(true);
@@ -176,14 +198,36 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
 
   const addContact = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!partnerSlug) return;
+    if (!realSlug) return;
     setBusy("contact"); setError(null); setNotice(null);
     try {
-      const data = await request<{ active: boolean }>("newsletter-issue-recipients", { method: "POST", body: JSON.stringify({ email: contactEmail, first_name: contactName, partner_slug: partnerSlug, business_contact_confirmed: businessContact }) });
+      const data = await request<{ active: boolean }>("newsletter-issue-recipients", { method: "POST", body: JSON.stringify({ email: contactEmail, first_name: contactName, partner_slug: realSlug, business_contact_confirmed: businessContact }) });
       setNotice(data.active ? "Mottagaren finns nu på partnerns Till-rad för kommande utskick." : "Kontakten finns redan men är avregistrerad eller har tackat nej till kontakt. Den tidigare spärren behålls.");
       setContactEmail(""); setContactName(""); setBusinessContact(false);
       await loadRecipients(); await load(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Mottagaren kunde inte sparas."); }
+    finally { setBusy(null); }
+  };
+
+  const addExternal = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy("external"); setError(null); setNotice(null);
+    try {
+      const data = await request<{ active: boolean }>("newsletter-issue-recipients", { method: "POST", body: JSON.stringify({ audience: extAudience, email: extEmail, first_name: extName, company: extAudience === "csp" ? extCompany : undefined, business_contact_confirmed: extConfirmed }) });
+      setNotice(data.active ? `${extEmail} får nu månadsbrevet i ett eget mejl.` : "Personen har själv avregistrerat sig eller tackat nej till kontakt. Spärren behålls.");
+      setExtEmail(""); setExtName(""); setExtCompany(""); setExtConfirmed(false);
+      await Promise.all([loadExternals(), loadRecipients()]); await load(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Kontakten kunde inte sparas."); }
+    finally { setBusy(null); }
+  };
+
+  const removeExternal = async (email: string) => {
+    setBusy("external"); setError(null); setNotice(null);
+    try {
+      await request("newsletter-issue-recipients", { method: "POST", body: JSON.stringify({ action: "remove", email }) });
+      setNotice(`${email} får inte längre månadsbrevet.`);
+      await Promise.all([loadExternals(), loadRecipients()]); await load(true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Kontakten kunde inte tas bort."); }
     finally { setBusy(null); }
   };
 
@@ -229,7 +273,7 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
           <div className="rounded-md border border-border p-4"><p className="text-xs text-muted-foreground">Resultat</p><p className="font-semibold mt-1">Skickat till {issue.sent_count} mottagare · {issue.failed_count} misslyckade</p></div>
         </div>
 
-        {issue.type === "partner" && <div className="max-w-md"><Label htmlFor="issue-partner">Partner i förhandsvisning och test</Label><p className="text-xs text-muted-foreground mt-1">Märken i sidhuvudet, inledning och partnersektion visas för den valda partnern.</p><Select value={partnerSlug} onValueChange={setPartnerSlug}><SelectTrigger id="issue-partner" className="mt-1"><SelectValue placeholder="Välj partner" /></SelectTrigger><SelectContent>{partnerSlugs.map((slug) => <SelectItem key={slug} value={slug}>{issue.partner_names[slug] || slug}</SelectItem>)}</SelectContent></Select></div>}
+        {issue.type === "partner" && <div className="max-w-md"><Label htmlFor="issue-partner">Partner i förhandsvisning och test</Label><p className="text-xs text-muted-foreground mt-1">Märken i sidhuvudet, inledning och partnersektion visas för den valda partnern.</p><Select value={partnerSlug} onValueChange={setPartnerSlug}><SelectTrigger id="issue-partner" className="mt-1"><SelectValue placeholder="Välj partner" /></SelectTrigger><SelectContent><SelectItem value={NO_PARTNER}>Microsoft och CSP (utan partnerdel)</SelectItem>{partnerSlugs.map((slug) => <SelectItem key={slug} value={slug}>{issue.partner_names[slug] || slug}</SelectItem>)}</SelectContent></Select></div>}
         {fieldWarnings.map((warning) => <p key={warning} role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{warning}</p>)}
         <div><p className="text-sm font-medium break-words">Ämne: {preview.subject}</p><p className="text-sm text-muted-foreground mt-1 break-words">Förhandstext: {issue.preheader}</p></div>
         {"error" in preview ? <p role="alert" className="text-sm text-destructive">{preview.error}</p> : <iframe title="Förhandsvisning av månadsbrev" className="w-full min-h-[620px] rounded-md border border-border bg-card" sandbox="" srcDoc={preview.html} />}
@@ -240,30 +284,44 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
         </div>
 
         {isPartner && <div className="rounded-lg border border-border bg-card p-5 space-y-4">
-          <div><h3 className="font-semibold">Välj mottagare</h3><p className="text-sm text-muted-foreground mt-1">Ett mejl per partnerföretag, med alla aktiva mottagare på samma Till-rad. Varje partner får det här numret högst en gång.</p></div>
+          <div><h3 className="font-semibold">Välj mottagare</h3><p className="text-sm text-muted-foreground mt-1">Ett mejl per partnerföretag, med alla aktiva mottagare på samma Till-rad. Kontakter hos Microsoft och Microsoft CSP får varsitt eget mejl. Ingen får det här numret mer än en gång.</p></div>
           <form onSubmit={addContact} className="space-y-3 border-b border-border pb-4">
-            <h4 className="font-medium">Lägg till mottagare hos {issue.partner_names[partnerSlug] || partnerSlug || "vald partner"}</h4>
+            <h4 className="font-medium">Lägg till mottagare hos {issue.partner_names[realSlug] || realSlug || "en partner (välj partner ovan)"}</h4>
             <div className="grid gap-3 sm:grid-cols-2"><div><Label htmlFor="partner-contact-email">E-postadress</Label><Input id="partner-contact-email" type="email" required value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} /></div><div><Label htmlFor="partner-contact-name">Förnamn (valfritt)</Label><Input id="partner-contact-name" value={contactName} onChange={(event) => setContactName(event.target.value)} /></div></div>
             <label className="flex items-start gap-2 text-sm"><Checkbox checked={businessContact} onCheckedChange={(checked) => setBusinessContact(checked === true)} /><span>Jag bekräftar att personen är en befintlig företagskontakt hos den valda partnern.</span></label>
-            <Button type="submit" variant="outline" disabled={!!busy || !partnerSlug || !contactEmail || !businessContact}>Lägg till mottagare</Button>
+            <Button type="submit" variant="outline" disabled={!!busy || !realSlug || !contactEmail || !businessContact}>Lägg till mottagare</Button>
           </form>
-          <p className="text-sm font-medium" data-testid="level-progress">Skickat till {progress.reduce((sum, item) => sum + item.sent, 0)} av {progress.reduce((sum, item) => sum + item.total, 0)} partners ({progress.map((item) => `${levelNames[item.level]} ${item.sent} av ${item.total}`).join(", ")})</p>
+          <div className="space-y-3 border-b border-border pb-4">
+            <div><h4 className="font-medium">Kontakter hos Microsoft och Microsoft CSP</h4><p className="text-sm text-muted-foreground mt-1">De får samma månadsbrev i varsitt mejl, utan någon partners egna siffror. Välj gruppen "Microsoft och Microsoft CSP" nedan när du skickar.</p></div>
+            <form onSubmit={addExternal} className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div><Label htmlFor="ext-audience">Tillhör</Label><Select value={extAudience} onValueChange={(value) => setExtAudience(value as Audience)}><SelectTrigger id="ext-audience" className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="microsoft">Microsoft</SelectItem><SelectItem value="csp">Microsoft CSP</SelectItem></SelectContent></Select></div>
+                <div><Label htmlFor="ext-email">E-postadress</Label><Input id="ext-email" type="email" required value={extEmail} onChange={(event) => setExtEmail(event.target.value)} /></div>
+                <div><Label htmlFor="ext-name">Förnamn (valfritt)</Label><Input id="ext-name" value={extName} onChange={(event) => setExtName(event.target.value)} /></div>
+                {extAudience === "csp" && <div><Label htmlFor="ext-company">CSP-företag (valfritt)</Label><Input id="ext-company" value={extCompany} onChange={(event) => setExtCompany(event.target.value)} /></div>}
+              </div>
+              <label className="flex items-start gap-2 text-sm"><Checkbox checked={extConfirmed} onCheckedChange={(checked) => setExtConfirmed(checked === true)} /><span>Jag bekräftar att personen är en befintlig affärskontakt som kan ta emot månadsbrevet.</span></label>
+              <Button type="submit" variant="outline" disabled={!!busy || !extEmail || !extConfirmed}>Lägg till kontakt</Button>
+            </form>
+            {externals.length > 0 && <div className="max-h-64 overflow-auto rounded-md border border-border" data-testid="external-contacts"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Kontakt</th><th className="p-2 font-medium">Tillhör</th><th className="p-2 font-medium">Status</th><th className="p-2" /></tr></thead><tbody>{externals.map((contact) => <tr key={contact.email} className="border-t border-border"><td className="p-2 break-all">{contact.first_name ? `${contact.first_name}, ` : ""}{contact.email}</td><td className="p-2">{contact.audience === "csp" && contact.company && contact.company !== "Microsoft CSP" ? `${audienceNames.csp}: ${contact.company}` : audienceNames[contact.audience]}</td><td className="p-2">{stateNames[contact.state]}</td><td className="p-2 text-right">{contact.state === "aktiv" && <Button type="button" variant="ghost" size="sm" disabled={!!busy} onClick={() => removeExternal(contact.email)} aria-label={`Ta bort ${contact.email}`}>Ta bort</Button>}</td></tr>)}</tbody></table></div>}
+          </div>
+          <p className="text-sm font-medium" data-testid="level-progress">Skickat till {progress.reduce((sum, item) => sum + item.sent, 0)} av {progress.reduce((sum, item) => sum + item.total, 0)} partners ({progress.map((item) => `${levelNames[item.level]} ${item.sent} av ${item.total}`).join(", ")}){externProgress.total > 0 ? `. Microsoft och CSP: ${externProgress.sent} av ${externProgress.total} personer.` : ""}</p>
           {withoutLevel > 0 && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{withoutLevel} {withoutLevel === 1 ? "partner saknar" : "partners saknar"} nivå i paketet och behandlas som Grundprofil.</p>}
           <div className="grid gap-2 sm:grid-cols-2">
             {LEVEL_CHOICES.map((choice) => <label key={choice} className="flex items-start gap-3 rounded-md border border-border p-3 text-sm cursor-pointer">
               <Checkbox className="mt-0.5" checked={choices.includes(choice)} onCheckedChange={(checked) => toggleChoice(choice, checked === true)} aria-label={LEVEL_LABELS[choice]} />
-              <span><span className="font-medium block">{LEVEL_LABELS[choice]}</span><span className="text-muted-foreground">{choiceCounts[choice].people} mottagare · {choiceCounts[choice].partners} partners</span></span>
+              <span><span className="font-medium block">{LEVEL_LABELS[choice]}</span><span className="text-muted-foreground">{choiceCounts[choice].people} mottagare · {choiceCounts[choice].partners} mejl</span></span>
             </label>)}
           </div>
           <div>
             <p className="text-sm font-medium">Valt nu: {selectedPartners.length} mejl till {selection.send.length} mottagare{selection.skipped.length ? `. ${selection.skipped.length} hoppas över eftersom partnern redan har fått numret.` : ""}</p>
-            {selectedPartners.length > 0 && <div className="mt-2 max-h-64 overflow-auto rounded-md border border-border"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Partner</th><th className="p-2 font-medium">Nivå</th><th className="p-2 font-medium">Till</th><th className="p-2 font-medium text-right">Mottagare</th></tr></thead><tbody>{selectedPartners.map((partner) => <tr key={`${partner.name}-${partner.level}-${partner.emails[0]}`} className="border-t border-border"><td className="p-2 break-words">{partner.name}</td><td className="p-2">{levelNames[partner.level]}</td><td className="p-2 break-all">{partner.emails.join(", ")}</td><td className="p-2 text-right">{partner.count}</td></tr>)}</tbody></table></div>}
+            {selectedPartners.length > 0 && <div className="mt-2 max-h-64 overflow-auto rounded-md border border-border"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Mottagare</th><th className="p-2 font-medium">Grupp</th><th className="p-2 font-medium">Till</th><th className="p-2 font-medium text-right">Antal</th></tr></thead><tbody>{selectedPartners.map((partner) => <tr key={`${partner.name}-${partner.level}-${partner.emails[0]}`} className="border-t border-border"><td className="p-2 break-words">{partner.name}</td><td className="p-2">{levelNames[partner.level]}</td><td className="p-2 break-all">{partner.emails.join(", ")}</td><td className="p-2 text-right">{partner.count}</td></tr>)}</tbody></table></div>}
           </div>
         </div>}
 
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between border-t border-border pt-5">
           <p className="text-sm text-muted-foreground">{issue.status === "inlast" ? "Ett lyckat test krävs innan utskick." : issue.status === "testad" ? "Godkänn testmejlet i inkorgen innan du fortsätter." : issue.status === "skickas" ? "Utskicket pågår i bakgrunden och statusen uppdateras automatiskt." : isPartner ? `Senaste utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}. Du kan skicka till fler mottagare ovan.` : `Utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}.`}</p>
-          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || !canSend}><Send className="h-4 w-4 mr-2" />{isPartner ? `Skicka ${selectedPartners.length} partnermejl` : `Skicka till ${sendCount} mottagare`}</Button>
+          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || !canSend}><Send className="h-4 w-4 mr-2" />{isPartner ? `Skicka ${selectedPartners.length} mejl` : `Skicka till ${sendCount} mottagare`}</Button>
         </div>
         {issue.type === "partner" && issue.status === "skickad" && !legacyConfirmed && <div className="rounded-md border border-primary/30 bg-primary/5 p-4"><p className="text-sm mb-3">Det nya partnerbrevet har skickats. Bekräfta först när du har kontrollerat resultatet. Då stängs det gamla partnerbrevet.</p><Button variant="outline" onClick={confirmLegacy} disabled={!!busy}><CheckCircle2 className="h-4 w-4 mr-2" />Bekräfta byte av partnerbrev</Button></div>}
       </>}

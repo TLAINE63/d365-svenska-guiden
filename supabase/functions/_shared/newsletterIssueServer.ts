@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders } from "./cors.ts";
 import { verifyAdminJWT } from "./isvAuth.ts";
-import { partnerLevel, type PartnerLevel } from "./newsletterIssue.ts";
+import { partnerLevel, type PartnerLevel, type RecipientLevel } from "./newsletterIssue.ts";
 
 export interface IssueRecipient {
   id: string;
@@ -11,6 +11,8 @@ export interface IssueRecipient {
   unsubscribe_token: string;
   status: string;
   contact_optout: boolean;
+  audience?: string | null;
+  company?: string | null;
 }
 
 export function issueCors(req: Request): Record<string, string> {
@@ -44,7 +46,7 @@ export async function issueRecipients(db: SupabaseClient, list: "kopare" | "part
   const rows: IssueRecipient[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await db.from("newsletter_subscribers")
-      .select("id,email,first_name,partner_slug,unsubscribe_token,status,contact_optout")
+      .select("id,email,first_name,partner_slug,unsubscribe_token,status,contact_optout,audience,company")
       .eq("list", list).eq("status", "aktiv").eq("contact_optout", false)
       .order("id").range(offset, offset + 999);
     if (error) throw new Error("Mottagarna kunde inte hämtas.");
@@ -55,7 +57,7 @@ export async function issueRecipients(db: SupabaseClient, list: "kopare" | "part
 }
 
 export interface LevelRecipient extends IssueRecipient {
-  level: PartnerLevel;
+  level: RecipientLevel;
   level_known: boolean;
   /** A delivery row exists for this issue (sent or failed), so the recipient is never mailed this issue again. */
   already_sent: boolean;
@@ -84,7 +86,8 @@ export async function issueLevelRecipients(
   const partnerStatus = new Map((partnerDeliveries || []).map((row) => [row.partner_slug, row.status]));
   return recipients.map((recipient) => ({
     ...recipient,
-    level: partnerLevel(levels, recipient.partner_slug),
+    // Microsoft and CSP contacts have no partner and are chosen as their own group, never as Grundprofil.
+    level: !recipient.partner_slug && recipient.audience ? "extern" as const : partnerLevel(levels, recipient.partner_slug),
     level_known: !!recipient.partner_slug && !!levels[recipient.partner_slug],
     already_sent: status.has(recipient.id) || (!!recipient.partner_slug && partnerStatus.has(recipient.partner_slug)),
     delivered: status.get(recipient.id) === "skickad",

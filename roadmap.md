@@ -559,3 +559,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Snitcher-filen: sex nya kolumner sist (journey_stage 1–5 m.fl.). kopresor.csv: exakt åtta kolumner. 19 regeltester godkända.
 - [ ] Thomas: ladda upp decemberpaketet med partner_levels på nytt (det uppladdade saknar nivåer), kör kontroll a till d inloggad och ta skärmbild av utskicksvyn. Inte kontrollerat inloggat härifrån.
 - [ ] Thomas: berätta för Claude CRM att kopresor.csv nu har åtta kolumner (de gamla 16 är borta).
+
+## Microsoft- och CSP-kontakter i månadsbrevet (2026-12-04)
+- [x] Egen mottagargrupp i Redaktion → Månadsbrev: lägg till, ta bort, välj gruppen vid utskick, varsitt mejl med egen avregistreringslänk.

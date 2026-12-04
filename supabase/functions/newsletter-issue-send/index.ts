@@ -7,7 +7,7 @@ import { findPlaceholderProblem, parseLevelChoices, renderNewsletterIssue, selec
 import { partnerMailGroups } from "../_shared/partnerNewsletterGroups.ts";
 import { runPartnerIssue } from "./partner.ts";
 
-const bodySchema = z.object({ issue_id: z.string().uuid(), levels: z.array(z.string().max(20)).min(1).max(5).optional() });
+const bodySchema = z.object({ issue_id: z.string().uuid(), levels: z.array(z.string().max(20)).min(1).max(6).optional() });
 const BATCH_SIZE = 50;
 
 async function recordDelivery(db: SupabaseClient, deliveryId: string, values: Record<string, unknown>) {

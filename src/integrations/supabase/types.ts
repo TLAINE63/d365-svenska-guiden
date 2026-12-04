@@ -2920,6 +2920,7 @@ export type Database = {
       }
       newsletter_subscribers: {
         Row: {
+          audience: string | null
           company: string | null
           confirmation_expires_at: string | null
           confirmation_sent_at: string | null
@@ -2952,6 +2953,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: string | null
           company?: string | null
           confirmation_expires_at?: string | null
           confirmation_sent_at?: string | null
@@ -2983,6 +2985,7 @@ export type Database = {
           utm_source?: string | null
         }
         Update: {
+          audience?: string | null
           company?: string | null
           confirmation_expires_at?: string | null
           confirmation_sent_at?: string | null
