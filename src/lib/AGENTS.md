@@ -1,6 +1,6 @@
 # src/lib rules
 
-- ISV catalogue rules: see src/lib/isv/AGENTS.md; Systemval handoff rules: see src/lib/systemval/AGENTS.md.
+- ISV catalogue rules: see src/lib/isv/AGENTS.md; Behovsguiden (/kom-igang/): see src/lib/behovsguide/AGENTS.md; older Systemval engine: see src/lib/systemval/AGENTS.md.
 - Beslutsmognadsindex v2 and Demand Engine signals rules: see supabase/functions/_shared/AGENTS.md.
 - Min D365-plan reuses buyerProfile and buyerContext, with d365Plan storing only local priorities and investigation area; keeps anonymous persistence without server data.
 - Optional buyer accounts mirror the localStorage keys in accountSync.ts to buyer_saved_state (own-row RLS); server wins on login, so tools stay account-unaware.

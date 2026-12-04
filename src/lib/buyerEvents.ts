@@ -5,7 +5,6 @@ import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEve
 import { isInternalBrowser } from "@/lib/internalTraffic";
 
 export { ACTIVITY_REDIRECTS, BUYER_ACTIVITIES, BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, STANDALONE_RESULT_PAGES, activityForPath, activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
-import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEvents";
 
 const flagKey = (type: BuyerEventType | BuyerMeasureType, tool: string) => `d365_buyer_event:${type}:${tool}`;
 const SESSION_KEY = "visitor_session_id";

@@ -562,3 +562,17 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 ## Microsoft- och CSP-kontakter i månadsbrevet (2026-12-04)
 - [x] Egen mottagargrupp i Redaktion → Månadsbrev: lägg till, ta bort, välj gruppen vid utskick, varsitt mejl med egen avregistreringslänk.
+
+## Behovsguiden 2.3 och kontroller (2026-12-04)
+- [x] Ny guide på /kom-igang/ utan flaggan guide_v2: startsida med åtta kort, nivå 1 (högst sex skärmar), frivillig fördjupning, resultat med styrka i ord, handlingsplan och nästa steg. 32 regeltester (T1–T11, T13–T15) och webbläsarkontroll av T1, T7, T8 och T12 på dator och mobil.
+- [x] Min plan fylls automatiskt, resultatmejl och partnerförfrågan får underlaget med prefixen stated_ och engine_, partnerförfrågan förifylls med entydiga värden.
+- [x] Mätning: visad skärm och genomförd fördjupning i buyer_events, adminvy i Admin → Stadier (avhopp, huvudspår, styrka, nästa steg) och regler som går att ändra där.
+- [x] Snitcher-filen i CRM-paketet: sajtens sju stadier och indikerat stadium enligt Del G.4, ny sista kolumn stage_confidence.
+- [x] Dagens sex testhändelser i Kom igång och deras sidvisningar märkta som intern trafik.
+- [ ] Thomas: publicera, kontrollera adminvyn för Behovsguiden och Snitcher-filen inloggad (inte kontrollerat inloggat härifrån) och kör curl-kontrollerna mot d365.se.
+- [ ] Thomas: berätta för Claude CRM att journey_stage i Snitcher-filen nu är 1–7 med sajtens namn och att stage_confidence är ny sista kolumn.
+- [ ] Besked från Thomas: är de två bokningsklicken 2026-12-04 kl. 14:07 och 14:24 dina egna? De är inte märkta som interna.
+- [ ] Avvikelser att ta ställning till: Stark rekommendation ges när alla huvudspårets följdfrågor har säkra svar (högst tre krävs, färre om färre ställs); kortet Flera områden förväljer "Både CRM- och affärssystem (ERP)"; storlek och tidplan förifylls i partnerförfrågan bara när guidens intervall motsvarar exakt ett val i formuläret.
+- [ ] Städning: den äldre guidemotorn (src/lib/systemval, components/systemval) används inte längre av någon sida och kan tas bort när nya guiden är godkänd. Panelen "Det här kan vara relevant att utforska", den korta bedömningen och Lösningsvägvalet visas därmed inte längre på /kom-igang/.
+- [ ] Två äldre tester faller och rör inte guiden: länken /systemkollen/ i menyn (sidan är inte publicerad) och granskningsdatum för F&SCM i contentContributors.
+

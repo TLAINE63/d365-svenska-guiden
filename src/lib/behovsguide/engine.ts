@@ -470,7 +470,7 @@ export function evaluate(a: Answers, rules: GuideRules = DEFAULT_RULES, env: Eva
   // Skälen, med besökarens egna svar.
   if (kind === "product" || kind === "explore") {
     const what = g1 ? lower(labelOf(G1, g1)) : "";
-    const scope = areas.filter((x) => x !== "integration").map((x) => lower(AREA_LABEL[x]));
+    const scope = has(a, "erpScope", "hela") ? ["hela verksamheten"] : areas.filter((x) => x !== "integration").map((x) => lower(AREA_LABEL[x]));
     if (what && scope.length) why.push(`Ni vill ${what}, och det gäller ${list(scope.slice(0, 4))}.`);
     const facts = [users && users !== VET_INTE ? `${labelOf(USERS, users).toLowerCase()} användare` : null, one(a, "companies") && one(a, "companies") !== VET_INTE ? lower(labelOf(COMPANIES, one(a, "companies"))) : null].filter(Boolean) as string[];
     if (facts.length || (sys && sys !== VET_INTE)) why.push(`${facts.length ? `Ni är ${list(facts)}` : "Ni"}${sys && sys !== VET_INTE ? `${facts.length ? " och" : ""} använder ${sysLabel(a)} i dag` : ""}.`);

@@ -1,5 +1,7 @@
 # systemval
 
+- Since 2026-12-04 /kom-igang/ is served by Behovsguiden 2.3 (src/lib/behovsguide, see its AGENTS.md). The engine, modules and components described below are no longer routed; they remain only because solutionNeeds, systemvalHandoff and their tests still import their types, so do not extend them.
+
 - Systemval guide (served at /kom-igang/; old triage kept at /kom-igang/snabbguide/) is config-driven: questions/modules in config.ts, deterministic routing in engine.ts; product modules plug into MODULES so the engine never needs rebuilding and UI holds no flow logic.
 - Product modules live in modules/ and are registered in modules/index.ts; each module owns its questions, requestsCommon gating and a deterministic evaluate() whose output the page reads from state.moduleResults, so routing and assessment stay testable outside React.
 - ERP assessment (modules/erp.ts) uses explicit rule objects with strength labels per dimension (Finance, SCM, comparison, context), never size/country/NAV/AX shortcuts or public scores; ERP8 is a configured template chosen from open uncertainty, not free AI, so outcomes are reproducible.

@@ -144,7 +144,7 @@ const IndustryPage = lazy(() => import("./pages/IndustryPage"));
 const DeepDiveArticle = lazy(() => import("./pages/DeepDiveArticle"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 const KomIgang = lazy(() => import("./pages/KomIgang"));
-const Systemval = lazy(() => import("./pages/Systemval"));
+const Behovsguide = lazy(() => import("./pages/Behovsguide"));
 const Partnerprogram = lazy(() => import("./pages/Partnerprogram"));
 const Affarsformedling = lazy(() => import("./pages/Affarsformedling"));
 const IsvProgram = lazy(() => import("./pages/IsvProgram"));
@@ -335,9 +335,9 @@ const AppShell = () => {
           <Route path="/ERPbehovsanalys/paborjad" element={<NeedsAnalysis />} />
           <Route path="/ERPbehovsanalys/resultat" element={<NeedsAnalysis />} />
           <Route path="/behovsanalys" element={<RedirectTo to="/ERPbehovsanalys" />} />
-          <Route path="/kom-igang" element={<Systemval />} />
-          <Route path="/kom-igang/resultat" element={<Systemval />} />
-          <Route path="/kom-igang/paborjad" element={<Systemval />} />
+          <Route path="/kom-igang" element={<Behovsguide />} />
+          <Route path="/kom-igang/resultat" element={<Behovsguide />} />
+          <Route path="/kom-igang/paborjad" element={<Behovsguide />} />
           <Route path="/kom-igang/systemval" element={<RedirectTo to="/kom-igang/" />} />
           <Route path="/kom-igang/snabbguide" element={<KomIgang />} />
           <Route path="/kom-igang/snabbguide/resultat" element={<KomIgang />} />

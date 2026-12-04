@@ -12,10 +12,11 @@ import AdminInternalTraffic, { type InternalTraffic } from "@/components/AdminIn
 import AdminTagRules, { type TagRule } from "@/components/AdminTagRules";
 import AdminBuyerEvents, { type BuyerEventRow } from "@/components/AdminBuyerEvents";
 import AdminSignalSettings, { type SignalSettingsData } from "@/components/AdminSignalSettings";
+import AdminBehovsguide, { type GuidePeriodStats } from "@/components/AdminBehovsguide";
 import { ASSIGNABLE_STAGES, PAGE_STAGES, PAGE_STAGE_LABELS, PAGE_STAGE_QUESTIONS, stageGroup, type PageStage } from "@/lib/pageStage";
 
 interface Rule { id?: string; pattern: string; stage: string; priority: number; comment: string | null; active: boolean; existing_customer_context?: boolean; status?: "ny" | "andrad" | "oforandrad" }
-interface StageData { signal_settings?: SignalSettingsData; tag_rules?: TagRule[]; tag_removed?: { id: string; pattern: string }[]; rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[]; internal?: InternalTraffic; buyer_events?: BuyerEventRow[] }
+interface StageData { guide_stats?: GuidePeriodStats[]; guide_rules?: unknown; guide_rules_updated_at?: string | null; signal_settings?: SignalSettingsData; tag_rules?: TagRule[]; tag_removed?: { id: string; pattern: string }[]; rules: Rule[]; removed: RemovedRule[]; draft_changes: number; versions: StageVersion[]; unmarked: { path: string; views: number }[]; distribution: { stage: string; views: number }[]; internal?: InternalTraffic; buyer_events?: BuyerEventRow[] }
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-page-stages`;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -170,6 +171,7 @@ export default function AdminStadier({ embedded = false, token: givenToken, onSe
                 {data.internal && <AdminInternalTraffic internal={data.internal} request={request} onMessage={setMessage} />}
 
                 <AdminBuyerEvents events={data.buyer_events ?? []} />
+                {data.guide_stats && <AdminBehovsguide key={JSON.stringify(data.guide_rules ?? null)} stats={data.guide_stats} rules={data.guide_rules ?? null} updatedAt={data.guide_rules_updated_at ?? null} request={request} onMessage={setMessage} />}
                 {data.signal_settings && <AdminSignalSettings key={JSON.stringify(data.signal_settings)} settings={data.signal_settings} request={request} onMessage={setMessage} />}
 
                 <section aria-labelledby="omarkta">
