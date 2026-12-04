@@ -80,6 +80,7 @@ const VideoComingSoon = () => (
 
 import LatestArticlesStrip from "@/components/LatestArticlesStrip";
 import D365InsideSection from "@/components/D365InsideSection";
+import HomeOwnPostsSection from "@/components/HomeOwnPostsSection";
 import RelatedPages, { indexRelatedPages } from "@/components/RelatedPages";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 import partnerData from "@/data/partnerData.json";
@@ -651,6 +652,9 @@ const Index = () => {
             <D365InsideSection maxEarlier={3} />
           </div>
         </section>
+
+        {/* EGNA INLÄGG – Thomas Laines LinkedIn-inlägg under Aktuellt */}
+        <HomeOwnPostsSection />
 
         {/* APPAR, PRISER OCH KÄLLOR */}
         <section className="section-divider py-12 sm:py-16 bg-background border-b border-border" aria-labelledby="app-table-heading">

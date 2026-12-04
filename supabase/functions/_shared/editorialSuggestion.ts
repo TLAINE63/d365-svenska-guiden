@@ -17,7 +17,9 @@ export function cleanImportedTitle(raw: string, text = ""): string {
   const parts = strip(String(raw ?? "")).split("|").map((p) => p.trim()).filter((p) => p && !SOCIAL.test(p) && !/^LinkedIn$/i.test(p) && !/ on LinkedIn:?$/i.test(p));
   const candidate = parts.sort((a, b) => b.length - a.length)[0] ?? "";
   const whole = (s: string) => s.length >= 15 && !/(\.\.\.|…)\s*$/.test(s);
-  if (whole(candidate) && candidate.includes(" ")) return candidate.replace(/[.!]+$/, "").slice(0, 200);
+  // "Name | 12 likes | LinkedIn" is an author page title: what is left is only the author's name, never a headline.
+  const authorPage = /\|\s*LinkedIn\s*$/i.test(String(raw ?? "").trim());
+  if (!authorPage && whole(candidate) && candidate.includes(" ")) return candidate.replace(/[.!]+$/, "").slice(0, 200);
   const sentence = strip(String(text ?? "")).match(/^(.{15,110}?)[.!?](\s|$)/)?.[1] ?? "";
   return whole(sentence) ? sentence : "";
 }

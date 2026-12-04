@@ -21,6 +21,7 @@ describe("rubrikförslag vid import", () => {
     expect(cleanImportedTitle("Bisqo | 28 likes · 2 comments | LinkedIn", source)).toBe("Pharmaxim har bytt från Navision till Business Central tillsammans med Bisqo");
     expect(cleanImportedTitle("🥁Goodfellows Business blir Modia!")).toBe("Goodfellows Business blir Modia");
     expect(cleanImportedTitle("Bisqo | LinkedIn", "Kort.")).toBe("");
+    expect(cleanImportedTitle("CRMK (CRM-Konsulterna) | 11 likes | LinkedIn", "🎁 Årets julklapp är ett startnummer. På jobbet springer många redan ett hinderlopp.")).toBe("Årets julklapp är ett startnummer");
   });
 
   it("hittar namn och siffror som inte står i källan", () => {
