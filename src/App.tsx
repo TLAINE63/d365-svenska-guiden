@@ -536,6 +536,7 @@ const AppShell = () => {
       
       {/* Deferred non-critical components – loaded after page is idle */}
       {deferredReady && (
+        <ChunkErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <CookieBanner />
           <SnitcherTracking />
@@ -544,6 +545,7 @@ const AppShell = () => {
           <AiChatBubble />
           <ExitIntentOffer />
         </Suspense>
+        </ChunkErrorBoundary>
       )}
     </>
   );
@@ -553,10 +555,12 @@ const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="d365-theme">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <ChunkErrorBoundary fallback={null}>
       <Suspense fallback={null}>
         <Toaster />
         <Sonner />
       </Suspense>
+      </ChunkErrorBoundary>
       <BrowserRouter>
         <ContentInviteProvider>
         <PartnerCompareProvider>

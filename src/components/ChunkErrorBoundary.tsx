@@ -2,6 +2,8 @@ import { Component, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
+  /** Optional shell features must not replace the page when their load fails. */
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -80,6 +82,10 @@ class ChunkErrorBoundary extends Component<Props, State> {
   };
 
   render() {
+    if ((this.state.hasError || this.state.isReloading) && this.props.fallback !== undefined) {
+      return this.props.fallback;
+    }
+
     if (this.state.isReloading) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
