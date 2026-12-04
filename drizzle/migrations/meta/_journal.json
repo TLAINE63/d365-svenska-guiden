@@ -582,6 +582,13 @@
       "when": 1796382118404,
       "tag": "0082_buyer_stage_month_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796383758286,
+      "tag": "0083_newsletter_partner_levels",
+      "breakpoints": true
     }
   ]
 }

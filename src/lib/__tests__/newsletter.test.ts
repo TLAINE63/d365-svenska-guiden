@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NEWSLETTER_COLUMNS, newsletterExportRow, newsletterStats, shouldIssueConfirmation, type Subscriber } from "../../../supabase/functions/_shared/newsletterModel";
-import { findPlaceholderProblem, missingPersonalizationFields, renderNewsletterIssue, validateNewsletterPackage, type NewsletterPackage } from "../../../supabase/functions/_shared/newsletterIssue";
+import { findPlaceholderProblem, missingPersonalizationFields, parseLevelChoices, partnerLevel, renderNewsletterIssue, selectByLevels, validateNewsletterPackage, type NewsletterPackage } from "../../../supabase/functions/_shared/newsletterIssue";
 import { catalogFilterEvents, matchCatalogSearch } from "../catalogFilterTracking";
 const row: Subscriber = { id: "a", email: "test@example.se", list: "kopare", status: "aktiv", subscribed_at: "2026-11-23T14:05:00Z", confirmed_at: "2026-11-23T14:06:00Z", unsubscribed_at: null, consent_text_version: "nl-2026-11" };
 describe("Nyhetsbrev: tre separata listor och CRM-export", () => {
@@ -34,7 +34,7 @@ const partnerPackage: NewsletterPackage = {
   format: "d365-newsletter/1", type: "partner", site: "d365.se", list: "partner", issue: "2026-12", period: "2026-11",
   subject: "Månadsbrev för {{partner_name}}", preheader: "", generatedAt: "2026-11-29T09:00:00Z",
   html: "<!doctype html><html><body><h1>{{partner_title}}</h1><p>{{greeting}}</p>{{#bc}}<p>BC-innehåll</p>{{/bc}}{{partner_section}}<a href=\"{{unsubscribe_url}}\">Avregistrera</a></body></html>",
-  partner_sections: { columbus: "<tr><td>Bara för Columbus</td></tr>" }, bc_partner: { columbus: true }, partner_names: { columbus: "Columbus" }, partner_badges: {}, lead_texts: {},
+  partner_sections: { columbus: "<tr><td>Bara för Columbus</td></tr>" }, bc_partner: { columbus: true }, partner_names: { columbus: "Columbus" }, partner_badges: {}, lead_texts: {}, partner_levels: {},
 };
 
 describe("Månadsbrevspaket från Claude CRM", () => {
@@ -114,5 +114,46 @@ describe("Anonym filterstatistik", () => {
     expect(matchCatalogSearch("Tillverkning")).toEqual([{ dimension: "bransch", value: "Tillverkningsindustri", kind: "search" }]);
     expect(matchCatalogSearch("bc")).toEqual([{ dimension: "produkt", value: "Business Central", kind: "search" }]);
     expect(matchCatalogSearch("Columbus Stockholm")).toEqual([]);
+  });
+});
+
+describe("Partnerbrevet i två steg", () => {
+  const rows = [
+    { id: "a", level: partnerLevel({ columbus: "premium" }, "columbus"), already_sent: false },
+    { id: "b", level: partnerLevel({ bisqo: "prov" }, "bisqo"), already_sent: false },
+    { id: "c", level: partnerLevel({ columbus: "premium" }, "okand-partner"), already_sent: false },
+    { id: "d", level: partnerLevel({ columbus: "premium" }, null), already_sent: false },
+  ];
+  it("treats a partner without a level, or a recipient without a partner, as Grundprofil", () => {
+    expect(rows.map((row) => row.level)).toEqual(["premium", "prov", "grund", "grund"]);
+  });
+  it("selects only the chosen levels, and several levels together", () => {
+    expect(selectByLevels(rows, ["premium"]).send.map((row) => row.id)).toEqual(["a"]);
+    expect(selectByLevels(rows, ["premium", "prov"]).send.map((row) => row.id)).toEqual(["a", "b"]);
+    expect(selectByLevels(rows, ["all"]).send).toHaveLength(4);
+  });
+  it("skips a recipient who already has the issue, and reports how many", () => {
+    const after = rows.map((row) => (row.id === "a" ? { ...row, already_sent: true } : row));
+    const again = selectByLevels(after, ["premium"]);
+    expect(again.send).toHaveLength(0);
+    expect(again.skipped.map((row) => row.id)).toEqual(["a"]);
+  });
+  it("sends step 2 only to those who have not had the letter", () => {
+    const after = rows.map((row) => (row.level === "premium" ? { ...row, already_sent: true } : row));
+    const step2 = selectByLevels(after, ["unsent"]);
+    expect(step2.send.map((row) => row.id)).toEqual(["b", "c", "d"]);
+    expect(step2.skipped).toHaveLength(0);
+  });
+  it("accepts partner_levels only with the three known values and only in partner packages", () => {
+    const ok = validateNewsletterPackage({ ...partnerPackage, partner_levels: { columbus: "premium", bisqo: "prov" } });
+    expect(ok.ok && ok.value.partner_levels).toEqual({ columbus: "premium", bisqo: "prov" });
+    expect(validateNewsletterPackage({ ...partnerPackage, partner_levels: { columbus: "guld" } }).ok).toBe(false);
+    const missing = validateNewsletterPackage({ ...partnerPackage, partner_levels: undefined });
+    expect(missing.ok && missing.value.partner_levels).toEqual({});
+  });
+  it("rejects unknown recipient choices", () => {
+    expect(parseLevelChoices("premium,prov")).toEqual(["premium", "prov"]);
+    expect(parseLevelChoices("premium,vip")).toBeNull();
+    expect(parseLevelChoices("")).toBeNull();
   });
 });

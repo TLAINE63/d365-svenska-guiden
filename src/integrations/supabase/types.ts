@@ -2752,6 +2752,7 @@ export type Database = {
           error: string | null
           id: string
           issue_id: string
+          level: string | null
           message_id: string | null
           sent_at: string | null
           status: string
@@ -2764,6 +2765,7 @@ export type Database = {
           error?: string | null
           id?: string
           issue_id: string
+          level?: string | null
           message_id?: string | null
           sent_at?: string | null
           status: string
@@ -2775,6 +2777,7 @@ export type Database = {
           error?: string | null
           id?: string
           issue_id?: string
+          level?: string | null
           message_id?: string | null
           sent_at?: string | null
           status?: string
@@ -2808,6 +2811,7 @@ export type Database = {
           lead_texts: NonNullable<Json>
           list: string
           partner_badges: NonNullable<Json>
+          partner_levels: NonNullable<Json>
           partner_names: NonNullable<Json>
           partner_sections: NonNullable<Json>
           period: string | null
@@ -2832,6 +2836,7 @@ export type Database = {
           lead_texts?: NonNullable<Json>
           list: string
           partner_badges?: NonNullable<Json>
+          partner_levels?: NonNullable<Json>
           partner_names?: NonNullable<Json>
           partner_sections?: NonNullable<Json>
           period?: string | null
@@ -2855,6 +2860,7 @@ export type Database = {
           lead_texts?: NonNullable<Json>
           list?: string
           partner_badges?: NonNullable<Json>
+          partner_levels?: NonNullable<Json>
           partner_names?: NonNullable<Json>
           partner_sections?: NonNullable<Json>
           period?: string | null

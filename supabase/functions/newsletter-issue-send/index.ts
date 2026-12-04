@@ -2,10 +2,10 @@ import { Resend } from "npm:resend@4.0.0";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { EMAIL_FROM, EMAIL_OWNER } from "../_shared/email-branding.ts";
-import { issueAdminOk, issueCors, issueDb, issueJson, issueRecipients, safeEmailError, type IssueRecipient } from "../_shared/newsletterIssueServer.ts";
-import { findPlaceholderProblem, renderNewsletterIssue, subscriberUnsubscribeUrl, type NewsletterIssueRow } from "../_shared/newsletterIssue.ts";
+import { issueAdminOk, issueCors, issueDb, issueJson, issueLevelRecipients, safeEmailError, type LevelRecipient } from "../_shared/newsletterIssueServer.ts";
+import { findPlaceholderProblem, parseLevelChoices, renderNewsletterIssue, selectByLevels, subscriberUnsubscribeUrl, type LevelChoice, type NewsletterIssueRow } from "../_shared/newsletterIssue.ts";
 
-const bodySchema = z.object({ issue_id: z.string().uuid() });
+const bodySchema = z.object({ issue_id: z.string().uuid(), levels: z.array(z.string().max(20)).min(1).max(5).optional() });
 const BATCH_SIZE = 50;
 
 async function recordDelivery(db: SupabaseClient, deliveryId: string, values: Record<string, unknown>) {
@@ -13,7 +13,7 @@ async function recordDelivery(db: SupabaseClient, deliveryId: string, values: Re
   if (error) throw error;
 }
 
-async function runIssue(db: SupabaseClient, issue: NewsletterIssueRow, recipients: IssueRecipient[]) {
+async function runIssue(db: SupabaseClient, issue: NewsletterIssueRow, recipients: LevelRecipient[]) {
   const provider = new Resend(Deno.env.get("RESEND_API_KEY") || "");
   const { data: previous, error: previousError } = await db.from("newsletter_deliveries").select("subscriber_id").eq("issue_id", issue.id);
   if (previousError) throw previousError;
@@ -27,6 +27,7 @@ async function runIssue(db: SupabaseClient, issue: NewsletterIssueRow, recipient
     // Claim before contacting the provider. A crash can cause a failed row, never a duplicate email.
     const { data: delivery, error: claimError } = await db.from("newsletter_deliveries").insert({
       issue_id: issue.id, subscriber_id: intended.id, email: intended.email,
+      level: issue.type === "partner" ? intended.level : null,
       status: "misslyckad", error: "Utskicket påbörjades men slutstatus saknas.",
     }).select("id").maybeSingle();
     if (claimError) {
@@ -93,25 +94,31 @@ Deno.serve(async (req) => {
     const { data: issue, error } = await db.from("newsletter_issues").select("*").eq("id", parsed.data.issue_id).maybeSingle();
     if (error) throw error;
     if (!issue) return issueJson(req, { error: "Nyhetsbrevsnumret hittades inte." }, 404);
-    if (issue.status !== "testad") return issueJson(req, { error: issue.status === "inlast" ? "Skicka ett godkänt testmejl innan utskicket." : "Numret skickas eller har redan skickats." }, 409);
-    const recipients = await issueRecipients(db, issue.list as "kopare" | "partner");
+    // A partner issue can be sent in several steps (Premium first); every other issue is sent once.
+    const resend = issue.type === "partner" && issue.status === "skickad";
+    if (issue.status !== "testad" && !resend) return issueJson(req, { error: issue.status === "inlast" ? "Skicka ett godkänt testmejl innan utskicket." : "Numret skickas eller har redan skickats." }, 409);
+    const choices: LevelChoice[] | null = issue.type === "partner" ? parseLevelChoices(parsed.data.levels ?? ["all"]) : ["all"];
+    if (!choices) return issueJson(req, { error: "Ogiltigt val av mottagare." }, 400);
+    const everyone = await issueLevelRecipients(db, issue);
+    const { send: recipients, skipped } = selectByLevels(everyone, choices);
+    if (!recipients.length) return issueJson(req, { ok: true, status: issue.status, recipients: 0, skipped: skipped.length });
     // Render for every recipient first: one leftover placeholder stops the whole send before anything is mailed.
     const problem = findPlaceholderProblem(issue as NewsletterIssueRow, recipients);
     if (problem) {
       return issueJson(req, { error: `Utskicket stoppades innan något skickades. Mottagaren ${problem.email} skulle få ett brev med kvarvarande platshållare: ${problem.placeholders}. Rätta paketet i Claude CRM och ladda upp det igen.` }, 409);
     }
-    const { data: locked, error: lockError } = await db.from("newsletter_issues").update({ status: "skickas", recipients: recipients.length, sent_count: 0, failed_count: 0 })
-      .eq("id", issue.id).eq("status", "testad").select("*").maybeSingle();
+    const { data: locked, error: lockError } = await db.from("newsletter_issues").update({ status: "skickas", recipients: everyone.length })
+      .eq("id", issue.id).eq("status", issue.status).select("*").maybeSingle();
     if (lockError) throw lockError;
     if (!locked) return issueJson(req, { error: "Numrets status ändrades. Ladda om sidan." }, 409);
     const task = runIssue(db, locked as NewsletterIssueRow, recipients).catch(async (runError) => {
       console.error("newsletter-issue-send background failed", safeEmailError(runError));
-      await db.from("newsletter_issues").update({ status: "testad" }).eq("id", issue.id).eq("status", "skickas");
+      await db.from("newsletter_issues").update({ status: issue.status }).eq("id", issue.id).eq("status", "skickas");
     });
     const runtime = (globalThis as unknown as { EdgeRuntime?: { waitUntil: (promise: Promise<unknown>) => void } }).EdgeRuntime;
     if (runtime?.waitUntil) runtime.waitUntil(task);
     else await task;
-    return issueJson(req, { ok: true, status: "skickas", recipients: recipients.length }, 202);
+    return issueJson(req, { ok: true, status: "skickas", recipients: recipients.length, skipped: skipped.length }, 202);
   } catch (error) {
     console.error("newsletter-issue-send failed", safeEmailError(error));
     return issueJson(req, { error: "Utskicket kunde inte startas." }, 500);

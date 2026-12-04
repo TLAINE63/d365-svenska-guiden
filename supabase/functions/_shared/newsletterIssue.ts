@@ -5,6 +5,14 @@ export type NewsletterIssueType = "kund" | "partner" | "fpaa";
 export type NewsletterIssueList = "kopare" | "partner" | "nyhetsbrev";
 export type NewsletterIssueStatus = "inlast" | "testad" | "skickas" | "skickad";
 
+export type PartnerLevel = "premium" | "prov" | "grund";
+export type LevelChoice = PartnerLevel | "unsent" | "all";
+export const PARTNER_LEVELS: PartnerLevel[] = ["premium", "prov", "grund"];
+export const LEVEL_CHOICES: LevelChoice[] = ["premium", "prov", "grund", "unsent", "all"];
+export const LEVEL_LABELS: Record<LevelChoice, string> = {
+  premium: "Premiumpartners", prov: "Provavtal", grund: "Grundprofil", unsent: "Alla som inte fått brevet", all: "Alla",
+};
+
 export interface NewsletterPackage {
   format: typeof NEWSLETTER_PACKAGE_FORMAT;
   type: NewsletterIssueType;
@@ -21,6 +29,7 @@ export interface NewsletterPackage {
   partner_names: Record<string, string>;
   partner_badges: Record<string, string>;
   lead_texts: Record<string, string>;
+  partner_levels: Record<string, PartnerLevel>;
 }
 
 export interface NewsletterIssueRow {
@@ -37,6 +46,7 @@ export interface NewsletterIssueRow {
   partner_names: Record<string, string>;
   partner_badges?: Record<string, string>;
   lead_texts?: Record<string, string>;
+  partner_levels?: Record<string, PartnerLevel>;
   generated_at: string | null;
   status: NewsletterIssueStatus;
   uploaded_at: string;
@@ -76,6 +86,12 @@ function booleanMap(value: unknown): Record<string, boolean> | null {
   }
   return result;
 }
+function levelMap(value: unknown): Record<string, PartnerLevel> | null {
+  const map = stringMap(value, 20);
+  if (!map) return null;
+  for (const level of Object.values(map)) if (!PARTNER_LEVELS.includes(level as PartnerLevel)) return null;
+  return map as Record<string, PartnerLevel>;
+}
 function text(value: unknown, max: number, required = true): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
@@ -111,15 +127,45 @@ export function validateNewsletterPackage(input: unknown, expectedSite: "d365.se
   const partnerBadges = stringMap(raw.partner_badges, 20_000);
   const leadTexts = stringMap(raw.lead_texts, 50_000);
   if (!partnerBadges || !leadTexts) return { ok: false, error: "Partnermärken eller inledningar har ett ogiltigt format." };
-  if (type !== "partner" && (Object.keys(partnerSections).length || Object.keys(partnerNames).length || Object.keys(bcPartner).length || Object.keys(partnerBadges).length || Object.keys(leadTexts).length)) {
+  const partnerLevels = levelMap(raw.partner_levels);
+  if (!partnerLevels) return { ok: false, error: "Partnernivåer har ett ogiltigt format. Tillåtna värden är premium, prov och grund." };
+  if (type !== "partner" && (Object.keys(partnerLevels).length || Object.keys(partnerSections).length || Object.keys(partnerNames).length || Object.keys(bcPartner).length || Object.keys(partnerBadges).length || Object.keys(leadTexts).length)) {
     return { ok: false, error: "Partnerfält får bara finnas i partnerpaket." };
   }
   return { ok: true, value: {
     format: NEWSLETTER_PACKAGE_FORMAT, type, site: raw.site, list: expectedList, issue: raw.issue,
     period: raw.period, subject, preheader, generatedAt: raw.generatedAt, html,
     partner_sections: partnerSections, bc_partner: bcPartner, partner_names: partnerNames,
-    partner_badges: partnerBadges, lead_texts: leadTexts,
+    partner_badges: partnerBadges, lead_texts: leadTexts, partner_levels: partnerLevels,
   } };
+}
+
+/** A partner without a level in the package, or a recipient without a partner, is treated as Grundprofil. */
+export function partnerLevel(levels: Record<string, PartnerLevel> | null | undefined, slug: string | null | undefined): PartnerLevel {
+  const level = slug ? levels?.[slug] : undefined;
+  return level && PARTNER_LEVELS.includes(level) ? level : "grund";
+}
+
+/**
+ * Splits recipients for one send. A recipient who already has a delivery row for this issue is never sent again:
+ * they are reported as skipped when a chosen level includes them, and left out entirely by "unsent".
+ */
+export function selectByLevels<T extends { level: PartnerLevel; already_sent: boolean }>(rows: T[], choices: LevelChoice[]): { send: T[]; skipped: T[] } {
+  const send: T[] = [];
+  const skipped: T[] = [];
+  for (const row of rows) {
+    const named = choices.includes("all") || choices.includes(row.level);
+    if (row.already_sent) { if (named) skipped.push(row); }
+    else if (named || choices.includes("unsent")) send.push(row);
+  }
+  return { send, skipped };
+}
+
+export function parseLevelChoices(value: unknown): LevelChoice[] | null {
+  const items = Array.isArray(value) ? value : typeof value === "string" ? value.split(",").map((item) => item.trim()).filter(Boolean) : null;
+  if (!items || !items.length || items.length > LEVEL_CHOICES.length) return null;
+  if (!items.every((item) => LEVEL_CHOICES.includes(item as LevelChoice))) return null;
+  return [...new Set(items)] as LevelChoice[];
 }
 
 export function escapeNewsletterText(value: string): string {

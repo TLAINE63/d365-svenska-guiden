@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders } from "./cors.ts";
 import { verifyAdminJWT } from "./isvAuth.ts";
+import { partnerLevel, type PartnerLevel } from "./newsletterIssue.ts";
 
 export interface IssueRecipient {
   id: string;
@@ -51,6 +52,38 @@ export async function issueRecipients(db: SupabaseClient, list: "kopare" | "part
     if (!data || data.length < 1000) break;
   }
   return rows;
+}
+
+export interface LevelRecipient extends IssueRecipient {
+  level: PartnerLevel;
+  level_known: boolean;
+  /** A delivery row exists for this issue (sent or failed), so the recipient is never mailed this issue again. */
+  already_sent: boolean;
+  delivered: boolean;
+}
+
+/** Active recipients of an issue with the level from the package and what has already been sent for this issue. */
+export async function issueLevelRecipients(
+  db: SupabaseClient,
+  issue: { id: string; list: string; partner_levels?: Record<string, PartnerLevel> | null },
+): Promise<LevelRecipient[]> {
+  const recipients = await issueRecipients(db, issue.list as "kopare" | "partner");
+  const status = new Map<string, string>();
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await db.from("newsletter_deliveries").select("subscriber_id,status")
+      .eq("issue_id", issue.id).order("id").range(offset, offset + 999);
+    if (error) throw new Error("Utskicksloggen kunde inte hämtas.");
+    for (const row of data || []) status.set(row.subscriber_id, row.status);
+    if (!data || data.length < 1000) break;
+  }
+  const levels = issue.partner_levels || {};
+  return recipients.map((recipient) => ({
+    ...recipient,
+    level: partnerLevel(levels, recipient.partner_slug),
+    level_known: !!recipient.partner_slug && !!levels[recipient.partner_slug],
+    already_sent: status.has(recipient.id),
+    delivered: status.get(recipient.id) === "skickad",
+  }));
 }
 
 export function personalizedRecipientCount(issue: { list: string; partner_sections: Record<string, string> }, recipients: IssueRecipient[]): number {

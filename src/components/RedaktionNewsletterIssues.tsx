@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, FileJson, Loader2, RefreshCw, Send, TestTube2, Upload } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { missingPersonalizationFields, renderNewsletterIssue, TEST_UNSUBSCRIBE_URL, type NewsletterIssueRow } from "../../supabase/functions/_shared/newsletterIssue";
+import { LEVEL_CHOICES, LEVEL_LABELS, PARTNER_LEVELS, missingPersonalizationFields, renderNewsletterIssue, selectByLevels, TEST_UNSUBSCRIBE_URL, type LevelChoice, type NewsletterIssueRow, type PartnerLevel } from "../../supabase/functions/_shared/newsletterIssue";
 
 type Issue = NewsletterIssueRow & { personalized_count: number };
+type Recipient = { email: string; partner_slug: string | null; partner_name: string | null; level: PartnerLevel; level_known: boolean; already_sent: boolean; delivered: boolean };
+const levelNames: Record<PartnerLevel, string> = { premium: "Premium", prov: "Provavtal", grund: "Grundprofil" };
+const partnerCount = (rows: Recipient[]) => new Set(rows.map((row) => row.partner_slug || "")).size;
 type ListResponse = { issues: Issue[]; legacy_partner_confirmed: boolean };
 const statusLabels: Record<Issue["status"], string> = { inlast: "Inlast", testad: "Testad", skickas: "Skickas", skickad: "Skickad" };
 const typeLabels: Record<Issue["type"], string> = { kund: "Kundbrev", partner: "Partnerbrev", fpaa: "FPAA" };
@@ -27,6 +31,8 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [legacyConfirmed, setLegacyConfirmed] = useState(false);
+  const [recipients, setRecipients] = useState<Recipient[]>([]);
+  const [choices, setChoices] = useState<LevelChoice[]>(["premium"]);
   const fileRef = useRef<HTMLInputElement>(null);
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
@@ -66,6 +72,39 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
       return () => window.clearInterval(timer);
     }
   }, [issue?.status, load]);
+
+  const isPartner = issue?.type === "partner";
+  const loadRecipients = useCallback(async () => {
+    if (!issue || issue.type !== "partner") { setRecipients([]); return; }
+    try {
+      setRecipients(await request<Recipient[]>(`newsletter-issue-recipients?issue=${issue.issue}&type=partner&levels=all&include_sent=1`));
+    } catch { setRecipients([]); }
+  }, [issue?.id, issue?.issue, issue?.type, request]);
+  useEffect(() => { loadRecipients(); }, [issue?.id, issue?.status, issue?.sent_count, issue?.uploaded_at]);
+
+  const selection = useMemo(() => selectByLevels(recipients, choices), [recipients, choices]);
+  const choiceCounts = useMemo(() => Object.fromEntries(LEVEL_CHOICES.map((choice) => {
+    const rows = selectByLevels(recipients, [choice]).send;
+    return [choice, { people: rows.length, partners: partnerCount(rows) }];
+  })) as Record<LevelChoice, { people: number; partners: number }>, [recipients]);
+  const selectedPartners = useMemo(() => {
+    const groups = new Map<string, { name: string; level: PartnerLevel; count: number }>();
+    for (const row of selection.send) {
+      const key = row.partner_slug || "";
+      const group = groups.get(key) || { name: row.partner_name || "Utan kopplad partner", level: row.level, count: 0 };
+      group.count += 1;
+      groups.set(key, group);
+    }
+    return [...groups.values()].sort((a, b) => PARTNER_LEVELS.indexOf(a.level) - PARTNER_LEVELS.indexOf(b.level) || a.name.localeCompare(b.name, "sv"));
+  }, [selection]);
+  const progress = useMemo(() => PARTNER_LEVELS.map((level) => {
+    const rows = recipients.filter((row) => row.level === level);
+    return { level, total: partnerCount(rows), sent: partnerCount(rows.filter((row) => row.delivered)) };
+  }), [recipients]);
+  const withoutLevel = useMemo(() => new Set(recipients.filter((row) => row.partner_slug && !row.level_known).map((row) => row.partner_slug)).size, [recipients]);
+  const toggleChoice = (choice: LevelChoice, checked: boolean) => setChoices((current) => checked ? [...new Set([...current, choice])] : current.filter((item) => item !== choice));
+  const sendCount = isPartner ? selection.send.length : issue?.recipients || 0;
+  const canSend = !!issue && (issue.status === "testad" || (isPartner && issue.status === "skickad")) && sendCount > 0;
 
   const partnerSlugs = useMemo(() => issue?.type === "partner"
     ? [...new Set([...Object.keys(issue.partner_names || {}), ...Object.keys(issue.partner_sections || {}), ...Object.keys(issue.bc_partner || {}), ...Object.keys(issue.partner_badges || {}), ...Object.keys(issue.lead_texts || {})])]
@@ -122,8 +161,9 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
     if (!issue) return;
     setConfirmOpen(false); setBusy("send"); setError(null); setNotice(null);
     try {
-      await request("newsletter-issue-send", { method: "POST", body: JSON.stringify({ issue_id: issue.id }) });
-      setNotice("Utskicket har startat. Sidan uppdateras medan mottagarna behandlas.");
+      const data = await request<{ recipients: number; skipped: number }>("newsletter-issue-send", { method: "POST", body: JSON.stringify({ issue_id: issue.id, ...(issue.type === "partner" ? { levels: choices } : {}) }) });
+      const skipped = data.skipped ? ` ${data.skipped} mottagare hoppades över eftersom de redan har fått det här numret.` : "";
+      setNotice(data.recipients ? `Utskicket till ${data.recipients} mottagare har startat. Sidan uppdateras medan mottagarna behandlas.${skipped}` : `Inget skickades.${skipped}`);
       await load(true);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Utskicket kunde inte startas."); }
     finally { setBusy(null); }
@@ -181,14 +221,30 @@ export default function RedaktionNewsletterIssues({ token, isAdmin, onSessionExp
           <div className="flex flex-col sm:flex-row gap-3 sm:items-end"><div className="flex-1"><Label htmlFor="test-email">Testadress</Label><Input id="test-email" type="email" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} /></div><Button variant="outline" onClick={sendTest} disabled={!!busy || !testEmail || (issue.type === "partner" && partnerSlugs.length > 0 && !partnerSlug)}>{busy === "test" ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <TestTube2 className="h-4 w-4 mr-2" />}Skicka test</Button></div>
         </div>
 
+        {isPartner && <div className="rounded-lg border border-border bg-card p-5 space-y-4">
+          <div><h3 className="font-semibold">Välj mottagare</h3><p className="text-sm text-muted-foreground mt-1">Rekommenderad ordning: steg 1 Premiumpartners (och provavtal om du vill), steg 2 Alla som inte fått brevet. Ingen får samma nummer två gånger.</p></div>
+          <p className="text-sm font-medium" data-testid="level-progress">Skickat till {progress.reduce((sum, item) => sum + item.sent, 0)} av {progress.reduce((sum, item) => sum + item.total, 0)} partners ({progress.map((item) => `${levelNames[item.level]} ${item.sent} av ${item.total}`).join(", ")})</p>
+          {withoutLevel > 0 && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{withoutLevel} {withoutLevel === 1 ? "partner saknar" : "partners saknar"} nivå i paketet och behandlas som Grundprofil.</p>}
+          <div className="grid gap-2 sm:grid-cols-2">
+            {LEVEL_CHOICES.map((choice) => <label key={choice} className="flex items-start gap-3 rounded-md border border-border p-3 text-sm cursor-pointer">
+              <Checkbox className="mt-0.5" checked={choices.includes(choice)} onCheckedChange={(checked) => toggleChoice(choice, checked === true)} aria-label={LEVEL_LABELS[choice]} />
+              <span><span className="font-medium block">{LEVEL_LABELS[choice]}</span><span className="text-muted-foreground">{choiceCounts[choice].people} mottagare · {choiceCounts[choice].partners} partners</span></span>
+            </label>)}
+          </div>
+          <div>
+            <p className="text-sm font-medium">Valt nu: {selection.send.length} mottagare hos {selectedPartners.length} partners{selection.skipped.length ? `. ${selection.skipped.length} hoppas över eftersom de redan har fått numret.` : ""}</p>
+            {selectedPartners.length > 0 && <div className="mt-2 max-h-64 overflow-auto rounded-md border border-border"><table className="w-full text-sm"><thead className="bg-muted/50 text-left"><tr><th className="p-2 font-medium">Partner</th><th className="p-2 font-medium">Nivå</th><th className="p-2 font-medium text-right">Mottagare</th></tr></thead><tbody>{selectedPartners.map((partner) => <tr key={`${partner.name}-${partner.level}`} className="border-t border-border"><td className="p-2 break-words">{partner.name}</td><td className="p-2">{levelNames[partner.level]}</td><td className="p-2 text-right">{partner.count}</td></tr>)}</tbody></table></div>}
+          </div>
+        </div>}
+
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between border-t border-border pt-5">
-          <p className="text-sm text-muted-foreground">{issue.status === "inlast" ? "Ett lyckat test krävs innan utskick." : issue.status === "testad" ? "Godkänn testmejlet i inkorgen innan du fortsätter." : issue.status === "skickas" ? "Utskicket pågår i bakgrunden och statusen uppdateras automatiskt." : `Utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}.`}</p>
-          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || issue.status !== "testad"}><Send className="h-4 w-4 mr-2" />Skicka till {issue.recipients} mottagare</Button>
+          <p className="text-sm text-muted-foreground">{issue.status === "inlast" ? "Ett lyckat test krävs innan utskick." : issue.status === "testad" ? "Godkänn testmejlet i inkorgen innan du fortsätter." : issue.status === "skickas" ? "Utskicket pågår i bakgrunden och statusen uppdateras automatiskt." : isPartner ? `Senaste utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}. Du kan skicka till fler mottagare ovan.` : `Utskicket slutfördes ${issue.sent_at?.slice(0, 10) || ""}.`}</p>
+          <Button onClick={() => setConfirmOpen(true)} disabled={!!busy || !canSend}><Send className="h-4 w-4 mr-2" />Skicka till {sendCount} mottagare</Button>
         </div>
         {issue.type === "partner" && issue.status === "skickad" && !legacyConfirmed && <div className="rounded-md border border-primary/30 bg-primary/5 p-4"><p className="text-sm mb-3">Det nya partnerbrevet har skickats. Bekräfta först när du har kontrollerat resultatet. Då stängs det gamla partnerbrevet.</p><Button variant="outline" onClick={confirmLegacy} disabled={!!busy}><CheckCircle2 className="h-4 w-4 mr-2" />Bekräfta byte av partnerbrev</Button></div>}
       </>}
 
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Starta det riktiga utskicket?</AlertDialogTitle><AlertDialogDescription>{issue?.recipients || 0} aktiva mottagare får brevet med ämnet “{preview?.subject || issue?.subject}”. Kontrollera att du har godkänt testmejlet. Den här åtgärden kan inte ångras.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={sendIssue}>Ja, starta utskicket</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Starta det riktiga utskicket?</AlertDialogTitle><AlertDialogDescription>{sendCount} aktiva mottagare{isPartner ? ` hos ${selectedPartners.length} partners (${choices.map((choice) => LEVEL_LABELS[choice]).join(", ")})` : ""} får brevet med ämnet “{preview?.subject || issue?.subject}”. Kontrollera att du har godkänt testmejlet. Den här åtgärden kan inte ångras.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Avbryt</AlertDialogCancel><AlertDialogAction onClick={sendIssue}>Ja, starta utskicket</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   );
 }

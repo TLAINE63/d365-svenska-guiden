@@ -12,6 +12,17 @@ Deno.serve(async (req) => {
   const db = issueDb();
   try {
     if (req.method === "GET") {
+      const params = new URL(req.url).searchParams;
+      if (params.has("issue") || params.has("type")) {
+        // One uploaded package, for checking what was stored.
+        const one = z.object({ issue: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), type: z.enum(["kund", "partner"]) })
+          .safeParse({ issue: params.get("issue") ?? undefined, type: params.get("type") ?? undefined });
+        if (!one.success) return issueJson(req, { error: one.error.flatten().fieldErrors }, 400);
+        const { data: row, error: rowError } = await db.from("newsletter_issues").select("*").eq("type", one.data.type).eq("issue", one.data.issue).maybeSingle();
+        if (rowError) throw rowError;
+        if (!row) return issueJson(req, { error: "Nyhetsbrevsnumret hittades inte." }, 404);
+        return issueJson(req, row);
+      }
       const [{ data: issues, error }, buyers, partners, { data: legacy }] = await Promise.all([
         db.from("newsletter_issues").select("*").order("uploaded_at", { ascending: false }).limit(50),
         issueRecipients(db, "kopare"), issueRecipients(db, "partner"),
@@ -49,7 +60,7 @@ Deno.serve(async (req) => {
       type: pack.type, list: pack.list, issue: pack.issue, period: pack.period, subject: pack.subject,
       preheader: pack.preheader, html: pack.html, partner_sections: pack.partner_sections,
       bc_partner: pack.bc_partner, partner_names: pack.partner_names,
-      partner_badges: pack.partner_badges, lead_texts: pack.lead_texts, generated_at: pack.generatedAt,
+      partner_badges: pack.partner_badges, lead_texts: pack.lead_texts, partner_levels: pack.partner_levels, generated_at: pack.generatedAt,
       status: "inlast", uploaded_at: new Date().toISOString(), test_sent_at: null, sent_at: null,
       recipients: recipients.length, sent_count: 0, failed_count: 0,
     };
