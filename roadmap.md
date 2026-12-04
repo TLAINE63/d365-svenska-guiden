@@ -594,3 +594,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Lyft registrerade styrkor och kundrelevanta fakta på Premiumkortet.
 - [x] Gör produktens erbjudande och leveransinformation lättare att ta till sig.
 - [x] Fellowminds produktprofil och utfällbara beskrivningar kontrollerade på 1280 och 390 px utan sidöverbredd eller körfel. 11 befintliga tester godkända. Listkortets visuella slutkontroll kunde inte göras: söksidan visade inte Premiumvarianten i kontrollen.
+## Texus och United Hours (2026-12-04)
+- [x] Underlag från partnernas webbplatser sparat i Files.
+- [x] Thomas bekräftade uppgifter inlagda (Texus: Tillverkningsindustri; United Hours: Retail & E-handel, Commerce). Båda hittas på sin branschsida och i hela partnerlistan i förhandsvisningen.
+- [ ] Väntar på Thomas: huvudprodukter (F&SCM, Business Central) och övriga uppgifter ur underlaget.
