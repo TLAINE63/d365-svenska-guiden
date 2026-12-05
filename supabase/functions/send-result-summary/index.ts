@@ -174,7 +174,8 @@ Deno.serve(async (req) => {
     // Högst tre mejl per adress och dygn.
     const since = new Date(Date.now() - 24 * 3600_000).toISOString();
     const { count } = await db.from("result_summary_requests").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
-    if ((count ?? 0) >= 3) return json({ error: "Vi har redan skickat flera mejl till den adressen. Försök igen i morgon." }, 429);
+    // Same reply as a sent mail, so the response never reveals an address's mail history.
+    if ((count ?? 0) >= 3) return json({ ok: true });
 
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const token = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");

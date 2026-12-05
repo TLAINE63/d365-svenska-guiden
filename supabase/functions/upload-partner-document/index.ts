@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import JSZip from "npm:jszip@3.10.1";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -59,7 +60,8 @@ async function verifyAdminJWT(token: string, secret: string): Promise<boolean> {
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
     if (payload.role !== "admin") return false;
-    return true;
+    // The signature only proves the role held at login; confirm it is still granted.
+    return await sessionRoleIsCurrent(payload, true);
   } catch (e) {
     console.error("JWT verify error", e);
     return false;

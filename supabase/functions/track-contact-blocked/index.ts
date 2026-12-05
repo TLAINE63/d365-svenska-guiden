@@ -58,8 +58,9 @@ Deno.serve(async (req) => {
     .eq("id", partnerId)
     .maybeSingle();
 
+  // Same reply either way, so the response never reveals a partner's profile level.
   if (!partner || (partner as any).profile_level !== "basic") {
-    return new Response(JSON.stringify({ ok: true, ignored: true }), {
+    return new Response(JSON.stringify({ ok: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
