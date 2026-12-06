@@ -57,14 +57,14 @@ export default function MicrosoftNewsSection({ limit = 3, className }: Props) {
                 ) : null}
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="secondary" className="bg-[#0078D4]/10 text-[#0058a3] hover:bg-[#0078D4]/10 text-[11px]">
+                    <Badge variant="secondary" className="bg-sales/10 text-foreground hover:bg-sales/15 text-[11px]">
                       Microsoft
                     </Badge>
                     <Badge variant="secondary" className="text-[11px]">
                       {partnerNewsTypeLabel(item.news_type)}
                     </Badge>
                     {areas.slice(0, 1).map((area) => (
-                      <Badge key={area} variant="outline" className="text-[11px] border-slate-300 text-slate-600">
+                      <Badge key={area} variant="outline" className="text-[11px] border-border text-muted-foreground">
                         {partnerNewsProductLabel(area as PartnerNewsProductArea)}
                       </Badge>
                     ))}

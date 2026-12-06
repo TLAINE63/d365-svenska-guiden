@@ -192,10 +192,10 @@ const ErpComparisonPage = () => {
         <section className="py-8 sm:py-10">
           <h2 className="container mx-auto max-w-6xl px-4 sm:px-6 text-2xl font-bold mb-6">Risker att tänka på</h2>
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl grid md:grid-cols-2 gap-6">
-            <Card className="border-amber-200 bg-amber-50/40">
+            <Card className="border-warning/40 bg-warning/5">
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <AlertTriangle className="h-4 w-4 text-amber-700" />
+                  <AlertTriangle className="h-4 w-4 text-warning" />
                   <h3 className="text-lg font-bold text-foreground">
                     När {data.productShort} inte passar
                   </h3>
@@ -207,10 +207,10 @@ const ErpComparisonPage = () => {
                 </ul>
               </CardContent>
             </Card>
-            <Card className="border-amber-200 bg-amber-50/40">
+            <Card className="border-warning/40 bg-warning/5">
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <AlertTriangle className="h-4 w-4 text-amber-700" />
+                  <AlertTriangle className="h-4 w-4 text-warning" />
                   <h3 className="text-lg font-bold text-foreground">
                     När {data.competitor} inte passar
                   </h3>

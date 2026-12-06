@@ -314,7 +314,7 @@ const IndustryComparisonWidget = () => {
         >
           {showApps ? "✓ " : ""}Inkludera etablerade tilläggsappar till BC
         </button>
-        <span className="text-[11px] text-muted-foreground/70">Etablerade ISV-lösningar på Microsoft Marketplace</span>
+        <span className="text-[11px] text-muted-foreground">Etablerade ISV-lösningar på Microsoft Marketplace</span>
       </div>
 
       {/* F&SCM apps toggle */}
@@ -330,7 +330,7 @@ const IndustryComparisonWidget = () => {
         >
           {showFscmApps ? "✓ " : ""}Inkludera etablerade tilläggsappar till F&SCM
         </button>
-        <span className="text-[11px] text-muted-foreground/70">Etablerade ISV-lösningar för Finance & Supply Chain Management</span>
+        <span className="text-[11px] text-muted-foreground">Etablerade ISV-lösningar för Finance & Supply Chain Management</span>
       </div>
 
 

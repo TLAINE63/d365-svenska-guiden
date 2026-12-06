@@ -35,11 +35,11 @@ All colors MUST be HSL.
     --secondary-foreground: 30 14% 8%;
 
     --muted: 40 26% 94%;                /* #F5F2EC */
-    --muted-foreground: 35 7% 41%;      /* #6F6A61 – metadata */
+    --muted-foreground: 35 7% 37%;      /* Metadata remains readable on tinted surfaces. */
 
     /* SEKUNDÄR ACCENT – petrol/teal. Används för ikoner, checkmarks,
        informations- och matchningsindikatorer. Får aldrig konkurrera med CTA. */
-    --accent: 170 100% 24%;             /* #007C68 – teal secondary */
+    --accent: 170 100% 22%;             /* Teal text stays readable on tinted surfaces. */
     --accent-foreground: 0 0% 100%;
 
     --success: 170 100% 24%;            /* Teal – positiv indikator */
@@ -49,11 +49,12 @@ All colors MUST be HSL.
     --positive-foreground: 0 0% 100%;
 
     --warning: 32 92% 45%;              /* Amber – separerad från CTA-orange */
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 30 14% 8%;
 
     /* CTA-token: mörkare logo-orange med ännu mörkare hover. Historiskt namn behålls. */
     --cta-orange: 14 82% 38%;           /* #B23D19 */
     --cta-orange-hover: 14 85% 30%;     /* #9A3214 – mörkare hover */
+    --primary-surface: 14 82% 38%;
 
     /* Editorial signatur – identisk med primär. Röd/orange för tags & eyebrows. */
     --signature: 14 82% 38%;
@@ -89,13 +90,14 @@ All colors MUST be HSL.
 
 
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 38%;
+    --destructive-surface: 0 72% 38%;
     --destructive-foreground: 0 0% 100%;
     
     /* ─── Microsoft Dynamics 365 officiella produktfärger ─── */
     
     /* Business Central – cyan (officiell MS-färg, mörkad för WCAG AA) */
-    --business-central: 192 100% 30%;
+    --business-central: 192 100% 28%;
     --business-central-foreground: 0 0% 100%;
     
     /* Sales – Microsoft-blå */
@@ -149,6 +151,22 @@ All colors MUST be HSL.
     /* Agents – grön (behåll befintlig) */
     --agents: 145 75% 40%;
     --agents-foreground: 0 0% 100%;
+
+    /* Product text and filled surfaces have separate contrast roles. */
+    --business-central-surface: 192 100% 28%;
+    --sales-surface: 210 100% 38%;
+    --marketing-surface: 14 88% 38%;
+    --crm-surface: 210 100% 38%;
+    --finance-surface: 130 58% 29%;
+    --supply-chain-surface: 230 62% 46%;
+    --finance-supply-surface: 225 68% 40%;
+    --customer-service-surface: 267 72% 46%;
+    --field-service-surface: 32 100% 30%;
+    --contact-center-surface: 200 82% 32%;
+    --project-operations-surface: 78 68% 24%;
+    --human-resources-surface: 278 52% 40%;
+    --copilot-surface: 249 56% 45%;
+    --agents-surface: 145 75% 28%;
 
     --border: 34 22% 81%;               /* Line #D8D1C6 – diskreta avdelare */
     --input: 34 22% 81%;
@@ -206,10 +224,10 @@ All colors MUST be HSL.
     --muted-foreground: 207 16% 70%;
 
     --accent: 170 55% 45%;              /* Ljusare teal – sekundär accent */
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 0 0% 8%;
 
     --success: 170 55% 45%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 0 0% 8%;
 
     --positive: 142 65% 48%;            /* Skarpt grön – uppåtgående trend (dark) */
     --positive-foreground: 0 0% 100%;
@@ -217,10 +235,12 @@ All colors MUST be HSL.
     --warning: 38 90% 60%;
     --warning-foreground: 0 0% 10%;
 
-    --cta-orange: 14 85% 58%;
-    --cta-orange-hover: 14 88% 48%;
+    --cta-orange: 14 82% 38%;
+    --cta-orange-hover: 14 85% 30%;
+    --signature: 14 85% 68%;
+    --accent-light: 170 35% 15%;
 
-    --destructive: 0 62.8% 50%;
+    --destructive: 0 80% 72%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 210 20% 22%;
@@ -234,7 +254,7 @@ All colors MUST be HSL.
     --crm: 210 100% 52%;
     --finance: 130 58% 46%;
     --supply-chain: 230 62% 60%;
-    --finance-supply: 225 68% 54%;
+    --finance-supply: 225 68% 70%;
     --customer-service: 267 72% 65%;
     --field-service: 32 100% 56%;
     --contact-center: 200 82% 54%;
@@ -398,7 +418,7 @@ All colors MUST be HSL.
    ============================================ */
 @layer components {
   .admin-table-wrap {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden;
+    @apply rounded-xl border border-border bg-card shadow-sm overflow-hidden;
   }
 
   .admin-table-wrap > div {
@@ -420,9 +440,9 @@ All colors MUST be HSL.
   }
 
   .admin-table-wrap thead th {
-    @apply bg-gradient-to-b from-slate-100 to-slate-50 text-slate-700
-           text-[11px] font-semibold uppercase tracking-wider
-           border-b border-slate-200 h-11 px-4 whitespace-nowrap;
+    @apply bg-muted text-foreground
+           text-xs font-semibold uppercase tracking-wider
+           border-b border-border h-11 px-4 whitespace-nowrap;
   }
 
   /* Zebra rows */
@@ -431,15 +451,15 @@ All colors MUST be HSL.
   }
 
   .admin-table-wrap tbody tr:nth-child(even) {
-    @apply bg-slate-50/60;
+    @apply bg-muted/40;
   }
 
   .admin-table-wrap tbody tr:hover {
-    @apply bg-blue-50/70;
+    @apply bg-muted/70;
   }
 
   .admin-table-wrap tbody td {
-    @apply border-b border-slate-100 py-3 text-slate-700;
+    @apply border-b border-border py-3 text-foreground;
   }
 
   .admin-table-wrap tbody tr:last-child td {
@@ -567,6 +587,8 @@ All colors MUST be HSL.
 }
 .premium-partner-card [data-partner-logo-tile="light"] { background: hsl(var(--premium-logo-light)); }
 .premium-partner-card [data-partner-logo-tile="dark"] { background: hsl(var(--premium-logo-dark)); }
+.premium-partner-card [data-partner-logo-tile="light"] { color: hsl(var(--premium-logo-dark)); }
+.premium-partner-card [data-partner-logo-tile="dark"] { color: hsl(var(--premium-logo-light)); }
 .premium-partner-card [data-partner-card-header]:hover h3 { color: hsl(var(--foreground)); }
 
 /* Scoped partner opening, independent of basic profiles and list cards.
@@ -579,9 +601,9 @@ All colors MUST be HSL.
   --muted: 200 18% 94%;
   --muted-foreground: 185 18% 36%;
   --border: 185 20% 83%;
-  --primary: 14.098361 74.693878% 48.039216%;
+  --primary: 14 82% 38%;
   --primary-foreground: 0 0% 100%;
-  --accent: 170.322581 100% 24.313725%;
+  --accent: 170 100% 22%;
   --accent-foreground: 0 0% 100%;
   --ring: 14 75% 48%;
 }
@@ -716,6 +738,7 @@ All colors MUST be HSL.
 .dark .partner-profile-premium, .dark .plan-premium {
   --background: 185 42% 11%;
   --foreground: 200 18% 97%;
+  --primary: 14 85% 68%;
   --muted-foreground: 185 14% 74%;
   --border: 185 25% 30%;
   --accent: 170 55% 62%;
@@ -724,6 +747,47 @@ All colors MUST be HSL.
   --card: 185 38% 14%;
   --card-foreground: 200 18% 97%;
   --muted: 185 30% 17%;
+}
+
+.isv-product-opening {
+  --muted: 185 37% 23%;
+}
+
+/* Typography defaults must follow the surface theme, including strong and tables. */
+.prose {
+  --tw-prose-body: hsl(var(--muted-foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-lead: hsl(var(--muted-foreground));
+  --tw-prose-links: hsl(var(--primary));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-counters: hsl(var(--muted-foreground));
+  --tw-prose-bullets: hsl(var(--muted-foreground));
+  --tw-prose-hr: hsl(var(--border));
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-quote-borders: hsl(var(--border));
+  --tw-prose-captions: hsl(var(--muted-foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-pre-code: hsl(var(--foreground));
+  --tw-prose-pre-bg: hsl(var(--muted));
+  --tw-prose-th-borders: hsl(var(--border));
+  --tw-prose-td-borders: hsl(var(--border));
+  --tw-prose-invert-body: hsl(var(--muted-foreground));
+  --tw-prose-invert-headings: hsl(var(--foreground));
+  --tw-prose-invert-lead: hsl(var(--muted-foreground));
+  --tw-prose-invert-links: hsl(var(--primary));
+  --tw-prose-invert-bold: hsl(var(--foreground));
+}
+
+.copilot-theme {
+  --primary: 255 72% 45%;
+  --primary-surface: 255 72% 45%;
+  --accent: 260 80% 42%;
+  --accent-foreground: 0 0% 100%;
+  --gradient-primary: linear-gradient(135deg, hsl(var(--copilot-surface)), hsl(var(--primary-surface)));
+}
+.dark .copilot-theme {
+  --primary: 255 72% 78%;
+  --accent: 260 80% 80%;
 }
 
 /* The published profile continues the opening's grid, without changing shared cards elsewhere. */

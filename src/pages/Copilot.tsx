@@ -67,15 +67,7 @@ const Copilot = () => {
   ];
 
   return (
-    <div className="min-h-screen copilot-theme" style={{
-      '--primary': '255 72% 58%',
-      '--primary-foreground': '0 0% 100%',
-      '--accent': '260 80% 65%',
-      '--accent-foreground': '0 0% 100%',
-      '--gradient-primary': 'linear-gradient(135deg, hsl(255 72% 52%) 0%, hsl(260 80% 65%) 100%)',
-      '--gradient-hero': 'linear-gradient(135deg, hsl(255 72% 52%) 0%, hsl(260 80% 65%) 50%, hsl(255 75% 70%) 100%)',
-      '--shadow-accent': '0 8px 30px hsl(255 72% 58% / 0.3)',
-    } as React.CSSProperties}>
+    <div className="min-h-screen copilot-theme">
       <SEOHead 
         title="Copilot i Microsoft Dynamics 365 – AI för ERP/CRM"
         description="Copilot i Microsoft Dynamics 365 ingår i licensen. AI för Finance, Sales och Customer Service. Se vad som ingår och vad ni bör fråga partnern."
@@ -110,7 +102,7 @@ const Copilot = () => {
                 <img src={CopilotLogo} alt="Microsoft Copilot" className="h-10 w-10 sm:h-12 sm:w-12" />
               </div>
               <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-3 sm:mb-4">
-                Microsoft Copilot för Dynamics 365
+                Microsoft Copilot för Dynamics 365
               </h1>
               <p className="text-lg sm:text-xl md:text-2xl text-white/95 mb-4 sm:mb-6">
                 Inbäddad AI i affärssystemet – vad som ingår, vad som kräver tillägg och vad du behöver göra först för att effekten ska bli verklig
@@ -457,7 +449,7 @@ const Copilot = () => {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                <span className="whitespace-nowrap">Exempel på Copilot-funktioner i Dynamics 365</span>
+                Exempel på Copilot-funktioner i <span className="whitespace-nowrap">Dynamics 365</span>
               </h2>
             </div>
             

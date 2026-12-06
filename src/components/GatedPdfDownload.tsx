@@ -234,10 +234,10 @@ const GatedPdfDownload = ({
         {step !== "delivered" && (
           <div className="flex items-start gap-3">
             <div className="rounded-lg bg-[hsl(var(--cta-orange))]/10 p-2 flex-shrink-0">
-              <FileText className="h-5 w-5 text-[hsl(var(--cta-orange))]" aria-hidden="true" />
+              <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[hsl(var(--cta-orange))]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                 {documentName}
               </p>
               <h3 className="text-lg sm:text-xl font-bold text-foreground">{title}</h3>

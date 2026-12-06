@@ -175,7 +175,7 @@ const Upphandlingsguiden = () => {
  { icon: Check, title: "Sju tydliga stadier", text: "Från tidiga signaler till val av Microsoftpartner." },
  { icon: Sparkles, title: "AI-stödd matchning", text: "Datadriven rekommendation baserad på dina behov." },
  ].map(({ icon: Icon, title, text }) => (
- <div key={title} className="flex items-start gap-3 p-4 rounded bg-white border border-border ">
+ <div key={title} className="flex items-start gap-3 p-4 rounded bg-card border border-border ">
  <div className="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
  <Icon className="w-4 h-4" />
  </div>
@@ -267,7 +267,7 @@ const Upphandlingsguiden = () => {
  to={link.to}
  className={`group/item inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[13.5px] font-semibold transition-all hover:-translate-y-0.5 ${
  isPrimary
- ? "bg-white text-foreground hover:bg-white/90 "
+ ? "bg-secondary text-secondary-foreground hover:bg-secondary/90 "
  : "bg-card border border-border text-foreground hover:bg-primary/5 hover:border-primary/40 "
  }`}
  >

@@ -111,7 +111,7 @@ const PageOfferBanner = ({ prefix }: Props) => {
     <Card ref={ref} className="border-[hsl(var(--cta-orange))]/30 bg-[hsl(var(--cta-orange))]/5">
       <CardContent className="p-6 sm:p-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[hsl(var(--cta-orange))] mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary mb-1">
             {offer.eyebrow}
           </p>
           <h3 className="text-lg sm:text-xl font-bold text-foreground mb-1.5">{offer.title}</h3>

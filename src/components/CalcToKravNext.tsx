@@ -29,7 +29,7 @@ export default function CalcToKravNext({ children, className = "", ...input }: P
 
   return (
     <div className={`rounded-xl border border-border bg-card p-6 sm:p-8 text-left ${className}`}>
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[hsl(var(--cta-orange))] mb-2">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-2">
         <ClipboardList className="w-3.5 h-3.5" aria-hidden />
         Vad vill ni göra härnäst?
       </div>

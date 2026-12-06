@@ -756,13 +756,13 @@ const Kunskapscenter = () => {
  case "event":
  return "bg-primary text-primary-foreground border-primary";
  case "behovsanalys":
-  return "bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]";
+  return "bg-primary text-primary-foreground border-primary";
   case "kravspecifikation":
   return "bg-indigo-600 text-white border-indigo-600";
   case "artikel":
   return "bg-slate-600 text-white border-slate-600";
   case "guide":
-  return "bg-[hsl(var(--primary))] text-white border-[hsl(var(--primary))]";
+  return "bg-primary text-primary-foreground border-primary";
  case "video":
  return "bg-rose-600 text-white border-rose-600";
   case "branscher":
@@ -857,7 +857,7 @@ const Kunskapscenter = () => {
  <span
  title="AI-assisterat branschinnehåll"
  aria-label="AI-assisterat branschinnehåll"
- className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-cyan-500/95 text-white text-[10px] font-semibold px-2 py-0.5 "
+ className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-copilot text-copilot-foreground text-[10px] font-semibold px-2 py-0.5 "
  >
  <Sparkles className="w-3 h-3" />
  AI

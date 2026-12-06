@@ -1,3 +1,8 @@
+## Läsbarhet på sajten (2026-12-06)
+- [x] 119 publika adresser kontrollerade i ljust och mörkt läge; nio representativa vyer även visuellt på 390 och 1440 px.
+- [x] Rättade gemensamma knappar, färgade etiketter, nyhetskort, partnerkort, ISV-initialer, tabeller och typografins mörka läge utan ändrad saktext. Copilot-rubriken ryms nu på mobil.
+- [x] Elva befintliga tester godkända och produktbyte verifierat på Fellowmind. Redaktion öppnades inloggad; dess tabellvyer och samtliga dolda formulär/resultat är inte verifierade. Bildbakgrunder kräver visuell bedömning, inte automatisk kontrastmätning. Äldre fasta artikelfärger lämnades i väntan på Thomas svar.
+
 ## Ett månadsbrev per partnerföretag (2026-12-04)
 - [x] Gruppera aktiva mottagare per partner, ett mejl med gemensam Till-rad och företagets egna innehåll. Även det äldre utskicksflödet skickar ett mejl per företag.
 - [x] Lägg till fler partnermottagare i Redaktion → Månadsbrev, med adresserna synliga före utskick.

@@ -97,7 +97,7 @@ const ErpComparisonsHub = () => {
                       <CardContent className="p-5 flex flex-col h-full">
                         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">{i.group}</p>
                         <p className="font-semibold text-foreground mb-2">{i.q}</p>
-                        <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-[hsl(var(--cta-orange))]">
+                        <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
                           {i.label} <ArrowRight className="h-4 w-4 shrink-0" />
                         </span>
                       </CardContent>
@@ -136,7 +136,7 @@ const ErpComparisonsHub = () => {
                             <p className="text-sm text-muted-foreground flex-1 line-clamp-4">
                               {c.intro}
                             </p>
-                            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[hsl(var(--cta-orange))]">
+                            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
                               Läs jämförelsen <ArrowRight className="h-4 w-4" />
                             </span>
                           </CardContent>

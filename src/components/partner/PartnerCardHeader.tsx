@@ -27,7 +27,7 @@ export default function PartnerCardHeader({ partner, to, verified = true, compac
         {verified && hasDatedVerification(partner) && <div className="mt-3"><VerifiedPartnerBadge logoDarkBg={partner.logo_dark_bg} /></div>}
         {partner.slug && episodesForPartner(partner.slug).length > 0 && (
           <div className="mt-2">
-            <span data-inside-badge className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground">
+            <span data-inside-badge className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
               <PlayCircle className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Videointervju
             </span>
           </div>
@@ -35,7 +35,7 @@ export default function PartnerCardHeader({ partner, to, verified = true, compac
         {children}
       </div>
       <div className={`${compact ? "h-12 w-16" : "h-20 w-24"} flex shrink-0 items-center justify-center rounded-md border border-border p-2 ${partner.logo_dark_bg ? "bg-foreground" : "bg-background"}`} data-partner-logo-tile={partner.logo_dark_bg ? "dark" : "light"}>
-        {partner.logo_url ? <img src={optimizedLogo(partner.logo_url)} alt={`${partner.name} logotyp`} loading="lazy" className="max-h-full max-w-full object-contain" /> : <span className="text-xs font-semibold text-muted-foreground">{partner.name.slice(0, 2).toUpperCase()}</span>}
+        {partner.logo_url ? <img src={optimizedLogo(partner.logo_url)} alt={`${partner.name} logotyp`} loading="lazy" className="max-h-full max-w-full object-contain" /> : <span className="text-xs font-semibold text-inherit">{partner.name.slice(0, 2).toUpperCase()}</span>}
       </div>
     </Link>
   );

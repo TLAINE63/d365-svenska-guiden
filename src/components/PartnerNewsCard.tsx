@@ -101,23 +101,23 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
           <CardContent className="flex flex-1 flex-col gap-2 p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               {isMicrosoft && (
-                <Badge variant="secondary" className="bg-[#0078D4]/10 text-[#0058a3] hover:bg-[#0078D4]/10">
+                <Badge variant="secondary" className="bg-sales/10 text-foreground hover:bg-sales/15">
                   Microsoft
                 </Badge>
               )}
-              <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100">
+              <Badge variant="secondary" className="bg-muted text-muted-foreground hover:bg-muted">
                 {TYPE_LABELS[item.news_type]}
               </Badge>
               {(item.product_areas && item.product_areas.length > 0
                 ? item.product_areas
                 : [item.product_area]
               ).map((area) => (
-                <Badge key={area} variant="outline" className="border-slate-300 text-slate-600">
+                <Badge key={area} variant="outline" className="border-border text-muted-foreground">
                   {PRODUCT_LABELS[area]}
                 </Badge>
               ))}
               {item.industry && (
-                <Badge variant="outline" className="border-teal-300 text-teal-700">
+                <Badge variant="outline" className="border-accent/40 text-accent">
                   {item.industry}
                 </Badge>
               )}
@@ -143,7 +143,7 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
                 href={item.source_url}
                 target="_blank"
                 rel="noopener nofollow"
-                className="ml-auto inline-flex items-center gap-1 font-medium text-[hsl(var(--cta-orange))] hover:underline"
+                className="ml-auto inline-flex items-center gap-1 font-medium text-primary hover:underline"
               >
                 Läs på originalkällan <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -152,7 +152,7 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
               <div className="pt-1">
                 <Link
                   to={`/partner/${slug}/`}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
                 >
                   {name ? `Läs mer om ${name}` : "Läs mer om denna partner"} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -179,23 +179,23 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
       <CardContent className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           {isMicrosoft && (
-            <Badge variant="secondary" className="bg-[#0078D4]/10 text-[#0058a3] hover:bg-[#0078D4]/10">
+            <Badge variant="secondary" className="bg-sales/10 text-foreground hover:bg-sales/15">
               Microsoft
             </Badge>
           )}
-          <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100">
+          <Badge variant="secondary" className="bg-muted text-muted-foreground hover:bg-muted">
             {TYPE_LABELS[item.news_type]}
           </Badge>
           {(item.product_areas && item.product_areas.length > 0
             ? item.product_areas
             : [item.product_area]
           ).map((area) => (
-            <Badge key={area} variant="outline" className="border-slate-300 text-slate-600">
+            <Badge key={area} variant="outline" className="border-border text-muted-foreground">
               {PRODUCT_LABELS[area]}
             </Badge>
           ))}
           {item.industry && (
-            <Badge variant="outline" className="border-teal-300 text-teal-700">
+            <Badge variant="outline" className="border-accent/40 text-accent">
               {item.industry}
             </Badge>
           )}
@@ -237,14 +237,14 @@ export default function PartnerNewsCard({ item, partnerName, partnerSlug, partne
             href={item.source_url}
             target="_blank"
             rel="noopener nofollow"
-            className="inline-flex items-center gap-1 font-medium text-[hsl(var(--cta-orange))] hover:underline"
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             Läs på originalkällan <ExternalLink className="w-3.5 h-3.5" />
           </a>
           {!hidePartnerLink && slug && (
             <Link
               to={`/partner/${slug}/`}
-              className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
             >
               {name ? `Läs mer om ${name}` : "Läs mer om denna partner"} <ArrowRight className="w-3.5 h-3.5" />
             </Link>

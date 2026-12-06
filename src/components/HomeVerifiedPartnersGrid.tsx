@@ -184,7 +184,7 @@ export default function HomeVerifiedPartnersGrid({ onStartNeedsAnalysis }: HomeV
 
           <Link
 to="/valjdynamics365partner/#alla-partners-rubrik"
-            className="text-sm font-semibold text-[hsl(var(--cta-orange))] inline-flex items-center gap-1.5 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--cta-orange))] rounded"
+            className="text-sm font-semibold text-primary inline-flex items-center gap-1.5 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--cta-orange))] rounded"
           >
             Se alla partners med fler filter <ArrowRight className="w-4 h-4" />
           </Link>
