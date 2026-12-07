@@ -22,6 +22,8 @@ import { nowrapBrand } from "@/lib/nowrapBrand";
 import { formatSwedishBand } from "@/lib/utils";
 import { premiumCustomerStory, targetSegment } from "@/lib/premiumCard";
 import { PARTNER_PROFILE_CTA } from "@/lib/conversionCtas";
+import PartnerBrandHero from "@/components/partner/PartnerBrandHero";
+import type { HeroVariant, PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
 import { editorialQuestions, firstSentence, moduleOrder, primaryNextStep, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
 
 /**
@@ -45,6 +47,11 @@ interface Props {
   helpExtras?: ReactNode;
   /** Fler redaktionella avsnitt under "Vad bör vi tänka på?". */
   editorialExtras?: ReactNode;
+  /** Endast förhandsvisningen: varumärkesanpassad inledning. Utan värde visas standardinledningen. */
+  brandTheme?: PartnerBrandTheme;
+  brandVariant?: HeroVariant;
+  /** Endast förhandsvisningen: rad ovanför inledningen. */
+  topSlot?: ReactNode;
 }
 
 function Section({ n, id, title, lead, tone = "plain", children }: { n: string; id: string; title: string; lead?: ReactNode; tone?: "plain" | "editorial"; children: ReactNode }) {
@@ -75,7 +82,7 @@ function More({ label, text }: { label: string; text?: string | null }) {
   return <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-accent">{label}</summary><p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{nowrapBrand(text.trim())}</p></details>;
 }
 
-export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, onContact: contactPartner, onVideo, helpExtras, editorialExtras }: Props) {
+export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, onContact: contactPartner, onVideo, helpExtras, editorialExtras, brandTheme, brandVariant, topSlot }: Props) {
   const shortlist = useShortlist();
   // Produktväxlaren fäster direkt under sajtens meny, vars höjd skiljer sig mellan dator och mobil.
   const [navHeight, setNavHeight] = useState(64);
@@ -210,6 +217,16 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
 
   return frame(<>
     {/* 01 Vilka är partnern? Identiteten är stabil och ändras inte vid produktbyte. */}
+    {topSlot}
+    {brandTheme ? <PartnerBrandHero
+      theme={brandTheme} variant={brandVariant ?? brandTheme.variant} number={num()} name={partner.name} slug={partner.slug}
+      logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)} positioning={p.positioning_statement}
+      differentiators={differentiators}
+      differentiatorsLabel={p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
+      productAreas={tabs.map((k) => ({ key: k, icon: TAB_META[k].icon, label: TAB_META[k].short }))}
+      badge={verified ? <InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} showDate /> : undefined}
+      saved={saved} onToggleSave={toggleSave} onContact={contactPartner} onVideo={onVideo}
+    /> : (
     <header className="bg-card">
       <div className={`${WRAP} grid gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14`}>
         <div className="min-w-0">
@@ -239,6 +256,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         </aside>
       </div>
     </header>
+    )}
 
     {tabs.length > 1 && <div className="sticky top-[var(--profile-nav)] z-30 border-y border-border bg-background/95 backdrop-blur">
       <div className={`${WRAP} flex flex-wrap items-center gap-x-4 gap-y-2 py-3`}>

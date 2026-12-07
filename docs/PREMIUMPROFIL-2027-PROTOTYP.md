@@ -99,3 +99,25 @@ Regler: produktens uppgifter går först. Saknas en uppgift för produkten hämt
 1. Kontaktperson: identiteten överst är stabil och produktens kontaktperson visas i avsnitt 4. Det förenar instruktionen med önskemålet att personen överst inte ska bytas.
 2. Färg: prototypen är ljus enligt instruktionen. Dagens publicerade profil har mörkblå inledning (beslut 2026-12-04).
 3. Frågorna i d365.se:s analys är nya redaktionella texter och behöver godkännas.
+
+## Tillägg 2026-12-07: varumärkesanpassad inledning (Partner Brand Theme)
+
+Status: förhandsvisning, inte godkänd för publicerade profiler. Adress: `/forhandsvisning/premiumprofil/` (översikt) och `/forhandsvisning/premiumprofil/<partner>/`. Noindex, inte i sitemap, förrenderas inte.
+
+| Partner | Förvald variant | Bakgrund | Primär | Sekundär |
+| :-- | :-- | :-- | :-- | :-- |
+| Fellowmind | Människor | #063f31 | #f05027 | #c514b4 |
+| 4PS Sweden | Branschbild | #2f3344 | #00bee1 | #ed7520 |
+| B3 Elevate | Människor | #14004d | #0ccccc | #ff4f94 |
+| adbriq | Branschbild | #132032 | #f07d18 | #9aafb4 |
+| Columbus | Varumärke | #0e3a5e | #f58220 | #389f9e |
+| Vivicta | Varumärke | #00472e | #41f0aa | #b3f9dd |
+| Bisqo | Varumärke (ljus) | #fffdfa | #008eaa | #f9c55f |
+
+Färgerna är avlästa ur partnernas publika webbplatser 2026-12-07 och inte bekräftade av partnerna. De fyra bilderna är genererade exempel, inte partnernas material.
+
+Delar: `src/components/partner/PartnerBrandHero.tsx` (en komponent, tre varianter), `src/data/partnerBrandThemePrototype.ts` (tillfälliga inställningar), `src/pages/PremiumBrandPreview.tsx` (översikt, variantväxlare). `PremiumProfile` tar `brandTheme` endast från förhandsvisningen; utan värde visas standardinledningen, så publicerade profiler är oförändrade.
+
+Partnern påverkar: logotyp, färger, bakgrund, ljust eller mörkt uttryck, bild och bildplacering. Positionering och särskiljande egenskaper läses ur befintliga fält. d365.se styr: meny, typsnitt, ordning, Kontakta partner (orange huvudknapp), Spara i Min plan, Jämför partner, verifieringsmärket, rådgivning och allt nedanför inledningen.
+
+Återstår före införande: Thomas godkännande, partnernas bekräftade färger och godkända bilder, beslut om var inställningarna ska lagras (kräver nya fält) och kontrastkontroll per partnerfärg.

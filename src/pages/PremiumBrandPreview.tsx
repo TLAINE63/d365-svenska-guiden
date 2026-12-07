@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
+import PartnerRequestDialog from "@/components/PartnerRequestDialog";
+import PremiumProfile from "@/components/partner/PremiumProfile";
+import { getAvailableTabs, TAB_META } from "@/components/partner/PartnerProductTabs";
+import type { TabKey } from "@/components/partner/types";
+import { usePartner } from "@/hooks/usePartners";
+import { BRAND_PREVIEW_PARTNERS, HERO_VARIANTS, PARTNER_BRAND_THEMES, type HeroVariant } from "@/data/partnerBrandThemePrototype";
+
+/**
+ * Förhandsvisning av Partner Brand Theme (noindex, inte i sitemap, förrenderas inte).
+ * Läser partnerns publicerade uppgifter och skriver ingenting. Publicerade profiler påverkas inte.
+ */
+const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const variantLabel = (v: HeroVariant) => HERO_VARIANTS.find((x) => x.value === v)?.label ?? v;
+
+function Overview() {
+  return (
+    <div className="min-h-screen bg-background">
+      <SEOHead title="Förhandsvisning: varumärkesanpassad Premiumprofil" description="Intern förhandsvisning." canonicalPath="/forhandsvisning/premiumprofil/" noIndex />
+      <Navbar />
+      <main className={`${WRAP} mt-16 py-12 sm:py-16`}>
+        <p className="text-sm font-semibold text-accent">Förhandsvisning, inte publicerad</p>
+        <h1 className="mt-2 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl">Hur ser Premiumprofilen ut med partnerns egna färger och bildspråk?</h1>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">Bara inledningen följer partnerns varumärke. Resten av profilen, knapparna, verifieringen och d365.se:s analys är desamma för alla. Färgerna är avlästa från partnernas webbplatser och bilderna är exempel, så båda behöver stämmas av med partnern.</p>
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {BRAND_PREVIEW_PARTNERS.map(({ slug, name }) => { const t = PARTNER_BRAND_THEMES[slug]; return (
+            <li key={slug}>
+              <Link to={`/forhandsvisning/premiumprofil/${slug}/`} className="group block overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-md">
+                <span className="relative block h-28 overflow-hidden" style={{ background: t.background }}>
+                  {t.variant !== "varumarke" && <img src={(t.variant === "bild" ? t.image : t.people).url} alt="" aria-hidden loading="lazy" className="absolute inset-y-0 right-0 h-full w-3/5 object-cover" />}
+                  {t.variant === "varumarke" && <span aria-hidden className="absolute -right-10 -top-12 h-40 w-40 rounded-full border-[1.5rem]" style={{ borderColor: t.primary }} />}
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: `linear-gradient(90deg, ${t.primary} 0 70%, ${t.secondary} 70% 100%)` }} />
+                  <span className="absolute bottom-3 left-4 text-lg font-semibold" style={{ color: t.tone === "dark" ? "#fff" : "#1f2a33" }}>{name}</span>
+                </span>
+                <span className="block p-4">
+                  <span className="text-xs font-semibold text-accent">{variantLabel(t.variant)}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{t.expression}</span>
+                  <span className="mt-3 block text-sm font-semibold text-primary underline underline-offset-4">Öppna förhandsvisningen</span>
+                </span>
+              </Link>
+            </li>); })}
+        </ul>
+        <h2 className="mt-14 text-xl font-semibold">Tre varianter i samma mall</h2>
+        <dl className="mt-4 grid gap-5 sm:grid-cols-3">{HERO_VARIANTS.map((v) => <div key={v.value} className="border-t border-border pt-3"><dt className="font-semibold">{v.label}</dt><dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{v.description}</dd></div>)}</dl>
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted-foreground">I varje förhandsvisning kan du byta variant överst på sidan. Partner utan varumärkesmaterial behåller dagens ljusa inledning.</p>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default function PremiumBrandPreview() {
+  const { slug } = useParams<{ slug?: string }>();
+  const { data: partner, isLoading } = usePartner(slug);
+  const theme = slug ? PARTNER_BRAND_THEMES[slug] : undefined;
+  const [variant, setVariant] = useState<HeroVariant | "standard" | null>(null);
+  const [tab, setTab] = useState<TabKey | null>(null);
+  const [requestOpen, setRequestOpen] = useState(false);
+
+  if (!slug) return <Overview />;
+  if (isLoading || !partner) return (
+    <div className="min-h-screen bg-background"><Navbar /><main className={`${WRAP} mt-16 py-16`}><p className="text-muted-foreground">{isLoading ? "Laddar partnerinformation..." : "Partnern finns inte bland de publicerade profilerna."}</p><p className="mt-4"><Link to="/forhandsvisning/premiumprofil/" className="font-semibold text-primary underline underline-offset-4">Till alla förhandsvisningar</Link></p></main><Footer /></div>
+  );
+
+  const tabs = getAvailableTabs(partner);
+  const active = tab && tabs.includes(tab) ? tab : tabs[0];
+  const chosen = variant ?? theme?.variant ?? "standard";
+  const options: { value: HeroVariant | "standard"; label: string }[] = [...(theme ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <SEOHead title={`Förhandsvisning: ${partner.name}`} description="Intern förhandsvisning." canonicalPath={`/forhandsvisning/premiumprofil/${partner.slug}/`} noIndex />
+      <Navbar />
+      <main>
+        <PremiumProfile
+          partner={partner}
+          tab={active}
+          onSelectTab={setTab}
+          onContact={() => setRequestOpen(true)}
+          brandTheme={chosen === "standard" ? undefined : theme}
+          brandVariant={chosen === "standard" ? undefined : chosen}
+          topSlot={
+            <div className="border-b border-border bg-muted pt-[calc(var(--profile-nav)-4rem)]">
+              <div className={`${WRAP} flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5 text-sm`}>
+                <span className="font-semibold">Förhandsvisning</span>
+                {theme ? <div role="group" aria-label="Variant av inledningen" className="flex flex-wrap gap-1.5">
+                  {options.map((o) => <button key={o.value} type="button" aria-pressed={chosen === o.value} onClick={() => setVariant(o.value)} className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${chosen === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}>{o.label}</button>)}
+                </div> : <span className="text-muted-foreground">Inget varumärkesmaterial är inlagt, så standardinledningen visas.</span>}
+                {theme && chosen !== "standard" && <span className="text-muted-foreground">{chosen === "varumarke" ? "Färger avlästa från partnerns webbplats, inte bekräftade." : "Exempelbild, inte partnerns eget material."}</span>}
+                <Link to="/forhandsvisning/premiumprofil/" className="ml-auto font-semibold underline underline-offset-4">Alla sju</Link>
+              </div>
+            </div>
+          }
+        />
+      </main>
+      <Footer />
+      <PartnerRequestDialog open={requestOpen} onOpenChange={setRequestOpen} partnerSlug={partner.slug} partnerName={partner.name} selectedProduct={active ? TAB_META[active].label : undefined} mode="contact" />
+    </div>
+  );
+}

@@ -3,6 +3,8 @@
 - [x] Steg 2: visuell prototyp på /forhandsvisning/premiumprofil/ för Fellowmind, 4PS, B3 Elevate och Bisqo, samma mall provad med adbriq, Columbus och Vivicta. Acceptanstesterna körda på dator och mobil. Redovisning i docs/PREMIUMPROFIL-2027-PROTOTYP.md.
 - [x] Tidigare ändrad avsnittsordning och branschifyllnad på publicerade profiler borttagna enligt instruktionen.
 - [x] Thomas godkände prototypen 2026-12-07; mallen är införd på publicerade Premiumprofiler.
+- [x] Tillägg Partner Brand Theme: varumärkesanpassad inledning i tre varianter som förhandsvisning på /forhandsvisning/premiumprofil/ för sju partner. Tillfälliga inställningar, inga databasfält, publicerade profiler oförändrade. Kontrollerat på dator och mobil.
+- [ ] Väntar på Thomas: godkännande av varumärkesanpassad inledning innan den införs på publicerade profiler, samt färger och bilder bekräftade av respektive partner.
 - [ ] Väntar på Thomas beslut om nya fält: strukturerade kundcase, certifieringar och paketerade erbjudanden kräver nya fält och uppgifter från partnerna.
 
 ## Läsbarhet på sajten (2026-12-06)
