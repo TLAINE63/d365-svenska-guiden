@@ -14,6 +14,7 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { partnerFingerprint } from "../src/lib/partnerFingerprint.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = resolve(__dirname, "../src/data/partnerData.json");
 /**
@@ -84,6 +85,12 @@ try {
       description: (p.description || "").slice(0, 200),
     }));
   writeFileSync(ROUTES_PATH, JSON.stringify(routes, null, 2) + "\n");
+
+  // Avtryck av det som nu publiceras, så att Redaktionen kan visa vad som ändrats sedan senaste publicering.
+  writeFileSync(
+    resolve(__dirname, "../public/partner-publication.json"),
+    JSON.stringify({ built: new Date().toISOString(), partners: Object.fromEntries(rows.filter((p) => p.slug).map((p) => [p.slug, partnerFingerprint(p)])) }) + "\n",
+  );
 
   /**
    * Maskinläsbart öppet dataset för AI-assistenter och researchers.

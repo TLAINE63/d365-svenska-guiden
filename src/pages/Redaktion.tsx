@@ -1,3 +1,4 @@
+import PartnerWorkQueueCard from "@/components/PartnerWorkQueueCard";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
 import RedaktionOperations from "@/components/RedaktionOperations";
 import RedaktionQuickVerify from "@/components/RedaktionQuickVerify";
@@ -416,6 +417,7 @@ export default function Redaktion() {
           )}
 
           <TabsContent value="partners">
+            <div className="mb-6"><PartnerWorkQueueCard partners={partners as any} /></div>
             <div className="mb-6"><PartnerFreshnessCard partners={partners as any} /></div>
             <div className="mb-6"><IsvFreshnessCard token={token} onSessionExpired={logout} /></div>
             <RedaktionPartnerLinksTab
