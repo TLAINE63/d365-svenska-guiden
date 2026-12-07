@@ -42,6 +42,8 @@ interface Props {
   helpWith?: string;
   /** false = rutan räknas inte som sidans nästa steg, så sidans övriga vägar vidare visas som vanligt. */
   nextStepBlock?: boolean;
+  /** Kort rad under knappen i compact-varianten (standard: kostnadsfritt, 20 minuter, ingen partner deltar). */
+  note?: string;
 }
 
 /**
@@ -49,7 +51,7 @@ interface Props {
  * Återanvänder befintligt rådgivningsflöde (PlanContactDialog advisory → submit-inquiry) och konkurrerar
  * aldrig med direktkontakt: knappen är alltid sekundär och inget öppnas automatiskt.
  */
-export default function AdvisoryOffer({ variant, placement, cta, pageType, heading, text, sections = [], dialogTitle, dialogDescription, metadata = {}, className = "", submitEvent = "advisory_booking_completed", messageLabel, startEvent = "advisory_form_opened", eyebrow = "Prata med d365.se", suggestions = [], helpWith, nextStepBlock = true }: Props) {
+export default function AdvisoryOffer({ variant, placement, cta, pageType, heading, text, sections = [], dialogTitle, dialogDescription, metadata = {}, className = "", submitEvent = "advisory_booking_completed", messageLabel, startEvent = "advisory_form_opened", eyebrow = "Prata med d365.se", suggestions = [], helpWith, nextStepBlock = true, note }: Props) {
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState("");
   const { pathname } = useLocation();
@@ -148,7 +150,7 @@ export default function AdvisoryOffer({ variant, placement, cta, pageType, headi
         <div className="text-sm text-muted-foreground">
           <p className="mb-2">{nowrapBrand(text)}</p>
           {placement === "home" ? <AdvisorContactButtons compact /> : <Button variant="outline" onClick={() => start()} className="h-auto min-h-10 whitespace-normal text-left">{resolvedCta}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden /></Button>}
-          <span className="block mt-1 text-xs">{placement === "home" ? "Thomas Laine svarar personligen via e-post. Ingen partner kontaktas utan ert godkännande." : "Kostnadsfritt, ca 20 minuter med Thomas Laine, ingen partner deltar."}{" "}
+          <span className="block mt-1 text-xs">{placement === "home" ? "Thomas Laine svarar personligen via e-post. Ingen partner kontaktas utan ert godkännande." : note || "Kostnadsfritt, ca 20 minuter med Thomas Laine, ingen partner deltar."}{" "}
             {placement === "home" && <Button type="button" variant="link" onClick={() => start()} className="h-auto p-0 text-xs">Eller använd formuläret</Button>}
           </span>
         </div>

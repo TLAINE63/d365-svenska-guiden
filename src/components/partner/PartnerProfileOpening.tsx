@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 import ProtectedContact from "@/components/partner/ProtectedContact";
 import ContactPortrait from "@/components/partner/ContactPortrait";
-import { mainContact, productContact, productKeysFromLabel, samePerson } from "@/lib/partnerContacts";
+import { mainContact, productKeysFromLabel } from "@/lib/partnerContacts";
 import { Helmet } from "react-helmet-async";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ExternalLink, Globe, Mail, Phone, Play } from "lucide-react";
@@ -51,8 +51,6 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
   const keys = productKeysFromLabel(product);
   const contact = keys.map(key => partner.product_filters?.[key as keyof DatabasePartner["product_filters"]]).find(p => p?.contactName || p?.contactEmail || p?.contactPhone);
   const main = mainContact(partner as Parameters<typeof mainContact>[0]);
-  const productSpecific = productContact(partner as Parameters<typeof productContact>[0], keys);
-  const areaContact = productSpecific?.name && !samePerson(productSpecific.name, main?.name) ? productSpecific : null;
   const name = main?.name || "";
   const email = main?.email || "";
   const phone = main?.phone || "";
@@ -106,11 +104,6 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
             </ul>}
           </div>
         </div>}
-        {areaContact && <a href="#produktkontakt" className="mt-4 lg:mt-3 flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <ContactPortrait name={areaContact.name} photo={areaContact.photo} eager className="h-10 w-10 rounded-full text-xs" />
-          <span className="min-w-0"><span className="block text-xs text-muted-foreground">{nowrapBrand(`Kontakt för ${product}`)}</span><span className="block font-semibold break-words">{areaContact.name}</span></span>
-          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-accent" aria-hidden />
-        </a>}
         <div className="partner-opening-actions mt-8 lg:mt-5 flex flex-wrap gap-3 lg:grid lg:grid-cols-2 lg:gap-2 lg:[&>a]:col-span-2 lg:[&>a]:min-h-9 lg:[&>*]:px-3" aria-label={`Nästa steg för ${partner.name}`}>
           <Button onClick={() => { track("request_contact"); inquiry.open({ partners: [{ slug: partner.slug, name: partner.name }], type: "partner", productArea: product }); }} className="partner-opening-intro min-h-12 px-6 font-semibold">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button>
           {saved ? (
@@ -130,7 +123,8 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
           variant="compact"
           placement="partner_search"
           pageType="partner_profile"
-          cta={PARTNER_PROFILE_CTA.secondary}
+          cta={PARTNER_PROFILE_CTA.secondaryShort}
+          note="Kostnadsfritt, ca 20 min. Ingen partner deltar."
           text={`Osäker på om ${partner.name} passar er?`}
           dialogTitle={PARTNER_PROFILE_CTA.secondary}
           dialogDescription={`d365.se går igenom ert behov och om ${partner.name} är ett rimligt val. Inget skickas till ${partner.name} eller någon annan partner utan ert godkännande.`}

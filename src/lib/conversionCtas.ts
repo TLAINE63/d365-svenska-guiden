@@ -5,6 +5,8 @@
 export const PARTNER_PROFILE_CTA = {
   primary: "Kontakta partner",
   secondary: "Prata med d365.se om du är osäker på valet",
+  /** Kort knapptext där rubriken ovanför redan ställer frågan, så knappen ryms på en rad. */
+  secondaryShort: "Prata med d365.se",
 } as const;
 
 export const PARTNER_COMPARE_CTA = {
