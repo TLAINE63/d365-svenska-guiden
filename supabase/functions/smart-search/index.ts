@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     const quota = await checkAndLogQuota(req, 'smart-search', DAILY_LIMIT);
     if (!quota.allowed) {
       return new Response(
-        JSON.stringify({ error: `Daglig gräns nådd (${quota.limit} sökningar/dag). Försök igen imorgon eller använd menyn.` }),
+        JSON.stringify({ error: 'Daglig gräns nådd. Försök igen imorgon eller använd menyn.' }),
         { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }

@@ -4,6 +4,7 @@
 //  - Partnerläge: { inviteToken, draft }                                        -> returnerar förslag till formuläret
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -386,10 +387,10 @@ serve(async (req: Request): Promise<Response> => {
         .select("id, partner_id, partner_name, expires_at, status")
         .eq("token", inviteToken)
         .maybeSingle();
-      if (!invitation) return json({ error: "Ogiltig inbjudan" }, 401);
-      if (new Date(invitation.expires_at) < new Date() && invitation.status === "pending") {
-        return json({ error: "Inbjudan har gått ut" }, 410);
-      }
+      // Shared rule: withdrawn or expired links never give access (pending links also expire by date).
+      const access = partnerInvitationAccess(invitation, { pendingOnlyExpiry: true, requirePartner: false });
+      if (!invitation || access === "missing") return json({ error: "Ogiltig inbjudan" }, 401);
+      if (access !== "ok") return json({ error: "Inbjudan har gått ut" }, 410);
 
       let base: PartnerLike = {};
       if (invitation.partner_id) {

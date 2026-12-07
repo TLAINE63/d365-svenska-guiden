@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -153,12 +154,14 @@ serve(async (req: Request): Promise<Response> => {
         .select("partner_id, expires_at, status")
         .eq("token", invitationToken)
         .maybeSingle();
-      if (!inv || !inv.partner_id) {
+      // Shared rule: withdrawn (rejected/completed/revoked) or expired links never give access.
+      const access = partnerInvitationAccess(inv);
+      if (!inv || access === "missing") {
         return new Response(JSON.stringify({ error: "Ogiltig inbjudan" }), {
           status: 401, headers: { "Content-Type": "application/json", ...corsHeaders },
         });
       }
-      if (inv.status === "rejected" || inv.status === "completed" || !inv.expires_at || new Date(inv.expires_at) < new Date()) {
+      if (access !== "ok") {
         return new Response(JSON.stringify({ error: "Inbjudan har gått ut" }), {
           status: 410, headers: { "Content-Type": "application/json", ...corsHeaders },
         });

@@ -234,10 +234,10 @@ serve(async (req: Request): Promise<Response> => {
 
     let publicUrl = "";
     if (kind === "source") {
-      // Short-lived signed URL (1h) – only for the authenticated admin session.
+      // Signed URL valid five minutes: long enough to open the upload, short enough to follow a removed role.
       const { data: signed } = await supabase.storage
         .from(bucket)
-        .createSignedUrl(filename, 3600);
+        .createSignedUrl(filename, 300);
       publicUrl = signed?.signedUrl ?? "";
     } else {
       const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(filename);

@@ -154,7 +154,8 @@ Deno.serve(async (req) => {
         }
         return {
           partner_slug: slug,
-          partner_id: typeof e.partner_id === "string" ? e.partner_id : null,
+          // Never trusted from the caller: always resolved from the slug below.
+          partner_id: null as string | null,
           event_name: String(e.event_name),
           event_level: EVENT_LEVELS[String(e.event_name)],
           visitor_id: e.visitor_id ? String(e.visitor_id).slice(0, 64) : null,
@@ -175,16 +176,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Resolve missing partner_id from slug in one query
-    const missing = cleaned.some((e) => !e.partner_id);
-    if (missing) {
+    // Resolve partner_id from the slug in one query, so an event can never be filed under another partner's id
+    {
       const { data: partnerRows } = await supabase
         .from("partners")
         .select("id, slug")
         .in("slug", Array.from(slugs));
       const map = new Map((partnerRows ?? []).map((p: { id: string; slug: string }) => [p.slug, p.id]));
       for (const e of cleaned) {
-        if (!e.partner_id) e.partner_id = map.get(e.partner_slug) ?? null;
+        e.partner_id = map.get(e.partner_slug) ?? null;
       }
     }
 
