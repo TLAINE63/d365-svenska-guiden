@@ -2,6 +2,8 @@ import { hasDatedVerification } from "@/lib/publicationLevel";
 import { Link } from "react-router-dom";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 import ProtectedContact from "@/components/partner/ProtectedContact";
+import ContactPortrait from "@/components/partner/ContactPortrait";
+import { mainContact, productContact, productKeysFromLabel, samePerson } from "@/lib/partnerContacts";
 import { Helmet } from "react-helmet-async";
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ExternalLink, Globe, Mail, Phone, Play } from "lucide-react";
@@ -46,13 +48,15 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
   const saved = shortlist.isSaved(partner.slug);
   const website = partnerWebsiteUrl((partner as { website?: string | null }).website);
   useEffect(() => { trackEvent("partner_profile_view", null, partner.slug); }, [partner.slug]);
-  const value = (product || "").toLowerCase();
-  const keys: Array<keyof DatabasePartner["product_filters"]> = value.includes("business central") ? ["bc"] : /finance|supply/.test(value) ? ["fsc"] : /crm|customer engagement/.test(value) ? ["sales", "service", "crm"] : /sales|marketing|insights/.test(value) ? ["sales", "crm"] : /service|contact center|field/.test(value) ? ["service", "crm"] : [];
-  const contact = keys.map(key => partner.product_filters?.[key]).find(p => p?.contactName || p?.contactEmail || p?.contactPhone);
-  const name = contact?.contactName || partner.contactPerson;
-  const email = (contact?.contactEmail || (partner as { email?: string | null }).email || "").trim();
-  const phone = (contact?.contactPhone || (partner as { phone?: string | null }).phone || "").trim();
-  const photo = contact?.contactPhotoUrl || partner.contact_photo_url;
+  const keys = productKeysFromLabel(product);
+  const contact = keys.map(key => partner.product_filters?.[key as keyof DatabasePartner["product_filters"]]).find(p => p?.contactName || p?.contactEmail || p?.contactPhone);
+  const main = mainContact(partner as Parameters<typeof mainContact>[0]);
+  const productSpecific = productContact(partner as Parameters<typeof productContact>[0], keys);
+  const areaContact = productSpecific?.name && !samePerson(productSpecific.name, main?.name) ? productSpecific : null;
+  const name = main?.name || "";
+  const email = main?.email || "";
+  const phone = main?.phone || "";
+  const photo = main?.photo || "";
   const video = extractYouTubeId(contact?.youtubeVideoId || partner.youtube_video_id);
   const description = partner.description?.trim();
   const shortDescription = description && description.length > 340 ? `${description.slice(0, 337).replace(/\s+\S*$/, "")}…` : description;
@@ -92,9 +96,9 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
         </div>
         <div className="min-w-0 mt-6 lg:mt-0 lg:row-span-2 lg:rounded-xl lg:border lg:border-border lg:p-4">
         {(name || photo || email || phone || website) && <div className="mt-6 lg:mt-0 flex flex-col sm:flex-row sm:items-center gap-5">
-          {photo && <img src={photo} alt={name ? `Foto av ${name}` : "Partnerns kontaktperson"} className="h-24 w-24 sm:h-28 sm:w-28 lg:h-20 lg:w-20 shrink-0 rounded-lg object-cover border border-border" loading="eager" />}
+          <ContactPortrait name={name} photo={photo} eager className="h-24 w-24 sm:h-28 sm:w-28 lg:h-20 lg:w-20 text-2xl lg:text-xl" />
           <div className="min-w-0">
-            {name && <div className="mb-2"><p className="text-xs text-muted-foreground">{product ? nowrapBrand(`Kontakt för ${product}`) : "Partnerns kontaktperson"}</p><p className="text-base font-semibold break-words">{name}</p></div>}
+            {name && <div className="mb-2"><p className="text-xs text-muted-foreground">Huvudkontakt</p><p className="text-base font-semibold break-words">{name}</p></div>}
             {(email || phone || website) && <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label={`Kontaktuppgifter till ${partner.name}`}>
           {email && <li className="flex items-center gap-2 min-w-0"><Mail className="h-4 w-4 shrink-0 text-accent" aria-hidden /><ProtectedContact kind="email" value={email} icon={null} onClick={() => trackEvent("partner_contact_click", { type: "email" }, partner.slug)} /></li>}
           {phone && <li className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden /><ProtectedContact kind="phone" value={phone} icon={null} onClick={() => trackEvent("partner_contact_click", { type: "phone" }, partner.slug)} /></li>}
@@ -102,6 +106,11 @@ export default function PartnerProfileOpening({ partner, product, industry, onIn
             </ul>}
           </div>
         </div>}
+        {areaContact && <a href="#produktkontakt" className="mt-4 lg:mt-3 flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <ContactPortrait name={areaContact.name} photo={areaContact.photo} eager className="h-10 w-10 rounded-full text-xs" />
+          <span className="min-w-0"><span className="block text-xs text-muted-foreground">{nowrapBrand(`Kontakt för ${product}`)}</span><span className="block font-semibold break-words">{areaContact.name}</span></span>
+          <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-accent" aria-hidden />
+        </a>}
         <div className="partner-opening-actions mt-8 lg:mt-5 flex flex-wrap gap-3 lg:grid lg:grid-cols-2 lg:gap-2 lg:[&>a]:col-span-2 lg:[&>a]:min-h-9 lg:[&>*]:px-3" aria-label={`Nästa steg för ${partner.name}`}>
           <Button onClick={() => { track("request_contact"); inquiry.open({ partners: [{ slug: partner.slug, name: partner.name }], type: "partner", productArea: product }); }} className="partner-opening-intro min-h-12 px-6 font-semibold">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button>
           {saved ? (

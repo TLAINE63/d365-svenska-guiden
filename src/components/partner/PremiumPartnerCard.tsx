@@ -1,3 +1,4 @@
+import ContactPortrait from "@/components/partner/ContactPortrait";
 import { useState, type MouseEventHandler } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Building2, Check, ExternalLink, Globe2, Mail, MapPin, Puzzle, Star, Users } from "lucide-react";
@@ -214,13 +215,7 @@ export default function PremiumPartnerCard({
         <div className="mt-auto space-y-3">
           {contactName && (
             <div className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
-              {contactPhoto ? (
-                <img src={contactPhoto} alt={`Porträtt av ${contactName}`} width="48" height="48" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-full border border-border object-cover" />
-              ) : (
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border text-sm font-semibold text-muted-foreground">
-                  {contactName.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
-                </span>
-              )}
+              <ContactPortrait name={contactName} photo={contactPhoto} className="rounded-full text-sm" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">{contactName}</p>
                 <p className="text-xs text-muted-foreground">Prata om ert behov{productLabel ? ` inom ${productLabel}` : ""}</p>

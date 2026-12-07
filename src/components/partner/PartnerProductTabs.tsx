@@ -1,6 +1,8 @@
 import type { TabKey } from "./types";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import ProtectedContact from "@/components/partner/ProtectedContact";
+import ContactPortrait from "@/components/partner/ContactPortrait";
+import { mainContact, productContact, type PartnerContact } from "@/lib/partnerContacts";
 import { track as trackEvent } from "@/lib/track";
 export type { TabKey } from "./types";
 import { swedishPossessive, formatSwedishPhone, formatSwedishBand } from "@/lib/utils";
@@ -215,7 +217,7 @@ interface TabData {
   keyPoints: string[];
   apps: string[];
   industryApps: Array<{ name: string; url: string; application: string; industry: string; description: string }>;
-  contact: { name?: string; email?: string; phone?: string } | null;
+  contact: PartnerContact | null;
   landingPageUrl: string | null;
   deliveryProfile: DeliveryProfileValue | null;
   productProfile: {
@@ -309,14 +311,7 @@ function buildTabData(partner: DatabasePartner, tab: TabKey): TabData {
     (a) => appCategoryMap[tab].includes(a.application),
   );
 
-  let contact: TabData["contact"] = null;
-  for (const k of keys) {
-    const c = pf[k];
-    if (c?.contactName || c?.contactEmail || c?.contactPhone) {
-      contact = { name: c.contactName, email: c.contactEmail, phone: c.contactPhone };
-      break;
-    }
-  }
+  const contact: TabData["contact"] = productContact(partner as Parameters<typeof productContact>[0], keys);
 
   let landingPageUrl: string | null = null;
   for (const k of keys) {
@@ -455,6 +450,7 @@ export default function PartnerProductTabs({
 
   const data = useMemo(() => buildTabData(partner, active), [partner, active]);
   const tabMeta = TAB_META[active];
+  const shownContact = data.contact ?? mainContact(partner as Parameters<typeof mainContact>[0]);
 
   if (availableTabs.length === 0) {
     return (
@@ -470,7 +466,7 @@ export default function PartnerProductTabs({
   return (
     <>
       {/* Helper text + sticky tabs */}
-      <div className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:sticky lg:top-16 z-30">
+      {availableTabs.length > 1 && <div className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:sticky lg:top-16 z-30">
         <div className="container mx-auto px-4 sm:px-6">
           {availableTabs.length > 1 && (
             <p className="text-xs sm:text-sm text-muted-foreground pt-3 pb-2 text-center">
@@ -505,7 +501,7 @@ export default function PartnerProductTabs({
             })}
           </nav>
         </div>
-      </div>
+      </div>}
 
       <section className="partner-profile-products py-8 sm:py-12">
         <div className="container mx-auto px-4 sm:px-6">
@@ -845,22 +841,24 @@ export default function PartnerProductTabs({
                 Förfrågan är kostnadsfri och skickas bara om ni godkänner det i formuläret.
               </p>
 
-              {data.contact && (data.contact.name || data.contact.email || data.contact.phone) && (
-                <div className="mb-5 p-4 rounded-lg bg-background border border-border">
-                  <p className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-2 flex items-center gap-2">
-                    <User className="w-3.5 h-3.5" />
-                    Kontaktperson för {tabMeta.label}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                    {data.contact.name && (
-                      <span className="text-sm font-semibold text-foreground">{data.contact.name}</span>
+              {shownContact && (shownContact.name || shownContact.email || shownContact.phone) && (
+                <div id="produktkontakt" className="mb-5 flex items-center gap-4 scroll-mt-40 p-4 rounded-lg bg-background border border-border">
+                  <ContactPortrait name={shownContact.name} photo={shownContact.photo} className="h-16 w-16 text-lg" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-wider text-foreground/60 mb-1">
+                      {data.contact ? nowrapBrand(`Kontaktperson för ${tabMeta.label}`) : "Huvudkontakt"}
+                    </p>
+                    {shownContact.name && (
+                      <p className="text-base font-semibold text-foreground break-words">{shownContact.name}</p>
                     )}
-                    {data.contact.email && (
-                      <ProtectedContact kind="email" value={data.contact.email} onClick={() => trackEvent("partner_contact_click", { type: "email", via: "produktflik" }, partner.slug)} className="text-sm text-primary" icon={<Mail className="w-3.5 h-3.5" />} />
-                    )}
-                    {data.contact.phone && (
-                      <ProtectedContact kind="phone" value={data.contact.phone} onClick={() => trackEvent("partner_contact_click", { type: "phone", via: "produktflik" }, partner.slug)} display={formatSwedishPhone(data.contact.phone)} className="text-sm text-foreground/80" icon={<Phone className="w-3.5 h-3.5" />} />
-                    )}
+                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {shownContact.email && (
+                        <ProtectedContact kind="email" value={shownContact.email} onClick={() => trackEvent("partner_contact_click", { type: "email", via: "produktflik" }, partner.slug)} className="text-sm text-primary" icon={<Mail className="w-3.5 h-3.5" />} />
+                      )}
+                      {shownContact.phone && (
+                        <ProtectedContact kind="phone" value={shownContact.phone} onClick={() => trackEvent("partner_contact_click", { type: "phone", via: "produktflik" }, partner.slug)} display={formatSwedishPhone(shownContact.phone)} className="text-sm text-foreground/80" icon={<Phone className="w-3.5 h-3.5" />} />
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
