@@ -16,6 +16,8 @@ interface Props {
   variant: HeroVariant;
   number: string;
   name: string;
+  /** Produktområde i rubriken på egna sökbara produktsidor. */
+  nameSuffix?: string;
   slug: string;
   logoUrl?: string | null;
   logoOnDark?: boolean;
@@ -34,7 +36,7 @@ interface Props {
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const GHOST = "border-[color:var(--bh-line)] bg-transparent text-[color:var(--bh-fg)] hover:bg-[color:var(--bh-hover)] hover:text-[color:var(--bh-fg)]";
 
-export default function PartnerBrandHero({ theme, variant, number, name, slug, logoUrl, logoOnDark, positioning, differentiators, differentiatorsLabel, productAreas, badge, saved, onToggleSave, onContact, onVideo }: Props) {
+export default function PartnerBrandHero({ theme, variant, number, name, nameSuffix, slug, logoUrl, logoOnDark, positioning, differentiators, differentiatorsLabel, productAreas, badge, saved, onToggleSave, onContact, onVideo }: Props) {
   const dark = theme.tone === "dark";
   const fg = dark ? "#ffffff" : "#1f2a33";
   const vars = {
@@ -63,7 +65,7 @@ export default function PartnerBrandHero({ theme, variant, number, name, slug, l
           <p className="text-sm font-semibold">{number} <span className="font-normal text-[color:var(--bh-soft)]">Vilka är partnern?</span></p>
           <div className="mt-5 flex items-center gap-4">
             {logoUrl && <span className={`flex h-16 w-24 shrink-0 items-center justify-center rounded-md p-2.5 shadow-sm ${logoOnDark ? "bg-neutral-900" : "bg-white"}`}><img src={optimizedLogo(logoUrl)} alt={`${name} logotyp`} className="max-h-full max-w-full object-contain" /></span>}
-            <div className="min-w-0"><p className="text-xs text-[color:var(--bh-soft)]">{nowrapBrand("Microsoft Dynamics 365-partner")}</p><h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{name}</h1></div>
+            <div className="min-w-0"><p className="text-xs text-[color:var(--bh-soft)]">{nowrapBrand("Microsoft Dynamics 365-partner")}</p><h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{name}{nameSuffix && <span className="block text-lg font-medium opacity-80">{nowrapBrand(nameSuffix)}</span>}</h1></div>
           </div>
           {positioning && <p className="mt-7 text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-[1.25]">{nowrapBrand(positioning)}</p>}
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">

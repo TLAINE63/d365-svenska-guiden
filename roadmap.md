@@ -1,10 +1,16 @@
+## Premiumprofil 2027, slutfas (2026-12-07)
+- [x] Thomas godkände publicering av alla 13 återstående Premiumprofiler; de är aktiverade med enbart de allmänna frågorna.
+- [x] SEO-tabellen genomförd: 11 egna sökbara produktsidor i sajtkartan, övriga produktadresser pekar på huvudprofilen, alla förrenderas, en organisationsuppmärkning per sida. Kontrollerat i byggd HTML och i webbläsaren. Gäller på d365.se först efter publicering.
+- [ ] Väntar på Thomas: kontakttest hela vägen till en partner. Thomas har inte informerat någon partner ännu (2026-12-07).
+- [ ] Väntar på Thomas: godkännande av partnerspecifika frågor för de 13 nya profilerna.
+
 ## Premiumprofil 2027, etapp 2 (2026-12-07)
 - [x] Aktivera B3 Elevate, adbriq, Columbus och Vivicta och kör produktionskontrollerna.
 - [x] Rådgivningstest med Thomas adress skickat från Fellowminds profil: ärende, förfrågan och CRM-signal skapades, ingen partner berördes. Testraderna är borttagna.
 - [x] Förhandsvisning och inventering för resterande 13 Premiumprofiler (docs/PREMIUMPROFIL-2027-INVENTERING-13.md). Kontrollerade på dator och mobil.
-- [ ] Väntar på Thomas: granskning av de 13 profilerna, en i taget, innan någon publiceras. Texus och United Hours behöver kompletteras först.
+- [x] Thomas godkände publicering av alla 13 den 2026-12-07 (se slutfas).
 - [x] Rapport: SEO-inventering av produktadresser (inga ändringar) och databasens mätvärden (ingen uppgradering), docs/PREMIUMPROFIL-2027-ETAPP-2.md.
-- [ ] Väntar på Thomas: test av partnerkontakt hela vägen (kräver separat godkännande), godkännande av frågor för de fyra i etapp 2, beslut om SEO-förslaget för produktadresser.
+- [x] Frågor för etapp 2 och SEO-förslaget godkända 2026-12-07; kontakttestet ligger under slutfas.
 
 ## Premiumprofil 2027 (2026-12-07)
 - [x] Huvudkontakt överst på publicerade profiler (ändras inte vid produktbyte), kontakt per produktområde i produktavsnittet, initialruta utan foto, ingen flikrad vid ett produktområde.

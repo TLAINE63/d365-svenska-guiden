@@ -5,8 +5,8 @@
   "url": "https://d365.se/partner-data.json",
   "license": "https://d365.se/friskrivning",
   "citation": "d365.se – Verifierade Microsoft Dynamics 365-partners i Sverige, https://d365.se/valjdynamics365partner",
-  "updated": "2026-11-17",
-  "count": 20,
+  "updated": "2026-12-07",
+  "count": 22,
   "partners": [
     {
       "name": "4PS Construction Software AB",
@@ -85,6 +85,46 @@
       "related_party": false
     },
     {
+      "name": "Caridea IT",
+      "slug": "caridea-it",
+      "url": "https://d365.se/partner/caridea-it/",
+      "website": "https://carideait.se/",
+      "description": null,
+      "products": [
+        "Business Central"
+      ],
+      "industries": [
+        "Bygg, Entreprenad & Installation",
+        "Konsulttjänster"
+      ],
+      "offices": null,
+      "company_size": null,
+      "geography": [
+        "Sverige"
+      ],
+      "related_party": false
+    },
+    {
+      "name": "Cepheo",
+      "slug": "cepheo",
+      "url": "https://d365.se/partner/cepheo/",
+      "website": "https://cepheo.com",
+      "description": "Cepheo är en av Nordens största och mest respekterade leverantörer av Microsoft Dynamics 365-lösningar. Vi levererar heltäckande molnlösningar som kombinerar ERP, CRM, AI, BI & analytics och low-code-funktioner som bygger på Microsoft Business Applications ekosystem. Vi hjälper kunder att effektivisera verksamheten, fatta bättre beslut och samarbeta mer effektivt. För mer information besök cepheo.se.",
+      "products": [
+        "Business Central",
+        "Finance",
+        "Supply Chain Management",
+        "Sales",
+        "Customer Insights (Marketing)",
+        "Human Resources"
+      ],
+      "industries": [],
+      "offices": null,
+      "company_size": null,
+      "geography": [],
+      "related_party": false
+    },
+    {
       "name": "Columbus Sweden AB",
       "slug": "columbus",
       "url": "https://d365.se/partner/columbus/",
@@ -93,7 +133,9 @@
       "products": [
         "Business Central",
         "Finance",
-        "Supply Chain Management"
+        "Supply Chain Management",
+        "Sales",
+        "Customer Insights (Marketing)"
       ],
       "industries": [],
       "offices": null,
@@ -354,8 +396,13 @@
       "url": "https://d365.se/partner/texus/",
       "website": "https://texus.se",
       "description": null,
-      "products": [],
-      "industries": [],
+      "products": [
+        "Finance",
+        "Supply Chain Management"
+      ],
+      "industries": [
+        "Tillverkningsindustri"
+      ],
       "offices": null,
       "company_size": null,
       "geography": [
@@ -369,8 +416,14 @@
       "url": "https://d365.se/partner/united-hours/",
       "website": "https://www.unitedhours.se/sv",
       "description": null,
-      "products": [],
-      "industries": [],
+      "products": [
+        "Finance",
+        "Supply Chain Management",
+        "Commerce"
+      ],
+      "industries": [
+        "Retail & E-handel"
+      ],
       "offices": null,
       "company_size": null,
       "geography": [

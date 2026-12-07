@@ -21,6 +21,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/partner/caridea-it/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://d365.se/partner/columbus/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -101,8 +106,63 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/partner/columbus/finance-supply-chain/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/fellowmind/business-central/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/fellowmind/finance-supply-chain/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/fellowmind/crm/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/nab-solutions/business-central/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/nab-solutions/crm/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/nexer/business-central/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/nexer/crm/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/vivicta/business-central/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/vivicta/finance-supply-chain/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/partner/vivicta/crm/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://d365.se/basic/accenture/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -162,13 +222,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/be-terna/</loc>
-    <lastmod>2026-09-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://d365.se/basic/bedege/</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -180,7 +234,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/brightcom/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -192,13 +246,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/cegeka/</loc>
-    <lastmod>2026-09-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://d365.se/basic/cepheo/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -222,7 +270,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/cosmo-consult/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -234,7 +282,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/ecit/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -258,13 +306,13 @@
   </url>
   <url>
     <loc>https://d365.se/basic/enqore/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://d365.se/basic/evidi/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -294,7 +342,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/hay-it/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -312,7 +360,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/innofactor/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -330,7 +378,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/jma-maskindata/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -360,25 +408,25 @@
   </url>
   <url>
     <loc>https://d365.se/basic/navcite/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://d365.se/basic/navet/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://d365.se/basic/nemely/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://d365.se/basic/next365-group/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -390,7 +438,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/norteam/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -402,7 +450,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/releye/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -420,7 +468,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/sherpas/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -444,7 +492,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/sopra-steria/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -486,7 +534,7 @@
   </url>
   <url>
     <loc>https://d365.se/basic/yellow-solution/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>

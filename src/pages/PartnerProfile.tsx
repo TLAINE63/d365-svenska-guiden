@@ -9,12 +9,13 @@ import PartnerEventsSection from "@/components/PartnerEventsSection";
 import PartnerEditorialFaqSection from "@/components/partner/PartnerEditorialFaqSection";
 import PartnerPublicSourcesSection from "@/components/partner/PartnerPublicSourcesSection";
 import PartnerAiVisibilityCard from "@/components/PartnerAiVisibilityCard";
-import ExtendedCompetenciesSection from "@/components/partner/ExtendedCompetenciesSection";
+import ExtendedCompetenciesSection, { competencyKnowsAbout } from "@/components/partner/ExtendedCompetenciesSection";
 import PremiumProfile from "@/components/partner/PremiumProfile";
 import { productionBrandTheme } from "@/data/premiumProfileRollout";
 import { getAvailableTabs, resolveInitialTab, TAB_META } from "@/components/partner/PartnerProductTabs";
 import type { TabKey } from "@/components/partner/types";
 import { usePartner, DatabasePartner } from "@/hooks/usePartners";
+import { productPageSeo } from "@/lib/partnerProductSeo";
 import { slugToProductName, productNameToSlug, buildPartnerProductPath } from "@/lib/partnerProductSlug";
 import SEOHead from "@/components/SEOHead";
 import { PartnerOrganizationSchema, BreadcrumbSchema } from "@/components/StructuredData";
@@ -176,25 +177,22 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
   const videoId = extractYouTubeId(videoKeys.map((k) => pf[k]?.youtubeVideoId).find(Boolean) || (partner as any).youtube_video_id);
 
  const seoApps = (partner.applications || []).slice(0, 3).join(", ");
- // Produktundersidor får egen titel/beskrivning så att de inte dubblerar huvudprofilen.
- const seoProduct = productFromPath?.replace(/\s*\(.*\)$/, "") ?? null;
- // Kortare baseTitle så hela titeln får plats inom 60 tecken utan ellipsis.
- const seoTitle = buildMetaTitle({
- baseTitle: seoProduct
- ? `${partner.name} – ${seoProduct}-partner`
- : `${partner.name} – Dynamics 365-partner`,
- primaryKeyword: seoProduct ? undefined : "Dynamics 365",
- }).value;
+ // Bara godkända produktadresser är egna sökbara sidor; övriga följer huvudprofilen (titel, beskrivning, canonical).
+ const ownPage = productPageSeo(partner.slug, productSlug);
+ const seoTitle = buildMetaTitle(ownPage
+ ? { baseTitle: ownPage.title }
+ : { baseTitle: `${partner.name} – Dynamics 365-partner`, primaryKeyword: "Dynamics 365" }).value;
  const seoDescription = buildMetaDescription([
- seoProduct
- ? `${partner.name} som ${seoProduct}-partner i Sverige: kompetenser, branscher, kundexempel och kontaktväg via d365.se. Jämför innan ni väljer.`
- : undefined,
+ ownPage?.description,
  partner.description,
  seoApps
  ? `${partner.name} är en Microsoft Dynamics 365-partner med fokus på ${seoApps}. Se kompetenser, referenser och kontakta dem via d365.se.`
  : undefined,
  `${partner.name} är en Microsoft Dynamics 365-partner som hjälper svenska företag med implementation, support och utveckling.`,
  ]);
+ // Rubriken nämner produktområdet på egna produktsidor, så länge det området är valt.
+ const pathTab = productFromPath ? resolveInitialTab(productFromPath, undefined) : undefined;
+ const headingSuffix = ownPage && activeTab && activeTab === pathTab ? ownPage.title.replace(/^[^:]*:\s*/, "") : undefined;
  // Sociala tjänster visar inte SVG; använd då den gemensamma partnerbilden.
  const rasterLogo = partner.logo_url && /\.(png|jpe?g|webp)(\?|$)/i.test(partner.logo_url) ? partner.logo_url : null;
 
@@ -203,7 +201,7 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
  <SEOHead
  title={seoTitle}
  description={seoDescription}
- canonicalPath={buildPartnerProductPath(partner.slug, productFromPath ?? undefined)}
+ canonicalPath={buildPartnerProductPath(partner.slug, ownPage ? productSlug : undefined)}
  keywords={[partner.name, "Dynamics 365", "Microsoft partner", ...(partner.applications || [])].join(", ")}
  ogImage={rasterLogo ?? "https://d365.se/og-partner.png"}
  ogImageWidth={rasterLogo ? 0 : undefined}
@@ -218,12 +216,14 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
  website={partner.website}
  logoUrl={partner.logo_url || undefined}
  applications={partner.applications || []}
+ extraKnowsAbout={competencyKnowsAbout((partner as any)?.extended_competencies)}
  />
  <BreadcrumbSchema
  items={[
  { name: "Hem", url: "https://d365.se/" },
  { name: "Välj partner", url: "https://d365.se/valjdynamics365partner/" },
  { name: partner.name, url: `https://d365.se/partner/${partner.slug}/` },
+ ...(ownPage && productFromPath ? [{ name: productFromPath, url: `https://d365.se${buildPartnerProductPath(partner.slug, productSlug)}` }] : []),
  ]}
  />
 
@@ -234,12 +234,13 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
     partner={partner}
     tab={activeTab ?? chosenTab}
     onSelectTab={selectTab}
+    headingSuffix={headingSuffix}
     onContact={openRequest}
     onVideo={videoId ? () => setVideoOpen(true) : undefined}
     brandTheme={productionBrandTheme(partner.slug)}
     brandVariant={productionBrandTheme(partner.slug) ? "kompakt" : undefined}
     competenceExtras={<div data-engagement="competency" className="empty:hidden">
-      <ExtendedCompetenciesSection competencies={(partner as any)?.extended_competencies} partnerName={partner.name} />
+      <ExtendedCompetenciesSection competencies={(partner as any)?.extended_competencies} partnerName={partner.name} withSchema={false} />
     </div>}
     helpExtras={partner.id ? <PartnerEventsSection partnerId={partner.id} partnerName={partner.name} /> : undefined}
     editorialExtras={<>

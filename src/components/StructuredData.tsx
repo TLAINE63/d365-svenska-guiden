@@ -543,6 +543,8 @@ interface PartnerOrganizationSchemaProps {
   website?: string;
   logoUrl?: string;
   applications?: string[];
+  /** Fler kunskapsområden, t.ex. bedömda kompetenser, så att partnern märks upp en gång per sida. */
+  extraKnowsAbout?: unknown[];
 }
 
 export const PartnerOrganizationSchema = ({
@@ -552,6 +554,7 @@ export const PartnerOrganizationSchema = ({
   website,
   logoUrl,
   applications,
+  extraKnowsAbout,
 }: PartnerOrganizationSchemaProps) => {
   const profileUrl = `https://d365.se/partner/${slug}`;
   const schema: Record<string, unknown> = {
@@ -566,6 +569,9 @@ export const PartnerOrganizationSchema = ({
   if (logoUrl) schema.logo = { "@type": "ImageObject", url: logoUrl };
   if (applications && applications.length) {
     schema.knowsAbout = ["Microsoft Dynamics 365", ...applications];
+  }
+  if (extraKnowsAbout && extraKnowsAbout.length) {
+    schema.knowsAbout = [...((schema.knowsAbout as unknown[]) || []), ...extraKnowsAbout];
   }
   if (website) schema.sameAs = [website];
 

@@ -148,6 +148,8 @@ import { PRODUCT_PARTNERS_SVERIGE } from './data/productPartnersSverige';
 import { ALL_DEEP_DIVE_ARTICLES } from './data/bcArticles';
 import { BLOG_ARTICLES } from './data/blogArticles';
 import partnerRoutesData from './data/partnerRoutes.json';
+import { getAvailableTabs, TAB_META } from './components/partner/PartnerProductTabs';
+import { productPageSeo } from './lib/partnerProductSeo';
 import { basicPartnerSeoDescription, basicPartnerSeoTitle } from './lib/partnerSeo';
 import partnerDataJson from './data/partnerData.json';
 
@@ -836,7 +838,26 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
       },
     }));
 
-  console.log(`  📦 Found ${partnerRoutes.length} partner routes from local JSON`);
+  // Produktadresser: alla förrenderas så att ingen svarar med startsidans innehåll.
+  // Bara de godkända (partnerProductPages.json) är egna sökbara sidor i sajtkartan; övriga pekar på huvudprofilen.
+  const partnerProductRoutes: PrerenderRoute[] = partnerRoutesData
+    .filter((p) => p.slug && p.name && partnerDataBySlug[p.slug])
+    .flatMap((p) => getAvailableTabs(mapPartnerForSSR(partnerDataBySlug[p.slug])).map((tab) => {
+      const productSlug = TAB_META[tab].slug;
+      const own = productPageSeo(p.slug, productSlug);
+      return {
+        path: `/partner/${p.slug}/${productSlug}`,
+        priority: '0.6',
+        changefreq: 'monthly' as const,
+        sitemap: Boolean(own),
+        meta: own
+          ? { title: `${own.title} | d365.se`, description: own.description }
+          : { title: `${p.name} – Dynamics 365-partner | d365.se`, description: p.description?.slice(0, 155) || `${p.name} är en Microsoft Dynamics 365-partner i Sverige.` },
+      };
+    }));
+  partnerRoutes.push(...partnerProductRoutes);
+
+  console.log(`  📦 Found ${partnerRoutes.length} partner routes from local JSON (${partnerProductRoutes.length} product addresses)`);
 
   // ── Basic partners: fetched live from Supabase (observed data only) ──
   const basicPartnerRoutes: PrerenderRoute[] = [];

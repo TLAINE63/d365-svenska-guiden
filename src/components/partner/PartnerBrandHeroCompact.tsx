@@ -14,6 +14,8 @@ import type { PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
 interface Props {
   theme: PartnerBrandTheme;
   name: string;
+  /** Produktområde i rubriken på egna sökbara produktsidor. */
+  nameSuffix?: string;
   slug: string;
   logoUrl?: string | null;
   logoOnDark?: boolean;
@@ -39,7 +41,7 @@ interface Props {
 
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
-export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, contactLabel = PARTNER_PROFILE_CTA.primary, onVideo }: Props) {
+export default function PartnerBrandHeroCompact({ theme, name, nameSuffix, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, contactLabel = PARTNER_PROFILE_CTA.primary, onVideo }: Props) {
   const fg = theme.tone === "dark" ? "#ffffff" : "#1f2a33";
   const vars = {
     "--bh-bg": theme.background, "--bh-fg": fg, "--bh-a": theme.primary, "--bh-b": theme.secondary,
@@ -63,7 +65,7 @@ export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, lo
               {logoUrl && logoPlain && <img src={logoUrl} alt={`${name} logotyp`} className="h-16 w-auto shrink-0 object-contain" />}
               {logoUrl && !logoPlain && <span className={`flex h-14 shrink-0 items-center justify-center rounded-md p-1.5 shadow-sm ${logoOnDark ? "bg-neutral-900" : "bg-white"}`}><img src={optimizedLogo(logoUrl, 480)} alt={`${name} logotyp`} className="h-full w-auto max-w-[6.5rem] object-contain sm:max-w-[10rem]" /></span>}
               <div className="min-w-0">
-                <h1 className="text-xl font-semibold leading-tight sm:text-2xl">{name}</h1>
+                <h1 className="text-xl font-semibold leading-tight sm:text-2xl">{name}{nameSuffix && <span className="block text-sm font-medium opacity-80">{nowrapBrand(nameSuffix)}</span>}</h1>
                 <p className="text-xs text-[color:var(--bh-soft)]">{nowrapBrand("Microsoft Dynamics 365-partner")}</p>
               </div>
             </div>

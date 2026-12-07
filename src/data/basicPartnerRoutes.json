@@ -92,13 +92,6 @@
     ]
   },
   {
-    "slug": "bedege",
-    "name": "Bedege AB",
-    "products": [
-      "bc"
-    ]
-  },
-  {
     "slug": "brain-accounting",
     "name": "Brain Accounting",
     "products": [
@@ -125,16 +118,6 @@
     "slug": "cegeka",
     "name": "Cegeka",
     "products": [
-      "fsc",
-      "sales",
-      "service"
-    ]
-  },
-  {
-    "slug": "cepheo",
-    "name": "Cepheo",
-    "products": [
-      "bc",
       "fsc",
       "sales",
       "service"

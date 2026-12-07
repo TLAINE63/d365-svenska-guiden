@@ -1,6 +1,7 @@
 {
   "bygg-entreprenad": [
-    "4ps-sweden"
+    "4ps-sweden",
+    "caridea-it"
   ],
   "fastighet-forvaltning": [
     "fellowmind"
@@ -28,17 +29,20 @@
     "fellowmind",
     "modia",
     "nab-solutions",
-    "point-taken"
+    "point-taken",
+    "caridea-it"
   ],
   "life-science-medtech": [
     "crm-konsulterna",
     "fellowmind",
-    "implema"
+    "implema",
+    "columbus"
   ],
   "livsmedel-processindustri": [
     "columbus",
     "inbiz",
-    "sirocco-group"
+    "sirocco-group",
+    "cepheo"
   ],
   "logistik-transport": [
     "implema",
@@ -65,7 +69,9 @@
     "fellowmind",
     "modia",
     "nexer",
-    "norra-commerce-partner"
+    "norra-commerce-partner",
+    "cepheo",
+    "united-hours"
   ],
   "telekom-it-tjanster": [
     "vivicta"
@@ -79,7 +85,9 @@
     "inbiz",
     "nexer",
     "sirocco-group",
-    "vivicta"
+    "vivicta",
+    "cepheo",
+    "texus"
   ],
   "uthyrning": [
     "nab-solutions"

@@ -186,3 +186,14 @@ Grundprofiler, matchning, relevansordning, stadieklassificering, partneravtal oc
 | Kontaktkedjan | Kartlagd, test förberett, väntar på klartecken |
 | Produktadresser | Tabell framtagen, väntar på godkännande |
 | Databas | Ingen åtgärd |
+
+## Beslut och genomförande 2026-12-07 (kväll)
+
+Thomas godkände publicering av alla 13 återstående Premiumprofiler och SEO-tabellen. Kontakttestet väntar: ingen partner är informerad.
+
+- Alla 20 Premiumprofiler visar Premiumprofil 2027. De 13 nya visar bara de allmänna frågorna tills deras egna frågor är godkända.
+- 11 produktadresser är egna sökbara sidor (src/data/partnerProductPages.json) med egen titel, beskrivning, canonical, rubrik med produktområde och plats i sajtkartan. Övriga produktadresser förrenderas med huvudprofilens uppgifter och canonical till huvudprofilen.
+- Produktflikarna på profilen är riktiga länkar till produktadresserna.
+- Varje profilsida har en organisationsuppmärkning i stället för två.
+- Ändringarna gäller på d365.se efter nästa publicering.
+

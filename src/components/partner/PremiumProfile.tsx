@@ -47,6 +47,8 @@ interface Props {
   /** Valt produktområde; faller tillbaka på partnerns första område. */
   tab: TabKey;
   onSelectTab: (tab: TabKey) => void;
+  /** Produktområdet i rubriken på egna sökbara produktsidor, t.ex. "Business Central-partner". */
+  headingSuffix?: string;
   onContact: () => void;
   /** Sätts bara när partnern har en introduktionsvideo. */
   onVideo?: () => void;
@@ -92,7 +94,7 @@ function More({ label, text }: { label: string; text?: string | null }) {
   return <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-accent">{label}</summary><p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{nowrapBrand(text.trim())}</p></details>;
 }
 
-export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, onContact: contactPartner, onVideo, helpExtras, competenceExtras, editorialExtras, brandTheme, brandVariant, topSlot }: Props) {
+export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, headingSuffix, onContact: contactPartner, onVideo, helpExtras, competenceExtras, editorialExtras, brandTheme, brandVariant, topSlot }: Props) {
   const shortlist = useShortlist();
   // Kompakt förhandsvisning: högst tre kunderfarenheter visas först.
   const [allEvidence, setAllEvidence] = useState(false);
@@ -278,7 +280,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     {/* 01 Vilka är partnern? Identiteten är stabil och ändras inte vid produktbyte. */}
     {topSlot}
     {brandTheme && brandVariant === "kompakt" ? <PartnerBrandHeroCompact
-      theme={brandTheme} name={display} slug={partner.slug} logoUrl={brandTheme.compact?.logo ?? partner.logo_url} logoPlain={Boolean(brandTheme.compact?.logo)} logoOnDark={Boolean(p.logo_dark_bg)}
+      theme={brandTheme} name={display} nameSuffix={headingSuffix} slug={partner.slug} logoUrl={brandTheme.compact?.logo ?? partner.logo_url} logoPlain={Boolean(brandTheme.compact?.logo)} logoOnDark={Boolean(p.logo_dark_bg)}
       headline={brandTheme.compact?.headline ?? p.positioning_statement} intro={brandTheme.compact?.intro}
       differentiators={brandTheme.compact?.differentiators ?? differentiators}
       differentiatorsLabel={brandTheme.compact ? "Rubrik, ingress och punkter är sammanställda av d365.se och inte bekräftade av partnern" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
@@ -289,7 +291,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       badge={verified ? <Popover><PopoverTrigger asChild><button type="button" aria-label="Verifierad partner. Visa när uppgifterna granskades" className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><span className="pointer-events-none block"><InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} /></span></button></PopoverTrigger><PopoverContent align="start" className="w-72 text-sm leading-relaxed">Partnerns uppgifter granskades av d365.se <span className="whitespace-nowrap font-semibold">{date(p.information_verified_at)}</span>. Verifieringen gäller partnerns registrerade uppgifter och är ingen kvalitetscertifiering. Texter som d365.se har sammanställt omfattas inte.</PopoverContent></Popover> : undefined}
       saved={saved} onToggleSave={toggleSave} onContact={contactPartner} contactLabel={contactLabel} onVideo={onVideo}
     /> : brandTheme ? <PartnerBrandHero
-      theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num() ?? ""} name={display} slug={partner.slug}
+      theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num() ?? ""} name={display} nameSuffix={headingSuffix} slug={partner.slug}
       logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)} positioning={p.positioning_statement}
       differentiators={differentiators}
       differentiatorsLabel={p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
@@ -303,7 +305,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
           <p className="text-sm font-semibold text-accent">{num()} <span className="font-normal text-muted-foreground">Vilka är partnern?</span></p>
           <div className="mt-4 flex items-center gap-4">
             {partner.logo_url && <span className={`flex h-14 w-20 shrink-0 items-center justify-center rounded-md border border-border p-2 ${p.logo_dark_bg ? "bg-foreground" : "bg-card"}`}><img src={optimizedLogo(partner.logo_url)} alt={`${display} logotyp`} className="max-h-full max-w-full object-contain" /></span>}
-            <div className="min-w-0"><p className="text-xs text-muted-foreground">{nowrapBrand("Microsoft Dynamics 365-partner")}</p><h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{display}</h1></div>
+            <div className="min-w-0"><p className="text-xs text-muted-foreground">{nowrapBrand("Microsoft Dynamics 365-partner")}</p><h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{display}{headingSuffix && <span className="block text-lg font-medium text-muted-foreground">{nowrapBrand(headingSuffix)}</span>}</h1></div>
           </div>
           {p.positioning_statement && <p className="mt-6 max-w-2xl text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{nowrapBrand(p.positioning_statement)}</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -332,7 +334,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       <div className={`${WRAP} flex flex-wrap items-center gap-x-4 gap-y-2 py-3`}>
         <span className="text-sm text-muted-foreground">Visa uppgifter för</span>
         <div role="tablist" aria-label="Dynamics 365-områden" className="flex flex-wrap gap-2">
-          {tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => selectTab(k)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors ${k === tab ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}><img src={TAB_META[k].icon} alt="" aria-hidden className="h-4 w-4" />{nowrapBrand(TAB_META[k].short)}</button>)}
+          {tabs.map((k) => <a key={k} href={`/partner/${partner.slug}/${TAB_META[k].slug}/`} role="tab" aria-selected={k === tab} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); selectTab(k); }} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors ${k === tab ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}><img src={TAB_META[k].icon} alt="" aria-hidden className="h-4 w-4" />{nowrapBrand(TAB_META[k].short)}</a>)}
         </div>
       </div>
     </div>}

@@ -15,12 +15,26 @@ interface Props {
   competencies: unknown;
   partnerName?: string;
   compact?: boolean;
+  /** Sätts till false när sidan redan märker upp partnern som organisation, så att den inte beskrivs två gånger. */
+  withSchema?: boolean;
+}
+
+/** Partnerns bedömda kompetensområden som schema.org-termer, för sidans enda organisationsuppmärkning. */
+export function competencyKnowsAbout(competencies: unknown) {
+  const c = normalizeCompetencies(competencies);
+  return COMPETENCY_AREAS.filter((a) => c[a.key]).map((a) => ({
+    "@type": "DefinedTerm",
+    name: `Microsoft ${a.label}`,
+    description: `${a.description} Bedömd nivå enligt d365.se: ${LEVEL_META[c[a.key]!].label}.`,
+    inDefinedTermSet: "d365.se kompetensbedömning",
+  }));
 }
 
 export default function ExtendedCompetenciesSection({
   competencies,
   partnerName,
   compact = false,
+  withSchema = true,
 }: Props) {
   const c = normalizeCompetencies(competencies);
   if (!hasAnyCompetency(c)) return null;
@@ -31,12 +45,7 @@ export default function ExtendedCompetenciesSection({
     "@context": "https://schema.org",
     "@type": "Organization",
     name: partnerName,
-    knowsAbout: COMPETENCY_AREAS.filter((a) => c[a.key]).map((a) => ({
-      "@type": "DefinedTerm",
-      name: `Microsoft ${a.label}`,
-      description: `${a.description} Bedömd nivå enligt d365.se: ${LEVEL_META[c[a.key]!].label}.`,
-      inDefinedTermSet: "d365.se kompetensbedömning",
-    })),
+    knowsAbout: competencyKnowsAbout(competencies),
   };
 
   return (
@@ -45,10 +54,10 @@ export default function ExtendedCompetenciesSection({
       className={`rounded-lg border border-border bg-card ${compact ? "p-4" : "p-5 sm:p-6"} space-y-4`}
       aria-labelledby="extended-competencies-heading"
     >
-      <script
+      {withSchema && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") }}
-      />
+      />}
 
       <header className="flex items-center gap-2">
         <Sparkles className="w-4 h-4 text-accent" aria-hidden="true" />

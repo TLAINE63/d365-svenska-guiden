@@ -501,6 +501,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/artiklar/copilot-affarssystem-work-iq/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://d365.se/artiklar/branschkunskap-konkurrensfordelen/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -646,6 +651,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/artiklar/dynamics-365-flyttar-in-i-copilot/</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://d365.se/artiklar/vivicta-dynamics-365-partner/</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>monthly</changefreq>
@@ -656,6 +667,48 @@
     <lastmod>2026-10-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/miljoner-pa-power-bi-budgeten-fortfarande-i-excel/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/behover-vi-verkligen-kopa-crm-system-i-framtiden/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/microsoft-hanvisar-till-book-of-news-for-ignite-uppdateringar/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/business-applications-i-work-iq-allmant-tillgangligt/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/microsoft-contact-center-intelligence-allmant-tillgangligt/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/dynamics-365-activate-crm-i-skarp-version-och-erp-i-privat-forhandsvisning/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/aktuellt/microsoft-ignite-2026-dynamics-365-in-copilot/</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://d365.se/aktuellt/copilot-introduktion-utan-konkreta-besked-om-dynamics-365/</loc>
