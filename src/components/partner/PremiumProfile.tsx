@@ -30,7 +30,7 @@ import { episodesForPartner } from "@/data/d365Inside";
 import { PARTNER_PACKAGED_OFFERS } from "@/data/partnerPackagedOffers";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { HeroVariant, PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
-import { brandName, deliveryPhases, distinctPoints, supportedText, genitive, profileContacts, customerEvidence, editorialQuestions, firstSentence, industryShowcase, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
+import { brandName, hasAiContent, knownIndustry, deliveryPhases, distinctPoints, supportedText, genitive, profileContacts, customerEvidence, editorialQuestions, firstSentence, industryShowcase, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
 
 /**
  * Premiumprofil 2027: sex köparfrågor i fast ordning över partnerns publicerade uppgifter.
@@ -51,6 +51,8 @@ interface Props {
   onVideo?: () => void;
   /** Fler partneravsnitt sist under "Vad kan partnern hjälpa oss med?". */
   helpExtras?: ReactNode;
+  /** Partnerns utökade kompetenser. I den kompakta profilen visas de under "Vad kan partnern hjälpa er med?", inte under Aktuellt. */
+  competenceExtras?: ReactNode;
   /** Fler redaktionella avsnitt under "Vad bör vi tänka på?". */
   editorialExtras?: ReactNode;
   /** Endast förhandsvisningen: varumärkesanpassad inledning. Utan värde visas standardinledningen. */
@@ -89,7 +91,7 @@ function More({ label, text }: { label: string; text?: string | null }) {
   return <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-accent">{label}</summary><p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{nowrapBrand(text.trim())}</p></details>;
 }
 
-export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, onContact: contactPartner, onVideo, helpExtras, editorialExtras, brandTheme, brandVariant, topSlot }: Props) {
+export default function PremiumProfile({ partner, tab: requested, onSelectTab: selectTab, onContact: contactPartner, onVideo, helpExtras, competenceExtras, editorialExtras, brandTheme, brandVariant, topSlot }: Props) {
   const shortlist = useShortlist();
   // Kompakt förhandsvisning: högst tre kunderfarenheter visas först.
   const [allEvidence, setAllEvidence] = useState(false);
@@ -149,12 +151,12 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
   const questions = editorialQuestions({
     productLabel: meta.label, productAreas: tabs.length, caseCount: split.cases.length, referenceCount: split.references.length,
     industrySolutionName: data.industryApps[0] ? `partnerns branschlösning (${data.industryApps[0].name.trim()})` : null,
-    partnerText: [data.keyPoints.join(" "), data.whyChoose, dp.deliveryModel].filter(Boolean).join(" "), international, hasAiProfile: Boolean(p.ai_profile),
+    partnerText: [data.keyPoints.join(" "), data.whyChoose, dp.deliveryModel].filter(Boolean).join(" "), international, hasAiProfile: compact ? hasAiContent(p.ai_profile) : Boolean(p.ai_profile),
   });
   const ownQuestions = compact ? brandTheme?.compact?.questions ?? [] : [];
   const allQuestions = [...ownQuestions, ...questions.filter((q) => !ownQuestions.includes(q))].slice(0, 5).map((q) => (tabs.length > 1 ? q.replace("registrerade på profilen.", `registrerade för ${meta.short}.`) : q));
   const heroPoints = compact ? brandTheme?.compact?.differentiators ?? differentiators : [];
-  const points = compact ? distinctPoints(data.keyPoints, heroPoints, ((p.office_cities as string[] | undefined) || []).length) : data.keyPoints.slice(0, 4);
+  const points = compact ? distinctPoints(data.keyPoints, heroPoints, ((p.office_cities as string[] | undefined) || []).length) : distinctPoints(data.keyPoints, [], ((p.office_cities as string[] | undefined) || []).length).slice(0, 4);
   const offerSet = compact ? PARTNER_PACKAGED_OFFERS[partner.slug] : undefined;
   const offers = offerSet && offerSet.tab === tab ? offerSet.offers : [];
   const primary = primaryNextStep({ saved, savedCount: shortlist.items.length });
@@ -194,7 +196,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
             <li key={app.url || app.name} className="rounded-lg border border-border border-l-4 border-l-accent bg-card p-5 sm:p-6">
               <p className="text-xl font-semibold">{app.name}</p>
               {app.description && <p className="mt-1 leading-relaxed">{nowrapBrand(app.description)}</p>}
-              <p className="mt-3 text-sm text-muted-foreground">{[app.industry, app.application && nowrapBrand(`Byggd för ${app.application}`)].filter(Boolean).map((x, i) => <span key={i}>{i > 0 && " · "}{x}</span>)}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{[compact ? knownIndustry(app.industry) : app.industry, app.application && nowrapBrand(`Byggd för ${app.application}`)].filter(Boolean).map((x, i) => <span key={i}>{i > 0 && " · "}{x}</span>)}</p>
               {app.url && <a href={app.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4">Visa lösningen i Microsoft Marketplace<ArrowUpRight className="h-4 w-4" aria-hidden /></a>}
             </li>
           ))}
@@ -237,7 +239,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         </div>
       </Module>
     ),
-    ai: (p.ai_profile || dp.aiAutomation) && (
+    ai: (compact ? hasAiContent(p.ai_profile) : p.ai_profile || dp.aiAutomation) && (
       <Module key="ai" title="AI, Copilot och agenter" source="Partnerns registrerade AI-profil">
         {dp.aiAutomation && <p className="mb-4 leading-relaxed">{nowrapBrand(firstSentence(dp.aiAutomation) || "")}</p>}
         {p.ai_profile && <AiProfilePublic profile={p.ai_profile} compact informationStatus={p.information_status} />}
@@ -355,7 +357,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       {evidence.length > 0 && <div>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {(allEvidence ? evidence : evidence.slice(0, 3)).map((e) => { const told = e.url && story && story.customer === e.customer && story.source === e.url ? story : null; return (
-            <li key={e.customer} className={`flex flex-col rounded-lg border border-border bg-card p-5 ${e.kind === "case" ? "border-t-4 border-t-accent" : ""} ${told ? "sm:col-span-2 xl:col-span-3" : ""}`}>
+            <li key={e.customer} className={`flex flex-col rounded-lg border border-border bg-card ${e.kind === "case" ? "border-t-4 border-t-accent p-5" : "p-4"} ${told ? "sm:col-span-2 xl:col-span-3" : ""}`}>
               <p className="text-xs font-semibold text-muted-foreground">{e.kind === "case" ? "Kundcase" : "Namngiven kundreferens"} · {nowrapBrand(meta.short)}</p>
               <p className="mt-2 text-xl font-semibold leading-snug">{e.customer}</p>
               {told && <><p className="mt-3 max-w-2xl leading-relaxed">{nowrapBrand(told.summary)}</p><p className="mt-2 text-xs text-muted-foreground">Sammanfattat av d365.se utifrån partnerns kundcase.</p></>}
@@ -399,6 +401,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     {compact ? <>
       <Section id="hjalp" title={`Vad kan ${display} hjälpa er med?`} lead={tabs.length > 1 ? nowrapBrand(`Innehållet följer valt område: ${meta.short}.`) : undefined}>
         {order.filter((m) => !["leverans", "forvaltning", "produktbredd"].includes(m)).map((m) => modules[m])}
+        {competenceExtras && <div className={EMBED}>{competenceExtras}</div>}
       </Section>
       {offers.length > 0 && offerSet && <Section id="erbjudanden" eyebrow={nowrapBrand(`${display} · ${meta.short}`)} title={`Hitta rätt väg framåt med ${display}`} lead={`Paketerade erbjudanden med egen sida hos ${display}. Sammanställt av d365.se från partnerns webbplats ${offerSet.checked}, inte granskat av partnern.`}>
         <ul className={`grid gap-4 ${offers.length > 1 ? "sm:grid-cols-2" : ""}`}>
@@ -455,6 +458,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         <PartnerInsideEpisodes partnerSlug={partner.slug} partnerName={display} />
         <PartnerProfileNewsSection partnerId={partner.id} partnerName={display} partnerSlug={partner.slug} partnerLogoUrl={partner.logo_url ?? null} variant="inline" />
         <PartnerArticlesSection partnerSlug={partner.slug} partnerName={display} />
+        {competenceExtras}
         {helpExtras}
       </div>
     </Section>}

@@ -216,3 +216,14 @@ export function distinctPoints(points: string[] | null | undefined, shownAbove: 
     return !above.some((a) => { const shared = [...w].filter((x) => a.has(x)).length; return shared / Math.max(1, Math.min(w.size, a.size)) >= 0.8 && Math.abs(w.size - a.size) <= 2; });
   });
 }
+
+/** AI-avsnittet visas bara när partnern har registrerat innehåll i sin AI-profil; en tom profil räknas inte. */
+export function hasAiContent(profile: unknown): boolean {
+  const p = (profile || {}) as { use_cases?: unknown[]; capabilities?: unknown[]; description?: string | null };
+  return Boolean(p.use_cases?.length || p.capabilities?.length || p.description?.trim());
+}
+
+/** Branschen på en egen lösning visas bara när den är en av sajtens standardbranscher; annars är kopplingen inte fastställd. */
+export function knownIndustry(name?: string | null): string | null {
+  return name && STANDARD_INDUSTRIES.some((i) => i.name === name) ? name : null;
+}

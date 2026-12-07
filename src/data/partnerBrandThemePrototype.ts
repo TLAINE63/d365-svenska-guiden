@@ -101,7 +101,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       headline: "Digital verksamhetsutveckling för komplexa och internationella företag.",
       intro: "Arbetar med medelstora och stora företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
-      differentiators: ["Tillverkning, retail och distribution", "Microsoft Inner Circle i över 20 år", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
+      differentiators: ["Tillverkning, retail och distribution", "Business Central och F&SCM", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
       image: { url: columbusHero.url, alt: "Tre personer ser ut över en automatiserad produktionshall", position: "35% 40%" },
       questions: ["Vilka länder och bolag ingår i utrullningen, och hur bemannar Columbus varje land?", "Vilka färdiga branschprocesser skulle användas hos er, och vad ingår i dem?"],
     } },

@@ -1,0 +1,39 @@
+import { describe, it, expect } from "vitest";
+import { renderToString } from "react-dom/server";
+import { StaticRouter } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HelmetProvider } from "react-helmet-async";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ShortlistProvider } from "@/contexts/ShortlistContext";
+import PremiumProfile from "@/components/partner/PremiumProfile";
+import { getAvailableTabs } from "@/components/partner/PartnerProductTabs";
+import { PILOT_PROFILES, productionBrandTheme } from "@/data/premiumProfileRollout";
+import partnerDataJson from "@/data/partnerData.json";
+
+/** Publicerade profiler förrenderas. Den nya profilen måste därför gå att rendera på servern innan en partner aktiveras. */
+function ssr(slug: string, active: string[]): string {
+  const partner = (partnerDataJson as any[]).find((p) => p.slug === slug);
+  const theme = productionBrandTheme(slug, active);
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+  return renderToString(
+    <HelmetProvider><QueryClientProvider client={qc}><TooltipProvider><ShortlistProvider><StaticRouter location={`/partner/${slug}/`}>
+      <PremiumProfile partner={partner} tab={getAvailableTabs(partner)[0]} onSelectTab={() => {}} onContact={() => {}} brandTheme={theme} brandVariant={theme ? "kompakt" : undefined} />
+    </StaticRouter></ShortlistProvider></TooltipProvider></QueryClientProvider></HelmetProvider>,
+  );
+}
+
+describe("Premiumprofil 2027, produktionspilot", () => {
+  for (const slug of PILOT_PROFILES) {
+    it(`${slug}: aktiverad profil förrenderas med en h1, verifiering och nästa steg`, () => {
+      const html = ssr(slug, [...PILOT_PROFILES]);
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      expect(html).toContain("Verifierad partner");
+      expect(html).toContain('id="vidare"');
+      expect(html).toContain("Passar ");
+    });
+    it(`${slug}: utan aktivering visas föregående profilversion`, () => {
+      const html = ssr(slug, []);
+      expect(html).toContain("Passar partnern vårt företag?");
+    });
+  }
+});

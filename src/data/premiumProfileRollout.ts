@@ -1,0 +1,24 @@
+import { PARTNER_BRAND_THEMES, type PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
+
+/**
+ * Stegvis aktivering av Premiumprofil 2027 på publicerade profiler (/partner/:slug/).
+ * En partner får den nya profilen först när dess slug står i ACTIVE. Återställning: ta bort sluggen
+ * och publicera, så visas föregående profilversion igen. Inga uppgifter i databasen berörs.
+ */
+/** Produktionspiloten, i aktiveringsordning. Aktiveras först efter Thomas klartecken. */
+export const PILOT_PROFILES = ["fellowmind", "4ps-sweden", "bisqo"] as const;
+/** Nästa omgång efter godkänd pilot. */
+export const NEXT_PROFILES = ["b3-elevate", "adbriq", "columbus", "vivicta"] as const;
+
+/** Partner som visar den nya profilen för besökare. Tom tills Thomas godkänt publiceringen. */
+export const ACTIVE_PROFILES: readonly string[] = [];
+
+/** Partner vars egna redaktionella frågor Thomas har godkänt. Övriga visar bara de allmänna frågorna. */
+export const APPROVED_QUESTIONS: readonly string[] = [];
+
+/** Temat för en publicerad profil, eller undefined när partnern ska behålla föregående profilversion. */
+export function productionBrandTheme(slug: string, active: readonly string[] = ACTIVE_PROFILES, approved: readonly string[] = APPROVED_QUESTIONS): PartnerBrandTheme | undefined {
+  const theme = PARTNER_BRAND_THEMES[slug];
+  if (!theme?.compact || !active.includes(slug)) return undefined;
+  return approved.includes(slug) ? theme : { ...theme, compact: { ...theme.compact, questions: undefined } };
+}

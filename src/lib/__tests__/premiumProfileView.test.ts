@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { brandName, deliveryPhases, distinctPoints, supportedText, genitive, profileContacts, editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { productionBrandTheme, PILOT_PROFILES } from "@/data/premiumProfileRollout";
+import { brandName, hasAiContent, knownIndustry, deliveryPhases, distinctPoints, supportedText, genitive, profileContacts, editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -118,5 +119,23 @@ describe("Uppgifter utan stöd", () => {
     expect(distinctPoints(points, ["Renodlad CRM-specialist"], 1)).toEqual(points.slice(1, 5));
     expect(distinctPoints(points, [], 3)).toHaveLength(6);
     expect(distinctPoints(["Specialister på Business Central, CRM på Power Platform och Power BI för en komplett affärslösning."], ["Business Central och Power Platform"], 2)).toHaveLength(1);
+  });
+});
+
+describe("Kontrollerad aktivering av Premiumprofil 2027", () => {
+  it("behåller föregående profilversion tills partnern är aktiverad", () => {
+    expect(productionBrandTheme("fellowmind", [])).toBeUndefined();
+    expect(productionBrandTheme("be-terna", ["be-terna"])).toBeUndefined();
+    for (const slug of PILOT_PROFILES) expect(productionBrandTheme(slug, [...PILOT_PROFILES])?.compact?.headline).toBeTruthy();
+  });
+  it("visar partnerspecifika frågor först när Thomas godkänt dem", () => {
+    expect(productionBrandTheme("bisqo", ["bisqo"], [])?.compact?.questions).toBeUndefined();
+    expect(productionBrandTheme("bisqo", ["bisqo"], ["bisqo"])?.compact?.questions).toHaveLength(2);
+  });
+  it("döljer AI-avsnitt utan registrerat innehåll och branschkopplingar som inte är fastställda", () => {
+    expect(hasAiContent({})).toBe(false);
+    expect(hasAiContent({ use_cases: [], description: null, capabilities: ["copilot-studio"] })).toBe(true);
+    expect(knownIndustry("Logistik & Transport")).toBeNull();
+    expect(knownIndustry("Transport & Logistik")).toBe("Transport & Logistik");
   });
 });

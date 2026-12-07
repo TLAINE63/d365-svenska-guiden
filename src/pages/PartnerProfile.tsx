@@ -11,6 +11,7 @@ import PartnerPublicSourcesSection from "@/components/partner/PartnerPublicSourc
 import PartnerAiVisibilityCard from "@/components/PartnerAiVisibilityCard";
 import ExtendedCompetenciesSection from "@/components/partner/ExtendedCompetenciesSection";
 import PremiumProfile from "@/components/partner/PremiumProfile";
+import { productionBrandTheme } from "@/data/premiumProfileRollout";
 import { getAvailableTabs, resolveInitialTab, TAB_META } from "@/components/partner/PartnerProductTabs";
 import type { TabKey } from "@/components/partner/types";
 import { usePartner, DatabasePartner } from "@/hooks/usePartners";
@@ -235,12 +236,12 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
     onSelectTab={selectTab}
     onContact={openRequest}
     onVideo={videoId ? () => setVideoOpen(true) : undefined}
-    helpExtras={<>
-      <div data-engagement="competency">
-        <ExtendedCompetenciesSection competencies={(partner as any)?.extended_competencies} partnerName={partner.name} />
-      </div>
-      {partner.id && <PartnerEventsSection partnerId={partner.id} partnerName={partner.name} />}
-    </>}
+    brandTheme={productionBrandTheme(partner.slug)}
+    brandVariant={productionBrandTheme(partner.slug) ? "kompakt" : undefined}
+    competenceExtras={<div data-engagement="competency" className="empty:hidden">
+      <ExtendedCompetenciesSection competencies={(partner as any)?.extended_competencies} partnerName={partner.name} />
+    </div>}
+    helpExtras={partner.id ? <PartnerEventsSection partnerId={partner.id} partnerName={partner.name} /> : undefined}
     editorialExtras={<>
       <PartnerPublicSourcesSection partner={partner as any} />
       <PartnerEditorialFaqSection partnerSlug={partner.slug} />
