@@ -9,6 +9,7 @@ import fourPsHero from "@/assets/brand-preview/4ps-sweden-inledning.webp.asset.j
 import adbriqHero from "@/assets/brand-preview/adbriq-inledning.webp.asset.json";
 import columbusHero from "@/assets/brand-preview/columbus-inledning.webp.asset.json";
 import vivictaHero from "@/assets/brand-preview/vivicta-inledning.webp.asset.json";
+import b3Hero from "@/assets/brand-preview/b3-elevate-inledning.webp.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -77,7 +78,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       headline: "Specialister på CRM och AI‑drivna kundprocesser.",
       intro: "Utvecklar försäljning, kundservice och kundrelationer med Microsoft Dynamics 365. Särskild erfarenhet av medlemsorganisationer.",
       differentiators: ["Renodlad CRM-specialist", "Erfarenhet av medlemsorganisationer", "AI och automation i kundprocesser"],
-      image: { url: kunddialog.url, alt: "Två personer i kunddialog vid en bärbar dator", position: "70% 35%" },
+      image: { url: b3Hero.url, alt: "Deltagare samtalar vid ett ståbord under en nätverksträff", position: "60% 30%" },
       logo: b3Logo.url,
     } },
   adbriq: { variant: "bild", tone: "dark", background: "#132032", primary: "#f07d18", secondary: "#9aafb4", image: IMG.mode, people: IMG.samarbete, expression: "Mode, design, handel och textil.",
