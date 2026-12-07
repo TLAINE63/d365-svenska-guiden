@@ -60,3 +60,4 @@
 - Newsletter rules: supabase/functions/_shared.
 - Snitcher sync selects its workspace server-side to prevent request-driven credential use.
 
+- Mobile width: text fields are 16px on touch screens and one-line names (span.whitespace-nowrap in text) become inline-block with max-width under 640px, with overflow-x clip on html/body as a guard; iPhone otherwise zooms on focus or the page scrolls sideways and pushes the menu off screen. Escapes like \u00A0 in JSX props need {"..."}.

@@ -878,3 +878,19 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     font-size: 16px !important;
   }
 }
+
+/* Names locked to one line (Dynamics 365 and the product names) stay together on phones too,
+   but a name longer than the line itself may wrap instead of widening the whole page. */
+@media (max-width: 640px) {
+  :is(h1, h2, h3, h4, p, li, dd, td) span.whitespace-nowrap {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    vertical-align: baseline;
+  }
+}
+
+/* Guard: one too-wide element must never make the page scroll sideways or push the menu off screen. */
+html, body {
+  overflow-x: clip;
+}

@@ -90,7 +90,7 @@ export default function Beslutsmognadsindex() {
             className="font-bm-display text-bm-ink leading-[1.05] tracking-tight mb-8"
             style={{ fontSize: "clamp(3rem, 7vw, 5.5rem)" }}
           >
-            Beslutsmognads<span className="text-bm-accent-deep">index</span>.
+            Beslutsmognads{"\u00AD"}<span className="text-bm-accent-deep">index</span>.
           </h1>
           <p
             className="font-bm-body text-bm-ink-soft leading-snug mb-10"

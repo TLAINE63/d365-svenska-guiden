@@ -12,7 +12,7 @@ const SupportForvaltning = () => (
     seoTitleMaxLength={85}
     seoDescription="Hur väljer ni rätt leverantör för förvaltning och support av Microsoft Dynamics 365 Finance & Operations? Kravställ SLA, One Version och vidareutveckling."
     crumbs={[{ name: "Start", url: "/" }, { name: "Redan Dynamics 365-kund", url: "/befintlig-kund/" }, { name: "Support och förvaltning", url: PATH }]}
-    h1="Guide: Så väljer ni rätt leverantör för förvaltning av Microsoft\u00A0Dynamics\u00A0365"
+    h1={"Guide: Så väljer ni rätt leverantör för förvaltning av Microsoft\u00A0Dynamics\u00A0365"}
     intro="Många företag upptäcker efter go-live att implementationspartnern inte är organiserad för löpande applikationsdrift (AMS). Här går vi igenom vad ni ska titta efter när ni upphandlar eller byter förvaltningspartner, hur SLA fungerar och hur ni hittar rätt svensk partner."
     shortAnswer="Support hanterar fel som uppstår, förvaltning håller lösningen frisk över tid och vidareutveckling förbättrar den. Ett bra avtal skiljer på de tre, anger ansvar och servicenivåer och säkrar att ni äger dokumentation, åtkomst och kod."
     afterIntro={
@@ -144,7 +144,7 @@ const SupportForvaltning = () => (
         variant="inline"
         placement="partner_switch"
         pageType="support_guide"
-        heading="Behöver ni byta eller upphandla förvaltningspartner för Dynamics\u00A0365?"
+        heading={"Behöver ni byta eller upphandla förvaltningspartner för Dynamics\u00A0365?"}
         text="Fel förvaltningsavtal eller bristande supportkompetens i ett affärskritiskt F&O-system blir snabbt kostsamt. Som rådgivare på d365.se hjälper Thomas Laine er att granska nuvarande avtal, kravställa SLA och matcha er mot rätt certifierade förvaltningspartners. Ingen partner deltar i samtalet."
         cta="Boka 20 minuters kostnadsfri rådgivning med Thomas"
         metadata={{ source: "support_guide", intent: "consultation" }}

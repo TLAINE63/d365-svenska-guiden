@@ -557,7 +557,7 @@ export default function BcRoiCalculator() {
               </div>
             </div>
 
-            <BusinessValueAssessment value={bva} onChange={setBva} productName="Business\u00A0Central" productKey="business-central" industry={modelIndustry} />
+            <BusinessValueAssessment value={bva} onChange={setBva} productName={"Business\u00A0Central"} productKey="business-central" industry={modelIndustry} />
 
             <BcInvestmentCase industry={modelIndustry} currentYearly={bvaResult.itFees} licenseYearly={calc.licenseYearly} supportPercent={supportPercent} customImplementation={calc.implementation} annualBenefit={calc.annualBenefit} />
 

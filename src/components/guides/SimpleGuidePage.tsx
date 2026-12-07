@@ -93,7 +93,7 @@ const SimpleGuidePage = (p: SimpleGuideProps) => {
             <p className="text-muted-foreground mb-5 max-w-3xl">{nowrapBrand(p.next.text)}</p>
             <div className="flex flex-wrap gap-3">
               {p.next.links.map((l, i) => (
-                <Button key={l.href} asChild variant={i === 0 ? "default" : "outline"}>
+                <Button key={l.href} asChild variant={i === 0 ? "default" : "outline"} className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-center">
                   <Link to={l.href} onClick={() => track(l.href)}>{nowrapBrand(l.label)} {i === 0 && <ArrowRight className="h-4 w-4" />}</Link>
                 </Button>
               ))}
