@@ -39,11 +39,18 @@ describe("Premiumprofil 2027, produktionspilot", () => {
 });
 
 describe("Premiumprofil 2027, aktiverade profiler", () => {
-  it("bara Fellowmind, 4PS och Bisqo visar den nya profilen", async () => {
+  it("bara de sju godkända partnerna visar den nya profilen", async () => {
     const { ACTIVE_PROFILES, NEXT_PROFILES } = await import("@/data/premiumProfileRollout");
-    expect([...ACTIVE_PROFILES].sort()).toEqual(["4ps-sweden", "bisqo", "fellowmind"]);
-    for (const slug of NEXT_PROFILES) expect(productionBrandTheme(slug)).toBeUndefined();
-    expect(productionBrandTheme("be-terna")).toBeUndefined();
+    expect([...ACTIVE_PROFILES].sort()).toEqual(["4ps-sweden", "adbriq", "b3-elevate", "bisqo", "columbus", "fellowmind", "vivicta"]);
+    for (const slug of ["nexer", "implema", "be-terna"]) expect(productionBrandTheme(slug)).toBeUndefined();
+    // Etapp 2: frågorna är inte godkända än, så bara de allmänna visas.
+    for (const slug of NEXT_PROFILES) { expect(productionBrandTheme(slug)).toBeDefined(); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
+  });
+  for (const slug of ["b3-elevate", "adbriq", "columbus", "vivicta"]) it(`${slug}: förrenderas med en h1 och verifiering`, () => {
+    const html = ssr(slug, [slug]);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain("Verifierad partner");
+    expect(html).toContain("d365.se:s frågor att ställa inför beslutet");
   });
   it("Thomas godkända frågor visas för pilotprofilerna", () => {
     expect(productionBrandTheme("4ps-sweden")?.compact?.questions?.[0]).toBe("Hur stor del av era branschspecifika verksamhetsprocesser täcks av 4PS Construct utan kundunika anpassningar?");
