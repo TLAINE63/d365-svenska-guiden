@@ -23,6 +23,8 @@ import { formatSwedishBand } from "@/lib/utils";
 import { premiumCustomerStory, targetSegment } from "@/lib/premiumCard";
 import { PARTNER_PROFILE_CTA } from "@/lib/conversionCtas";
 import PartnerBrandHero from "@/components/partner/PartnerBrandHero";
+import PartnerBrandHeroCompact from "@/components/partner/PartnerBrandHeroCompact";
+import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import type { HeroVariant, PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
 import { editorialQuestions, firstSentence, moduleOrder, primaryNextStep, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
 
@@ -49,7 +51,7 @@ interface Props {
   editorialExtras?: ReactNode;
   /** Endast förhandsvisningen: varumärkesanpassad inledning. Utan värde visas standardinledningen. */
   brandTheme?: PartnerBrandTheme;
-  brandVariant?: HeroVariant;
+  brandVariant?: HeroVariant | "kompakt";
   /** Endast förhandsvisningen: rad ovanför inledningen. */
   topSlot?: ReactNode;
 }
@@ -218,8 +220,19 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
   return frame(<>
     {/* 01 Vilka är partnern? Identiteten är stabil och ändras inte vid produktbyte. */}
     {topSlot}
-    {brandTheme ? <PartnerBrandHero
-      theme={brandTheme} variant={brandVariant ?? brandTheme.variant} number={num()} name={partner.name} slug={partner.slug}
+    {brandTheme && brandVariant === "kompakt" ? <PartnerBrandHeroCompact
+      theme={brandTheme} name={partner.name} slug={partner.slug} logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)}
+      headline={brandTheme.compact?.headline ?? p.positioning_statement} intro={brandTheme.compact?.intro}
+      differentiators={brandTheme.compact?.differentiators ?? differentiators}
+      differentiatorsLabel={brandTheme.compact ? "Sammanställt av d365.se ur partnerns uppgifter" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
+      apps={((partner.applications as string[] | undefined) || []).length
+        ? (partner.applications as string[]).map((a) => ({ key: a, icon: D365_PRODUCT_BRANDING[a]?.icon, label: a.replace(/\s*\(.*\)$/, "") }))
+        : tabs.map((k) => ({ key: k, icon: TAB_META[k].icon, label: TAB_META[k].short }))}
+      image={brandTheme.compact?.image ?? brandTheme.image}
+      badge={verified ? <InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} showDate /> : undefined}
+      saved={saved} onToggleSave={toggleSave} onContact={contactPartner} onVideo={onVideo}
+    /> : brandTheme ? <PartnerBrandHero
+      theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num()} name={partner.name} slug={partner.slug}
       logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)} positioning={p.positioning_statement}
       differentiators={differentiators}
       differentiatorsLabel={p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}

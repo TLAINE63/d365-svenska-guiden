@@ -1,3 +1,4 @@
+import kunddialog from "@/assets/brand-preview/kunddialog.jpg.asset.json";
 import bygg from "@/assets/brand-preview/bygg.jpg.asset.json";
 import mode from "@/assets/brand-preview/mode.jpg.asset.json";
 import samarbete from "@/assets/brand-preview/samarbete.jpg.asset.json";
@@ -32,6 +33,8 @@ export interface PartnerBrandTheme {
   people: { url: string; alt: string; position?: string };
   /** Uttrycket varianten ska förmedla, enligt underlaget. */
   expression: string;
+  /** Designjustering version 2: kompakt inledning. Texterna är redaktionella förslag som partnern ska bekräfta. */
+  compact?: { headline: string; intro: string; differentiators: string[]; image: { url: string; alt: string; position?: string } };
 }
 
 const IMG = {
@@ -44,7 +47,13 @@ const IMG = {
 export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
   fellowmind: { variant: "manniskor", tone: "dark", background: "#063f31", primary: "#f05027", secondary: "#c514b4", image: IMG.mode, people: IMG.samarbete, expression: "Mänskligt, modernt och relationsorienterat." },
   "4ps-sweden": { variant: "bild", tone: "dark", background: "#2f3344", primary: "#00bee1", secondary: "#ed7520", image: IMG.bygg, people: IMG.samarbete, expression: "Bygg- och entreprenadnära. Besökaren ska känna igen sin bransch." },
-  "b3-elevate": { variant: "manniskor", tone: "dark", background: "#14004d", primary: "#0ccccc", secondary: "#ff4f94", image: IMG.mode, people: IMG.specialister, expression: "Personlighet, specialistkompetens och moderna kundprocesser." },
+  "b3-elevate": { variant: "manniskor", tone: "dark", background: "#14004d", primary: "#0ccccc", secondary: "#ff4f94", image: IMG.mode, people: IMG.specialister, expression: "Personlighet, specialistkompetens och moderna kundprocesser.",
+    compact: {
+      headline: "Specialister på CRM och AI‑drivna kundprocesser.",
+      intro: "Utvecklar försäljning, kundservice och kundrelationer med Microsoft Dynamics 365. Särskild erfarenhet av medlemsorganisationer.",
+      differentiators: ["Renodlad CRM-specialist", "Erfarenhet av medlemsorganisationer", "AI och automation i kundprocesser"],
+      image: { url: kunddialog.url, alt: "Två personer i kunddialog vid en bärbar dator", position: "70% 35%" },
+    } },
   adbriq: { variant: "bild", tone: "dark", background: "#132032", primary: "#f07d18", secondary: "#9aafb4", image: IMG.mode, people: IMG.samarbete, expression: "Mode, design, handel och textil." },
   columbus: { variant: "varumarke", tone: "dark", background: "#0e3a5e", primary: "#f58220", secondary: "#389f9e", image: IMG.bygg, people: IMG.specialister, expression: "Internationell verksamhetsutveckling och industriell transformation." },
   vivicta: { variant: "varumarke", tone: "dark", background: "#00472e", primary: "#41f0aa", secondary: "#b3f9dd", image: IMG.bygg, people: IMG.specialister, expression: "Teknik, affärskritiska verksamheter och långsiktig utveckling." },

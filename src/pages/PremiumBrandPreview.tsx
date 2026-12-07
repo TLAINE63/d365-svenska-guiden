@@ -57,7 +57,7 @@ export default function PremiumBrandPreview() {
   const { slug } = useParams<{ slug?: string }>();
   const { data: partner, isLoading } = usePartner(slug);
   const theme = slug ? PARTNER_BRAND_THEMES[slug] : undefined;
-  const [variant, setVariant] = useState<HeroVariant | "standard" | null>(null);
+  const [variant, setVariant] = useState<HeroVariant | "standard" | "kompakt" | null>(null);
   const [tab, setTab] = useState<TabKey | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
 
@@ -68,8 +68,8 @@ export default function PremiumBrandPreview() {
 
   const tabs = getAvailableTabs(partner);
   const active = tab && tabs.includes(tab) ? tab : tabs[0];
-  const chosen = variant ?? theme?.variant ?? "standard";
-  const options: { value: HeroVariant | "standard"; label: string }[] = [...(theme ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
+  const chosen = variant ?? (theme?.compact ? "kompakt" : theme?.variant) ?? "standard";
+  const options: { value: HeroVariant | "standard" | "kompakt"; label: string }[] = [...(theme?.compact ? [{ value: "kompakt" as const, label: "Kompakt (version 2)" }] : []), ...(theme ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,7 +90,7 @@ export default function PremiumBrandPreview() {
                 {theme ? <div role="group" aria-label="Variant av inledningen" className="flex flex-wrap gap-1.5">
                   {options.map((o) => <button key={o.value} type="button" aria-pressed={chosen === o.value} onClick={() => setVariant(o.value)} className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${chosen === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}>{o.label}</button>)}
                 </div> : <span className="text-muted-foreground">Inget varumärkesmaterial är inlagt, så standardinledningen visas.</span>}
-                {theme && chosen !== "standard" && <span className="text-muted-foreground">{chosen === "varumarke" ? "Färger avlästa från partnerns webbplats, inte bekräftade." : "Exempelbild, inte partnerns eget material."}</span>}
+                {theme && chosen !== "standard" && <span className="text-muted-foreground">{chosen === "varumarke" ? "Färger avlästa från partnerns webbplats, inte bekräftade." : chosen === "kompakt" ? "Texter är förslag och bilden är en illustration, inte partnerns medarbetare." : "Exempelbild, inte partnerns eget material."}</span>}
                 <Link to="/forhandsvisning/premiumprofil/" className="ml-auto font-semibold underline underline-offset-4">Alla sju</Link>
               </div>
             </div>
