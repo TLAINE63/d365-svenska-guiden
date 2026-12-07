@@ -71,3 +71,12 @@ describe("Bildvariant per partner och bransch", () => {
     expect(pickVariant("vad som helst", 0)).toBe(0);
   });
 });
+
+import { customerEvidence } from "@/lib/premiumProfileView";
+
+describe("customerEvidence", () => {
+  it("lists full customer cases before named references and never gives a reference a link", () => {
+    const out = customerEvidence({ cases: [{ customer: "Kund A", url: "https://p.se/kundcase/kund-a" }], references: ["Kund B"], overviewUrl: null });
+    expect(out).toEqual([{ kind: "case", customer: "Kund A", url: "https://p.se/kundcase/kund-a" }, { kind: "reference", customer: "Kund B", url: null }]);
+  });
+});

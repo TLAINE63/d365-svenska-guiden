@@ -37,6 +37,13 @@ export function splitCasesAndReferences(examples: string[] | null | undefined, l
   return { cases, references: names.filter((n) => !cases.some((c) => c.customer === n)), overviewUrl: unmatched[0] ?? null };
 }
 
+export interface EvidenceItem { kind: "case" | "reference"; customer: string; url: string | null }
+
+/** Kunderfarenheter i visningsordning: fullständiga kundcase först, sedan namngivna referenser. Typen följer med så att de aldrig blandas ihop. */
+export function customerEvidence(split: CaseSplit): EvidenceItem[] {
+  return [...split.cases.map((c) => ({ kind: "case" as const, customer: c.customer, url: c.url })), ...split.references.map((r) => ({ kind: "reference" as const, customer: r, url: null }))];
+}
+
 export type ProfileModule = "produktbredd" | "branschlosning" | "erbjudande" | "leverans" | "bransch" | "tillagg" | "forvaltning" | "ai";
 
 /** Modulordning efter partnerns faktiska erbjudande: egen branschlösning först, annars produktbredd, annars erbjudande och leveransmodell. */
