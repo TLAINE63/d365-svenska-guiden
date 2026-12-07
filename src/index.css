@@ -868,3 +868,13 @@ body:has([data-next-step-block]) [data-global-next-step] {
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* iPhone zooms the whole page when a field with text under 16px gets focus, and stays zoomed.
+   Keep every text field at 16px on touch screens so the page never ends up wider than the screen. */
+@media (pointer: coarse), (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

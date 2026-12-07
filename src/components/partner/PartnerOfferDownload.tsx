@@ -18,10 +18,10 @@ export function PartnerOfferDownload() {
   }
   return (
     <>
-      <Button size="lg" variant="outline" asChild>
+      <Button size="lg" variant="outline" asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center">
         <a href="/downloads/d365-partnererbjudande-2027-kort.pdf" download="d365-partnererbjudande-2027-kort.pdf">Ladda ner erbjudandet i korthet (2 sidor, PDF)</a>
       </Button>
-      <Button size="lg" variant="outline" onClick={download} disabled={busy}>{busy ? "Skapar PDF …" : "Ladda ner partnererbjudandet (PDF)"}</Button>
+      <Button size="lg" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" onClick={download} disabled={busy}>{busy ? "Skapar PDF …" : "Ladda ner partnererbjudandet (PDF)"}</Button>
     </>
   );
 }
