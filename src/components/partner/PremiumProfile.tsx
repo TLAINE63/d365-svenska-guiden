@@ -101,17 +101,19 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
   useEffect(() => setAllEvidence(false), [requested]);
   // Produktväxlaren fäster direkt under sajtens meny, vars höjd skiljer sig mellan dator och mobil.
   const [navHeight, setNavHeight] = useState(64);
+  // Profilen börjar under hela menyn (den är högre på dator); klasserna håller platsen tills höjden är mätt.
+  const [navMeasured, setNavMeasured] = useState(false);
   useEffect(() => {
     const nav = document.querySelector("[data-site-nav]");
     if (!nav) return;
-    const update = () => setNavHeight(Math.round(nav.getBoundingClientRect().height));
+    const update = () => { setNavHeight(Math.round(nav.getBoundingClientRect().height)); setNavMeasured(true); };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(nav);
     return () => observer.disconnect();
   }, []);
   const frame = (children: ReactNode) => (
-    <div style={{ "--profile-nav": `${navHeight}px` } as CSSProperties} className="partner-profile-premium mt-16 bg-background pb-20 text-foreground lg:pb-0 max-sm:[&_li_.whitespace-nowrap]:whitespace-normal">
+    <div style={{ "--profile-nav": `${navHeight}px`, ...(navMeasured ? { marginTop: navHeight } : {}) } as CSSProperties} className="partner-profile-premium mt-16 bg-background lg:mt-[104px] pb-20 text-foreground lg:pb-0 max-sm:[&_li_.whitespace-nowrap]:whitespace-normal">
       <Helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" /></Helmet>
       {children}
     </div>
