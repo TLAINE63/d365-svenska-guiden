@@ -287,7 +287,7 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 
 - **Förhandsvisning:** `/forhandsvisning/premiumprofil/texus/`
 - **Varumärkesfärger (avlästa):** bakgrund `#284532`, primär `#7cc68d`, sekundär `#2098d1`
-- **Logotyp:** saknas (den felaktiga adressen är borttagen 2026-12-07, så ingen trasig bild visas; partnerns namn visas i text)
+- **Logotyp:** registrerad 2026-12-07, hämtad från partnerns egen webbplats
 - **Förslag på herobild:** Utlastning i fabrik (två personer i varselvästar vid utlastningen i en fabrik)
 - **Huvudbudskap:** Affärssystemkonsulter för tillverkande industri.
 - **Ingress:** Konsultbolag i Malmö inom Kinra-koncernen som arbetar med Microsoft Dynamics 365 och Infor M3, med tillverkning och distribution som gemensam nämnare.
@@ -302,7 +302,6 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
   - Hur fördelas Texus kompetens mellan Dynamics 365 F&SCM och andra affärssystem?
   - Vilka tillverkande företag har Texus infört Dynamics 365 hos?
 - **Datagap:**
-  - Logotyp saknas eller har ogiltig adress
   - Ingen produktbeskrivning, kundstorlek eller leveransprofil
   - Inga kunder eller kundcase
   - Ingen kontaktperson
@@ -315,7 +314,7 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 
 - **Förhandsvisning:** `/forhandsvisning/premiumprofil/united-hours/`
 - **Varumärkesfärger (avlästa):** bakgrund `#2b5672`, primär `#4eb7f5`, sekundär `#e03939`
-- **Logotyp:** saknas
+- **Logotyp:** registrerad 2026-12-07, hämtad från partnerns egen webbplats
 - **Förslag på herobild:** Upphämtning av nätbeställning i butik (butiksmedarbetare packar en nätbeställning för upphämtning)
 - **Huvudbudskap:** Affärssystem och digital handel på Microsofts plattform.
 - **Ingress:** Levererar och förvaltar lösningar inom Dynamics 365 F&SCM, Commerce, data och analys, med butik och e-handel som uttalat expertområde.
@@ -330,7 +329,6 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
   - Vilka handelsföretag har United Hours infört Dynamics 365 Commerce hos?
   - Hur ser teamet ut som skulle ansvara för integrationerna mot butik och e-handel?
 - **Datagap:**
-  - Logotyp saknas eller har ogiltig adress
   - Ingen produktbeskrivning, kundstorlek eller leveransprofil
   - Inga kunder eller kundcase
   - Ingen kontaktperson
@@ -345,7 +343,7 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 
 - **Förhandsvisning:** `/forhandsvisning/premiumprofil/update-affarssystem/`
 - **Varumärkesfärger (avlästa):** bakgrund `#0c3c60`, primär `#7fccf7`, sekundär `#ff4040`
-- **Logotyp:** saknas
+- **Logotyp:** registrerad 2026-12-07, hämtad från partnerns egen webbplats
 - **Förslag på herobild:** Konsult på plats hos mindre handelsföretag (en konsult hjälper en medarbetare vid hennes skrivbord på ett mindre handelsföretag)
 - **Huvudbudskap:** Lokal Business Central-partner i Västsverige.
 - **Ingress:** Över 30 års erfarenhet av Dynamics NAV och Business Central för små och medelstora företag, kombinerat med servrar, nätverk och IT-support.
@@ -361,7 +359,6 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
   - Vad ingår i en migrering från NAV, och hur hanteras era befintliga anpassningar?
   - Hur skiljs ansvaret för affärssystemet från ansvaret för IT-driften i avtalet?
 - **Datagap:**
-  - Logotyp saknas eller har ogiltig adress
   - Inga namngivna kunder för Business Central
   - Ingen egen kontaktperson för Business Central, huvudkontakten används
   - Inget foto på någon kontaktperson

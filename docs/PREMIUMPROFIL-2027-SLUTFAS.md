@@ -31,7 +31,7 @@ Källor för alla 13: partnerns registrerade uppgifter hos d365.se. Texus och Un
 | Nexer | inledning-nexer.png | Få namngivna kunder för Business Central och kundservice |
 | Sirocco Group | inledning-sirocco-group.png | Få kunduppgifter, teamstorlek i Sverige saknas |
 | Point Taken | inledning-point-taken.png | Produktbeskrivning saknas för CRM, inga kunder |
-| Update Affärssystem | inledning-update-affarssystem.png | Logotyp saknas (namnet visas i text), inga namngivna kunder |
+| Update Affärssystem | inledning-update-affarssystem.png | Inga namngivna kunder, inget kontaktfoto |
 
 ### Grupp 3: kompletterade redaktionellt ur publika källor
 
@@ -44,7 +44,7 @@ Källor för alla 13: partnerns registrerade uppgifter hos d365.se. Texus och Un
 
 **United Hours, källor:** unitedhours.se/sv (startsidan). Belagt: lösningar inom Dynamics 365, data och analys, handel och AI, expertområde Retail & Commerce (butik, e-handel, transaktionslösningar), kontor i Stockholm och Kungälv. Webbplatsen nämner även Business Central och CRM, som enligt Thomas beslut inte visas.
 
-**Logotyper:** Texus hade en felaktig logotypadress som gav en trasig bild även på dagens publicerade profil. Adressen är borttagen, så partnerns namn visas i text (neutral reservlösning). United Hours och Update Affärssystem saknar logotyp och visas på samma sätt. Logotyperna finns på partnernas egna webbplatser; de läggs in när Thomas sagt att det är tillåtet.
+**Logotyper:** Texus hade en felaktig logotypadress som gav en trasig bild även på dagens publicerade profil. Med Thomas godkännande 2026-12-07 är logotyperna för Texus, United Hours och Update Affärssystem hämtade från partnernas egna webbplatser och inlagda på profiler och kort. Alla 20 Premiumpartner har nu en logotyp.
 
 **United Hours kontaktväg:** ingen e-postadress är registrerad, så en förfrågan hade tagits emot utan att nå partnern. Nu stoppas förfrågan före formuläret, från alla ingångar (profil, partnerkort, jämförelse, förfrågan till flera), och besökaren hänvisas till rådgivning via d365.se. Spärren gäller redan dagens publicerade profil efter nästa publicering och tas bort genom att ta bort partnern ur en lista när en adress är bekräftad.
 
@@ -174,7 +174,7 @@ Ingen uppgradering. Mätvärdena från etapp 2 gäller. Inga prestandaproblem ha
 
 ## F. Avgränsning som följts
 
-Grundprofiler, matchning, relevansordning, stadieklassificering, partneravtal och externa datavyer är orörda. Ändringar i databasen: endast Texus felaktiga logotypadress är borttagen.
+Grundprofiler, matchning, relevansordning, stadieklassificering, partneravtal och externa datavyer är orörda. Ändringar i databasen: endast logotypadressen för Texus, United Hours och Update Affärssystem.
 
 ## Status
 
