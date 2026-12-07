@@ -24,9 +24,10 @@ import { premiumCustomerStory, targetSegment } from "@/lib/premiumCard";
 import { PARTNER_PROFILE_CTA } from "@/lib/conversionCtas";
 import PartnerBrandHero from "@/components/partner/PartnerBrandHero";
 import PartnerBrandHeroCompact from "@/components/partner/PartnerBrandHeroCompact";
+import IndustryShowcase from "@/components/partner/IndustryShowcase";
 import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import type { HeroVariant, PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
-import { editorialQuestions, firstSentence, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
+import { editorialQuestions, firstSentence, industryShowcase, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
 
 /**
  * Premiumprofil 2027: sex köparfrågor i fast ordning över partnerns publicerade uppgifter.
@@ -197,7 +198,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         {dp.deliveryModel && firstSentence(dp.deliveryModel) !== dp.deliveryModel.trim() && <More label="Läs partnerns hela beskrivning av samarbetet" text={dp.deliveryModel} />}
       </Module>
     ),
-    bransch: data.industries.length > 0 && (
+    bransch: !compact && data.industries.length > 0 && (
       <Module key="bransch" title="Branschkompetens" source={nowrapBrand(`Fokusbranscher för ${meta.short}, enligt partnern`)}>
         <ul className="flex flex-wrap gap-2">{data.industries.map((i) => <li key={i} className="rounded border border-border bg-card px-3 py-1.5 text-sm font-medium">{i}</li>)}</ul>
         {pitches.map((x, i) => <More key={`${x.industry}-${i}`} label={`${x.industry}: så beskrivs erbjudandet`} text={x.text} />)}
@@ -289,7 +290,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         <dl className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
           {segment && <Fact label="Typiska kunder">{segment.label}<span className="block text-sm text-muted-foreground">{segment.range}</span></Fact>}
           {span ? <Fact label="Typisk kundomsättning"><span className="block text-2xl font-semibold leading-tight">{span}</span><span className="block text-xs text-muted-foreground">Enligt partnerns profiluppgifter</span></Fact> : data.revenue.length > 0 && <Fact label="Kundernas omsättning">{data.revenue.map((r) => formatSwedishBand(r)).join(", ")}</Fact>}
-          {data.industries.length > 0 && <Fact label="Branscher">{data.industries.join(", ")}</Fact>}
+          {!compact && data.industries.length > 0 && <Fact label="Branscher">{data.industries.join(", ")}</Fact>}
           {dp.typicalProjects && <Fact label="Vanliga uppdrag">{nowrapBrand(firstSentence(dp.typicalProjects, 160) || "")}</Fact>}
           {data.geography.length > 0 && <Fact label="Geografisk räckvidd">{data.geography.join(", ")}</Fact>}
           {(p.office_cities as string[] | undefined)?.length ? <Fact label="Kontor i Sverige">{(p.office_cities as string[]).join(", ")}</Fact> : null}
@@ -298,6 +299,9 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         <More label="Partnerns beskrivning av typiska projekt" text={dp.typicalProjects} />
       </div>
     </Section>
+
+    {/* Förhandsvisningen: fokusbranscherna för valt produktområde som egen visuell del i stället för etiketter. */}
+    {compact && <IndustryShowcase items={industryShowcase(data.industries, pitches, data.industryApps)} partnerName={partner.name} productShort={meta.short} />}
 
     {hasResults && <Section n={num()} id="resultat" title="Vad har partnern åstadkommit?" lead={nowrapBrand(`Kundcase och referenser som partnern registrerat för ${meta.short}.`)}>
       {split.cases.length > 0 && <div>

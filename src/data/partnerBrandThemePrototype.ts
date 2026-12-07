@@ -8,7 +8,7 @@ import byggprojekt from "@/assets/brand-preview/byggprojekt.jpg.asset.json";
 import designstudio from "@/assets/brand-preview/designstudio.jpg.asset.json";
 import industriproduktion from "@/assets/brand-preview/industriproduktion.jpg.asset.json";
 import kontrollrum from "@/assets/brand-preview/kontrollrum.jpg.asset.json";
-import grossistlager from "@/assets/brand-preview/grossistlager.jpg.asset.json";
+import vaxandeForetag from "@/assets/brand-preview/vaxande-foretag.jpg.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -106,7 +106,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       headline: "Standardnära affärssystem för växande företag.",
       intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
       differentiators: ["Business Central med CRM och Power BI", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
-      image: { url: grossistlager.url, alt: "Truckförare och en kollega med handskanner i ett ljust grossistlager", position: "75% 50%" },
+      image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
     } },
 };
 

@@ -20,6 +20,27 @@ import nonprofitImg from "@/assets/industries/nonprofit.webp";
 import utbildningImg from "@/assets/industries/utbildning.webp";
 import offentligSektorImg from "@/assets/industries/offentlig-sektor.webp";
 import uthyrningImg from "@/assets/industries/uthyrning.webp";
+import big0 from "@/assets/industries/tillverkning.jpg";
+import big1 from "@/assets/industries/livsmedel.jpg";
+import big2 from "@/assets/industries/handel-distribution.jpg";
+import big3 from "@/assets/industries/detaljhandel.jpg";
+import big4 from "@/assets/industries/mode-sport-textil.webp";
+import big5 from "@/assets/industries/konsultforetag.jpg";
+import big6 from "@/assets/industries/bygg-entreprenad.jpg";
+import big7 from "@/assets/industries/fastigheter.jpg";
+import big8 from "@/assets/industries/energi.jpg";
+import big9 from "@/assets/industries/finans-forsakring.jpg";
+import big10 from "@/assets/industries/lakemedel-life-science.jpg";
+import big11 from "@/assets/industries/it-tech.jpg";
+import big12 from "@/assets/industries/transport-logistik.jpg";
+import big13 from "@/assets/industries/media-publishing.jpg";
+import big14 from "@/assets/industries/jordbruk-skogsbruk.jpg";
+import big15 from "@/assets/industries/halsa-sjukvard.jpg";
+import big16 from "@/assets/industries/nonprofit.webp";
+import big17 from "@/assets/industries/medlemsorganisationer.jpg";
+import big18 from "@/assets/industries/utbildning.jpg";
+import big19 from "@/assets/industries/offentlig-sektor.jpg";
+import big20 from "@/assets/industries/uthyrning.jpg";
 
 export const INDUSTRY_IMAGES: Record<string, string> = {
  "tillverkning": tillverkningImg,
@@ -43,4 +64,29 @@ export const INDUSTRY_IMAGES: Record<string, string> = {
  "utbildning": utbildningImg,
  "offentlig-sektor": offentligSektorImg,
  "uthyrning": uthyrningImg,
+};
+
+/** Samma branschbilder i större format, för ytor där bilden bär presentationen (fokusbranscher på Premiumprofilen). */
+export const INDUSTRY_IMAGES_LARGE: Record<string, string> = {
+ "tillverkning": big0,
+ "livsmedel-processindustri": big1,
+ "grossist-distribution": big2,
+ "retail-ehandel": big3,
+ "mode-sport-textil": big4,
+ "konsulttjanster": big5,
+ "bygg-entreprenad": big6,
+ "fastighet-forvaltning": big7,
+ "energi-utilities": big8,
+ "finans-forsakring": big9,
+ "life-science-medtech": big10,
+ "telekom-it-tjanster": big11,
+ "logistik-transport": big12,
+ "media-publishing": big13,
+ "jordbruk-skogsbruk": big14,
+ "halsa-sjukvard": big15,
+ "nonprofit-organisationer": big16,
+ "medlemsorganisationer": big17,
+ "utbildning": big18,
+ "offentlig-sektor": big19,
+ "uthyrning": big20,
 };

@@ -1,3 +1,4 @@
+import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 /**
  * Skrivskyddat presentationslager för Premiumprofil 2027 (prototyp).
  * Sammanställer bara partnerns redan registrerade uppgifter: inget skrivs tillbaka,
@@ -100,4 +101,36 @@ export function revenueSpan(bands: string[] | null | undefined): string | null {
   const from = REVENUE_BOUNDS[idx[0]][1];
   const to = REVENUE_BOUNDS[idx[idx.length - 1]][2];
   return to === null ? `Från ${mkr(from)}` : `${mkr(from)}–${mkr(to)}`;
+}
+
+export interface ShowcaseIndustry {
+  name: string;
+  /** Sajtens branschsida; null när branschen inte finns i standardlistan. */
+  slug: string | null;
+  summary: string | null;
+  /** Hela beskrivningen, bara när den är längre än sammanfattningen. */
+  pitch: string | null;
+  apps: { name: string; url?: string }[];
+}
+
+/**
+ * Fokusbranscher för valt produktområde (högst tre). Tar bara emot produktens egna branscher;
+ * beskrivning och branschlösning kopplas på exakt branschnamn och hittas aldrig på.
+ */
+export function industryShowcase(
+  industries: string[] | null | undefined,
+  pitches: { industry: string; text: string }[],
+  apps: { name: string; url?: string; industry?: string }[],
+): ShowcaseIndustry[] {
+  return Array.from(new Set((industries || []).filter(Boolean))).slice(0, 3).map((name) => {
+    const text = pitches.find((x) => x.industry === name)?.text?.trim() || null;
+    const summary = firstSentence(text, 200);
+    return {
+      name,
+      slug: STANDARD_INDUSTRIES.find((i) => i.name === name)?.slug ?? null,
+      summary,
+      pitch: text && summary !== text ? text : null,
+      apps: apps.filter((a) => a.industry === name).map((a) => ({ name: a.name, url: a.url })),
+    };
+  });
 }

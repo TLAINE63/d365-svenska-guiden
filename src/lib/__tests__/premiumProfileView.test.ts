@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorialQuestions, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { editorialQuestions, industryShowcase, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -47,5 +47,18 @@ describe("Typisk kundomsättning", () => {
   it("lämnar intervall med luckor och enstaka intervall orörda", () => {
     expect(revenueSpan(["25-99 MSEK", "500-999 MSEK"])).toBeNull();
     expect(revenueSpan(["100-499 MSEK"])).toBeNull();
+  });
+});
+
+describe("Fokusbranscher per produktområde", () => {
+  it("visar högst tre branscher och kopplar branschlösning bara på exakt branschnamn", () => {
+    const r = industryShowcase(["Bygg, Entreprenad & Installation"], [{ industry: "Bygg, Entreprenad & Installation", text: "Kort text." }], [{ name: "4PS", url: "https://x", industry: "Bygg, Entreprenad & Installation" }, { name: "Annan", industry: "Grossist & Distribution" }]);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ slug: "bygg-entreprenad", summary: "Kort text.", pitch: null, apps: [{ name: "4PS", url: "https://x" }] });
+    expect(industryShowcase(["A", "B", "C", "D"], [], [])).toHaveLength(3);
+  });
+  it("döljs utan branscher och hittar inte på beskrivning eller länk", () => {
+    expect(industryShowcase([], [], [])).toEqual([]);
+    expect(industryShowcase(["Okänd bransch"], [{ industry: "Tillverkningsindustri", text: "Hör inte hit." }], [])[0]).toMatchObject({ slug: null, summary: null, pitch: null, apps: [] });
   });
 });
