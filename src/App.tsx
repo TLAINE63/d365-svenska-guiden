@@ -552,7 +552,7 @@ const AppShell = () => {
 };
 
 const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="d365-theme">
+  <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} storageKey="d365-theme-v2">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <ChunkErrorBoundary fallback={null}>
