@@ -77,3 +77,28 @@ Tabellen i avsnitt 5 är referensvärdet inför lanseringen. Besöksdatan utan r
 Thomas interna ambitionsmål per månad för första kvartalet 2027 (inga prognoser eller löften till partner): 400 till 500 profilvisningar, 45 till 60 s aktiv tid, 40 till 60 kundcaseklick, 15 till 25 sparade partner, 15 till 25 jämförelser, 10 till 15 öppnade kontaktformulär, 3 till 5 inskickade förfrågningar och 5 till 10 rådgivningsärenden.
 
 Nästa omgång (B3 Elevate, adbriq, Columbus, Vivicta) kräver separat klartecken. CRM-logik och stadieklassificering ändras inte i piloten.
+
+## 7. Produktionskontroller på d365.se 2026-12-07
+
+Körda direkt efter publiceringen, på dator (1280 px) och mobil (390 px). Alla skrivande anrop stoppades i kontrollen och lästes av, så ingen statistik, förfrågan eller CRM-signal skapades.
+
+| Kontroll | Resultat |
+|---|---|
+| Publika adresser | `/partner/fellowmind/`, `/partner/4ps-sweden/` och `/partner/bisqo/` svarar 200 med ny profil i den förrenderade sidan. |
+| Produktadress | `/partner/fellowmind/business-central/` öppnar rätt produkt med egen titel och canonical. Den förrenderade filen för produktadresser är sajtens allmänna startfil, vilket gäller alla partner sedan tidigare och inte ändrats av piloten. |
+| Metadata | Titel, beskrivning, canonical och delningsbild oförändrade. Ingen noindex. |
+| Strukturerad data | WebPage, Organization och BreadcrumbList på alla tre, FAQPage på 4PS. Fellowmind har Organization två gånger, som före piloten. |
+| Sitemap | De tre adresserna finns i `sitemap-partners.xml`. Förhandsvisningen finns inte i någon sitemap. |
+| Rubriker och bredd | En h1 per sida, ingen sidledsrullning, inga trasiga bilder eller råa tecken. |
+| Laddning | Sidan klar på 1,2 till 1,4 s i kontrollen. Tyngsta bild var Thomas porträtt (490 kB), nu ersatt med en version på 32 kB. Inledningsbilder 110 till 210 kB. |
+| Produktkontext | Fellowminds tre produktområden visar egna fokusbranscher, kundstorlekar och uppdrag. |
+| Befintligt innehåll | Utökade kompetenser, event, publika källor, INSIDE och d365.se:s frågor finns kvar. |
+| Min plan | Spara och ta bort fungerar. Händelsen bär partnerns namn. |
+| Jämförelse | `/jamfor-partners/?a=fellowmind&b=bisqo` visar båda. |
+| Kontaktformulär | Öppnas med rätt partner och produkt. Inget skickades, eftersom en inskickad förfrågan går till partnern. Mottagarlogiken är inte ändrad. |
+| Rådgivning | Formuläret öppnas med partner och produkt som sammanhang. Inget skickades. |
+| Besöksmätning | Profilvisning, sidvisning, sparad partner och rådgivningsklick skickas med rätt partner. |
+| CRM | Ingen kod för CRM-export, Snitcher eller stadier är ändrad. Ingen provsändning gjord. |
+| Övriga profiler | Columbus och B3 Elevate visar föregående profil. BE-terna (Grundprofil) oförändrad. |
+
+Hänföring per partner: sparad partner (`partner_added_to_shortlist`) och rådgivningsklick bär redan partnerns namn och kan därför räknas per partner från och med nu utan kodändring. Jämförelsevisningar lagras per partner i partnerhändelserna. Nuläget före piloten sammanställdes för hela sajten, så jämförelsen per partner för dessa två mått börjar vid publiceringen.
