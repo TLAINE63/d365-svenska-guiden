@@ -26,7 +26,7 @@ export function agreementPriceRows(): [string, string][] {
 }
 
 /** Partneravtalet som PDF i samma layout som sajtens övriga rapporter. Avtalstexten kommer från avtalssidans redigerade avsnitt. */
-export async function generatePartnerAgreementPdf(opts: { heading: string; intro?: string; sections: AgreementPdfSection[]; partnerName?: string; priceRows?: [string, string][]; priceNote?: string; acceptance?: string; benefits?: "partner" | "isv" | "none" }): Promise<Blob> {
+export async function generatePartnerAgreementPdf(opts: { heading: string; intro?: string; sections: AgreementPdfSection[]; partnerName?: string; priceRows?: [string, string][]; priceNote?: string; acceptance?: string; benefits?: "partner" | "isv" | "none"; benefitBody?: string; priceTable?: boolean }): Promise<Blob> {
   const doc = await createPdfDocument();
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -52,7 +52,7 @@ export async function generatePartnerAgreementPdf(opts: { heading: string; intro
     const head = isv ? "Hjälp kunden att upptäcka era lösningar" : "När kunderna utvärderar sina alternativ – finns ni med?";
     const body = isv
       ? `ISV Presence gör era produkter tydliga när köpare undersöker kompletterande lösningar till Dynamics 365. Introduktionspris 2027: ${kr(ISV_FEES.introFirstYear)} första året (ordinarie ${kr(ISV_FEES.base)}/år), tre produkter ingår.`
-      : `Premium ger er närvaro i hela köparens beslutsprocess, marknadsinsikter om vad köparna efterfrågar och halverad provision vid affärsförmedling. Från ${kr(YEAR_PRICE[1])}/år, motsvarar ${kr(Math.round(YEAR_PRICE[1] / 12))}/mån.`;
+      : opts.benefitBody ? opts.benefitBody : `Premium ger er närvaro i hela köparens beslutsprocess, marknadsinsikter om vad köparna efterfrågar och halverad provision vid affärsförmedling. Från ${kr(YEAR_PRICE[1])}/år, motsvarar ${kr(Math.round(YEAR_PRICE[1] / 12))}/mån.`;
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
     const lines = wrapPdfText(body, width - 14, (l) => doc.getTextWidth(l));
     doc.setFont("helvetica", "bold"); doc.setFontSize(12.5);
@@ -78,7 +78,7 @@ export async function generatePartnerAgreementPdf(opts: { heading: string; intro
   }
   y += 2;
   const sections = opts.priceRows ? opts.sections : [...PARTNER_PROFILE_TERMS, ...opts.sections];
-  const termsName = title.replace(/^Avtalsvillkor:\s*/i, "");
+  const termsName = title.replace(/^(Avtalsvillkor|Avtalsförslag):\s*/i, "");
   ensure(24);
   doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(...PDF_BRAND.dark);
   doc.text(`Avtalsvillkor för ${termsName}`, PDF_MARGIN, y + 4); y += 10;
@@ -87,11 +87,11 @@ export async function generatePartnerAgreementPdf(opts: { heading: string; intro
   // Bilagan börjar alltid på en egen sida så att prisrutan inte bryts mitt i.
   doc.addPage(); y = drawBrandHeader(doc, title);
   heading("Bilaga: priser och ersättningar");
-  if (opts.benefits !== "isv" && opts.benefits !== "none") y = drawPremiumPriceTable(doc, y);
+  if (opts.priceTable !== false && opts.benefits !== "isv" && opts.benefits !== "none") y = drawPremiumPriceTable(doc, y);
   doc.setFontSize(9.5);
   for (const [label, value] of opts.priceRows ?? agreementPriceRows()) {
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
-    const valLines = wrapPdfText(value, width * 0.5, (l) => doc.getTextWidth(l));
+    const valLines = wrapPdfText(value, width * 0.47, (l) => doc.getTextWidth(l));
     doc.setFont("helvetica", "bold");
     const labelLines = wrapPdfText(label, width * 0.46, (l) => doc.getTextWidth(l));
     const h = Math.max(1, valLines.length, labelLines.length) * 4.8 + 3;

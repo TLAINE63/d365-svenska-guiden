@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { downloadProgramTerms, TERMS_AREAS, TERMS_DATE, type TermsArea } from "@/utils/programTerms";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import RedaktionAgreementProposal from "@/components/RedaktionAgreementProposal";
 import { ORDER_AREAS, termsDisplayText, type OrderSelection } from "@/lib/partnerOrder";
 
 export default function RedaktionTermsTab({ token }: { token: string | null }) {
@@ -25,7 +26,8 @@ export default function RedaktionTermsTab({ token }: { token: string | null }) {
     finally { setPending(null); }
   }
   return <section className="space-y-5">
-    <div>
+    <RedaktionAgreementProposal />
+    <div className="border-t border-border pt-6">
       <h2 className="text-xl font-semibold">Avtalsvillkor</h2>
       <p className="mt-2 text-sm text-muted-foreground">Sammanställningar av publicerade villkor och aktuella priser. Uppdaterade {TERMS_DATE}. Individuella avtal, startdatum och rabatter regleras separat.</p>
     </div>
