@@ -4,7 +4,7 @@ import { recipientNames } from "@/components/inquiry/InquiryDialog";
 
 describe("CTA-hierarki per sidtyp (Conversion & Trust steg 3)", () => {
   it("partnerprofil: Kontakta partner först, d365.se för den som är osäker", () => {
-    expect(PARTNER_PROFILE_CTA).toEqual({ primary: "Kontakta partner", secondary: "Prata med d365.se om du är osäker på valet", secondaryShort: "Prata med d365.se" });
+    expect(PARTNER_PROFILE_CTA).toEqual({ primary: "Kontakta partner", secondary: "Prata med d365.se om du är osäker på valet", secondaryShort: "Prata med d365.se", helpChoose: "Få hjälp att välja partner" });
   });
   it("partnerjämförelse: Kontakta valda partners först, d365.se om alternativen", () => {
     expect(PARTNER_COMPARE_CTA).toEqual({ primary: "Kontakta valda partners", secondary: "Prata med d365.se om alternativen" });

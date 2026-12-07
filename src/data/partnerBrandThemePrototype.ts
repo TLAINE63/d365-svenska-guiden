@@ -3,12 +3,12 @@ import bygg from "@/assets/brand-preview/bygg.jpg.asset.json";
 import mode from "@/assets/brand-preview/mode.jpg.asset.json";
 import samarbete from "@/assets/brand-preview/samarbete.jpg.asset.json";
 import specialister from "@/assets/brand-preview/specialister.jpg.asset.json";
-import fellowmindSamtal from "@/assets/brand-preview/fellowmind-samtal.jpg.asset.json";
-import byggprojekt from "@/assets/brand-preview/byggprojekt.jpg.asset.json";
-import designstudio from "@/assets/brand-preview/designstudio.jpg.asset.json";
-import industriproduktion from "@/assets/brand-preview/industriproduktion.jpg.asset.json";
-import kontrollrum from "@/assets/brand-preview/kontrollrum.jpg.asset.json";
 import vaxandeForetag from "@/assets/brand-preview/vaxande-foretag.jpg.asset.json";
+import fellowmindHero from "@/assets/brand-preview/fellowmind-inledning.webp.asset.json";
+import fourPsHero from "@/assets/brand-preview/4ps-sweden-inledning.webp.asset.json";
+import adbriqHero from "@/assets/brand-preview/adbriq-inledning.webp.asset.json";
+import columbusHero from "@/assets/brand-preview/columbus-inledning.webp.asset.json";
+import vivictaHero from "@/assets/brand-preview/vivicta-inledning.webp.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -63,14 +63,14 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       headline: "Affärssystem, CRM och verksamhetsutveckling i ett sammanhang.",
       intro: "Europeisk Microsoft-partner som kombinerar branschkunskap med hela Microsoft-plattformen, i Sverige och internationellt.",
       differentiators: ["Business Central, F&SCM och CRM", "Sju kontorsorter i Sverige", "Över 50 medarbetare i Sverige"],
-      image: { url: fellowmindSamtal.url, alt: "Fem personer i samtal runt ett bord med bärbara datorer", position: "60% 45%" },
+      image: { url: fellowmindHero.url, alt: "Tre kollegor i samtal vid ett bord i ett ljust kontor", position: "55% 40%" },
     } },
   "4ps-sweden": { variant: "bild", tone: "dark", background: "#2f3344", primary: "#00bee1", secondary: "#ed7520", image: IMG.bygg, people: IMG.samarbete, expression: "Bygg- och entreprenadnära. Besökaren ska känna igen sin bransch.",
     compact: {
       headline: "Affärssystem för bygg, entreprenad och installation.",
       intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för bygg-, installations- och serviceföretag.",
       differentiators: ["Branschlösningen 4PS Construct", "Byggd på Business Central", "Projekt, kalkyl och service i samma system"],
-      image: { url: byggprojekt.url, alt: "Tre personer i varselkläder går igenom ritningar på en byggarbetsplats", position: "65% 40%" },
+      image: { url: fourPsHero.url, alt: "Tre personer i varselkläder går igenom ritningar på en byggarbetsplats", position: "50% 35%" },
     } },
   "b3-elevate": { variant: "manniskor", tone: "dark", background: "#14004d", primary: "#0ccccc", secondary: "#ff4f94", image: IMG.mode, people: IMG.specialister, expression: "Personlighet, specialistkompetens och moderna kundprocesser.",
     compact: {
@@ -85,21 +85,21 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       headline: "Affärssystem för mode, sport, textil och handel.",
       intro: "Hjälper mode-, sport- och textilföretag att införa och vidareutveckla Business Central, med stöd för lager och handelsflöden.",
       differentiators: ["Business Central-specialist", "TRIMIT Fashion för kollektioner och varianter", "Verksamhet från Borås"],
-      image: { url: designstudio.url, alt: "Tre personer går igenom tygprover och en kollektion i en designstudio", position: "70% 45%" },
+      image: { url: adbriqHero.url, alt: "Två personer går igenom skisser och materialprover i en designstudio", position: "45% 35%" },
     } },
   columbus: { variant: "varumarke", tone: "dark", background: "#0e3a5e", primary: "#f58220", secondary: "#389f9e", image: IMG.bygg, people: IMG.specialister, expression: "Internationell verksamhetsutveckling och industriell transformation.",
     compact: {
       headline: "Digital verksamhetsutveckling för komplexa och internationella företag.",
       intro: "Arbetar med medelstora och stora företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
       differentiators: ["Tillverkning, retail och distribution", "Microsoft Inner Circle i över 20 år", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
-      image: { url: industriproduktion.url, alt: "Automatiserad monteringslina med robotarm i en ljus produktionshall", position: "60% 50%" },
+      image: { url: columbusHero.url, alt: "Tre personer ser ut över en automatiserad produktionshall", position: "35% 40%" },
     } },
   vivicta: { variant: "varumarke", tone: "dark", background: "#00472e", primary: "#41f0aa", secondary: "#b3f9dd", image: IMG.bygg, people: IMG.specialister, expression: "Teknik, affärskritiska verksamheter och långsiktig utveckling.",
     compact: {
       headline: "Affärskritiska verksamhetslösningar genom hela livscykeln.",
       intro: "Helhetsåtagande inom Microsoft Dynamics 365, från rådgivning och lösningsdesign till implementering, vidareutveckling och förvaltning.",
       differentiators: ["Brett Dynamics 365-erbjudande", "Industri, transport och energi", "Åtta kontorsorter i Sverige"],
-      image: { url: kontrollrum.url, alt: "Operatör i ett kontrollrum med utsikt över en processindustri", position: "85% 50%" },
+      image: { url: vivictaHero.url, alt: "Två personer går igenom produktionsdata på en surfplatta i en fabrik", position: "40% 35%" },
     } },
   bisqo: { variant: "varumarke", tone: "light", background: "#fffdfa", primary: "#008eaa", secondary: "#f9c55f", image: IMG.mode, people: IMG.samarbete, expression: "Tillgänglighet, affärsnärhet och enkelhet för växande företag.",
     compact: {
