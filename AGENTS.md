@@ -59,5 +59,3 @@
 - Solution Partner and ISV programs use their existing separate URLs with shared ProgramNavigation audience links and native section anchors; reuse profile checks, benchmarks and contact dialogs to avoid parallel lead flows.
 - Newsletter rules: supabase/functions/_shared.
 - Snitcher sync selects its workspace server-side to prevent request-driven credential use.
-
-- Mobile width: touch text fields are 16px (iPhone focus zoom), nowrap name spans wrap under 640px and html/body clip overflow-x; `\u00A0` in JSX props needs {"..."}.
