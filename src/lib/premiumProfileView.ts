@@ -89,3 +89,15 @@ export function firstSentence(text?: string | null, max = 220): string | null {
   const s = (m ? m[0] : t).trim();
   return s.length > max ? `${s.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : s;
 }
+
+const REVENUE_BOUNDS: [string, number, number | null][] = [["1-24 MSEK", 1, 25], ["25-99 MSEK", 25, 100], ["100-499 MSEK", 100, 500], ["500-999 MSEK", 500, 1000], ["1.000-4.999 MSEK", 1000, 5000], [">5.000 MSEK", 5000, null]];
+const mkr = (n: number) => (n >= 1000 ? `${String(n / 1000).replace(".", ",")}\u00A0Mdkr` : `${n}\u00A0Mkr`);
+
+/** Sammanhängande omsättningsintervall visas som ett spann ("100 Mkr–5 Mdkr"). Luckor eller okända värden ger null, så listan visas som den är. */
+export function revenueSpan(bands: string[] | null | undefined): string | null {
+  const idx = Array.from(new Set(bands || [])).map((b) => REVENUE_BOUNDS.findIndex(([k]) => k === b)).sort((a, b) => a - b);
+  if (idx.length < 2 || idx[0] < 0 || idx.some((v, i) => i > 0 && v !== idx[i - 1] + 1)) return null;
+  const from = REVENUE_BOUNDS[idx[0]][1];
+  const to = REVENUE_BOUNDS[idx[idx.length - 1]][2];
+  return to === null ? `Från ${mkr(from)}` : `${mkr(from)}–${mkr(to)}`;
+}

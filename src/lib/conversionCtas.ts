@@ -7,6 +7,8 @@ export const PARTNER_PROFILE_CTA = {
   secondary: "Prata med d365.se om du är osäker på valet",
   /** Kort knapptext där rubriken ovanför redan ställer frågan, så knappen ryms på en rad. */
   secondaryShort: "Prata med d365.se",
+  /** Testas i den kompakta inledningen (förhandsvisning): beskriver nyttan i stället för avsändaren. */
+  helpChoose: "Få hjälp att välja partner",
 } as const;
 
 export const PARTNER_COMPARE_CTA = {

@@ -17,6 +17,8 @@ interface Props {
   slug: string;
   logoUrl?: string | null;
   logoOnDark?: boolean;
+  /** Logotyp utan egen platta: visas direkt på bakgrundsfärgen, utan ruta runt. */
+  logoPlain?: boolean;
   /** Kort huvudbudskap, helst högst två rader. */
   headline?: string | null;
   intro?: string | null;
@@ -35,7 +37,7 @@ interface Props {
 
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
-export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, logoOnDark, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, onVideo }: Props) {
+export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, onVideo }: Props) {
   const fg = theme.tone === "dark" ? "#ffffff" : "#1f2a33";
   const vars = {
     "--bh-bg": theme.background, "--bh-fg": fg, "--bh-a": theme.primary, "--bh-b": theme.secondary,
@@ -48,14 +50,16 @@ export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, lo
       <header data-brand-hero="kompakt" style={vars} className="relative isolate overflow-hidden bg-[var(--bh-bg)] text-[color:var(--bh-fg)]">
         {image && <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-[42%] lg:block">
           <img src={image.url} alt="" className="h-full w-full object-cover" style={{ objectPosition: image.position }} />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, var(--bh-bg) 0%, color-mix(in srgb, var(--bh-bg) 70%, transparent) 30%, color-mix(in srgb, var(--bh-bg) 12%, transparent) 100%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, var(--bh-bg) 0%, color-mix(in srgb, var(--bh-bg) 55%, transparent) 24%, transparent 58%)" }} />
+          <span className="absolute bottom-2 right-3 rounded bg-foreground/55 px-1.5 py-0.5 text-[11px] leading-tight text-background">Illustrationsbild</span>
         </div>}
         <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: "linear-gradient(90deg, var(--bh-a) 0 70%, var(--bh-b) 70% 100%)" }} />
 
         <div className={`${WRAP} py-6 sm:py-7`}>
           <div className={image ? "lg:max-w-[46rem]" : "max-w-3xl"}>
             <div className="flex items-center gap-4">
-              {logoUrl && <span className={`flex h-14 shrink-0 items-center justify-center rounded-md p-1.5 shadow-sm ${logoOnDark ? "bg-neutral-900" : "bg-white"}`}><img src={optimizedLogo(logoUrl, 480)} alt={`${name} logotyp`} className="h-full w-auto max-w-[10rem] object-contain" /></span>}
+              {logoUrl && logoPlain && <img src={logoUrl} alt={`${name} logotyp`} className="h-16 w-auto shrink-0 object-contain" />}
+              {logoUrl && !logoPlain && <span className={`flex h-14 shrink-0 items-center justify-center rounded-md p-1.5 shadow-sm ${logoOnDark ? "bg-neutral-900" : "bg-white"}`}><img src={optimizedLogo(logoUrl, 480)} alt={`${name} logotyp`} className="h-full w-auto max-w-[6.5rem] object-contain sm:max-w-[10rem]" /></span>}
               <div className="min-w-0">
                 <h1 className="text-xl font-semibold leading-tight sm:text-2xl">{name}</h1>
                 <p className="text-xs text-[color:var(--bh-soft)]">{nowrapBrand("Microsoft Dynamics 365-partner")}</p>
@@ -88,7 +92,7 @@ export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, lo
           <Button asChild variant="outline"><Link to={`/jamfor-partners/?a=${slug}`}><GitCompareArrows className="h-4 w-4" />Jämför partner</Link></Button>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:ml-auto">
             <span className="hidden text-sm text-muted-foreground xl:inline">Osäker på om {name} passar er?</span>
-            <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent/10 hover:text-accent"><a href="#radgivning"><MessageCircle className="h-4 w-4" />{PARTNER_PROFILE_CTA.secondaryShort}</a></Button>
+            <Button asChild variant="outline" className="border-accent text-accent hover:bg-accent/10 hover:text-accent"><a href="#radgivning"><MessageCircle className="h-4 w-4" />{PARTNER_PROFILE_CTA.helpChoose}</a></Button>
           </div>
         </div>
       </div>

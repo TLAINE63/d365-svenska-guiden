@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorialQuestions, moduleOrder, primaryNextStep, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { editorialQuestions, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -36,5 +36,16 @@ describe("Premiumprofil 2027, presentationslager", () => {
     expect(primaryNextStep({ saved: false, savedCount: 0 })).toBe("spara");
     expect(primaryNextStep({ saved: true, savedCount: 1 })).toBe("kontakt");
     expect(primaryNextStep({ saved: true, savedCount: 2 })).toBe("jamfor");
+  });
+});
+
+describe("Typisk kundomsättning", () => {
+  it("slår ihop sammanhängande intervall till ett spann", () => {
+    expect(revenueSpan(["100-499 MSEK", "500-999 MSEK", "1.000-4.999 MSEK"])).toBe("100\u00A0Mkr–5\u00A0Mdkr");
+    expect(revenueSpan(["500-999 MSEK", "1.000-4.999 MSEK", ">5.000 MSEK"])).toBe("Från 500\u00A0Mkr");
+  });
+  it("lämnar intervall med luckor och enstaka intervall orörda", () => {
+    expect(revenueSpan(["25-99 MSEK", "500-999 MSEK"])).toBeNull();
+    expect(revenueSpan(["100-499 MSEK"])).toBeNull();
   });
 });

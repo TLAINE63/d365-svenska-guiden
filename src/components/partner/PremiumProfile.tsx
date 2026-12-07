@@ -26,7 +26,7 @@ import PartnerBrandHero from "@/components/partner/PartnerBrandHero";
 import PartnerBrandHeroCompact from "@/components/partner/PartnerBrandHeroCompact";
 import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import type { HeroVariant, PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
-import { editorialQuestions, firstSentence, moduleOrder, primaryNextStep, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
+import { editorialQuestions, firstSentence, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences, type NextStep, type ProfileModule } from "@/lib/premiumProfileView";
 
 /**
  * Premiumprofil 2027: sex köparfrågor i fast ordning över partnerns publicerade uppgifter.
@@ -56,13 +56,13 @@ interface Props {
   topSlot?: ReactNode;
 }
 
-function Section({ n, id, title, lead, tone = "plain", children }: { n: string; id: string; title: string; lead?: ReactNode; tone?: "plain" | "editorial"; children: ReactNode }) {
+function Section({ n, id, title, lead, tone = "plain", children }: { n?: string; id: string; title: string; lead?: ReactNode; tone?: "plain" | "editorial"; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-rubrik`} className={`scroll-mt-44 border-t border-border py-10 sm:py-14 ${tone === "editorial" ? "bg-muted" : ""}`}>
       <div className={`${WRAP} grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14`}>
         <div>
-          <p className="text-sm font-semibold text-accent">{n}</p>
-          <h2 id={`${id}-rubrik`} className="mt-1 text-2xl font-semibold leading-snug">{title}</h2>
+          {n && <p className="mb-1 text-sm font-semibold text-accent">{n}</p>}
+          <h2 id={`${id}-rubrik`} className=" text-2xl font-semibold leading-snug">{title}</h2>
           {lead && <div className="mt-3 text-sm leading-relaxed text-muted-foreground">{lead}</div>}
         </div>
         <div className="min-w-0 space-y-10">{children}</div>
@@ -138,13 +138,16 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
   const hasResults = split.cases.length + split.references.length + implementations.length > 0;
 
   const toggleSave = () => shortlist.toggle({ slug: partner.slug, name: partner.name, url: `/partner/${partner.slug}/`, verified });
+  // Kompakt inledning (förhandsvisning): ingen numrering av avsnitten och omsättningen som ett spann.
+  const compact = Boolean(brandTheme && brandVariant === "kompakt");
+  const span = compact ? revenueSpan(data.revenue) : null;
   let count = 0;
-  const num = () => String(++count).padStart(2, "0");
+  const num = () => (compact ? undefined : String(++count).padStart(2, "0"));
 
   const steps: Record<NextStep, { title: string; text: string; action: ReactNode }> = {
     spara: { title: saved ? "Sparad i Min plan" : "Spara i Min plan", text: "Samla de partner ni vill titta närmare på. Inget skickas till partnern.", action: <Button variant={primary === "spara" ? "default" : "outline"} onClick={toggleSave} className="w-full">{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? "Ta bort ur Min plan" : "Spara i Min plan"}</Button> },
     jamfor: { title: "Jämför partner", text: `Ställ ${partner.name} bredvid andra partner med samma uppgifter sida vid sida.`, action: <Button asChild variant={primary === "jamfor" ? "default" : "outline"} className="w-full"><Link to={`/jamfor-partners/?a=${partner.slug}`}><GitCompareArrows className="h-4 w-4" />Jämför partner</Link></Button> },
-    radgivning: { title: "Boka rådgivning", text: "Kostnadsfritt samtal med d365.se om ert behov. Ingen partner deltar.", action: <Button asChild variant="outline" className="w-full"><a href="#radgivning"><MessageCircle className="h-4 w-4" />Prata med d365.se</a></Button> },
+    radgivning: { title: "Boka rådgivning", text: "Kostnadsfritt samtal med d365.se om ert behov. Ingen partner deltar.", action: <Button asChild variant="outline" className="w-full"><a href="#radgivning"><MessageCircle className="h-4 w-4" />{compact ? PARTNER_PROFILE_CTA.helpChoose : "Prata med d365.se"}</a></Button> },
     kontakt: { title: "Kontakta partnern", text: `Förfrågan går bara till ${partner.name}, och bara om ni godkänner det i formuläret.`, action: <Button variant={primary === "kontakt" ? "default" : "outline"} onClick={contactPartner} className="w-full">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button> },
   };
 
@@ -221,7 +224,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     {/* 01 Vilka är partnern? Identiteten är stabil och ändras inte vid produktbyte. */}
     {topSlot}
     {brandTheme && brandVariant === "kompakt" ? <PartnerBrandHeroCompact
-      theme={brandTheme} name={partner.name} slug={partner.slug} logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)}
+      theme={brandTheme} name={partner.name} slug={partner.slug} logoUrl={brandTheme.compact?.logo ?? partner.logo_url} logoPlain={Boolean(brandTheme.compact?.logo)} logoOnDark={Boolean(p.logo_dark_bg)}
       headline={brandTheme.compact?.headline ?? p.positioning_statement} intro={brandTheme.compact?.intro}
       differentiators={brandTheme.compact?.differentiators ?? differentiators}
       differentiatorsLabel={brandTheme.compact ? "Sammanställt av d365.se ur partnerns uppgifter" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
@@ -232,7 +235,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       badge={verified ? <InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} showDate /> : undefined}
       saved={saved} onToggleSave={toggleSave} onContact={contactPartner} onVideo={onVideo}
     /> : brandTheme ? <PartnerBrandHero
-      theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num()} name={partner.name} slug={partner.slug}
+      theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num() ?? ""} name={partner.name} slug={partner.slug}
       logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)} positioning={p.positioning_statement}
       differentiators={differentiators}
       differentiatorsLabel={p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
@@ -285,7 +288,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         {(firstSentence(dp.typicalCustomers) || p.positioning_statement) && <p className="max-w-2xl text-lg leading-relaxed">{nowrapBrand(firstSentence(dp.typicalCustomers) || p.positioning_statement)}</p>}
         <dl className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
           {segment && <Fact label="Typiska kunder">{segment.label}<span className="block text-sm text-muted-foreground">{segment.range}</span></Fact>}
-          {data.revenue.length > 0 && <Fact label="Kundernas omsättning">{data.revenue.map((r) => formatSwedishBand(r)).join(", ")}</Fact>}
+          {span ? <Fact label="Typisk kundomsättning"><span className="block text-2xl font-semibold leading-tight">{span}</span><span className="block text-xs text-muted-foreground">Enligt partnerns profiluppgifter</span></Fact> : data.revenue.length > 0 && <Fact label="Kundernas omsättning">{data.revenue.map((r) => formatSwedishBand(r)).join(", ")}</Fact>}
           {data.industries.length > 0 && <Fact label="Branscher">{data.industries.join(", ")}</Fact>}
           {dp.typicalProjects && <Fact label="Vanliga uppdrag">{nowrapBrand(firstSentence(dp.typicalProjects, 160) || "")}</Fact>}
           {data.geography.length > 0 && <Fact label="Geografisk räckvidd">{data.geography.join(", ")}</Fact>}
@@ -360,7 +363,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         {date(p.ai_summary_generated_at) && ` d365.se:s analys är från ${date(p.ai_summary_generated_at)}.`}
       </p>
       <div id="radgivning" className="scroll-mt-44">
-        <AdvisoryOffer variant="inline" placement="partner_search" pageType="partner_profile" cta={PARTNER_PROFILE_CTA.secondaryShort} heading={`Osäker på om ${partner.name} passar er?`} text="Gå igenom ert behov med d365.se innan ni kontaktar en partner. Samtalet är kostnadsfritt och ingen partner deltar." dialogTitle={PARTNER_PROFILE_CTA.secondary} dialogDescription={`d365.se går igenom ert behov och om ${partner.name} är ett rimligt val. Inget skickas till ${partner.name} eller någon annan partner utan ert godkännande.`} messageLabel="Vad är ni osäkra på? (valfritt)" submitEvent="partner_selection_help_requested" sections={[{ key: "partnerprofil", label: "Partner ni tittar på", lines: [partner.name, `Produkt: ${meta.label}`] }]} metadata={{ partner_slug: partner.slug, product: meta.label }} nextStepBlock={false} />
+        <AdvisoryOffer variant="inline" placement="partner_search" pageType="partner_profile" cta={compact ? PARTNER_PROFILE_CTA.helpChoose : PARTNER_PROFILE_CTA.secondaryShort} heading={`Osäker på om ${partner.name} passar er?`} text="Gå igenom ert behov med d365.se innan ni kontaktar en partner. Samtalet är kostnadsfritt och ingen partner deltar." dialogTitle={PARTNER_PROFILE_CTA.secondary} dialogDescription={`d365.se går igenom ert behov och om ${partner.name} är ett rimligt val. Inget skickas till ${partner.name} eller någon annan partner utan ert godkännande.`} messageLabel="Vad är ni osäkra på? (valfritt)" submitEvent="partner_selection_help_requested" sections={[{ key: "partnerprofil", label: "Partner ni tittar på", lines: [partner.name, `Produkt: ${meta.label}`] }]} metadata={{ partner_slug: partner.slug, product: meta.label }} nextStepBlock={false} />
       </div>
     </Section>
 
