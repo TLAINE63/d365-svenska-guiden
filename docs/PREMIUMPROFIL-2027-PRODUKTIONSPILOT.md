@@ -101,4 +101,4 @@ Körda direkt efter publiceringen, på dator (1280 px) och mobil (390 px). Alla 
 | CRM | Ingen kod för CRM-export, Snitcher eller stadier är ändrad. Ingen provsändning gjord. |
 | Övriga profiler | Columbus och B3 Elevate visar föregående profil. BE-terna (Grundprofil) oförändrad. |
 
-Hänföring per partner: sparad partner (`partner_added_to_shortlist`) och rådgivningsklick bär redan partnerns namn och kan därför räknas per partner från och med nu utan kodändring. Jämförelsevisningar lagras per partner i partnerhändelserna. Nuläget före piloten sammanställdes för hela sajten, så jämförelsen per partner för dessa två mått börjar vid publiceringen.
+Hänföring per partner: sparad partner (`partner_added_to_shortlist`) och rådgivningsklick bär redan partnerns namn och kan därför räknas per partner från och med nu utan kodändring. Tillagd i jämförelse och jämförelsevisning finns som händelser per partner, men provkördes inte i kontrollen. Nuläget före piloten sammanställdes för hela sajten, så jämförelsen per partner för dessa två mått börjar vid publiceringen.
