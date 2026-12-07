@@ -127,16 +127,16 @@ export default function AdvisoryOffer({ variant, placement, cta, pageType, headi
           </div>
         </aside>
       ) : variant === "card" ? (
-        <aside aria-label="Personlig vägledning" className="rounded-lg border border-primary-foreground/20 bg-primary-foreground/[0.06] p-4 sm:p-5">
-          <div className="mb-3 flex items-center gap-3">
-            <img src={advisorPhoto.url} alt="Thomas Laine, rådgivare på d365.se" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover object-[50%_0%] ring-2 ring-primary-foreground/25" />
+        <aside aria-label="Personlig vägledning" className="rounded-lg border border-primary-foreground/20 bg-primary-foreground/[0.06] p-4">
+          <div className="mb-2 flex items-center gap-3">
+            <img src={advisorPhoto.url} alt="Thomas Laine, rådgivare på d365.se" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover object-[50%_0%] ring-2 ring-primary-foreground/25" />
             <p className="text-[13.5px] leading-tight text-primary-foreground/70"><span className="block text-[15px] font-bold text-primary-foreground">Thomas Laine</span>Personlig vägledning</p>
           </div>
           {heading && <h2 className="mb-1.5 text-[17px] font-bold leading-snug text-primary-foreground">{nowrapBrand(heading)}</h2>}
           <p className="mb-2 text-[14px] leading-snug text-primary-foreground/85">{nowrapBrand(text)}</p>
-          <p className="mb-3.5 text-[12.5px] leading-snug text-primary-foreground/65">Närmare 30 års branscherfarenhet, varav 13 år på Microsoft.</p>
+          <p className="mb-2 text-[12.5px] leading-snug text-primary-foreground/65">Närmare 30 års branscherfarenhet, varav 13 år på Microsoft.</p>
           <AdvisorContactButtons stacked questionLabel="Ställ en fråga" />
-          <p className="mt-3 text-[12.5px] leading-snug text-primary-foreground/65">Kostnadsfritt och utan förbindelser.</p>
+          <p className="mt-2 text-[12.5px] leading-snug text-primary-foreground/65">Kostnadsfritt och utan förbindelser.</p>
         </aside>
       ) : variant === "hero" ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13.5px] sm:text-[14.5px] text-primary-foreground/70">

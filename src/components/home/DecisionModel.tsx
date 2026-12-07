@@ -34,7 +34,7 @@ export const DIRECT_ENTRIES: { icon: LucideIcon; label: string; to: string; entr
 ];
 
 const cardClass =
-  "group flex h-full min-h-[44px] w-full flex-col items-start gap-2 rounded-lg border border-primary-foreground/20 bg-transparent p-4 text-left transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))] lg:p-5";
+  "group flex h-full min-h-[44px] w-full flex-col items-start gap-2 rounded-lg border border-primary-foreground/20 bg-transparent p-4 text-left transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]";
 
 const entryClass =
   "group flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-primary-foreground/20 px-4 py-2.5 text-left text-[14.5px] font-semibold text-primary-foreground transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]";
@@ -72,8 +72,10 @@ const DecisionModel = ({ onStartNeedsAnalysis }: DecisionModelProps) => (
               trackFunnelEvent({ event_type: "journey", event_name: "homepage_journey_selected", metadata: { journey_type: n.journey, to: n.to, ...meta } });
             }}
           >
-            <n.icon className="h-5 w-5 shrink-0 text-[hsl(var(--accent-dark-zone))] lg:h-6 lg:w-6" aria-hidden="true" />
-            <span className="text-balance text-[16px] font-bold leading-tight text-primary-foreground lg:text-[17px]">{n.title}</span>
+            <span className="flex items-start gap-2.5">
+              <n.icon className="h-5 w-5 shrink-0 text-[hsl(var(--accent-dark-zone))]" aria-hidden="true" />
+              <span className="text-[16px] font-bold leading-tight text-primary-foreground lg:text-[17px]">{n.title}</span>
+            </span>
             <span className="text-[13.5px] leading-snug text-primary-foreground/70 lg:text-[14px]">{n.text}</span>
             <span className="mt-auto inline-flex items-center gap-1 pt-1.5 text-[13.5px] font-semibold text-primary-foreground underline-offset-4 group-hover:underline lg:text-[14px]">
               {n.cta} <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
