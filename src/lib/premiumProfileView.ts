@@ -134,3 +134,11 @@ export function industryShowcase(
     };
   });
 }
+
+/** Väljer samma bildvariant varje gång för samma nyckel (partner och bransch), jämnt spritt över antalet varianter. */
+export function pickVariant(seed: string, count: number): number {
+  if (count <= 1) return 0;
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return h % count;
+}

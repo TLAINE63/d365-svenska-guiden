@@ -301,7 +301,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     </Section>
 
     {/* Förhandsvisningen: fokusbranscherna för valt produktområde som egen visuell del i stället för etiketter. */}
-    {compact && <IndustryShowcase items={industryShowcase(data.industries, pitches, data.industryApps)} partnerName={partner.name} productShort={meta.short} />}
+    {compact && <IndustryShowcase items={industryShowcase(data.industries, pitches, data.industryApps)} partnerName={partner.name} partnerSlug={partner.slug} productShort={meta.short} />}
 
     {hasResults && <Section n={num()} id="resultat" title="Vad har partnern åstadkommit?" lead={nowrapBrand(`Kundcase och referenser som partnern registrerat för ${meta.short}.`)}>
       {split.cases.length > 0 && <div>

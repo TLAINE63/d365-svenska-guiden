@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorialQuestions, industryShowcase, moduleOrder, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -60,5 +60,14 @@ describe("Fokusbranscher per produktområde", () => {
   it("döljs utan branscher och hittar inte på beskrivning eller länk", () => {
     expect(industryShowcase([], [], [])).toEqual([]);
     expect(industryShowcase(["Okänd bransch"], [{ industry: "Tillverkningsindustri", text: "Hör inte hit." }], [])[0]).toMatchObject({ slug: null, summary: null, pitch: null, apps: [] });
+  });
+});
+
+describe("Bildvariant per partner och bransch", () => {
+  it("ger samma variant för samma partner och håller sig inom antalet bilder", () => {
+    expect(pickVariant("fellowmind:tillverkning", 3)).toBe(pickVariant("fellowmind:tillverkning", 3));
+    for (const s of ["fellowmind", "columbus", "vivicta", "bisqo"]) expect(pickVariant(`${s}:tillverkning`, 3)).toBeLessThan(3);
+    expect(pickVariant("vad som helst", 1)).toBe(0);
+    expect(pickVariant("vad som helst", 0)).toBe(0);
   });
 });
