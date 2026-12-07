@@ -49,11 +49,34 @@ interface Props {
   className?: string;
   /** Egen text för bokningslänken bredvid frågeknappen (t.ex. "Boka 20 min rådgivning"). */
   bookingLabel?: string;
+  /** stacked = två knappar under varandra i full bredd (rådgivningskortet i startsidans inledning). */
+  stacked?: boolean;
+  /** Egen text på frågeknappen (standard "Ställ en fråga till Thomas"). */
+  questionLabel?: string;
 }
 
 /** Vägar till Thomas: frågan först (formulär som blir ett ärende), kalenderbokningen som sekundär länk. */
-export default function AdvisorContactButtons({ compact = false, dark = false, className = "", bookingLabel }: Props) {
+export default function AdvisorContactButtons({ compact = false, dark = false, className = "", bookingLabel, stacked = false, questionLabel = QUESTION_CTA }: Props) {
   const [open, setOpen] = useState(false);
+  const trackBooking = () => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: "cta_click", event_name: "booking_click", metadata: { placement: "advisor_buttons", path: window.location.pathname } }); };
+  if (stacked) return (
+    <div className={className}>
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-[15px] font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]">
+          {questionLabel} <span aria-hidden="true">→</span>
+        </button>
+        <a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" onClick={trackBooking} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-primary-foreground/35 px-4 py-2 text-[15px] font-semibold text-primary-foreground hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]">
+          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+          {bookingLabel || "Boka 20 minuter"}
+        </a>
+      </div>
+      {open && (
+        <Suspense fallback={null}>
+          <PlanContactDialog mode="advisory" topic={QUESTION_TOPIC} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+    </div>
+  );
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -69,7 +92,7 @@ export default function AdvisorContactButtons({ compact = false, dark = false, c
           href={ADVISOR_BOOKING_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: "cta_click", event_name: "booking_click", metadata: { placement: "advisor_buttons", path: window.location.pathname } }); }}
+          onClick={trackBooking}
           className={`inline-flex min-h-10 items-center gap-1.5 px-1 font-medium underline underline-offset-4 ${compact ? "text-xs" : "text-sm"} ${dark ? "text-primary-foreground/85 hover:text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
         >
           <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />

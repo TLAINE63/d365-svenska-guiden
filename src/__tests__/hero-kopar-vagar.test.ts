@@ -1,49 +1,50 @@
 import { describe, it, expect } from "vitest";
-import { HERO_NODES, OTHER_SITUATIONS } from "@/components/home/DecisionModel";
-import { SYSTEMKOLLEN_PUBLISHED } from "@/lib/systemkollen";
+import { HERO_NODES, DIRECT_ENTRIES } from "@/components/home/DecisionModel";
 import { COMPETENCE_CHOICES } from "@/components/kompetens/CompetenceChoiceDialog";
 
-// Sprint 0.9 (Thomas 2026-10-30): fyra köparvägar i startsidans hero,
-// var och en med fast kort-id, intern klassificering och befintlig destination.
-// Sprint 1.0: kompetenskortet förgrenas först till partner eller expert.
+// Startsida 2.0 (Thomas 2026-12-07): fyra situationskort och sex direktingångar,
+// var och en med fast id och befintlig destination. Inga spårningstillägg i adresserna.
 const byId = (id: string) => HERO_NODES.find((n) => n.cardId === id);
 
-describe("Hero-korten på startsidan", () => {
+describe("Situationskorten på startsidan", () => {
   it("har exakt fyra kort med de överenskomna kort-id:na", () => {
-    expect(HERO_NODES.map((n) => n.cardId)).toEqual([
-      "hero_new_crm_erp",
-      "hero_cost",
-      "hero_existing_dynamics",
-      "hero_partner",
-    ]);
+    expect(HERO_NODES.map((n) => n.cardId)).toEqual(["hero_new_crm_erp", "hero_evaluation", "hero_decision", "hero_existing_dynamics"]);
   });
 
-  it("nytt CRM- eller affärssystem leder till Systemval och klassas som BuyerProject", () => {
-    expect(byId("hero_new_crm_erp")).toMatchObject({ to: "/kom-igang/?source=startsida", intentType: "BuyerProject" });
+  it("nytt system leder till Behovsguiden med ren adress", () => {
+    expect(byId("hero_new_crm_erp")).toMatchObject({ title: "Vi överväger ett nytt system", to: "/kom-igang/", intentType: "BuyerProject" });
   });
 
-  it("kostnad leder till kostnadsresan och klassas BuyerProject i steget Plan", () => {
-    expect(byId("hero_cost")).toMatchObject({ to: "/kostnad/", intentType: "BuyerProject", buyerStage: "Plan" });
+  it("utvärdering leder till Upphandlingsguiden och beslut till second opinion inför avtal", () => {
+    expect(byId("hero_evaluation")?.to).toBe("/upphandlingsguiden/");
+    expect(byId("hero_decision")?.to).toBe("/second-opinion/?typ=fore-avtal");
   });
 
-  it("befintliga kunder leder till /befintlig-kund/ utan PartnerChange-klassning", () => {
+  it("befintliga kunder leder till /befintlig-kund/ och uppmanar inte till partnerbyte", () => {
     const n = byId("hero_existing_dynamics");
     expect(n?.to).toBe("/befintlig-kund/");
-    expect(n?.intentType).not.toBe("PartnerChange");
+    expect(`${n?.title} ${n?.text} ${n?.cta}`.toLowerCase()).not.toMatch(/byt|ny partner/);
   });
 
-  // Thomas 2026-12-03 (instruktion 1.3): fjärde kortet går direkt till partnersöket.
-  it("fjärde kortet är Vi söker en implementationspartner och leder direkt till partnersöket", () => {
-    expect(byId("hero_partner")).toMatchObject({ title: "Vi söker en implementationspartner", cta: "Hitta partner", to: "/valjdynamics365partner/", intentType: "PartnerSearch" });
+  it("inget kort har spårningstillägg i adressen", () => {
+    for (const n of HERO_NODES) expect(n.to).not.toMatch(/source=|utm_/);
   });
+});
 
-  it("Andra situationer har fyra länkar, specialistkompetens bland dem, och ingen till Systemkollen före publicering", () => {
-    expect(OTHER_SITUATIONS.map((s) => s.to)).toEqual([
-      SYSTEMKOLLEN_PUBLISHED ? "/systemkollen/" : "/beslutsmognad/",
-      "/upphandlingsguiden/",
-      "/second-opinion/?typ=fore-avtal",
-      "/kompetens/",
+describe("Direktingångarna Vet ni redan vad ni söker?", () => {
+  it("har sex ingångar till befintliga sidor i överenskommen ordning", () => {
+    expect(DIRECT_ENTRIES.map((e) => [e.entryId, e.to])).toEqual([
+      ["cost", "/kostnad/"],
+      ["partners", "/valjdynamics365partner/"],
+      ["expert", "/kompetens/"],
+      ["isv", "/kunskapscenter/dynamics-365-tillagg/"],
+      ["ai", "/ai/"],
+      ["needs", "/upphandlingsguiden/"],
     ]);
+  });
+
+  it("ingen ingång leder till Behovsguiden, så ingen guide krävs först", () => {
+    expect(DIRECT_ENTRIES.some((e) => e.to.startsWith("/kom-igang"))).toBe(false);
   });
 });
 

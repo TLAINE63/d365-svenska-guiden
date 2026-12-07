@@ -11,11 +11,13 @@ interface Data { days: number; since: string; paths: Path[] }
 
 /** Läsbara namn för uppräknade värden. Okända värden visas som de är. */
 const VALUE_LABEL: Record<string, string> = {
-  hero_new_crm_erp: "Nytt CRM- eller affärssystem (ERP)",
-  hero_cost: "Vad det kostar",
-  hero_existing_dynamics: "Använder redan Dynamics 365",
+  hero_new_crm_erp: "Överväger ett nytt system",
+  hero_evaluation: "Utvärderar olika lösningar",
+  hero_decision: "Närmar sig ett beslut",
+  hero_existing_dynamics: "Utvecklar befintlig lösning",
+  hero_cost: "Vad det kostar (kort t.o.m. 2026-12-07)",
   hero_competence: "Dynamics 365-kompetens (kort t.o.m. 2026-12-03)",
-  hero_partner: "Söker implementationspartner",
+  hero_partner: "Söker implementationspartner (kort t.o.m. 2026-12-07)",
   partner: "Partner",
   question: "Fråga till d365.se (nivå 1)",
   advisory: "Prata med d365.se (nivå 2)",

@@ -5,7 +5,7 @@ import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import DecisionModel from "@/components/home/DecisionModel";
-import CompetenceChoiceDialog from "@/components/kompetens/CompetenceChoiceDialog";
+import HomeEntrySections from "@/components/home/HomeEntrySections";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
 import Footer from "@/components/Footer";
 import PhotoSteps from "@/components/PhotoSteps";
@@ -117,7 +117,7 @@ const VERIFIED_PARTNER_COUNT_FALLBACK = VERIFIED_PARTNER_COUNT;
 
 
 // Senast granskat innehåll på startsidan. Ändras manuellt vid innehållsändringar.
-const HOME_LAST_UPDATED = "2026-12-04";
+const HOME_LAST_UPDATED = "2026-12-07";
 
 const HOME_SOURCES = [
   { label: "Microsoft Learn: Dynamics 365-dokumentation", url: "https://learn.microsoft.com/sv-se/dynamics365/" },
@@ -149,10 +149,7 @@ const homeFaqs = [
 
 const Index = () => {
   const [directionPicker, setDirectionPicker] = useState<null | "behovsanalys" | "kravspec">(null);
-  const [competenceChoiceOpen, setCompetenceChoiceOpen] = useState(false);
   const [aiQuery, setAiQuery] = useState("");
-  const [heroIndustry, setHeroIndustry] = useState("");
-  const [heroProduct, setHeroProduct] = useState("");
   const navigate = useNavigate();
 
   // Partnerantal från byggtidens data: identiskt i förrenderad HTML och efter hydrering.
@@ -179,30 +176,6 @@ const Index = () => {
     };
   }, []);
   const verifiedPartnerCount = VERIFIED_PARTNER_COUNT_FALLBACK;
-
-  const heroProducts: { value: string; label: string; path: string; hasPartnerFilter?: boolean }[] = [
-    { value: "bc", label: "Business Central (affärssystem, små och medelstora bolag)", path: "/businesscentral/", hasPartnerFilter: true },
-    { value: "fscm", label: "Finance & Supply Chain Management (affärssystem, större bolag/koncern)", path: "/finance-supply-chain/", hasPartnerFilter: true },
-    { value: "sales", label: "Sales (säljstöd/CRM)", path: "/crm/", hasPartnerFilter: true },
-    { value: "cs", label: "Customer Service", path: "/d365customerservice/" },
-    { value: "fs", label: "Field Service", path: "/d365fieldservice/" },
-    { value: "ci", label: "Customer Insights (Marketing)", path: "/d365marketing/" },
-    { value: "contact-center", label: "Contact Center", path: "/d365contactcenter/" },
-    { value: "project-operations", label: "Project Operations", path: "/d365projectoperations/" },
-    { value: "human-resources", label: "Human Resources", path: "/d365humanresources/" },
-    { value: "commerce", label: "Commerce", path: "/d365commerce/" },
-  ];
-
-  const submitHeroFinder = () => {
-    const APPS: Record<string, string> = { bc: "Business Central", fscm: "Finance & SCM", sales: "Sales", cs: "Customer Service", fs: "Field Service", ci: "Customer Insights (Marketing)", "contact-center": "Contact Center", "project-operations": "Project Operations", "human-resources": "Human Resources", commerce: "Commerce" };
-    const qs = new URLSearchParams();
-    if (heroProduct && APPS[heroProduct]) qs.set("apps", APPS[heroProduct]);
-    if (heroIndustry) qs.set("industry", heroIndustry);
-    const q = qs.toString();
-    // Med vald lösning visas resultat direkt: landa vid listan, annars vid filtren.
-    navigate(`/valjdynamics365partner/${q ? `?${q}` : ""}${qs.has("apps") ? "#partner-resultat" : "#hitta-partners"}`);
-  };
-
 
   const submitAiSearch = (q: string) => {
     const trimmed = q.trim();
@@ -231,43 +204,6 @@ const Index = () => {
       ],
     },
   } as const;
-
-
-  const situationCards = [
-    {
-      eyebrow: "Vad behöver ni hjälp med?",
-      icon: Users,
-      title: "Vi söker rätt partner",
-      desc: "Vi vet ungefär vad vi behöver och vill jämföra relevanta Dynamics\u00A0365-partners.",
-      cta: "Hitta rätt partner",
-      to: "/valjdynamics365partner/",
-      primary: true,
-    },
-    {
-      eyebrow: "Vad behöver ni hjälp med?",
-      icon: Search,
-      title: "Vi behöver specifik kompetens",
-      desc: "Vi behöver exempelvis en projektledare, Solution Architect, testledare eller annan Dynamics\u00A0365-kompetens.",
-      cta: "Hitta rätt kompetens",
-      to: "/kompetens/",
-    },
-    {
-      eyebrow: "Vad behöver ni hjälp med?",
-      icon: ClipboardCheck,
-      title: "Vi behöver ringa in behovet",
-      desc: "Vi behöver först förstå verksamhetens behov och vilken lösning som passar.",
-      cta: "Starta behovsanalysen",
-      onClick: () => setDirectionPicker("behovsanalys"),
-    },
-    {
-      eyebrow: "Vad behöver ni hjälp med?",
-      icon: BookOpen,
-      title: "Vi vill förstå mer först",
-      desc: "Vi undersöker Dynamics 365, ERP, CRM, AI eller partnermarknaden.",
-      cta: "Till kunskapscentret",
-      to: "/kunskapscenter/",
-    },
-  ];
 
 
   const tools = [
@@ -325,134 +261,66 @@ const Index = () => {
       <Navbar />
 
       <main>
-        {/* SECTION 1 – BESLUTSMODELLEN (icke-linjär ingång) */}
+        {/* STARTSIDA 2.0 – inledning: huvudbudskap, personlig vägledning och ingångar */}
         <section
           aria-labelledby="beslutsmodell"
-          className="section-divider section-divider-dark bg-[hsl(var(--hero-dark))] relative flex items-center overflow-hidden border-b border-[hsl(var(--line-dark))] pt-20 pb-6 sm:pt-32 sm:pb-10"
+          className="section-divider section-divider-dark bg-[hsl(var(--hero-dark))] relative overflow-hidden border-b border-[hsl(var(--line-dark))] pt-20 pb-10 sm:pt-32 sm:pb-14"
         >
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative">
-            <h1 id="beslutsmodell" className="text-[21px] sm:text-[28px] lg:text-[40px] font-bold text-primary-foreground leading-tight tracking-tight mb-3 sm:mb-4 text-balance">
-              Rätt Microsoft <span className="whitespace-nowrap">Dynamics&nbsp;365-beslut</span> börjar här.
-            </h1>
-            <Button asChild variant="link" className="mb-3 h-auto max-w-full justify-start whitespace-normal p-0 text-sm text-primary-foreground underline underline-offset-4 hover:text-primary-foreground/80">
-              <Link to="/kom-igang/?source=startsida">
-                <span>Osäker på var ni ska börja? Starta behovsguiden</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-            </Button>
-            <p className="mb-5 sm:mb-6 max-w-2xl sm:max-w-3xl text-[14px] sm:text-[15px] lg:text-[17px] leading-relaxed text-primary-foreground/75">
-              Ska ni välja nytt CRM- eller affärssystem (ERP), förstå vad Dynamics&nbsp;365 kostar eller få ut mer av en lösning ni redan använder? Här får ni hjälp att förstå alternativen och hitta rätt nästa steg utifrån era behov.
-            </p>
-            <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-              <Button asChild size="lg" className="w-full sm:w-auto h-12 px-6 text-base font-bold">
-                <Link to="/forfragan/?kalla=startsida" data-home-primary-cta>
-                  Få förslag på partners
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
-              <span className="text-[13px] text-primary-foreground/65">Kostnadsfritt. Ni väljer själva vilka partners som får ert underlag.</span>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
+              <div>
+                <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[hsl(var(--accent-dark-zone))] sm:text-[12px]">Köpguiden till Microsofts affärsapplikationer</p>
+                <h1 id="beslutsmodell" className="text-[26px] sm:text-[32px] lg:text-[40px] font-bold text-primary-foreground leading-tight tracking-tight mb-3 sm:mb-4 text-balance">
+                  Rätt Microsoft <span className="whitespace-nowrap">Dynamics&nbsp;365-beslut</span> börjar här.
+                </h1>
+                <p className="mb-2.5 max-w-2xl text-[15px] lg:text-[17px] leading-relaxed text-primary-foreground/85">
+                  Ska ni välja ett nytt CRM- eller affärssystem (ERP), utveckla <span className="whitespace-nowrap">Business&nbsp;Central</span> eller någon annan <span className="whitespace-nowrap">Dynamics&nbsp;365-lösning</span>?
+                </p>
+                <p className="mb-5 sm:mb-6 max-w-2xl text-[15px] lg:text-[17px] leading-relaxed text-primary-foreground/85">
+                  Vi hjälper er att förstå alternativen, jämföra lösningar och hitta rätt kompetens, även inom AI och agenter.
+                </p>
+                <Button asChild size="lg" className="w-full sm:w-auto h-12 px-6 text-base font-bold">
+                  <Link to="/kom-igang/" data-home-primary-cta onClick={() => track("home_primary_cta_click", { to: "/kom-igang/" })}>
+                    Hitta rätt nästa steg
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Link>
+                </Button>
+                <p className="mt-3 text-[13.5px] text-primary-foreground/70">Kostnadsfri vägledning. Ni bestämmer hur ni vill gå vidare.</p>
+              </div>
+              <AdvisoryOffer
+                variant="card"
+                placement="home"
+                pageType="startsida"
+                heading="Osäker på nästa steg?"
+                text="Bolla er situation med mig, även om ni inte har ett färdigt projekt."
+                cta="Ställ en fråga"
+              />
             </div>
-            <p className="mb-2 text-[13px] font-semibold text-primary-foreground/80">Eller välj utifrån er situation:</p>
-            <DecisionModel onStartNeedsAnalysis={() => setDirectionPicker("behovsanalys")} onOpenCompetenceChoice={() => setCompetenceChoiceOpen(true)} />
-            <CompetenceChoiceDialog open={competenceChoiceOpen} onOpenChange={setCompetenceChoiceOpen} />
-            <AdvisoryOffer
-              variant="hero"
-              placement="home"
-              pageType="startsida"
-              text="Osäker på vad som är rätt nästa steg?"
-              cta="Prata med d365.se"
-              dialogTitle="Tala med en rådgivare"
-              dialogDescription="En rådgivare på köparens sida hjälper er att hitta rätt startpunkt. Kostnadsfritt, ingen partner deltar och ingen kontaktas utan ert godkännande."
-              className="mt-3"
-            />
-            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1" aria-label="Fakta om d365.se">
-              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/55">
+
+            <div className="mt-8 border-t border-[hsl(var(--line-dark))] pt-7 sm:mt-10 sm:pt-8">
+              <DecisionModel onStartNeedsAnalysis={() => setDirectionPicker("behovsanalys")} />
+              <HomeEntrySections />
+            </div>
+
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1" aria-label="Fakta om d365.se">
+              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/65">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--accent-dark-zone))]" aria-hidden="true" />
                 <span><CountUp value={139000 + visitCount} suffix="+" className="tabular-nums" /> visningar</span>
               </li>
-              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/55">
+              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/65">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--accent-dark-zone))]" aria-hidden="true" />
                 <span><CountUp value={3300 + visitorCount} suffix="+" className="tabular-nums" /> unika besökare</span>
               </li>
-              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/55">
+              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/65">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--accent-dark-zone))]" aria-hidden="true" />
                 <span><CountUp value={VERIFIED_PARTNER_COUNT} suffix="+" className="tabular-nums" /> verifierade partners i Sverige</span>
               </li>
-              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/55">
+              <li className="flex items-start gap-2 text-[12px] leading-snug text-primary-foreground/65">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--accent-dark-zone))]" aria-hidden="true" />
                 <span><CountUp value={450} suffix="+" className="tabular-nums" /> guider, artiklar &amp; insikter</span>
               </li>
             </ul>
-
-          </div>
-        </section>
-
-        {/* SECTION 2 – HERO */}
-        <section id="matcha-partner" className="scroll-mt-20 section-divider section-divider-dark bg-[hsl(var(--hero-dark))] pt-8 sm:pt-12 pb-12 sm:pb-16 relative overflow-hidden border-b border-[hsl(var(--line-dark))]">
-          <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative">
-            <div>
-              <div className="mb-8">
-                <h2 className="text-[22px] sm:text-[28px] font-semibold text-white leading-tight mb-2">
-                  Hitta relevanta <span className="whitespace-nowrap">Dynamics&nbsp;365-partners</span>
-                </h2>
-                <p className="text-[13.5px] text-white/60 mb-4">
-                  Valen är frivilliga – ni kan gå vidare direkt.
-                </p>
-
-                {/* Hero finder: bransch + produkt → direktnavigering */}
-                <div className="bg-white/[0.04] border border-white/10 rounded p-3 sm:p-4 mb-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                    <label className="block">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60 mb-1.5">Välj bransch</span>
-                      <select
-                        value={heroIndustry}
-                        onChange={(e) => setHeroIndustry(e.target.value)}
-                        className="w-full h-11 rounded bg-white/10 border border-white/15 text-white text-[14px] px-3 focus:outline-none focus:border-[hsl(var(--cta-orange))]"
-                        aria-label="Välj bransch"
-                      >
-                        <option value="" className="bg-[hsl(var(--hero-dark))]">Alla branscher</option>
-                        {HERO_INDUSTRIES.map((i) => (
-                          <option key={i.slug} value={i.slug} className="bg-[hsl(var(--hero-dark))]">{i.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60 mb-1.5">Välj Dynamics 365-lösning</span>
-                      <select
-                        value={heroProduct}
-                        onChange={(e) => setHeroProduct(e.target.value)}
-                        className="w-full h-11 rounded bg-white/10 border border-white/15 text-white text-[14px] px-3 focus:outline-none focus:border-[hsl(var(--cta-orange))]"
-                        aria-label="Välj Dynamics 365-lösning"
-                      >
-                        <option value="" className="bg-[hsl(var(--hero-dark))]">Alla lösningar</option>
-                        {heroProducts.map((p) => (
-                          <option key={p.value} value={p.value} className="bg-[hsl(var(--hero-dark))]">{p.label}</option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  <Button
-                    onClick={submitHeroFinder}
-                    size="lg"
-                    className="w-full sm:w-auto bg-[hsl(var(--cta-orange))] hover:bg-[hsl(var(--cta-orange-hover))] text-white text-base h-12 px-6 rounded font-bold hover:-translate-y-0.5 transition-all"
-                  >
-                    Visa matchande partners
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-                  <Link
-                    to="/kom-igang/"
-                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-white/80 hover:text-white transition-colors"
-                  >
-                    Starta Behovsguiden
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-                <HeroPartnerLogoMarquee className="mt-6" />
-              </div>
-            </div>
+            <HeroPartnerLogoMarquee className="mt-5" />
           </div>
         </section>
 
@@ -791,21 +659,6 @@ const Index = () => {
               { img: journeyAdvice, alt: "Rådgivningssamtal mellan två personer", title: "Kostnadsfritt bollplank", text: "Gå igenom underlaget med d365.se och undvik vanliga fallgropar." },
               { img: journeyPartner, alt: "Möte mellan kund och partner", title: "Rätt partnerdialog", text: "Möt upp till tre partners med erfarenhet från er bransch och era Dynamics 365-produkter." },
             ]} />
-          </div>
-        </section>
-
-        {/* AI & agenter: diskret ingång till AI-hubben */}
-        <section className="py-10 bg-background">
-          <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <Card>
-              <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-                <div>
-                  <h2 className="text-xl font-bold mb-1">AI och agenter i Dynamics&nbsp;365</h2>
-                  <p className="text-sm text-muted-foreground">Våra analyser av Microsofts AI-nyheter, konkreta agentexempel och partners med AI-kompetens.</p>
-                </div>
-                <Link to="/ai/" className="inline-flex items-center gap-1 text-sm font-semibold text-foreground underline underline-offset-4 whitespace-nowrap">Utforska AI & agenter<ArrowRight className="h-4 w-4" /></Link>
-              </CardContent>
-            </Card>
           </div>
         </section>
 
