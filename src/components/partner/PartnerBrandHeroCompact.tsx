@@ -32,12 +32,14 @@ interface Props {
   saved: boolean;
   onToggleSave: () => void;
   onContact: () => void;
+  /** Knapptext för kontakt; avviker bara när partnern saknar bekräftad kontaktväg. */
+  contactLabel?: string;
   onVideo?: () => void;
 }
 
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
-export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, onVideo }: Props) {
+export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, contactLabel = PARTNER_PROFILE_CTA.primary, onVideo }: Props) {
   const fg = theme.tone === "dark" ? "#ffffff" : "#1f2a33";
   const vars = {
     "--bh-bg": theme.background, "--bh-fg": fg, "--bh-a": theme.primary, "--bh-b": theme.secondary,
@@ -88,7 +90,7 @@ export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, lo
       <div className="border-b border-border bg-card">
         <div className={`${WRAP} flex flex-wrap items-center gap-2 py-3`}>
           <Button onClick={onToggleSave} aria-pressed={saved} className="hidden font-semibold lg:inline-flex">{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? "Sparad i Min plan" : "Spara i Min plan"}</Button>
-          <Button variant="outline" onClick={onContact} className="hidden lg:inline-flex">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button>
+          <Button variant="outline" onClick={onContact} className="hidden lg:inline-flex">{contactLabel}<ArrowRight className="h-4 w-4" /></Button>
           <Button asChild variant="outline"><Link to={`/jamfor-partners/?a=${slug}`}><GitCompareArrows className="h-4 w-4" />Jämför partner</Link></Button>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:ml-auto">
             <span className="hidden text-sm text-muted-foreground xl:inline">Osäker på om {name} passar er?</span>

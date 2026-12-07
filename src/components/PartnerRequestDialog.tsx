@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { trackFormStarted, trackFormSubmitted } from "@/utils/trackPartnerEvent";
 import { newsAttributionForLead } from "@/utils/newsAttribution";
 import { trackFunnelStep } from "@/utils/trackFunnelEvent";
+import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
+import { splitRecipients } from "@/lib/partnerContactRoute";
 import { trackContactLevel } from "@/lib/contactLevels";
 
 interface PartnerRequestDialogProps {
@@ -174,7 +176,7 @@ const EMPTY_FORM: FormState = {
   _hp: "",
 };
 
-const PartnerRequestDialog = ({
+const PartnerRequestForm = ({
   open,
   onOpenChange,
   partnerSlug,
@@ -654,6 +656,29 @@ const PartnerRequestDialog = ({
             </Button>
           </DialogFooter>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+/**
+ * Spärr före formuläret: en partner utan bekräftad kontaktväg får aldrig en förfrågan som inte kan levereras.
+ * Besökaren hänvisas i stället till rådgivning via d365.se; i en förfrågan till flera tas partnern bort ur urvalet.
+ */
+const PartnerRequestDialog = (props: PartnerRequestDialogProps) => {
+  const chosen = props.recipients && props.recipients.length > 1 ? props.recipients : [{ slug: props.partnerSlug, name: props.partnerName }];
+  const { reachable, unreachable } = splitRecipients(chosen);
+  if (!unreachable.length) return <PartnerRequestForm {...props} />;
+  if (reachable.length) return <PartnerRequestForm {...props} partnerSlug={reachable[0].slug} partnerName={reachable[0].name} recipients={reachable.length > 1 ? reachable : undefined} />;
+  const names = unreachable.map((r) => r.name).join(" och ");
+  return (
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Kontakt med {names} går via d365.se</DialogTitle>
+          <DialogDescription>{names} har ännu ingen bekräftad mottagare för förfrågningar hos d365.se. Därför skickas inget direkt till partnern.</DialogDescription>
+        </DialogHeader>
+        <AdvisoryOffer variant="compact" placement="partner_search" pageType="partner_profile" cta="Prata med d365.se" text={`Beskriv ert behov, så hjälper d365.se er vidare och tar kontakten med ${names} om ni vill det.`} metadata={{ partner_slug: unreachable[0].slug, reason: "no_contact_route" }} nextStepBlock={false} />
       </DialogContent>
     </Dialog>
   );

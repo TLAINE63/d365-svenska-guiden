@@ -43,8 +43,9 @@ describe("Premiumprofil 2027, aktiverade profiler", () => {
     const { ACTIVE_PROFILES, NEXT_PROFILES } = await import("@/data/premiumProfileRollout");
     expect([...ACTIVE_PROFILES].sort()).toEqual(["4ps-sweden", "adbriq", "b3-elevate", "bisqo", "columbus", "fellowmind", "vivicta"]);
     for (const slug of ["nexer", "implema", "be-terna"]) expect(productionBrandTheme(slug)).toBeUndefined();
-    // Etapp 2: frågorna är inte godkända än, så bara de allmänna visas.
-    for (const slug of NEXT_PROFILES) { expect(productionBrandTheme(slug)).toBeDefined(); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
+    // Etapp 2: Thomas egna frågor är godkända 2026-12-07 och visas.
+    for (const slug of NEXT_PROFILES) expect(productionBrandTheme(slug)?.compact?.questions).toHaveLength(2);
+    expect(productionBrandTheme("columbus")?.compact?.questions?.[0]).toBe("Hur samordnas det svenska leveransteamet med den internationella organisationen?");
   });
   for (const slug of ["b3-elevate", "adbriq", "columbus", "vivicta"]) it(`${slug}: förrenderas med en h1 och verifiering`, () => {
     const html = ssr(slug, [slug]);

@@ -20,8 +20,8 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 | Norra Commerce Partner | 1 | 3 | Kan granskas |
 | Point Taken | 2 | 4 | Kan granskas |
 | Sirocco Group | 2 | 7 | Kan granskas, flera gap |
-| Texus | 1 | 7 | Behöver kompletteras först |
-| United Hours | 1 | 8 | Behöver kompletteras först |
+| Texus | 1 | 6 | Kompletterad ur publika källor 2026-12-07, kan granskas |
+| United Hours | 1 | 7 | Kompletterad ur publika källor 2026-12-07, kontakt via d365.se |
 | Update Affärssystem | 1 | 6 | Kan granskas, flera gap |
 
 ## CRMK
@@ -287,11 +287,11 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 
 - **Förhandsvisning:** `/forhandsvisning/premiumprofil/texus/`
 - **Varumärkesfärger (avlästa):** bakgrund `#284532`, primär `#7cc68d`, sekundär `#2098d1`
-- **Logotyp:** saknas
+- **Logotyp:** saknas (den felaktiga adressen är borttagen 2026-12-07, så ingen trasig bild visas; partnerns namn visas i text)
 - **Förslag på herobild:** Utlastning i fabrik (två personer i varselvästar vid utlastningen i en fabrik)
-- **Huvudbudskap:** Affärssystem för tillverkande industri.
-- **Ingress:** Malmöbaserad partner med inriktning på Dynamics 365 F&SCM för tillverkande företag. Profilen är ännu inte komplett.
-- **Särskiljande egenskaper:** Dynamics 365 F&SCM; Tillverkningsindustri; Verksamhet från Malmö
+- **Huvudbudskap:** Affärssystemkonsulter för tillverkande industri.
+- **Ingress:** Konsultbolag i Malmö inom Kinra-koncernen som arbetar med Microsoft Dynamics 365 och Infor M3, med tillverkning och distribution som gemensam nämnare.
+- **Särskiljande egenskaper:** Dynamics 365 F&SCM och Infor M3; Tillverkning och distribution; Följer industrikoncerner i fler än tio länder
 - **Produktområden:** Finance, Supply Chain Management
 - **Fokusbranscher per produktområde:** F&SCM: Tillverkningsindustri
 - **Kundcase och referenser:** inga registrerade
@@ -309,6 +309,7 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
   - Inga särskiljande egenskaper eller positionering från partnern
   - Teamstorlek i Sverige saknas
   - d365.se:s bedömning av när partnern passar saknas
+- **Källor (lästa 2026-12-07):** texus.se (startsida: "helhetsleverantör av konsulttjänster inom affärssystemen Infor M3 och Microsoft D365", "samarbetar med över 30 industrikoncerner", "verkar i mer än 10 länder", ingår i Kinra-koncernen, Kalendegatan 26 i Malmö, info@texus.se), texus.se/om-oss/ ("Tillverkning och distribution är gemensamma nämnare för våra branscher"). Produktområdet F&SCM och branschen Tillverkningsindustri är Thomas uppgift 2026-12-04.
 
 ## United Hours
 
@@ -316,9 +317,9 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
 - **Varumärkesfärger (avlästa):** bakgrund `#2b5672`, primär `#4eb7f5`, sekundär `#e03939`
 - **Logotyp:** saknas
 - **Förslag på herobild:** Upphämtning av nätbeställning i butik (butiksmedarbetare packar en nätbeställning för upphämtning)
-- **Huvudbudskap:** Affärssystem och handelslösningar för retail.
-- **Ingress:** Arbetar med Dynamics 365 F&SCM och Commerce för handelsföretag, från Stockholm och Kungälv. Profilen är ännu inte komplett.
-- **Särskiljande egenskaper:** Dynamics 365 F&SCM och Commerce; Retail och e-handel; Kontor i Stockholm och Kungälv
+- **Huvudbudskap:** Affärssystem och digital handel på Microsofts plattform.
+- **Ingress:** Levererar och förvaltar lösningar inom Dynamics 365 F&SCM, Commerce, data och analys, med butik och e-handel som uttalat expertområde.
+- **Särskiljande egenskaper:** Dynamics 365 F&SCM och Commerce; Butik, e-handel och transaktionslösningar; Kontor i Stockholm och Kungälv
 - **Produktområden:** Finance, Supply Chain Management, Commerce
 - **Fokusbranscher per produktområde:** F&SCM: Retail & E-handel
 - **Kundcase och referenser:** inga registrerade
@@ -337,6 +338,8 @@ Förhandsvisning: `/forhandsvisning/premiumprofil/` (indexeras inte), en sida pe
   - Ingen e-postadress registrerad, så en kontaktförfrågan kan inte levereras
   - Teamstorlek i Sverige saknas
   - d365.se:s bedömning av när partnern passar saknas
+- **Kontaktväg:** ingen direktkontakt erbjuds. Knappen heter "Kontakt via d365.se" och leder till rådgivning tills en mottagaradress är bekräftad. Webbplatsen anger info@unitedhours.se, men adressen är inte registrerad eller bekräftad hos d365.se.
+- **Källor (lästa 2026-12-07):** unitedhours.se/sv (startsida: "affärslösningar inom Dynamics 365, data & analys, handel och AI", expertområden "Retail & Commerce (butik, e-handel, transaktionslösningar)", "Tillverkning & distribution", kontor Kungsklippan 17B i Stockholm och Bilgatan 20 i Kungälv). Webbplatsen nämner även Business Central och CRM; enligt Thomas beslut 2026-12-04 visas bara F&SCM och Commerce.
 
 ## Update Affärssystem
 

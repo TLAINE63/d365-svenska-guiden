@@ -16,6 +16,7 @@ import PartnerProfileNewsSection from "@/components/PartnerProfileNewsSection";
 import PartnerResoldIsvProducts from "@/components/isv/PartnerResoldIsvProducts";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
 import { mainContact } from "@/lib/partnerContacts";
+import { hasContactRoute } from "@/lib/partnerContactRoute";
 import { hasDatedVerification } from "@/lib/publicationLevel";
 import { optimizedLogo } from "@/lib/optimizedLogo";
 import { nowrapBrand } from "@/lib/nowrapBrand";
@@ -123,6 +124,9 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
   const compact = Boolean(brandTheme && brandVariant === "kompakt");
   // Förhandsvisningen skriver varumärkesnamnet ("Bisqo") i rubriker och löptext; publicerade profiler behåller det registrerade namnet.
   const display = compact ? brandTheme?.compact?.name ?? brandName(partner.name) : partner.name;
+  // Utan bekräftad kontaktväg erbjuds ingen direktkontakt; knappen leder till d365.se:s rådgivning via förfrågningsdialogens spärr.
+  const direct = hasContactRoute(partner.slug);
+  const contactLabel = direct ? PARTNER_PROFILE_CTA.primary : "Kontakt via d365.se";
   const displays = genitive(display);
   const meta = TAB_META[tab];
   const data = buildTabData(partner, tab);
@@ -173,7 +177,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     spara: { title: saved ? "Sparad i Min plan" : "Spara i Min plan", text: "Samla de partner ni vill titta närmare på. Inget skickas till partnern.", action: <Button variant={primary === "spara" ? "default" : "outline"} onClick={toggleSave} className="w-full">{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? "Ta bort ur Min plan" : "Spara i Min plan"}</Button> },
     jamfor: { title: "Jämför partner", text: `Ställ ${display} bredvid andra partner med samma uppgifter sida vid sida.`, action: <Button asChild variant={primary === "jamfor" ? "default" : "outline"} className="w-full"><Link to={`/jamfor-partners/?a=${partner.slug}`}><GitCompareArrows className="h-4 w-4" />Jämför partner</Link></Button> },
     radgivning: { title: "Boka rådgivning", text: "Kostnadsfritt samtal med d365.se om ert behov. Ingen partner deltar.", action: <Button asChild variant="outline" className="w-full"><a href="#radgivning"><MessageCircle className="h-4 w-4" />{compact ? PARTNER_PROFILE_CTA.helpChoose : "Prata med d365.se"}</a></Button> },
-    kontakt: { title: "Kontakta partnern", text: `Förfrågan går bara till ${display}, och bara om ni godkänner det i formuläret.`, action: <Button variant={primary === "kontakt" ? "default" : "outline"} onClick={contactPartner} className="w-full">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button> },
+    kontakt: { title: direct ? "Kontakta partnern" : "Kontakt via d365.se", text: direct ? `Förfrågan går bara till ${display}, och bara om ni godkänner det i formuläret.` : `${display} har ännu ingen bekräftad mottagare för förfrågningar. d365.se hjälper er vidare.`, action: <Button variant={primary === "kontakt" ? "default" : "outline"} onClick={contactPartner} className="w-full">{contactLabel}<ArrowRight className="h-4 w-4" /></Button> },
   };
 
   const modules: Record<ProfileModule, ReactNode> = {
@@ -283,7 +287,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         : tabs.map((k) => ({ key: k, icon: TAB_META[k].icon, label: TAB_META[k].short }))}
       image={brandTheme.compact?.image ?? brandTheme.image}
       badge={verified ? <Popover><PopoverTrigger asChild><button type="button" aria-label="Verifierad partner. Visa när uppgifterna granskades" className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><span className="pointer-events-none block"><InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} /></span></button></PopoverTrigger><PopoverContent align="start" className="w-72 text-sm leading-relaxed">Partnerns uppgifter granskades av d365.se <span className="whitespace-nowrap font-semibold">{date(p.information_verified_at)}</span>. Verifieringen gäller partnerns registrerade uppgifter och är ingen kvalitetscertifiering. Texter som d365.se har sammanställt omfattas inte.</PopoverContent></Popover> : undefined}
-      saved={saved} onToggleSave={toggleSave} onContact={contactPartner} onVideo={onVideo}
+      saved={saved} onToggleSave={toggleSave} onContact={contactPartner} contactLabel={contactLabel} onVideo={onVideo}
     /> : brandTheme ? <PartnerBrandHero
       theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num() ?? ""} name={display} slug={partner.slug}
       logoUrl={partner.logo_url} logoOnDark={Boolean(p.logo_dark_bg)} positioning={p.positioning_statement}
@@ -314,7 +318,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         </div>
         <aside aria-label={`Nästa steg med ${display}`} className="hidden self-start rounded-lg border border-border bg-background p-4 lg:block">
           <div className="space-y-2">
-            <Button onClick={contactPartner} className="w-full font-semibold">{PARTNER_PROFILE_CTA.primary}<ArrowRight className="h-4 w-4" /></Button>
+            <Button onClick={contactPartner} className="w-full font-semibold">{contactLabel}<ArrowRight className="h-4 w-4" /></Button>
             <Button variant="outline" onClick={toggleSave} className="w-full" aria-pressed={saved}>{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? "Sparad i Min plan" : "Spara i Min plan"}</Button>
             <Button asChild variant="outline" className="w-full"><Link to={`/jamfor-partners/?a=${partner.slug}`}><GitCompareArrows className="h-4 w-4" />Jämför partner</Link></Button>
           </div>
@@ -502,7 +506,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     </Section>
 
     <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-card p-2 lg:hidden">
-      <Button onClick={contactPartner} className="flex-1 font-semibold">{PARTNER_PROFILE_CTA.primary}</Button>
+      <Button onClick={contactPartner} className="flex-1 font-semibold">{contactLabel}</Button>
       <Button variant="outline" onClick={toggleSave} aria-pressed={saved} className="flex-1">{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{saved ? "Sparad" : "Spara"}</Button>
     </div>
   </>);
