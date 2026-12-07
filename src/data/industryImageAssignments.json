@@ -1,0 +1,87 @@
+{
+  "bygg-entreprenad": [
+    "4ps-sweden"
+  ],
+  "fastighet-forvaltning": [
+    "fellowmind"
+  ],
+  "finans-forsakring": [
+    "crm-konsulterna",
+    "nab-solutions"
+  ],
+  "grossist-distribution": [
+    "bisqo",
+    "dizparc",
+    "fellowmind",
+    "inbiz",
+    "modia",
+    "nab-solutions",
+    "nexer",
+    "norra-commerce-partner",
+    "update-affarssystem"
+  ],
+  "jordbruk-skogsbruk": [
+    "vivicta"
+  ],
+  "konsulttjanster": [
+    "dizparc",
+    "fellowmind",
+    "modia",
+    "nab-solutions",
+    "point-taken"
+  ],
+  "life-science-medtech": [
+    "crm-konsulterna",
+    "fellowmind",
+    "implema"
+  ],
+  "livsmedel-processindustri": [
+    "columbus",
+    "inbiz",
+    "sirocco-group"
+  ],
+  "logistik-transport": [
+    "implema",
+    "vivicta"
+  ],
+  "medlemsorganisationer": [
+    "b3-elevate",
+    "crm-konsulterna"
+  ],
+  "mode-sport-textil": [
+    "adbriq",
+    "columbus",
+    "norra-commerce-partner"
+  ],
+  "nonprofit-organisationer": [
+    "crm-konsulterna"
+  ],
+  "offentlig-sektor": [
+    "vivicta"
+  ],
+  "retail-ehandel": [
+    "adbriq",
+    "columbus",
+    "fellowmind",
+    "modia",
+    "nexer",
+    "norra-commerce-partner"
+  ],
+  "telekom-it-tjanster": [
+    "vivicta"
+  ],
+  "tillverkning": [
+    "bisqo",
+    "columbus",
+    "dizparc",
+    "fellowmind",
+    "implema",
+    "inbiz",
+    "nexer",
+    "sirocco-group",
+    "vivicta"
+  ],
+  "uthyrning": [
+    "nab-solutions"
+  ]
+}

@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { INDUSTRY_IMAGES_LARGE } from "@/data/industryImages";
-import { INDUSTRY_IMAGE_LIBRARY } from "@/data/industryImageLibrary";
-import { pickVariant, type ShowcaseIndustry } from "@/lib/premiumProfileView";
+import { industryImageFor } from "@/data/industryImageLibrary";
+import type { ShowcaseIndustry } from "@/lib/premiumProfileView";
 
 /**
  * Partnerns valda fokusbranscher inom valt produktområde: en bransch får en större presentation,
@@ -30,8 +30,7 @@ export default function IndustryShowcase({ items, partnerName, partnerSlug, prod
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{nowrapBrand(`${partnerName} har angett ${single ? "den här branschen som särskilt fokusområde" : "de här branscherna som särskilda fokusområden"} inom ${productShort}. Det utesluter inte uppdrag i andra branscher.`)}</p>
         <ul className={`mt-6 grid gap-5 ${single ? "" : items.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
           {items.map((item) => {
-            const variants = item.slug ? INDUSTRY_IMAGE_LIBRARY[item.slug] : undefined;
-            const image = variants?.length ? variants[pickVariant(`${partnerSlug}:${item.slug}`, variants.length)] : item.slug ? INDUSTRY_IMAGES_LARGE[item.slug] : undefined;
+            const image = item.slug ? industryImageFor(partnerSlug, item.slug) || INDUSTRY_IMAGES_LARGE[item.slug] : undefined;
             return (
               <li key={item.name} className={`overflow-hidden rounded-lg border border-border bg-card ${single ? "grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : "flex flex-col"}`}>
                 {image && <img src={image} alt="" aria-hidden loading="lazy" className={single ? "h-56 w-full object-cover lg:h-full lg:max-h-[22rem]" : "aspect-[3/2] w-full object-cover"} />}
