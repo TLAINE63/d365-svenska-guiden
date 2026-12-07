@@ -60,4 +60,3 @@
 - Newsletter rules: supabase/functions/_shared.
 - Snitcher sync selects its workspace server-side to prevent request-driven credential use.
 
-- Partner contacts come from src/lib/partnerContacts.ts (main contact in the profile opening, product contact per area, photo borrowed only from a same-named product contact) and render through ContactPortrait, which shows initials when no photo is registered; the product tab bar renders only with two or more areas, so single-product partners never see an empty switcher.
