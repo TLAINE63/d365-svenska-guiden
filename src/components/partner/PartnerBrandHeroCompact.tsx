@@ -75,7 +75,7 @@ export default function PartnerBrandHeroCompact({ theme, name, slug, logoUrl, lo
               {onVideo && <button type="button" onClick={onVideo} aria-label={`Spela introduktionsvideo från ${name}`} className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"><Play className="h-4 w-4" aria-hidden />Introduktionsvideo</button>}
             </div>
             {differentiators.length > 0 && <>
-              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--bh-line)] pt-4" aria-label={differentiatorsLabel}>
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--bh-line)] pt-4 xl:w-max xl:min-w-full xl:flex-nowrap xl:gap-x-5 xl:whitespace-nowrap" aria-label={differentiatorsLabel}>
                 {differentiators.map((d) => <li key={d} className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--bh-a)]" />{nowrapBrand(d)}</li>)}
               </ul>
               <p className="mt-2 text-xs text-[color:var(--bh-soft)]">{differentiatorsLabel}</p>

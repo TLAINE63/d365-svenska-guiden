@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { brandName, deliveryPhases, genitive, profileContacts, editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -78,5 +78,31 @@ describe("customerEvidence", () => {
   it("lists full customer cases before named references and never gives a reference a link", () => {
     const out = customerEvidence({ cases: [{ customer: "Kund A", url: "https://p.se/kundcase/kund-a" }], references: ["Kund B"], overviewUrl: null });
     expect(out).toEqual([{ kind: "case", customer: "Kund A", url: "https://p.se/kundcase/kund-a" }, { kind: "reference", customer: "Kund B", url: null }]);
+  });
+});
+
+describe("Partnernamn i rubriker", () => {
+  it("använder varumärkesnamnet utan bolagsform och rätt genitiv", () => {
+    expect(brandName("Bisqo AB")).toBe("Bisqo");
+    expect(brandName("4PS Sweden")).toBe("4PS Sweden");
+    expect(genitive("Bisqo")).toBe("Bisqos");
+    expect(genitive("Columbus")).toBe("Columbus");
+  });
+});
+
+describe("Kontaktpersoner och leveransfaser", () => {
+  const c = (name: string, email = "", photo = "") => ({ name, email, phone: "", photo });
+  it("visar samma person en gång med alla roller och fyller på saknade uppgifter", () => {
+    const r = profileContacts(c("Anna Berg"), [{ label: "Business Central", contact: c("anna  berg", "anna@example.se", "foto.jpg") }, { label: "CRM", contact: c("Olle Ek") }, { label: "F&SCM", contact: null }]);
+    expect(r.map((e) => [e.contact.name, e.roles])).toEqual([["Anna Berg", ["Huvudkontakt", "Business Central"]], ["Olle Ek", ["CRM"]]]);
+    expect(r[0].contact.email).toBe("anna@example.se");
+    expect(profileContacts(null, [])).toEqual([]);
+  });
+  it("visar bara de faser partnern har beskrivit, i tidsordning", () => {
+    const r = deliveryPhases({ managedServices: "Vi erbjuder förvaltning. Med fast team.", deliveryModel: "Paketerat införande." });
+    expect(r.map((p) => p.title)).toEqual(["Införandet", "Efter driftstart"]);
+    expect(r[0].full).toBeNull();
+    expect(r[1].full).toBe("Vi erbjuder förvaltning. Med fast team.");
+    expect(deliveryPhases({})).toEqual([]);
   });
 });

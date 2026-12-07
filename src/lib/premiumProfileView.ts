@@ -149,3 +149,45 @@ export function pickVariant(seed: string, count: number): number {
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return h % count;
 }
+
+/** Varumärkesnamnet i rubriker: bolagsformen "AB" tas bort, allt annat lämnas orört. */
+export function brandName(name: string): string {
+  return name.trim().replace(/\s+AB$/i, "") || name.trim();
+}
+
+/** Svensk genitiv för partnernamn: "Bisqos", men "Columbus" och "4PS" utan extra s. */
+export function genitive(name: string): string {
+  return /[sxz]$/i.test(name) ? name : `${name}s`;
+}
+
+export interface ProfileContact { name: string; email: string; phone: string; photo: string }
+export interface ContactEntry { contact: ProfileContact; roles: string[] }
+
+/**
+ * Partnerns kontaktpersoner utan upprepning: huvudkontakten först, sedan en per produktområde.
+ * Samma person med flera roller visas en gång med alla sina roller.
+ */
+export function profileContacts(main: ProfileContact | null, areas: { label: string; contact: ProfileContact | null }[]): ContactEntry[] {
+  const key = (c: ProfileContact) => (c.name || c.email || c.phone).toLowerCase().replace(/\s+/g, " ").trim();
+  const out: ContactEntry[] = [];
+  const add = (c: ProfileContact | null, role: string) => {
+    if (!c || !key(c)) return;
+    const hit = out.find((e) => key(e.contact) === key(c));
+    if (!hit) { out.push({ contact: c, roles: [role] }); return; }
+    if (!hit.roles.includes(role)) hit.roles.push(role);
+    (["email", "phone", "photo"] as const).forEach((f) => { if (!hit.contact[f] && c[f]) hit.contact = { ...hit.contact, [f]: c[f] }; });
+  };
+  add(main, "Huvudkontakt");
+  areas.forEach((a) => add(a.contact, a.label));
+  return out;
+}
+
+export interface DeliveryPhase { title: string; summary: string; full: string | null }
+
+/** Samarbetet i tidsordning: införande, efter driftstart, vidareutveckling. Bara faser som partnern har beskrivit visas. */
+export function deliveryPhases(dp: { deliveryModel?: string; managedServices?: string; furtherDevelopment?: string }): DeliveryPhase[] {
+  return ([["Införandet", dp.deliveryModel], ["Efter driftstart", dp.managedServices], ["När behoven förändras", dp.furtherDevelopment]] as const).flatMap(([title, text]) => {
+    const summary = firstSentence(text);
+    return summary ? [{ title, summary, full: text!.trim() !== summary ? text!.trim() : null }] : [];
+  });
+}

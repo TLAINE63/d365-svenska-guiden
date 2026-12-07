@@ -43,6 +43,8 @@ export interface PartnerBrandTheme {
   expression: string;
   /** Designjustering version 2: kompakt inledning. Texterna är redaktionella förslag som partnern ska bekräfta. */
   compact?: {
+    /** Varumärkesnamn i rubriker när det registrerade namnet är längre än det partnern kallas. */
+    name?: string;
     headline: string; intro: string; differentiators: string[];
     /** Unik illustrationsbild per partner, framtagen av d365.se. Visar inte partnerns medarbetare eller kundprojekt. */
     image: { url: string; alt: string; position?: string };
@@ -68,6 +70,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     } },
   "4ps-sweden": { variant: "bild", tone: "dark", background: "#2f3344", primary: "#00bee1", secondary: "#ed7520", image: IMG.bygg, people: IMG.samarbete, expression: "Bygg- och entreprenadnära. Besökaren ska känna igen sin bransch.",
     compact: {
+      name: "4PS",
       headline: "Affärssystem för bygg, entreprenad och installation.",
       intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för bygg-, installations- och serviceföretag.",
       differentiators: ["Branschlösningen 4PS Construct", "Byggd på Business Central", "Projekt, kalkyl och service i samma system"],
@@ -106,7 +109,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       headline: "Standardnära affärssystem för växande företag.",
       intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
-      differentiators: ["Business Central med CRM och Power BI", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
+      differentiators: ["Business Central och Power Platform", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
     } },
 };

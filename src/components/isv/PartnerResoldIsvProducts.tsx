@@ -21,8 +21,10 @@ export const resoldProductsFor = (solutions: IsvSolution[], partnerSlug: string,
   solutions.filter((s) => (s.partnerSlugs || []).includes(partnerSlug) && isvMatchesTab(s.products, tab));
 
 /** ISV-produkter där leverantören själv angett partnern som återförsäljare. */
-export default function PartnerResoldIsvProducts({ partnerSlug, partnerName, tab }: { partnerSlug: string; partnerName: string; tab: TabKey }) {
-  const items = resoldProductsFor(useIsvSolutions(), partnerSlug, tab);
+/** ownSolutionText: partnerns egna branschlösningar som redan visas på sidan; produkter som nämns där upprepas inte här. */
+export default function PartnerResoldIsvProducts({ partnerSlug, partnerName, tab, ownSolutionText }: { partnerSlug: string; partnerName: string; tab: TabKey; ownSolutionText?: string }) {
+  const own = (ownSolutionText || "").toLowerCase();
+  const items = resoldProductsFor(useIsvSolutions(), partnerSlug, tab).filter((s) => !own || !own.includes(s.name.trim().toLowerCase()));
   if (!items.length) return null;
   return (
     <section>
