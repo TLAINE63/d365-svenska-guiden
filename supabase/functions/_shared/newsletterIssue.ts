@@ -1,3 +1,5 @@
+import { withCurrentPartnerSlugs } from "./partnerSlugRenames.ts";
+
 export const NEWSLETTER_PACKAGE_FORMAT = "d365-newsletter/1";
 export const TEST_UNSUBSCRIBE_URL = "https://d365.se/nyhetsbrev/avregistrera/?test=1";
 
@@ -137,8 +139,9 @@ export function validateNewsletterPackage(input: unknown, expectedSite: "d365.se
   return { ok: true, value: {
     format: NEWSLETTER_PACKAGE_FORMAT, type, site: raw.site, list: expectedList, issue: raw.issue,
     period: raw.period, subject, preheader, generatedAt: raw.generatedAt, html,
-    partner_sections: partnerSections, bc_partner: bcPartner, partner_names: partnerNames,
-    partner_badges: partnerBadges, lead_texts: leadTexts, partner_levels: partnerLevels,
+    // A package may still name a partner by an earlier address; recipients are linked by today's.
+    partner_sections: withCurrentPartnerSlugs(partnerSections), bc_partner: withCurrentPartnerSlugs(bcPartner), partner_names: withCurrentPartnerSlugs(partnerNames),
+    partner_badges: withCurrentPartnerSlugs(partnerBadges), lead_texts: withCurrentPartnerSlugs(leadTexts), partner_levels: withCurrentPartnerSlugs(partnerLevels),
   } };
 }
 

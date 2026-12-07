@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 
 export default function NewsletterTokenAction({ mode }: { mode: "confirm" | "unsubscribe" }) {
   const [params] = useSearchParams();
-  const [status, setStatus] = useState<"loading" | "done" | "error" | "request">("loading");
+  const [status, setStatus] = useState<"loading" | "done" | "error" | "request" | "ask">("loading");
   const confirm = mode === "confirm";
   const testMode = !confirm && params.get("test") === "1";
   const [optout, setOptout] = useState(false);
@@ -33,16 +33,24 @@ export default function NewsletterTokenAction({ mode }: { mode: "confirm" | "uns
     const token = params.get("t") || "";
     if (!confirm && !token) { setStatus("request"); return; }
     if (!/^[a-f0-9]{64}$/.test(token)) { setStatus("error"); return; }
-    supabase.functions.invoke(`newsletter-${mode}`, { body: { token } })
+    // Mail security scanners open every link in a letter, so opening the page must never unsubscribe anyone.
+    if (!confirm) { setStatus("ask"); return; }
+    supabase.functions.invoke("newsletter-confirm", { body: { token } })
       .then(({ error }) => setStatus(error ? "error" : "done"));
   }, [mode, params, testMode]);
+  async function unsubscribe() {
+    setStatus("loading");
+    const { error } = await supabase.functions.invoke("newsletter-unsubscribe", { body: { token: params.get("t") || "" } });
+    setStatus(error ? "error" : "done");
+  }
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title={confirm ? "Bekräfta nyhetsbrev" : "Avregistrera nyhetsbrev"} description="Hantera din prenumeration på d365.se." canonicalPath={confirm ? "/nyhetsbrev/bekrafta" : "/nyhetsbrev/avregistrera"} noIndex />
       <Navbar />
       <main className="pt-28 pb-16"><div className="container mx-auto max-w-6xl px-4 text-center">
-        <h1 className="text-3xl font-bold mb-5">{status === "request" ? "Avregistrera från partnerbrevet" : testMode ? "Testlänken fungerar" : status === "loading" ? "Sparar…" : status === "done" ? (confirm ? "Prenumerationen är bekräftad" : "Du är avregistrerad") : "Länken är ogiltig"}</h1>
-        <p className="text-muted-foreground mb-7">{status === "request" ? "Ange din adress så får du en personlig avregistreringslänk. Dina kollegors prenumerationer påverkas inte." : testMode ? "Detta är en länk från ett testmejl. Ingen prenumeration har ändrats." : status === "done" ? (confirm ? "Tack. Du får månadsbrevet från d365.se." : "Du får inga fler utskick av det här brevet.") : status === "error" ? "Kontrollera att du använder hela länken från mejlet." : "Vänta medan ditt val sparas."}</p>
+        <h1 className="text-3xl font-bold mb-5">{status === "request" ? "Avregistrera från partnerbrevet" : status === "ask" ? "Vill du avregistrera dig?" : testMode ? "Testlänken fungerar" : status === "loading" ? "Sparar…" : status === "done" ? (confirm ? "Prenumerationen är bekräftad" : "Du är avregistrerad") : "Länken är ogiltig"}</h1>
+        <p className="text-muted-foreground mb-7">{status === "request" ? "Ange din adress så får du en personlig avregistreringslänk. Dina kollegors prenumerationer påverkas inte." : status === "ask" ? "Bekräfta med knappen. Inget ändras förrän du har klickat." : testMode ? "Detta är en länk från ett testmejl. Ingen prenumeration har ändrats." : status === "done" ? (confirm ? "Tack. Du får månadsbrevet från d365.se." : "Du får inga fler utskick av det här brevet.") : status === "error" ? "Kontrollera att du använder hela länken från mejlet." : "Vänta medan ditt val sparas."}</p>
+        {status === "ask" && <div className="mb-8"><Button type="button" onClick={unsubscribe}>Ja, avregistrera mig</Button></div>}
         {status === "request" && <form onSubmit={requestLink} className="mx-auto mb-8 max-w-md text-left space-y-4">
           {requestState === "sent" ? <p role="status">Om adressen får partnerbrevet skickar vi en personlig avregistreringslänk till din inkorg.</p> : <>
             <div><Label htmlFor="unsubscribe-email">Din e-postadress</Label><Input id="unsubscribe-email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" /></div>

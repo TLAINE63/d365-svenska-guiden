@@ -157,3 +157,12 @@ describe("Partnerbrevet i två steg", () => {
     expect(parseLevelChoices("")).toBeNull();
   });
 });
+
+describe("paket som anger en partners tidigare adress", () => {
+  it("lägger nivå och innehåll på partnerns nuvarande adress", () => {
+    const parsed = validateNewsletterPackage({ ...partnerPackage, partner_levels: { "update-affarssystem-ab": "prov" }, partner_sections: { "update-affarssystem-ab": "<tr><td>Update</td></tr>" }, partner_names: { "update-affarssystem-ab": "Update Affärssystem AB" }, bc_partner: {} });
+    expect(parsed.ok && parsed.value.partner_levels).toEqual({ "update-affarssystem": "prov" });
+    expect(parsed.ok && parsed.value.partner_sections).toEqual({ "update-affarssystem": "<tr><td>Update</td></tr>" });
+    expect(parsed.ok && partnerLevel(parsed.value.partner_levels, "update-affarssystem")).toBe("prov");
+  });
+});

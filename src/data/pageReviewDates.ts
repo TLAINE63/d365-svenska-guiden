@@ -16,7 +16,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/kravspecifikation-marketing/": "2026-12-03",
   "/kravspecifikation-kundservice/": "2026-11-27",
   "/redaktion/nyhetsbrev/": "2026-12-04",
-  "/nyhetsbrev/avregistrera/": "2026-12-04",
+  "/nyhetsbrev/avregistrera/": "2026-12-07",
   "/redaktion/export/": "2026-11-23",
   "/aktuellt/copilot-introduktion-utan-konkreta-besked-om-dynamics-365/": "2026-11-16",
   "/aktuellt/demo-visar-agentbaserad-inventering-med-dynamics-365-finance-mcp/": "2026-11-16",
