@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Handshake, Sparkles } from "lucide-react";
+import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { Button } from "@/components/ui/button";
 
 /** Premium och Finder's fee som två separata, kompletterande erbjudanden. Endast presentation; priser och villkor ändras inte här. */
@@ -61,7 +62,7 @@ export default function TwoWaysSection() {
               {FINDERS.map((t) => <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />{t}</li>)}
             </ul>
             <div className="rounded-lg bg-secondary/50 p-4 text-sm text-muted-foreground mb-6">
-              <p><strong className="font-semibold text-foreground">Kostnadsfria kundmöten.</strong> Vid vunnen affär betalar Premium 2,5&nbsp;% och Grundprofil 5&nbsp;%.</p>
+              <p><strong className="font-semibold text-foreground">Kostnadsfria kundmöten.</strong> Vid vunnen affär betalar Premium 2,5&nbsp;% och Grundprofil 5&nbsp;%. {FINDERS_FEE_CAP_TEXT}</p>
             </div>
             <Button asChild variant="outline" className="mt-auto self-start"><a href="#affarsmojligheter">Se hur kundförmedling fungerar<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
           </article>

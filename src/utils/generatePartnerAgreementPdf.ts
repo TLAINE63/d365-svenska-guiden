@@ -1,4 +1,4 @@
-import { FINDERS_FEE_VARIANTS } from "@/lib/partnerOrder";
+import { FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { createPdfDocument, wrapPdfText } from "@/utils/pdfDocument";
 import { drawBrandHeader, drawSectionHeading, finalizePdfWithFooter, PDF_MARGIN } from "@/utils/pdfLayout";
 import { PDF_BRAND } from "@/utils/pdfBrand";
@@ -21,7 +21,7 @@ export function agreementPriceRows(): [string, string][] {
     ["ISV Presence, grundavgift", `${kr(ISV_FEES.base)}/år`],
     ...FINDERS_FEE_VARIANTS.map((v): [string, string] => [`Affärsförmedling, ${v.name}: ${v.scope}`, "Mötesavgift 0 kr (Premium och Grundprofil)"]),
     ["Gäller", "Nya projekt, partnerbyte och expertförmedling (per expert, efter intervju)"],
-    ["Avgift vid affär", "2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna, utan maxbelopp"],
+    ["Avgift vid affär", `2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna. ${FINDERS_FEE_CAP_TEXT}`],
   ];
 }
 

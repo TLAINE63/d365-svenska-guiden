@@ -44,7 +44,7 @@ import heroScene from "@/assets/journey/scene5-partner.jpg";
 
 import partnerData from "@/data/partnerData.json";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
-import { premiumPriceComparison, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, COMMERCIAL_PRINCIPLES } from "@/lib/partnerOrder";
+import { premiumPriceComparison, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, COMMERCIAL_PRINCIPLES, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 
 type SimplePartner = { slug: string; name: string; is_featured: boolean; logo_url?: string | null };
 
@@ -67,7 +67,7 @@ const faqs = [
   {
     question: "Vad kostar ett möte?",
     answer:
-      "Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna.",
+      `Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna. ${FINDERS_FEE_CAP_TEXT}`,
   },
   {
     question: "Måste vi tacka ja till alla förfrågningar?",
@@ -302,7 +302,7 @@ const Partnerprogram = () => {
             <div className="grid gap-4 md:grid-cols-3">
               {[
                 { n: "1", tag: "Premiumavtal", title: "Visa varför ni är rätt partner", text: "Fördjupad partnerprofil per produktområde med kundcase, experter, länk till er webbplats, redaktionell verifiering och profilstatistik.", price: "8 000 kr/år, eller månadspris", href: "#priser-innehall", cta: "Läs om Premium", border: "border-primary" },
-                { n: "2", tag: "Affärsförmedling", title: "Kvalificerade kundmöten", text: "Ni ser behovsanalysen först och godkänner varje förfrågan. Kundmöten är kostnadsfria, ersättning bara vid vunnen affär.", price: "0 kr fast · 2,5 % med Premium, 5 % med Grundprofil", href: "#affarsmojligheter", cta: "Läs om Affärsförmedling", border: "border-accent/60" },
+                { n: "2", tag: "Affärsförmedling", title: "Kvalificerade kundmöten", text: "Ni ser behovsanalysen först och godkänner varje förfrågan. Kundmöten är kostnadsfria, ersättning bara vid vunnen affär. " + FINDERS_FEE_CAP_TEXT, price: "0 kr fast · 2,5 % med Premium, 5 % med Grundprofil", href: "#affarsmojligheter", cta: "Läs om Affärsförmedling", border: "border-accent/60" },
                 { n: "3", tag: "ISV-avtal", title: "Visa era tilläggslösningar", text: "ISV Presence ger leverantörspresentation och egna produktsidor i ISV-katalogen och på relevanta produktsidor, med logotyp, länk och kontakt efter verifiering.", price: "5 000 kr/år inkl. tre produkter (3 500 kr första året)", href: "#isv-avtal", cta: "Läs om ISV-avtal", border: "border-border" },
               ].map((c) => (
                 <div key={c.n} className={`rounded-xl border-2 ${c.border} bg-card p-6 flex flex-col`}>
@@ -317,7 +317,7 @@ const Partnerprogram = () => {
             <div className="mt-6 rounded-xl border border-border bg-secondary/30 p-5">
               <h3 className="text-lg font-semibold text-foreground mb-3">Så kan avtalen kombineras</h3>
               <ul className="grid gap-2 sm:grid-cols-2 text-sm text-muted-foreground">
-                {[["Bara Affärsförmedling", "Grundprofil 0 kr, 5 % vid vunnen affär."], ["Bara Premium", "Full presentation och verifiering."], ["Premium + Affärsförmedling", "Full presentation och halverad ersättning, 2,5 %."], ["Partner med egen lösning", "Partnerprofil plus ISV Presence för era tillägg."]].map(([t, d]) => (
+                {[["Bara Affärsförmedling", "Grundprofil 0 kr, 5 % vid vunnen affär."], ["Bara Premium", "Full presentation och verifiering."], ["Premium + Affärsförmedling", "Full presentation och halverad provisionssats, 2,5 %."], ["Partner med egen lösning", "Partnerprofil plus ISV Presence för era tillägg."]].map(([t, d]) => (
                   <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" /><span><strong className="text-foreground">{t}:</strong> {d}</span></li>
                 ))}
               </ul>
@@ -384,7 +384,7 @@ const Partnerprogram = () => {
                 <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />Fördjupad profil med kundcase, experter och möjlighet till video.</li>
                 <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />Kvartalsvis genomgång, profilstatistik och namngiven kontaktperson.</li>
                 <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />Tillvalsprodukterna Commerce, Human Resources och Project Operations via profileringslänken, kostnadsfritt och utanför prislistan.</li>
-                <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />Kostnadsfria kvalificerade kundmöten (0&nbsp;kr mot 3&nbsp;500&nbsp;kr för Grundprofil) och 2,5&nbsp;% vid affär (mot 5&nbsp;%), om ni även har affärsförmedlingsavtal. Premium innehåller inga utlovade möten.</li>
+                <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />Kostnadsfria kvalificerade kundmöten för alla partners och 2,5&nbsp;% vid affär (mot 5&nbsp;% för Grundprofil), om ni även har affärsförmedlingsavtal. {FINDERS_FEE_CAP_TEXT} Premium innehåller inga utlovade möten.</li>
                 <li className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />INSIDE är endast för Premiumpartners och köps separat (4&nbsp;900&nbsp;kr, exklusive moms).</li>
               </ul>
               <div className="max-w-full overflow-x-auto border border-border rounded-lg mb-3">

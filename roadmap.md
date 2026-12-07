@@ -604,3 +604,9 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Thomas bekräftade uppgifter inlagda (Texus: Tillverkningsindustri; United Hours: Retail & E-handel, Commerce). Båda hittas på sin branschsida och i hela partnerlistan i förhandsvisningen.
 - [x] F&SCM inlagt för båda enligt Thomas (inte Business Central för United Hours).
 - [ ] Väntar på Thomas eller partnerna: övriga uppgifter ur underlaget (geografi, kundstorlek, kundnamn, styrkor, kontaktperson).
+
+## Avgiftstak för Affärsförmedling (2026-12-07)
+- [x] Gemensamt tak 100 000 kr per affär i nya villkor och budget.
+- [x] Aktuella säljtexter och nya PDF:er uppdaterade utan att ändra sparade avtal.
+- [x] Visade villkor kontrollerade på dator/mobil; avtals- och offert-PDF:er nedladdade och visuellt granskade. Beställningens nya villkor driftsatta; 68 tester godkända.
+- [x] Alla aktuella avgiftssidor och PDF-källor inventerade; fyra färdiga partnererbjudanden också uppdaterade med taket. Undertecknade avtal och individuella sparade villkor oförändrade.

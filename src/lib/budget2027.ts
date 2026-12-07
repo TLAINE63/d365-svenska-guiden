@@ -1,5 +1,5 @@
 import { budgetPricing, dealPricing, dealBandPricing, type BudgetPricing } from "./budgetPricing";
-import { FINDERS_FEE_VARIANTS } from "./partnerOrder";
+import { FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "./partnerOrder";
 // Budget 2027: pure calculation helpers, prices from the partner program (excl. VAT).
 export const BUDGET_KEY = "budget_2027";
 export type Forecast = "none" | "basic" | "month" | "year";
@@ -132,7 +132,7 @@ export const SUCCESS_AREAS = [
   { key: "successPp", label: "Power Platform och AI", value: 200000 },
   { key: "successExpert", label: "CV- och expertuppdrag", value: 300000 },
 ];
-export const successUnit = (value: number) => (value > 100000 ? Math.round(value * FEES.successRate) : 0);
+export const successUnit = (value: number) => (value > 100000 ? Math.min(FINDERS_FEE_CAP, Math.round(value * FEES.successRate)) : 0);
 export const successValue = (key: string, values: Record<string, number> = {}) => values[key] ?? SUCCESS_AREAS.find((a) => a.key === key)?.value ?? 0;
 export const unitFor = (c: Category, values: Record<string, number> = {}, pricing = budgetPricing()) => (c.success ? dealPricing(successValue(c.key, values), "premium", pricing).commission : (pricing.units[c.key] ?? c.unit) * (c.key.startsWith("month") ? 12 : 1));
 export const CATEGORIES: Category[] = [
@@ -150,7 +150,7 @@ export const CATEGORIES: Category[] = [
   { key: "isvExtra", label: "ISV extra appar", description: "Totalt antal extra appar utöver de tre appar som ingår per ISV-leverantör med Presence. Årspris per extra app, före rabatt.", unit: ISV_FEES.extraApp, group: "isv", income: "subscription" },
   { key: "isvIntroStd", label: "ISV Business Referral: licenser (5 %)", description: "Business Referral räknas i ISV-tratten som 5 % av ISV:ns nettointäkter från licenser eller abonnemang under affärens första 12 månader. Raden ger 0 kr och finns kvar för sparade budgetar.", unit: ISV_FEES.introStd, group: "isv", income: "finders" },
   { key: "isvIntroFscm", label: "ISV Business Referral: konsult (2,5 %)", description: "Business Referral räknas i ISV-tratten som 2,5 % av nettointäkterna från ett förmedlat konsultuppdrag. Raden ger 0 kr och finns kvar för sparade budgetar.", unit: ISV_FEES.introFscm, group: "isv", income: "finders" },
-  ...SUCCESS_AREAS.map((a) => ({ key: a.key, label: `Success fee: ${a.label}`, description: `Antal vunna affärer. Ange ett antaget snittbelopp per affär; Premium betalar 2,5 % och Grundprofil 5 % av fakturerat värde, utan maxbelopp.`, unit: 0, group: "partner" as const, income: "finders" as const, success: true })),
+  ...SUCCESS_AREAS.map((a) => ({ key: a.key, label: `Success fee: ${a.label}`, description: `Antal vunna affärer. Ange ett antaget snittbelopp per affär; Premium betalar 2,5 % och Grundprofil 5 % av fakturerat värde. ${FINDERS_FEE_CAP_TEXT}`, unit: 0, group: "partner" as const, income: "finders" as const, success: true })),
 ];
 
 /** Count and revenue (after discounts) per category from the detail rows. Success fees are not categories. */
@@ -295,7 +295,7 @@ export function expertFunnelRow(e: (typeof EXPERT_FUNNEL)[number], tier: "basic"
   const fee = pricing.expertFee[e.scope][tier];
   const value = successValue("successExpert", values);
   const rate = (tier === "premium" ? pricing.bands.small.percent : pricing.bands.small.basicPercent) / 100;
-  const commission = Math.round(value * rate);
+  const commission = Math.min(FINDERS_FEE_CAP, Math.max(0, Math.round(value * rate)));
   const perAssignment = fee + Math.max(0, commission - fee);
   return { fee, commission, value, perAssignment, total: n(r.assignments) * perAssignment };
 }
@@ -310,7 +310,7 @@ export function switchFunnelRow(s: (typeof SWITCH_FUNNEL)[number], tier: "basic"
   const fee = pricing.switchMeeting[s.band][tier];
   const value = values[s.key] ?? s.value;
   const rate = (tier === "premium" ? pricing.bands.small.percent : pricing.bands.small.basicPercent) / 100;
-  const commission = Math.round(value * rate);
+  const commission = Math.min(FINDERS_FEE_CAP, Math.max(0, Math.round(value * rate)));
   const perWin = Math.max(0, commission - fee);
   const meetings = n(r.meetings) * fee;
   const wins = n(r.wins) * perWin;

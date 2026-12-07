@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Copy, Printer, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { useSiteTrafficStats } from "@/hooks/useSiteTrafficStats";
 
 /**
@@ -79,7 +80,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
       "",
       "57 % av köpresan har passerat när första leverantörskontakten sker, och 84 % väljer sin förstahandsleverantör före första kontakten (6sense 2026, europeiskt urval).",
       "",
-      "Premium: 1 000 kr/mån eller 8 000 kr/år för ett produktområde, 1 300 kr/mån eller 10 500 kr/år för två och 1 500 kr/mån eller 12 000 kr/år för tre, exkl. moms (årspris sparar 33 %). Premium och affärsförmedling kan tecknas var för sig. Affärsförmedling, samma för alla produktområden, nya projekt, partnerbyte och expertförmedling: kvalificerade kundmöten är kostnadsfria för alla. Vid vunnen affär 2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde, utan maxbelopp.",
+      `Premium: 1 000 kr/mån eller 8 000 kr/år för ett produktområde, 1 300 kr/mån eller 10 500 kr/år för två och 1 500 kr/mån eller 12 000 kr/år för tre, exkl. moms (årspris sparar 33 %). Premium och affärsförmedling kan tecknas var för sig. Affärsförmedling, samma för alla produktområden, nya projekt, partnerbyte och expertförmedling: kvalificerade kundmöten är kostnadsfria för alla. Vid vunnen affär 2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde. ${FINDERS_FEE_CAP_TEXT}`,
       "Ingår även: direktlänk till er webbplats med UTM-mätning, månadsrapport med visningar, jämförelser och klick, samt INSIDE-intervju som endast kan bokas av Premiumpartners (4 900 kr, exklusive moms).",
       "Vi lovar inte ett visst antal leads, vi arbetar löpande för att hitta relevanta möjligheter.",
       "",
@@ -186,7 +187,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
                 
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-muted-foreground">Gäller nya projekt, partnerbyte och expertförmedling (per expert, efter intervju). Kundavtalet ska tecknas inom 6 månader från mötet; avgiften beräknas på fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet, utan maxbelopp.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Gäller nya projekt, partnerbyte och expertförmedling (per expert, efter intervju). Kundavtalet ska tecknas inom 6 månader från mötet; avgiften beräknas på fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet. {FINDERS_FEE_CAP_TEXT}</p>
           </div>
           <p className="md:col-span-2 text-xs text-muted-foreground">Verifierad är en kontroll, Premium är ett erbjudande. Matchning styrs av kundens behov, inte betalnivå. Vi lovar inte ett visst antal leads.</p>
         </section>

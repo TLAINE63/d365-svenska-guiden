@@ -6,15 +6,15 @@ const isv = { presence: true, extraApps: 2, discount: 0, introsStd: 0, introsFsc
 
 describe("Budget 2027 editable assumptions", () => {
   it("band 1 (BC, Power Platform, Copilot): meeting 0 Premium / 0 Grundprofil, 2.5 percent Premium / 5 percent Grundprofil", () => {
-    expect(budgetPricing().bands.small).toMatchObject({ premiumMeeting: 0, basicMeeting: 0, percent: 2.5, basicPercent: 5, maximum: 0 });
+    expect(budgetPricing().bands.small).toMatchObject({ premiumMeeting: 0, basicMeeting: 0, percent: 2.5, basicPercent: 5, maximum: 100000 });
   });
   it("band 2 (CRM): meeting 0 Premium / 0 Grundprofil", () => {
-    expect(budgetPricing().bands.medium).toMatchObject({ premiumMeeting: 0, basicMeeting: 0, percent: 2.5, maximum: 0 });
+    expect(budgetPricing().bands.medium).toMatchObject({ premiumMeeting: 0, basicMeeting: 0, percent: 2.5, maximum: 100000 });
   });
-  it("band 3 (F&SCM m.fl.): meeting 0 Premium / 0 Grundprofil, commission has no cap", () => {
+  it("band 3 (F&SCM m.fl.): meeting 0 Premium / 0 Grundprofil, commission has a 100000 kr cap", () => {
     expect(budgetPricing().bands.large).toMatchObject({ premiumMeeting: 0, basicMeeting: 0 });
-    expect(dealPricing(5000000, "premium", budgetPricing())).toEqual({ meeting: 0, commission: 125000 });
-    expect(dealPricing(5000000, "basic", budgetPricing())).toEqual({ meeting: 0, commission: 250000 });
+    expect(dealPricing(5000000, "premium", budgetPricing())).toEqual({ meeting: 0, commission: 100000 });
+    expect(dealPricing(5000000, "basic", budgetPricing())).toEqual({ meeting: 0, commission: 100000 });
   });
   it("price assumptions saved before the price change are replaced by the new defaults", () => {
     const p = budgetPricing({ units: { year1: 9990 }, bands: { small: { premiumMeeting: 1500 } } } as never);
@@ -22,7 +22,7 @@ describe("Budget 2027 editable assumptions", () => {
     expect(p.bands.small.premiumMeeting).toBe(0);
     expect(p.isvAnnual).toBe(5000);
   });
-  it("editable meeting, percentage and minimum affect funnel without a cap", () => {
+  it("editable assumptions apply below the fixed cap", () => {
     const p = budgetPricing(); p.bands.small = p.bands.medium = { premiumMeeting: 2000, basicMeeting: 4000, percent: 1, minimum: 6000, maximum: 7000 };
     expect(partnerFunnelRow(FUNNEL_PRODUCTS[0], "premium", { meetings: 2, deals: 10, wins: 1 }, {}, p)).toEqual({ meetings: 4000, deals: 0, wins: 6000, total: 10000 });
     expect(dealPricing(900000, "basic", p).commission).toBe(9000);
@@ -94,9 +94,9 @@ describe("Budget 2027 editable assumptions", () => {
   it("Grundprofil: meetings are free, 5 % at won deal", () => {
     expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "basic", { meetings: 3, wins: 1 })).toEqual({ meetings: 0, deals: 0, wins: 20000, total: 20000 });
   });
-  it("average revenue changes commission without a cap or product reclassification", () => {
+  it("average revenue changes commission within the per-deal cap without product reclassification", () => {
     expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "premium", { meetings: 2, wins: 1 }, { maxSmall: 800000 }).total).toBe(20000);
-    expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "basic", { meetings: 1, wins: 1 }, { maxSmall: 5000000 }).total).toBe(250000);
+    expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "basic", { meetings: 1, wins: 1 }, { maxSmall: 5000000 }).total).toBe(100000);
     expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "premium", { wins: 1 }, { maxSmall: 0 }).total).toBe(0);
   });
   it("saved CRM and F&SCM volumes merge exactly once", () => {
@@ -107,9 +107,9 @@ describe("Budget 2027 editable assumptions", () => {
     expect(migrated.dealLarge_basic).toBeUndefined();
     expect(migratePartnerFunnel(migrated)).toEqual(migrated);
   });
-  it("saved commission caps cannot limit the new budget", () => {
+  it("saved commission caps cannot override the new cap", () => {
     const p = budgetPricing({ version: PRICING_VERSION, bands: { ...budgetPricing().bands, large: { ...budgetPricing().bands.large, maximum: 100000 } } });
-    expect(dealPricing(8000000, "premium", p).commission).toBe(200000);
+    expect(dealPricing(8000000, "premium", p).commission).toBe(100000);
   });
   it("legacy product volumes migrate once without loss or double counting", () => {
     const saved = { bc_basic: { meetings: 3, deals: 1, wins: 1 }, crm_basic: { meetings: 4, deals: 2, wins: 2 }, fscm_premium: { meetings: 6, wins: 2 }, pp_basic: { meetings: 1 } };
@@ -146,5 +146,38 @@ describe("partnerbyte i budget", () => {
   });
   it("Grundprofil: kostnadsfritt möte, 5 % av 400 000 kr per affär", () => {
     expect(switchFunnelRow(SWITCH_FUNNEL[0], "basic", { meetings: 1, wins: 1 }).total).toBe(20000);
+  });
+});
+
+
+describe("Affärsförmedling: tak 100 000 kr per affär", () => {
+  it.each([[3999999, 99999.975], [4000000, 100000], [4000001, 100000], [8000000, 100000]])("Premiumvärde %i ger %i kr", (value, expected) => {
+    expect(dealPricing(value, "premium", budgetPricing()).commission).toBeCloseTo(expected, 5);
+  });
+  it("Grundprofil når samma tak vid 2 MSEK", () => {
+    expect(dealPricing(1999999, "basic", budgetPricing()).commission).toBeCloseTo(99999.95, 5);
+    expect(dealPricing(2000000, "basic", budgetPricing()).commission).toBe(100000);
+    expect(dealPricing(8000000, "basic", budgetPricing()).commission).toBe(100000);
+  });
+  it("två vunna projekt får ett separat tak var", () => {
+    expect(dealFunnelRow(FUNNEL_DEAL_TYPES[0], "premium", { wins: 2 }, { maxSmall: 8000000 }).wins).toBe(200000);
+  });
+  it("partnerbyte begränsas per affär", () => {
+    expect(switchFunnelRow(SWITCH_FUNNEL[0], "premium", { wins: 2 }, undefined, { switchStd: 8000000 }).wins).toBe(200000);
+  });
+  it("expertförmedling begränsas per uppdrag", () => {
+    expect(expertFunnelRow(EXPERT_FUNNEL[0], "premium", { assignments: 2 }, undefined, { successExpert: 8000000 }).total).toBe(200000);
+  });
+  it("sparade budgetantaganden bevaras men kan inte kringgå taket", () => {
+    const bands = budgetPricing().bands;
+    const p = budgetPricing({ version: PRICING_VERSION, units: { year1: 7777 }, bands: { ...bands, small: { ...bands.small, percent: 3, maximum: 0 } } });
+    expect(p.units.year1).toBe(7777);
+    expect(p.bands.small.percent).toBe(3);
+    expect(p.bands.small.maximum).toBe(100000);
+    expect(dealPricing(8000000, "premium", p).commission).toBe(100000);
+  });
+  it("tomma eller negativa värden ger ingen avgift", () => {
+    expect(dealPricing(0, "premium", budgetPricing()).commission).toBe(0);
+    expect(dealPricing(-100000, "premium", budgetPricing()).commission).toBe(0);
   });
 });

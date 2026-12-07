@@ -1,5 +1,5 @@
 import { INSIGHT_COLUMNS } from "@/data/premiumValueStory";
-import { ORDER_PRICES } from "@/lib/partnerOrder";
+import { ORDER_PRICES, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { effectiveMonthly, premiumBreakEvenDealValue } from "@/lib/premiumValue";
 
 const kr = (n: number) => `${n.toLocaleString("sv-SE")}\u00a0kr`;
@@ -64,13 +64,13 @@ export function PremiumInvestment() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50"><tr><th scope="col" className="text-left px-3 py-2"><span className="sr-only">Villkor</span></th><th scope="col" className="text-right px-3 py-2">Grundprofil</th><th scope="col" className="text-right px-3 py-2">Premium</th></tr></thead>
             <tbody>
-              {[["Årsavgift, ett produktområde", kr(0), kr(ORDER_PRICES.year[1])], ["Mötesavgift", kr(0), kr(0)], ["Ersättning vid affär", "5 %", "2,5 %"]].map(([a, b, c]) => (
+              {[["Årsavgift, ett produktområde", kr(0), kr(ORDER_PRICES.year[1])], ["Mötesavgift", kr(0), kr(0)], ["Ersättning vid affär", "5 %", "2,5 %"], ["Högsta avgift per affär", kr(FINDERS_FEE_CAP), kr(FINDERS_FEE_CAP)]].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-border"><th scope="row" className="text-left px-3 py-2 font-normal">{a}</th><td className="text-right px-3 py-2 whitespace-nowrap">{b}</td><td className="text-right px-3 py-2 font-semibold whitespace-nowrap">{c}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Inga mötesavgifter tas ut. Ingen garanterad volym av kundmöten. Priser exklusive moms; ordinarie priser kan indexregleras årligen.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Inga mötesavgifter tas ut. {FINDERS_FEE_CAP_TEXT} Ingen garanterad volym av kundmöten. Priser exklusive moms; ordinarie priser kan indexregleras årligen.</p>
       </div>
     </section>
   );

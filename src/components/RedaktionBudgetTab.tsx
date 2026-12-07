@@ -1,3 +1,4 @@
+import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { budgetPricing } from "@/lib/budgetPricing";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -236,6 +237,7 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
           {[["isvAnnual", "ISV ordinarie årsavgift, kr"]].map(([key, label]) => <label key={key} className="space-y-1 text-sm"><span>{label}</span><BudgetNumberInput aria-label={label} min={0} max={key.includes("Percent") ? 100 : undefined} step={key.includes("Percent") ? 0.1 : 1} value={pricing[key as "isvAnnual"]} onValueChange={(value) => setPricing({ [key]: value })} /></label>)}
         </div>
         <div className="overflow-x-auto"><table className="w-full min-w-[840px] text-sm">
+          <caption className="pb-2 text-left text-sm text-muted-foreground">{FINDERS_FEE_CAP_TEXT}</caption>
           <thead><tr><th className="text-left py-2">Produktområde</th><th>Möte Premium, kr</th><th>Möte Grundprofil, kr</th><th>Vid affär Premium, %</th><th>Vid affär Grundprofil, %</th><th>Lägst, kr</th></tr></thead>
           <tbody>{FUNNEL_DEAL_TYPES.map(({ band, label }) => <tr key={band} className="border-t"><th className="text-left py-3 font-medium">{label}</th>{(["premiumMeeting", "basicMeeting", "percent", "basicPercent", "minimum"] as const).map((key) => <td key={key} className="px-2"><BudgetNumberInput aria-label={`${band} ${key}`} min={0} max={key.endsWith("ercent") ? 100 : undefined} step={key.endsWith("ercent") ? 0.1 : 1} className="h-8 w-24" value={pricing.bands[band][key]} onValueChange={(value) => setPricing({ bands: { ...pricing.bands, [band]: { ...pricing.bands[band], [key]: value } } })} /></td>)}</tr>)}</tbody>
         </table></div>
@@ -544,6 +546,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
         <div id="budget-partner-funnel" className="scroll-mt-32 overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <caption className="pb-2 text-left font-semibold text-foreground">Partners per typ av affär</caption>
+            <caption className="pb-2 text-left text-sm text-muted-foreground">{FINDERS_FEE_CAP_TEXT}</caption>
             <thead className="text-xs text-muted-foreground"><tr>
               <th className="py-2 pr-3 text-left font-normal">Typ av affär</th><th className={th}>Antal möten</th><th className={th}>Antal avtal</th><th className={th}>Antal affärer<br />(avgift vid affär)</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
             </tr></thead>
@@ -606,6 +609,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
         <div id="budget-switch-funnel" className="scroll-mt-32 overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <caption className="pb-2 text-left font-semibold text-foreground">Partnerbyten</caption>
+            <caption className="pb-2 text-left text-sm text-muted-foreground">{FINDERS_FEE_CAP_TEXT}</caption>
             <thead className="text-xs text-muted-foreground"><tr>
               <th className="py-2 pr-3 text-left font-normal">Typ av affär</th><th className={th}>Mötesavgift<br />kr per möte</th><th className={th}>Antal möten</th><th className={th}>Antal affärer<br />(avgift vid affär)</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
             </tr></thead>

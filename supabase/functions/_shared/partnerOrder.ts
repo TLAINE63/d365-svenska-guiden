@@ -1,4 +1,4 @@
-export const ORDER_VERSION = '2027-01-01';
+export const ORDER_VERSION = '2026-12-07';
 export const MONTHLY_NOTICE_MONTHS = 1;
 export const MONTHLY_BILLING_TERMS = `Premium Månad faktureras i efterskott med ${MONTHLY_NOTICE_MONTHS === 1 ? 'en månads' : `${MONTHLY_NOTICE_MONTHS} månaders`} uppsägningstid. Uppsägning sker skriftligen via e-post.`;
 export const PREMIUM_MEETING_TERMS = 'Provisionsnivån vid affärsförmedling följer det abonnemang som är aktivt när mötet genomförs: 2,5 % med aktivt Premium, annars 5 %.';
@@ -8,8 +8,9 @@ export const FINDERS_FEE_VARIANTS = [
 /** Ersättning vid vunnen affär: Premium 2,5 %, Grundprofil 5 % (prislista 2027). */
 export const FINDERS_FEE_RATE = 0.025;
 export const FINDERS_FEE_RATE_GRUND = 0.05;
-export const FINDERS_FEE_CAP = null;
-export const FINDERS_FEE_AFFAR = 'Vid affär: 2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet, för kundavtal som tecknas inom 6 månader från mötet (vid expertförmedling från intervjun). Inget maxbelopp. Inga mötesavgifter tas ut; mötena är kostnadsfria för både Premium och Grundprofil. Gäller nya projekt, partnerbyte och expertförmedling.';
+export const FINDERS_FEE_CAP = 100000;
+export const FINDERS_FEE_CAP_TEXT = `Högst ${FINDERS_FEE_CAP.toLocaleString('sv-SE')} kr per förmedlad affär, exklusive moms.`;
+export const FINDERS_FEE_AFFAR = `Vid affär: 2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet, för kundavtal som tecknas inom 6 månader från mötet (vid expertförmedling från intervjun). ${FINDERS_FEE_CAP_TEXT} Inga mötesavgifter tas ut; mötena är kostnadsfria för både Premium och Grundprofil. Gäller nya projekt, partnerbyte och expertförmedling.`;
 export const FINDERS_FEE_MEETINGS = FINDERS_FEE_VARIANTS.map(v => `${v.name}: ${v.scope}. Kvalificerade möten är kostnadsfria (Premium och Grundprofil).`).join('\n\n');
 export const ORDER_AREAS = { bc: 'Business Central', fscm: 'Finance & Supply Chain Management', crm: 'CRM (Sales, Customer Service, Field Service, Customer Insights och Contact Center)' };
 export const ADDON_PRODUCTS = ['Commerce', 'Human Resources', 'Project Operations'];

@@ -8,7 +8,7 @@ import scene4 from "@/assets/journey/scene4-advice.jpg";
 import scene7 from "@/assets/journey/scene7-project.jpg";
 import { ORGANIZATION } from "@/data/organization";
 import { PREMIUM_BENEFITS, ISV_BENEFITS } from "./partnerProfileTerms";
-import { SUBSCRIPTION_TERMS, MEDIATION_TERMS, ADDON_PRODUCT_NOTE, ORDER_VERSION, ORDER_PRICES, AGREEMENT_DURATION_TERMS, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_AFFAR } from "@/lib/partnerOrder";
+import { SUBSCRIPTION_TERMS, MEDIATION_TERMS, ADDON_PRODUCT_NOTE, ORDER_VERSION, ORDER_PRICES, AGREEMENT_DURATION_TERMS, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_AFFAR } from "@/lib/partnerOrder";
 import { ISV_SUBSCRIPTION_TERMS, ISV_ORDER_FEES, ISV_ORDER_VERSION } from "@/lib/isvOrder";
 import { drawPremiumPriceTable } from "./pdfPremiumPricing";
 import { PREMIUM_REASONS, JOURNEY_PRESENCE, VISIBILITY_QUESTIONS, INSIGHT_COLUMNS } from "@/data/premiumValueStory";
@@ -324,7 +324,7 @@ export async function generateOfferDecisionPdf(input: OfferPdfInput): Promise<Bl
   if (input.kind === "partner") {
     heading("Affärsförmedling, separat från Premiumabonnemanget");
     text("Ersättning utlöses först när ni har accepterat en introduktion och köparen har godkänt kontakt: kundmöten är kostnadsfria och ni betalar en provision (2,5 % för Premium, 5 % för Grundprofil) bara om det blir affär. Villkoren regleras i ett separat förmedlingsavtal.");
-    table(FINDERS_FEE_VARIANTS.map(v => [`${v.name}: ${v.scope}`, `Möte ${kr(v.premium)} / ${kr(v.grund)} · 2,5 % / 5 % utan maxbelopp`]), { head: ["Produktområde (Premium / Grundprofil)", "Avgift"] });
+    table(FINDERS_FEE_VARIANTS.map(v => [`${v.name}: ${v.scope}`, `Möte ${kr(v.premium)} / ${kr(v.grund)} · 2,5 % / 5 %. ${FINDERS_FEE_CAP_TEXT}`]), { head: ["Produktområde (Premium / Grundprofil)", "Avgift"] });
     text(FINDERS_FEE_AFFAR);
     text(input.mediation ? "Affärsförmedlingsavtalet ingår i ert val. Fullständiga villkor finns i bilagan." : "Affärsförmedlingsavtalet ingår inte i ert val men kan tecknas separat när som helst.", { bold: true });
     text("Introduktioner påverkar aldrig relevansordningen och innebär inga garanterade möten eller affärer.", { size: 9, color: PDF_BRAND.textMuted });

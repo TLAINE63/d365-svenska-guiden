@@ -60,13 +60,13 @@ describe('partnerbeställning', () => {
     expect(FINDERS_FEE_VARIANTS).toHaveLength(1);
     for (const app of ['F&SCM', 'Project Operations', 'Commerce', 'Human Resources', 'Power Platform', 'Copilot']) expect(FINDERS_FEE_VARIANTS[0].scope).toContain(app);
   });
-  it('commission is 2.5 percent with no cap', () => {
+  it('commission is 2.5 percent with a 100000 kr cap', () => {
     expect(FINDERS_FEE_RATE).toBe(0.025);
-    expect(FINDERS_FEE_CAP).toBeNull();
+    expect(FINDERS_FEE_CAP).toBe(100000);
   });
   it('termsDisplayText ger läslig villkorstext med godkännanden', () => {
     const out = termsDisplayText({ ...orderSnapshot({ ...base, mediation: true }), accept: true, authority: true, mediation_accept: false });
-    expect(out.startsWith('Villkorsversion 2027-01-01')).toBe(true);
+    expect(out.startsWith('Villkorsversion 2026-12-07')).toBe(true);
     expect(out).toContain('Grundprofil är kostnadsfri.');
     expect(out).toContain('Förmedlingsvillkor accepterade: Nej');
     expect(termsDisplayText(null)).toBe('Abonnemangsvillkor accepterade: Nej\nBehörighet att företräda företaget: Nej');

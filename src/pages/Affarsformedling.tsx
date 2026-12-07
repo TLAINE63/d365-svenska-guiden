@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { BreadcrumbSchema, FAQSchema } from "@/components/StructuredData";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
+import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import heroScene from "@/assets/journey/scene6-agreement.jpg";
 
 /** Fokuserad sida för Affärsförmedling. Villkor, priser och räkneexempel kommer från FindersFeeSection, samma som på Partnerprogram. */
@@ -26,7 +27,7 @@ const breadcrumbs = [
 const FACTS = [
   { value: "0\u00A0kr", label: "Fast avgift", text: "Grundprofilen är kostnadsfri. Inget abonnemang krävs." },
   { value: "0\u00A0kr", label: "Per kundmöte", text: "Kundmöten är kostnadsfria, oavsett profilnivå." },
-  { value: "5\u00A0%", label: "Vid vunnen affär", text: "Med Grundprofil. Med Premium 2,5\u00A0%." },
+  { value: "5\u00A0%", label: "Vid vunnen affär", text: `Med Grundprofil. Med Premium 2,5\u00A0%. ${FINDERS_FEE_CAP_TEXT}` },
 ];
 
 const FITS = [
@@ -36,8 +37,9 @@ const FITS = [
 ];
 
 const faqs = [
-  { question: "Behöver vi Premium för att vara med?", answer: "Nej. Det räcker med en kostnadsfri Grundprofil. Med Premium halveras provisionen från 5 % till 2,5 %, men Premium är inget krav." },
-  { question: "Vad kostar ett möte?", answer: "Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären, på fakturerat konsult- och projektvärde under de första 12 månaderna." },
+  { question: "Finns det ett tak för avgiften?", answer: `${FINDERS_FEE_CAP_TEXT} Med Premium nås taket vid 4 miljoner kr i fakturerat konsult- och projektvärde och med Grundprofil vid 2 miljoner kr. Högre värde ger ingen ytterligare provision för samma affär.` },
+  { question: "Behöver vi Premium för att vara med?", answer: "Nej. Det räcker med en kostnadsfri Grundprofil. Med Premium halveras provisionssatsen från 5 % till 2,5 %, men Premium är inget krav." },
+  { question: "Vad kostar ett möte?", answer: "Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären, på fakturerat konsult- och projektvärde under de första 12 månaderna. " + FINDERS_FEE_CAP_TEXT },
   { question: "Måste vi tacka ja till alla förfrågningar?", answer: "Nej. Ni får se behovsanalysen först och tackar ja eller nej till varje förfrågan." },
   { question: "Hur vet ni vad vi har fakturerat?", answer: "När ni tackar ja registreras introduktionen. Vunnen affär rapporteras inom 14 dagar och fakturerat värde kvartalsvis under de första 12 månaderna. Vi kan be om underlag som styrker det rapporterade värdet." },
   { question: "Kan ni lova ett visst antal affärsmöjligheter?", answer: "Nej. d365.se lovar inga volymer. Vi förmedlar en förfrågan när en köpare har ett konkret behov som passar er kompetens och själv vill bli introducerad." },
@@ -143,7 +145,7 @@ const Affarsformedling = () => {
           <div className="container mx-auto max-w-6xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-5">
             <div className="max-w-2xl">
               <h2 id="premium-rubrik" className="text-xl md:text-2xl font-bold mb-2">Vill ni också visa mer av er kompetens?</h2>
-              <p className="text-muted-foreground">Premium ger en fördjupad partnerprofil, profilstatistik och halverad provision, 2,5&nbsp;%. Det är ett tillval, inget krav för Affärsförmedling.</p>
+              <p className="text-muted-foreground">Premium ger en fördjupad partnerprofil, profilstatistik och halverad provisionssats, 2,5&nbsp;%. Det är ett tillval, inget krav för Affärsförmedling.</p>
             </div>
             <Button asChild variant="outline" size="lg"><Link to="/partnerprogram/">Se hela partnerprogrammet<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></Link></Button>
           </div>

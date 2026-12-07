@@ -4,7 +4,7 @@ import { ArrowDown, Calculator, Check, Clock, FileDown, ShieldCheck } from "luci
 import { Button } from "@/components/ui/button";
 import { downloadProgramTerms, type TermsArea } from "@/utils/programTerms";
 import { TIDSGRANSER } from "@/utils/programTerms";
-import { PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_AFFAR } from "@/lib/partnerOrder";
+import { PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_AFFAR, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import adviceImg from "@/assets/journey/scene4-advice.jpg";
 import discussionImg from "@/assets/journey/scene2-discussion.jpg";
 import partnerImg from "@/assets/journey/scene5-partner.jpg";
@@ -27,7 +27,7 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-accent mb-2">{eyebrow}</p>
         <h2 id="ff-rubrik" className="text-2xl md:text-3xl font-bold mb-4">Vi hittar och kvalificerar kunder. Ni väljer affärsmöjligheterna.</h2>
-        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-10">Vi identifierar företag med konkreta behov, kvalificerar deras projekt och hjälper dem att hitta rätt partner. Ni ser varje förfrågan först och tackar ja eller nej. Kundmöten är kostnadsfria. Ni betalar en provision bara när ni vinner en affär: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna.</p>
+        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-10">Vi identifierar företag med konkreta behov, kvalificerar deras projekt och hjälper dem att hitta rätt partner. Ni ser varje förfrågan först och tackar ja eller nej. Kundmöten är kostnadsfria. Ni betalar en provision bara när ni vinner en affär: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna. {FINDERS_FEE_CAP_TEXT}</p>
 
         <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-12">
           {STEPS.map((s, i) => (
@@ -83,7 +83,7 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
             <caption className="text-left px-3 pt-3 font-semibold text-foreground">Samma villkor för alla produktområden (nya projekt, partnerbyte och expertförmedling)</caption>
             <thead className="bg-muted/50"><tr><th scope="col" className="text-left px-3 py-2">Ersättning</th><th scope="col" className="text-right px-3 py-2">Med Premium</th><th scope="col" className="text-right px-3 py-2">Med Grundprofil</th></tr></thead>
             <tbody>
-              {[["Mötesavgift", "0 kr", "0 kr"], ["Provision vid vunnen affär", "2,5 %", "5 %"], ["Period för provisionen", "12 månader", "12 månader"]].map(([a, b, c]) => (
+              {[["Mötesavgift", "0 kr", "0 kr"], ["Provision vid vunnen affär", "2,5 %", "5 %"], ["Högsta avgift per affär", `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`, `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`], ["Period för provisionen", "12 månader", "12 månader"]].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-border"><th scope="row" className="text-left px-3 py-2 font-normal">{a}</th><td className="text-right px-3 py-2 font-semibold whitespace-nowrap">{nb(b)}</td><td className="text-right px-3 py-2 font-semibold whitespace-nowrap">{nb(c)}</td></tr>
               ))}
             </tbody>

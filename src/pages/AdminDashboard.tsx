@@ -1,3 +1,4 @@
+import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import PartnerPublicationControls from "@/components/PartnerPublicationControls";
 import RedaktionPartnerLinksTab from "@/components/RedaktionPartnerLinksTab";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
@@ -4524,7 +4525,7 @@ Thomas`,
  <tr><td className="py-1 pr-2">Vid vunnen affär (fakturerat konsult- och projektvärde)</td><td>2,5 % / 5 %</td></tr>
   </tbody>
  </table>
- <p className="mt-2">Prislista 2027. En variant för alla produktområden, nya projekt, partnerbyte och expertförmedling. Inget maxbelopp. Kundavtalet ska tecknas inom 6 månader från mötet (vid expertförmedling från intervjun) och avgiften beräknas under 12 månader från kundavtalet. Premium och affärsförmedling tecknas var för sig. Alla belopp exkl. moms.</p>
+ <p className="mt-2">Prislista 2027. En variant för alla produktområden, nya projekt, partnerbyte och expertförmedling. {FINDERS_FEE_CAP_TEXT} Kundavtalet ska tecknas inom 6 månader från mötet (vid expertförmedling från intervjun) och avgiften beräknas under 12 månader från kundavtalet. Premium och affärsförmedling tecknas var för sig. Alla belopp exkl. moms.</p>
  </details>
  </div>
   <div>

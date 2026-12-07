@@ -15,7 +15,6 @@ describe("områdesspecifika prisbilagor", () => {
     const variants = Object.entries(v).filter(([k]) => k.startsWith('Alla produktområden'));
     expect(variants).toHaveLength(1);
     expect(variants[0][1]).toBe("Mötesavgift 0 kr (Premium och Grundprofil)");
-    expect(v["Avgift vid affär"]).toContain("utan maxbelopp");
     expect(v["Avgift vid affär"]).toContain("2,5 % (Premium) eller 5 % (Grundprofil)");
     expect(v["ISV: Affärsförmedling"]).toBe("Pausad tills vidare");
     expect(Object.keys(v).some((k) => k.includes("Business Referral"))).toBe(false);

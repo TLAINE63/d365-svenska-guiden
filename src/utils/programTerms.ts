@@ -1,7 +1,7 @@
 import { MONTH_PRICE, YEAR_PRICE, ISV_FEES } from "@/lib/budget2027";
 import type { AgreementPdfSection } from "./generatePartnerAgreementPdf";
 import { PARTNER_PROFILE_TERMS, PARTNER_FEE_NOTE } from "./partnerProfileTerms";
-import { AGREEMENT_DURATION_TERMS, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_MEETINGS, FINDERS_FEE_AFFAR, COMMERCIAL_PRINCIPLES } from '@/lib/partnerOrder';
+import { AGREEMENT_DURATION_TERMS, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_MEETINGS, FINDERS_FEE_AFFAR, FINDERS_FEE_CAP_TEXT, COMMERCIAL_PRINCIPLES } from '@/lib/partnerOrder';
 
 export const KVALIFICERAT_MOTE = "Ett kvalificerat möte är ett genomfört möte mellan partnern och en potentiell kund, där d365.se före introduktionen har:\n• identifierat ett konkret affärs-, system- eller förändringsbehov\n• bedömt att behovet är relevant för partnerns erbjudande\n• haft kontakt med en beslutsfattare eller projektansvarig hos kunden\n• dokumenterat kundens nuläge, behov och tidsram, samt en uppskattad omfattning\n• fått kundens önskemål om att träffa partnern\n• fått partnerns accept av de kommersiella villkoren.\n\nEtt kvalificerat möte innebär ingen garanti för att kunden genomför ett projekt eller väljer partnern.";
 export const KOPARENS_FRIA_VAL = "Köparen väljer själv vilka partners som introduceras och godkänner varje introduktion. Köparen kan alltid kontakta vilken partner som helst i katalogen direkt, utan att någon avgift tas ut. Affärsförmedling gäller endast när d365.se har genomfört behovsanalysen och introduktionen.";
@@ -17,7 +17,7 @@ export const TIDSGRANSER = [
 
 export type TermsArea = "partner" | "isv" | "commission" | "commission_premium" | "commission_grund";
 const kr = (value: number) => `${value.toLocaleString("sv-SE")} kr`;
-export const TERMS_DATE = "2026-11-27";
+export const TERMS_DATE = "2026-12-07";
 export const TERMS_AREAS: { id: TermsArea; title: string; description: string }[] = [
   { id: "partner", title: "Partner", description: "Grundprofil och Premium, redaktionell granskning inför verifiering, priser och abonnemangsvillkor." },
   { id: "isv", title: "ISV", description: "ISV Presence, extra produkter och villkor för presentation och verifiering." },
@@ -36,7 +36,7 @@ function levelCommissionRows(area: TermsArea): [string, string][] {
     ["Gäller för", premium ? "Partners med aktivt Premiumabonnemang" : "Partners med Grundprofil"],
     ["Produktområden", v.scope],
     ["Kvalificerat möte", "Kostnadsfritt"],
-    ["Avgift vid affär", `${premium ? "2,5" : "5"} % av fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet, utan maxbelopp`],
+    ["Avgift vid affär", `${premium ? "2,5" : "5"} % av fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet. ${FINDERS_FEE_CAP_TEXT}`],
     ["Tidsfönster", "Kundavtal tecknat inom 6 månader från mötet (expertförmedling: från intervjun)"],
     ["Rapportering", "Vunnen affär inom 14 dagar, fakturerat värde kvartalsvis"],
   ];
@@ -53,7 +53,7 @@ function levelCommissionSections(area: TermsArea): AgreementPdfSection[] {
     { title: "Accept före introduktion", body: "Partnern får bedöma affärsmöjligheten och acceptera de kommersiella villkoren innan introduktionen genomförs." },
     { title: "Registrering", body: REGISTRERING },
     { title: "Kostnadsfria möten", body: "Kvalificerade möten är kostnadsfria för partnern, för nya projekt, partnerbyte och expertförmedling. Det gäller även när affären omfattar flera produktområden." },
-    { title: "Avgift vid affär", body: `${premium ? "2,5" : "5"} % av fakturerat konsult- och projektvärde under de första 12 månaderna från tecknat kundavtal, för kundavtal som tecknas inom 6 månader från mötet (vid expertförmedling från intervjun). Inget maxbelopp.\n\n${COMMISSION_EXCLUDED}` },
+    { title: "Avgift vid affär", body: `${premium ? "2,5" : "5"} % av fakturerat konsult- och projektvärde under de första 12 månaderna från tecknat kundavtal, för kundavtal som tecknas inom 6 månader från mötet (vid expertförmedling från intervjun). ${FINDERS_FEE_CAP_TEXT}\n\n${COMMISSION_EXCLUDED}` },
     { title: "Kvalificerat möte", body: KVALIFICERAT_MOTE },
     { title: "Köparens fria val", body: KOPARENS_FRIA_VAL },
     { title: "Uppföljning", body: UPPFOLJNING },
@@ -76,7 +76,7 @@ export function termsPriceRows(area: TermsArea): [string, string][] {
   return [
     ...FINDERS_FEE_VARIANTS.map((v): [string, string] => [`${v.name}: ${v.scope}`, "Mötesavgift 0 kr (Premium och Grundprofil)"]),
     ["Gäller", "Nya projekt, partnerbyte och expertförmedling (per expert, efter intervju)"],
-    ["Avgift vid affär", "2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna, utan maxbelopp"],
+    ["Avgift vid affär", `2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde under de första 12 månaderna. ${FINDERS_FEE_CAP_TEXT}`],
     ["ISV: Affärsförmedling", "Pausad tills vidare"],
   ];
 }
