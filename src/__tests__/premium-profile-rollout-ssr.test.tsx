@@ -37,3 +37,17 @@ describe("Premiumprofil 2027, produktionspilot", () => {
     });
   }
 });
+
+describe("Premiumprofil 2027, aktiverade profiler", () => {
+  it("bara Fellowmind, 4PS och Bisqo visar den nya profilen", async () => {
+    const { ACTIVE_PROFILES, NEXT_PROFILES } = await import("@/data/premiumProfileRollout");
+    expect([...ACTIVE_PROFILES].sort()).toEqual(["4ps-sweden", "bisqo", "fellowmind"]);
+    for (const slug of NEXT_PROFILES) expect(productionBrandTheme(slug)).toBeUndefined();
+    expect(productionBrandTheme("be-terna")).toBeUndefined();
+  });
+  it("Thomas godkända frågor visas för pilotprofilerna", () => {
+    expect(productionBrandTheme("4ps-sweden")?.compact?.questions?.[0]).toBe("Hur stor del av era branschspecifika verksamhetsprocesser täcks av 4PS Construct utan kundunika anpassningar?");
+    expect(productionBrandTheme("bisqo")?.compact?.questions?.[1]).toBe("Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?");
+    expect(productionBrandTheme("fellowmind")?.compact?.questions).toHaveLength(2);
+  });
+});

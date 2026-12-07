@@ -5,16 +5,16 @@ import { PARTNER_BRAND_THEMES, type PartnerBrandTheme } from "@/data/partnerBran
  * En partner får den nya profilen först när dess slug står i ACTIVE. Återställning: ta bort sluggen
  * och publicera, så visas föregående profilversion igen. Inga uppgifter i databasen berörs.
  */
-/** Produktionspiloten, i aktiveringsordning. Aktiveras först efter Thomas klartecken. */
+/** Produktionspiloten, i aktiveringsordning. Godkänd av Thomas 2026-12-07. */
 export const PILOT_PROFILES = ["fellowmind", "4ps-sweden", "bisqo"] as const;
 /** Nästa omgång efter godkänd pilot. */
 export const NEXT_PROFILES = ["b3-elevate", "adbriq", "columbus", "vivicta"] as const;
 
-/** Partner som visar den nya profilen för besökare. Tom tills Thomas godkänt publiceringen. */
-export const ACTIVE_PROFILES: readonly string[] = [];
+/** Partner som visar den nya profilen för besökare. Piloten godkänd av Thomas 2026-12-07. */
+export const ACTIVE_PROFILES: readonly string[] = [...PILOT_PROFILES];
 
 /** Partner vars egna redaktionella frågor Thomas har godkänt. Övriga visar bara de allmänna frågorna. */
-export const APPROVED_QUESTIONS: readonly string[] = [];
+export const APPROVED_QUESTIONS: readonly string[] = [...PILOT_PROFILES];
 
 /** Temat för en publicerad profil, eller undefined när partnern ska behålla föregående profilversion. */
 export function productionBrandTheme(slug: string, active: readonly string[] = ACTIVE_PROFILES, approved: readonly string[] = APPROVED_QUESTIONS): PartnerBrandTheme | undefined {

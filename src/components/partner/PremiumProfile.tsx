@@ -277,12 +277,12 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       theme={brandTheme} name={display} slug={partner.slug} logoUrl={brandTheme.compact?.logo ?? partner.logo_url} logoPlain={Boolean(brandTheme.compact?.logo)} logoOnDark={Boolean(p.logo_dark_bg)}
       headline={brandTheme.compact?.headline ?? p.positioning_statement} intro={brandTheme.compact?.intro}
       differentiators={brandTheme.compact?.differentiators ?? differentiators}
-      differentiatorsLabel={brandTheme.compact ? "Sammanställt av d365.se ur partnerns uppgifter" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
+      differentiatorsLabel={brandTheme.compact ? "Rubrik, ingress och punkter är sammanställda av d365.se och inte bekräftade av partnern" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
       apps={((partner.applications as string[] | undefined) || []).length
         ? (partner.applications as string[]).map((a) => ({ key: a, icon: D365_PRODUCT_BRANDING[a]?.icon, label: a.replace(/\s*\(.*\)$/, "") }))
         : tabs.map((k) => ({ key: k, icon: TAB_META[k].icon, label: TAB_META[k].short }))}
       image={brandTheme.compact?.image ?? brandTheme.image}
-      badge={verified ? <Popover><PopoverTrigger asChild><button type="button" aria-label="Verifierad partner. Visa när uppgifterna granskades" className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><span className="pointer-events-none block"><InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} /></span></button></PopoverTrigger><PopoverContent align="start" className="w-72 text-sm leading-relaxed">Partnerns uppgifter granskades av d365.se <span className="whitespace-nowrap font-semibold">{date(p.information_verified_at)}</span>. Verifieringen gäller uppgifterna i profilen och är ingen kvalitetscertifiering.</PopoverContent></Popover> : undefined}
+      badge={verified ? <Popover><PopoverTrigger asChild><button type="button" aria-label="Verifierad partner. Visa när uppgifterna granskades" className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><span className="pointer-events-none block"><InformationStatusBadge partner={partner as { information_status?: string | null; information_verified_at?: string | null }} /></span></button></PopoverTrigger><PopoverContent align="start" className="w-72 text-sm leading-relaxed">Partnerns uppgifter granskades av d365.se <span className="whitespace-nowrap font-semibold">{date(p.information_verified_at)}</span>. Verifieringen gäller partnerns registrerade uppgifter och är ingen kvalitetscertifiering. Texter som d365.se har sammanställt omfattas inte.</PopoverContent></Popover> : undefined}
       saved={saved} onToggleSave={toggleSave} onContact={contactPartner} onVideo={onVideo}
     /> : brandTheme ? <PartnerBrandHero
       theme={brandTheme} variant={brandVariant && brandVariant !== "kompakt" ? brandVariant : brandTheme.variant} number={num() ?? ""} name={display} slug={partner.slug}
@@ -470,7 +470,8 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         {(p.not_a_fit as string[] | undefined)?.length ? <div><h3 className="font-semibold">Överväg andra alternativ om</h3><ul className="mt-3 space-y-2">{(p.not_a_fit as string[]).slice(0, 4).map((x) => <li key={x} className="flex gap-3 leading-relaxed"><Minus className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />{nowrapBrand(x)}</li>)}</ul></div> : null}
       </div> : null}
       <div>
-        <h3 className="font-semibold">Frågor att ställa inför beslutet</h3>
+        <h3 className="font-semibold">{compact ? "d365.se:s frågor att ställa inför beslutet" : "Frågor att ställa inför beslutet"}</h3>
+        {compact && <p className="mt-1 text-sm text-muted-foreground">Redaktionellt beslutsstöd från d365.se. Frågorna kommer inte från {display}.</p>}
         <ol className="mt-3 space-y-3">{allQuestions.map((q, i) => <li key={q} className="flex gap-4 border-t border-border pt-3 leading-relaxed"><span className="font-semibold text-accent">{i + 1}</span>{nowrapBrand(q)}</li>)}</ol>
       </div>
       {editorialExtras && <div className={EMBED}>{editorialExtras}</div>}
@@ -479,6 +480,7 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
         {verified ? `Partnerns uppgifter granskades av d365.se ${date(p.information_verified_at)}.` : "Partnerns uppgifter är inte granskade av d365.se."}
         {date(p.updated_at) && ` Profilen uppdaterades senast ${date(p.updated_at)}.`}
         {date(p.ai_summary_generated_at) && ` d365.se:s analys är från ${date(p.ai_summary_generated_at)}.`}
+        {compact && " Rubrik, ingress, särskiljande punkter och paketerade erbjudanden är sammanställda av d365.se och omfattas inte av granskningen förrän partnern har bekräftat dem. Bilder märkta Illustrationsbild är framtagna av d365.se och kommer inte från partnern."}
       </p>
       <div id="radgivning" className="scroll-mt-44">
         <AdvisoryOffer variant="inline" placement="partner_search" pageType="partner_profile" cta={compact ? PARTNER_PROFILE_CTA.helpChoose : PARTNER_PROFILE_CTA.secondaryShort} heading={`Osäker på om ${display} passar er?`} text="Gå igenom ert behov med d365.se innan ni kontaktar en partner. Samtalet är kostnadsfritt och ingen partner deltar." dialogTitle={PARTNER_PROFILE_CTA.secondary} dialogDescription={`d365.se går igenom ert behov och om ${display} är ett rimligt val. Inget skickas till ${display} eller någon annan partner utan ert godkännande.`} messageLabel="Vad är ni osäkra på? (valfritt)" submitEvent="partner_selection_help_requested" sections={[{ key: "partnerprofil", label: "Partner ni tittar på", lines: [display, `Produkt: ${meta.label}`] }]} metadata={{ partner_slug: partner.slug, product: meta.label }} nextStepBlock={false} />

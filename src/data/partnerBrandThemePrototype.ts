@@ -69,7 +69,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Europeisk Microsoft-partner som kombinerar branschkunskap med hela Microsoft-plattformen, i Sverige och internationellt.",
       differentiators: ["Business Central, F&SCM och CRM", "Sju kontorsorter i Sverige", "Över 50 medarbetare i Sverige"],
       image: { url: fellowmindHero.url, alt: "Tre kollegor i samtal vid ett bord i ett ljust kontor", position: "55% 40%" },
-      questions: ["Vilket svenskt kontor och vilket team skulle ansvara för ert projekt?", "Hur stor del av Fellowminds svenska team arbetar med just ert produktområde?"],
+      questions: ["Vilket leveransteam skulle ansvara för ert projekt och vilken erfarenhet har teamet av liknande verksamheter?", "Hur samordnas kompetensen mellan olika Microsoftlösningar om ert projekt omfattar flera produktområden?"],
     } },
   "4ps-sweden": { variant: "bild", tone: "dark", background: "#2f3344", primary: "#00bee1", secondary: "#ed7520", image: IMG.bygg, people: IMG.samarbete, expression: "Bygg- och entreprenadnära. Besökaren ska känna igen sin bransch.",
     compact: {
@@ -78,7 +78,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för bygg-, installations- och serviceföretag.",
       differentiators: ["Branschlösningen 4PS Construct", "Byggd på Business Central", "Projekt, kalkyl och service i samma system"],
       image: { url: fourPsHero.url, alt: "Tre personer i varselkläder går igenom ritningar på en byggarbetsplats", position: "50% 35%" },
-      questions: ["Vilka delar av 4PS Construct behöver ni från start: kalkyl, projekt, inköp, resursplanering eller service?", "Hur fördelas arbetet mellan det svenska teamet och 4PS Group i ert projekt?"],
+      questions: ["Hur stor del av era branschspecifika verksamhetsprocesser täcks av 4PS Construct utan kundunika anpassningar?", "Hur fördelas ansvaret mellan det svenska teamet och 4PS Group under införande och förvaltning?"],
     } },
   "b3-elevate": { variant: "manniskor", tone: "dark", background: "#14004d", primary: "#0ccccc", secondary: "#ff4f94", image: IMG.mode, people: IMG.specialister, expression: "Personlighet, specialistkompetens och moderna kundprocesser.",
     compact: {
@@ -119,7 +119,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
       differentiators: ["Business Central och Power Platform", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
-      questions: ["Vad ingår i FastTrack respektive Elevate, och vilket av dem motsvarar ert läge?", "Hur hanterar Bisqo behov som ligger utanför standardlösningen och den fasta omfattningen?"],
+      questions: ["Vad ingår i FastTrack respektive Elevate, och vilket erbjudande motsvarar bäst era behov?", "Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?"],
     } },
 };
 

@@ -1,6 +1,6 @@
 # Premiumprofil 2027: produktionspilot
 
-Datum: 2026-12-07. Status: förberedd, inte aktiverad. Thomas lämnar klartecken före publicering.
+Datum: 2026-12-07. Status: piloten godkänd av Thomas och aktiverad 2026-12-07 för Fellowmind, 4PS och Bisqo. Publiceringsdatum: 2026-12-07.
 
 ## 1. Slutliga korrigeringar (presentationslagret, inga partneruppgifter ändrade)
 
@@ -65,3 +65,15 @@ Mätpunkter som saknas eller är osäkra:
 - Klick på bokningslänken till kalendern har inga registrerade händelser under perioden.
 - Aktiv tid finns bara i sajtens besöksdata, inte i partnerstatistiken.
 - Talen är små. En jämförelse efter piloten behöver minst 28 dagar och ska läsas som riktning, inte som bevis.
+
+## 6. Godkännande 2026-12-07
+
+Thomas godkände piloten för Fellowmind, 4PS och Bisqo samt de sex redaktionella frågorna i slutlig formulering. Frågorna visas under rubriken "d365.se:s frågor att ställa inför beslutet" med raden att de är redaktionellt beslutsstöd och inte kommer från partnern.
+
+Källtransparens: rubrik, ingress, särskiljande punkter och paketerade erbjudanden märks som sammanställda av d365.se och inte bekräftade av partnern. Verifieringsmärkets förklaring säger att sådana texter inte omfattas av verifieringen. Bilder framtagna av d365.se märks Illustrationsbild.
+
+Tabellen i avsnitt 5 är referensvärdet inför lanseringen. Besöksdatan utan robotar är primärt jämförelsemått. Uppföljningen redovisar både antal och andel per profilvisning, så att ökad trafik inte läses som effekt av designen.
+
+Thomas interna ambitionsmål per månad för första kvartalet 2027 (inga prognoser eller löften till partner): 400 till 500 profilvisningar, 45 till 60 s aktiv tid, 40 till 60 kundcaseklick, 15 till 25 sparade partner, 15 till 25 jämförelser, 10 till 15 öppnade kontaktformulär, 3 till 5 inskickade förfrågningar och 5 till 10 rådgivningsärenden.
+
+Nästa omgång (B3 Elevate, adbriq, Columbus, Vivicta) kräver separat klartecken. CRM-logik och stadieklassificering ändras inte i piloten.
