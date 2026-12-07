@@ -88,7 +88,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       name: "4PS",
       headline: "Affärssystem för bygg, entreprenad och installation.",
-      intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för bygg-, installations- och serviceföretag.",
+      intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för företag inom bygg, entreprenad och installation.",
       differentiators: ["Branschlösningen 4PS Construct", "Byggd på Business Central", "Projekt, kalkyl och service i samma system"],
       image: { url: fourPsHero.url, alt: "Tre personer i varselkläder går igenom ritningar på en byggarbetsplats", position: "50% 35%" },
       questions: ["Hur stor del av era branschspecifika verksamhetsprocesser täcks av 4PS Construct utan kundunika anpassningar?", "Hur fördelas ansvaret mellan det svenska teamet och 4PS Group under införande och förvaltning?"],
@@ -113,7 +113,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
   columbus: { variant: "varumarke", tone: "dark", background: "#0e3a5e", primary: "#f58220", secondary: "#389f9e", image: IMG.bygg, people: IMG.specialister, expression: "Internationell verksamhetsutveckling och industriell transformation.",
     compact: {
       headline: "Digital verksamhetsutveckling för komplexa och internationella företag.",
-      intro: "Arbetar med medelstora och stora företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
+      intro: "Arbetar med större företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
       differentiators: ["Tillverkning, retail och livsmedel", "Business Central, F&SCM och CRM", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
       image: { url: columbusHero.url, alt: "Tre personer ser ut över en automatiserad produktionshall", position: "35% 40%" },
       questions: ["Hur samordnas det svenska leveransteamet med den internationella organisationen?", "Hur anpassas projektmetodiken och branschlösningarna efter vår verksamhets komplexitet?"],
@@ -129,7 +129,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
   bisqo: { variant: "varumarke", tone: "light", background: "#fffdfa", primary: "#008eaa", secondary: "#f9c55f", image: IMG.mode, people: IMG.samarbete, expression: "Tillgänglighet, affärsnärhet och enkelhet för växande företag.",
     compact: {
       headline: "Standardnära affärssystem för växande företag.",
-      intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
+      intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag med Business Central, genom standardiserade system och paketlösningar.",
       differentiators: ["Specialiserade på Business Central", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
       questions: ["Vad ingår i FastTrack respektive Elevate, och vilket erbjudande motsvarar bäst era behov?", "Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?"],
@@ -175,7 +175,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       name: "Modia",
       headline: "Samma konsulter från förstudie till förvaltning.",
-      intro: "Business Central-specialist i Göteborg för medelstora företag inom distribution, handel och konsulttjänster.",
+      intro: "Business Central-specialist i Göteborg för små och medelstora företag inom distribution, handel och konsulttjänster.",
       differentiators: ["Renodlad Business Central-partner", "Grossist, handel och e-handel", "Verksamhet från Göteborg"],
       image: { url: modiaHero.url, alt: "Två kollegor vid en packstation i ett mindre grossist- och e-handelslager", position: "55% 40%" },
       questions: ["Vilka konsulter skulle följa er genom hela resan, och hur många kunder ansvarar de för samtidigt?", "Vilka referenskunder kan ni få tala med, eftersom kundexempel lämnas på förfrågan?"],
@@ -202,8 +202,8 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       name: "Norra Commerce Partner",
       headline: "Business Central för retail, mode och e-handel.",
-      intro: "Renodlat fokus på handelns processer, med integrationer mellan Business Central, e-handel, kassa och lager.",
-      differentiators: ["Renodlat fokus på retail och mode", "Integrationer mot e-handel, kassa och lager", "Kontor i Stockholm och Göteborg"],
+      intro: "Fokus på handelns processer, med integrationer mellan Business Central, e-handel, kassa och lager.",
+      differentiators: ["Retail, mode och grossist", "Integrationer mot e-handel, kassa och lager", "Kontor i Stockholm och Göteborg"],
       image: { url: norraCommercePartnerHero.url, alt: "Butikschef och kollega vid kassan i en modebutik", position: "70% 35%" },
       questions: ["Vilka integrationer mot e-handel, kassa och lager finns färdiga, och vilka byggs för varje kund?", "Vad löser branschlösningen för mode i standard, och vad kräver anpassning hos er?"],
     } },

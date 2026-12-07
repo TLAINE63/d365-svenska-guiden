@@ -30,13 +30,17 @@ const TERMS: { re: RegExp; label: string; ok: (f: Facts) => boolean }[] = [
   { re: /energi/i, label: "energi", ok: (f) => f.ind.includes("energi") },
   { re: /telekom/i, label: "telekom", ok: (f) => f.ind.includes("telekom") },
   { re: /skog|jordbruk/i, label: "jordbruk/skog", ok: (f) => f.ind.includes("jordbruk") },
+  // Kundstorlek: partnerns egna intervall för antal anställda hos kunden (små under 50, medelstora 50–249, större från 250).
+  { re: /\bsmå\b|mindre företag/i, label: "små företag", ok: (f) => f.sizes.includes("1-49") },
+  { re: /medelstor/i, label: "medelstora företag", ok: (f) => /50-99|100-249/.test(f.sizes) },
+  { re: /\bstora\b|större (företag|organisation)/i, label: "större företag", ok: (f) => /250-999|1\.000|5\.000/.test(f.sizes) },
   { re: /norden|nordisk/i, label: "Norden", ok: (f) => /norden|europa|globalt/.test(f.geo) },
   { re: /europ/i, label: "Europa", ok: (f) => /europa|globalt/.test(f.geo) },
   { re: /internationell|global/i, label: "internationellt", ok: (f) => /europa|globalt|norden/.test(f.geo) },
 ];
 const WORD_NUM: Record<string, number> = { två: 2, tre: 3, fyra: 4, fem: 5, sex: 6, sju: 7, åtta: 8, nio: 9, tio: 10, elva: 11, tolv: 12 };
 
-interface Facts { apps: string; ind: string; geo: string; comp: string; offices: number }
+interface Facts { apps: string; ind: string; geo: string; comp: string; sizes: string; offices: number }
 
 function facts(p: any): Facts {
   const pf = Object.values(p.product_filters || {}) as any[];
@@ -46,6 +50,7 @@ function facts(p: any): Facts {
     ind: [...(p.industries || []), ...(p.secondary_industries || []), ...all("industries")].join(" | ").toLowerCase(),
     geo: [...(p.geography || []), ...all("geography")].join(" | ").toLowerCase(),
     comp: JSON.stringify([p.extended_competencies, p.platform_competencies, p.competencies] ?? "").toLowerCase(),
+    sizes: all("companySize").join(" | "),
     offices: (p.office_cities || []).length,
   };
 }

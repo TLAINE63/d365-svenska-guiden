@@ -33,6 +33,8 @@ Rättat: dessa texter har nu källraden "Sammanställt av d365.se med AI-stöd".
 
 ### 3. Uppgifter som inte kommer från partnerns profileringslänk
 
+Besked från Thomas 2026-12-08: alla Premiumpartner utom United Hours, Texus och Update Affärssystem har själva lagt in sina uppgifter via profileringslänken. Bisqo, InBiz, Point Taken och Vivicta räknas därför som partnerregistrerade, även om inskicket inte är kopplat i registret. Samma dag rättades fem inledningstexter efter partnernas egna uppgifter (4PS, Columbus, Bisqo, Modia, Norra Commerce Partner) och kontrollen `scripts/check-editorial-partner-copy.ts` jämför nu även kundstorlek. Registret visar ett inskick för Update Affärssystem 2026-11-12, vilket avviker från beskedet och bör stämmas av.
+
 | Partner | Iakttagelse |
 | --- | --- |
 | Texus | Produktområde (F&SCM) och bransch (Tillverkningsindustri) inlagda av d365.se på Thomas uppdrag 2026-12. Ingen inskickning från partnern. Övrigt i profilen är publikt sammanställt (Infor M3, Kinra-koncernen, "fler än tio länder"). Står som Verifierad i registret. |
