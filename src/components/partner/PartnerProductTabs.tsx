@@ -215,6 +215,8 @@ export interface TabData {
   productDescription: { text: string; aiGenerated: boolean } | null;
   whyChoose: string | null;
   keyPoints: string[];
+  /** Sant när styrkor och "därför väljer kunder" är AI-sammanställda (ai_generated_why_keypoints) och därför inte får visas som partnerns egna ord. */
+  whyAiGenerated: boolean;
   apps: string[];
   industryApps: Array<{ name: string; url: string; application: string; industry: string; description: string }>;
   contact: PartnerContact | null;
@@ -290,6 +292,7 @@ export function buildTabData(partner: DatabasePartner, tab: TabKey): TabData {
     arr = arr.filter(Boolean).slice(0, 6);
     if (arr.length) { keyPoints = arr; break; }
   }
+  const whyAiGenerated = keys.some((k) => Boolean(pf[k]?.ai_generated_why_keypoints) && (toText(pf[k]?.whyChoose) || pf[k]?.keyPoints));
 
   // Apps for this tab
   const appCategoryMap: Record<TabKey, string[]> = {
@@ -362,6 +365,7 @@ export function buildTabData(partner: DatabasePartner, tab: TabKey): TabData {
     productDescription,
     whyChoose,
     keyPoints,
+    whyAiGenerated,
     apps,
     industryApps,
     contact,
@@ -583,7 +587,7 @@ export default function PartnerProductTabs({
 
               {data.whyChoose && (
                 <details className="mt-5 text-sm">
-                  <summary className="cursor-pointer font-semibold text-accent">Därför väljer kunder {partner.name}, enligt partnern</summary>
+                  <summary className="cursor-pointer font-semibold text-accent">Därför väljer kunder {partner.name}{data.whyAiGenerated ? " (sammanställt av d365.se med AI-stöd)" : ", enligt partnern"}</summary>
                   <div className="mt-4 text-[15px] sm:text-base text-foreground leading-relaxed max-w-[72ch] whitespace-pre-line">{data.whyChoose}</div>
                 </details>
               )}

@@ -156,7 +156,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
   "implema": { variant: "bild", tone: "dark", background: "#001469", primary: "#e61a78", secondary: "#d1eaff", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
     compact: {
       name: "Implema",
-      headline: "Standardnära F&SCM-införanden för tillverkning, handel och life science.",
+      headline: "Standardnära F&SCM-införanden för tillverkning, life science och transport.",
       intro: "Tar helhetsansvar från strategi och införande till drift, med den egna metodiken Implema Way.",
       differentiators: ["Metodiken Implema Way", "Dynamics 365 F&SCM och Project Operations", "Åtta kontorsorter i Sverige"],
       image: { url: implemaHero.url, alt: "Två personer i vita rockar går genom en ren produktionsanläggning för medicinteknik", position: "60% 40%" },
@@ -184,7 +184,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       name: "NAB Solutions",
       headline: "Business Central i kärnan, med CRM och service runt omkring.",
-      intro: "Partner med lång erfarenhet av Microsofts affärssystem, särskilt för grossister, tillverkande företag och uthyrningsverksamhet.",
+      intro: "Partner med lång erfarenhet av Microsofts affärssystem, särskilt för grossister, konsultbolag och uthyrningsverksamhet.",
       differentiators: ["Business Central med CRM och service", "Erfarenhet av uthyrningsverksamhet", "Fem kontorsorter i Sverige"],
       image: { url: nabSolutionsHero.url, alt: "En medarbetare lämnar ut en maskin till en kund på en uthyrningsdepå", position: "60% 45%" },
       questions: ["Vilken lösning använder NAB Solutions för uthyrning, och vad ingår i standard?", "Hur samarbetar teamen för Business Central och CRM när ett projekt omfattar båda?"],
@@ -229,8 +229,8 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       name: "Texus",
       headline: "Affärssystemkonsulter för tillverkande industri.",
-      intro: "Konsultbolag i Malmö inom Kinra-koncernen som arbetar med Microsoft Dynamics 365 och Infor M3, med tillverkning och distribution som gemensam nämnare.",
-      differentiators: ["Dynamics 365 F&SCM och Infor M3", "Tillverkning och distribution", "Följer industrikoncerner i fler än tio länder"],
+      intro: "Konsultbolag i Malmö inom Kinra-koncernen som arbetar med Microsoft Dynamics 365 och Infor M3, med tillverkande industri som gemensam nämnare.",
+      differentiators: ["Dynamics 365 F&SCM och Infor M3", "Tillverkande industri", "Följer industrikoncerner i fler än tio länder"],
       image: { url: texusHero.url, alt: "Två personer i varselvästar vid utlastningen i en fabrik", position: "65% 40%" },
       questions: ["Hur fördelas Texus kompetens mellan Dynamics 365 F&SCM och andra affärssystem?", "Vilka tillverkande företag har Texus infört Dynamics 365 hos?"],
     } },

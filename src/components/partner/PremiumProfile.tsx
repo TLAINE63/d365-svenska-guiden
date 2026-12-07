@@ -210,12 +210,12 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       </Module>
     ),
     erbjudande: (points.length > 0 || data.whyChoose || data.apps.length > 1) && (
-      <Module key="erbjudande" title={nowrapBrand(compact ? `Det här utmärker ${display} inom ${meta.short}` : `Vad ${display} gör inom ${meta.label}`)} source="Partnerns egen beskrivning">
+      <Module key="erbjudande" title={nowrapBrand(compact ? `Det här utmärker ${display} inom ${meta.short}` : `Vad ${display} gör inom ${meta.label}`)} source={data.whyAiGenerated ? "Sammanställt av d365.se med AI-stöd" : "Partnerns egen beskrivning"}>
         {data.apps.length > 1 && <p className="mb-4 flex flex-wrap gap-2">{data.apps.map((a) => <span key={a} className="rounded border border-border bg-card px-2.5 py-1 text-sm">{nowrapBrand(a)}</span>)}</p>}
         {points.length > 0 && (compact
           ? <ul className={`grid gap-4 ${points.length > 1 ? "sm:grid-cols-2" : ""}`}>{points.map((k) => <li key={k} className="rounded-lg border border-border border-l-4 border-l-accent bg-card p-5 leading-relaxed">{nowrapBrand(k)}</li>)}</ul>
           : <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">{points.map((k) => <li key={k} className="flex gap-3 leading-relaxed"><Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden />{nowrapBrand(k)}</li>)}</ul>)}
-        <More label={`Därför väljer kunder ${display}, enligt partnern`} text={data.whyChoose} />
+        <More label={data.whyAiGenerated ? `Därför väljer kunder ${display}` : `Därför väljer kunder ${display}, enligt partnern`} text={data.whyChoose} />
         {data.landingPageUrl && <a href={data.landingPageUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4">{nowrapBrand(`Partnerns sida om ${meta.short}`)}<ArrowUpRight className="h-4 w-4" aria-hidden /></a>}
       </Module>
     ),

@@ -39,10 +39,11 @@ describe("Premiumprofil 2027, produktionspilot", () => {
 });
 
 describe("Premiumprofil 2027, aktiverade profiler", () => {
-  it("bara de sju godkända partnerna visar den nya profilen", async () => {
-    const { ACTIVE_PROFILES, NEXT_PROFILES } = await import("@/data/premiumProfileRollout");
-    expect([...ACTIVE_PROFILES].sort()).toEqual(["4ps-sweden", "adbriq", "b3-elevate", "bisqo", "columbus", "fellowmind", "vivicta"]);
-    for (const slug of ["nexer", "implema", "be-terna"]) expect(productionBrandTheme(slug)).toBeUndefined();
+  it("alla 20 Premiumpartner visar den nya profilen, och de 13 senaste bara med allmänna frågor", async () => {
+    const { ACTIVE_PROFILES, NEXT_PROFILES, FINAL_PROFILES } = await import("@/data/premiumProfileRollout");
+    expect(ACTIVE_PROFILES).toHaveLength(20);
+    expect(productionBrandTheme("be-terna")).toBeUndefined();
+    for (const slug of FINAL_PROFILES) { expect(productionBrandTheme(slug)?.compact).toBeDefined(); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
     // Etapp 2: Thomas egna frågor är godkända 2026-12-07 och visas.
     for (const slug of NEXT_PROFILES) expect(productionBrandTheme(slug)?.compact?.questions).toHaveLength(2);
     expect(productionBrandTheme("columbus")?.compact?.questions?.[0]).toBe("Hur samordnas det svenska leveransteamet med den internationella organisationen?");
