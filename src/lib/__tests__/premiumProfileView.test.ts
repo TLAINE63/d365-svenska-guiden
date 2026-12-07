@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandName, deliveryPhases, genitive, profileContacts, editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
+import { brandName, deliveryPhases, distinctPoints, supportedText, genitive, profileContacts, editorialQuestions, industryShowcase, moduleOrder, pickVariant, primaryNextStep, revenueSpan, splitCasesAndReferences } from "@/lib/premiumProfileView";
 
 const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
 
@@ -104,5 +104,19 @@ describe("Kontaktpersoner och leveransfaser", () => {
     expect(r[0].full).toBeNull();
     expect(r[1].full).toBe("Vi erbjuder förvaltning. Med fast team.");
     expect(deliveryPhases({})).toEqual([]);
+  });
+});
+
+describe("Uppgifter utan stöd", () => {
+  it("visar aldrig antaganden eller noteringar om vad som saknas som partnerns uppgifter", () => {
+    expect(supportedText("Efter driftstart erbjuds förvaltning. Detaljer beskrivs inte närmare i underlaget, men bredden indikerar kapacitet. Insatserna är troligen optimeringar.")).toBe("Efter driftstart erbjuds förvaltning.");
+    expect(supportedText("Insatserna är troligen optimeringar.")).toBeNull();
+    expect(deliveryPhases({ deliveryModel: "Paketerat införande.", furtherDevelopment: "Typiska insatser innefattar troligen anpassningar." }).map((p) => p.title)).toEqual(["Införandet"]);
+  });
+  it("låter antalet kompetenspunkter följa innehållet och upprepar inte inledningen", () => {
+    const points = ["Renodlad CRM-specialist", "Fast pris och fast omfattning", "Stöd från analys till support", "Egen metodik", "Seniora konsulter", "Kontor på flera orter"];
+    expect(distinctPoints(points, ["Renodlad CRM-specialist"], 1)).toEqual(points.slice(1, 5));
+    expect(distinctPoints(points, [], 3)).toHaveLength(6);
+    expect(distinctPoints(["Specialister på Business Central, CRM på Power Platform och Power BI för en komplett affärslösning."], ["Business Central och Power Platform"], 2)).toHaveLength(1);
   });
 });

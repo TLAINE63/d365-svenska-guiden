@@ -50,6 +50,8 @@ export interface PartnerBrandTheme {
     image: { url: string; alt: string; position?: string };
     /** Friare version av partnerns registrerade logotyp (utan egen platta), för visning direkt på bakgrundsfärgen. */
     logo?: string;
+    /** d365.se:s egna frågor om just den här partnern inför ett beslut. Redaktionella förslag, visas före de allmänna frågorna. */
+    questions?: string[];
   };
 }
 
@@ -67,6 +69,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Europeisk Microsoft-partner som kombinerar branschkunskap med hela Microsoft-plattformen, i Sverige och internationellt.",
       differentiators: ["Business Central, F&SCM och CRM", "Sju kontorsorter i Sverige", "Över 50 medarbetare i Sverige"],
       image: { url: fellowmindHero.url, alt: "Tre kollegor i samtal vid ett bord i ett ljust kontor", position: "55% 40%" },
+      questions: ["Vilket svenskt kontor och vilket team skulle ansvara för ert projekt?", "Hur stor del av Fellowminds svenska team arbetar med just ert produktområde?"],
     } },
   "4ps-sweden": { variant: "bild", tone: "dark", background: "#2f3344", primary: "#00bee1", secondary: "#ed7520", image: IMG.bygg, people: IMG.samarbete, expression: "Bygg- och entreprenadnära. Besökaren ska känna igen sin bransch.",
     compact: {
@@ -75,6 +78,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "4PS Construct samlar kalkyl, projektstyrning, inköp, resursplanering och service för bygg-, installations- och serviceföretag.",
       differentiators: ["Branschlösningen 4PS Construct", "Byggd på Business Central", "Projekt, kalkyl och service i samma system"],
       image: { url: fourPsHero.url, alt: "Tre personer i varselkläder går igenom ritningar på en byggarbetsplats", position: "50% 35%" },
+      questions: ["Vilka delar av 4PS Construct behöver ni från start: kalkyl, projekt, inköp, resursplanering eller service?", "Hur fördelas arbetet mellan det svenska teamet och 4PS Group i ert projekt?"],
     } },
   "b3-elevate": { variant: "manniskor", tone: "dark", background: "#14004d", primary: "#0ccccc", secondary: "#ff4f94", image: IMG.mode, people: IMG.specialister, expression: "Personlighet, specialistkompetens och moderna kundprocesser.",
     compact: {
@@ -83,6 +87,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       differentiators: ["Renodlad CRM-specialist", "Erfarenhet av medlemsorganisationer", "AI och automation i kundprocesser"],
       image: { url: b3Hero.url, alt: "Deltagare samtalar vid ett ståbord under en nätverksträff", position: "60% 30%" },
       logo: b3Logo.url,
+      questions: ["Vilka medlemsorganisationer har B3 Elevate arbetat med, och kan ni få tala med någon av dem?", "Hur kopplas CRM-lösningen till ert affärssystem, som en annan part ansvarar för?"],
     } },
   adbriq: { variant: "bild", tone: "dark", background: "#132032", primary: "#f07d18", secondary: "#9aafb4", image: IMG.mode, people: IMG.samarbete, expression: "Mode, design, handel och textil.",
     compact: {
@@ -90,6 +95,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Hjälper mode-, sport- och textilföretag att införa och vidareutveckla Business Central, med stöd för lager och handelsflöden.",
       differentiators: ["Business Central-specialist", "TRIMIT Fashion för kollektioner och varianter", "Verksamhet från Borås"],
       image: { url: adbriqHero.url, alt: "Två personer går igenom skisser och materialprover i en designstudio", position: "45% 35%" },
+      questions: ["Vad löser TRIMIT Fashion i standard för kollektioner, varianter och säsonger, och vad kräver anpassning hos er?", "Vilka kopplingar mot e-handel, butik och lager har adbriq levererat till företag som liknar ert?"],
     } },
   columbus: { variant: "varumarke", tone: "dark", background: "#0e3a5e", primary: "#f58220", secondary: "#389f9e", image: IMG.bygg, people: IMG.specialister, expression: "Internationell verksamhetsutveckling och industriell transformation.",
     compact: {
@@ -97,6 +103,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Arbetar med medelstora och stora företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
       differentiators: ["Tillverkning, retail och distribution", "Microsoft Inner Circle i över 20 år", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
       image: { url: columbusHero.url, alt: "Tre personer ser ut över en automatiserad produktionshall", position: "35% 40%" },
+      questions: ["Vilka länder och bolag ingår i utrullningen, och hur bemannar Columbus varje land?", "Vilka färdiga branschprocesser skulle användas hos er, och vad ingår i dem?"],
     } },
   vivicta: { variant: "varumarke", tone: "dark", background: "#00472e", primary: "#41f0aa", secondary: "#b3f9dd", image: IMG.bygg, people: IMG.specialister, expression: "Teknik, affärskritiska verksamheter och långsiktig utveckling.",
     compact: {
@@ -104,6 +111,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Helhetsåtagande inom Microsoft Dynamics 365, från rådgivning och lösningsdesign till implementering, vidareutveckling och förvaltning.",
       differentiators: ["Brett Dynamics 365-erbjudande", "Industri, transport och energi", "Åtta kontorsorter i Sverige"],
       image: { url: vivictaHero.url, alt: "Två personer går igenom produktionsdata på en surfplatta i en fabrik", position: "40% 35%" },
+      questions: ["Hur ser åtagandet ut efter driftstart: vilket team, vilka svarstider och hur ofta ses lösningen över?", "Vilka av Vivictas egna tilläggslösningar skulle ingå, och hur underhålls de över tid?"],
     } },
   bisqo: { variant: "varumarke", tone: "light", background: "#fffdfa", primary: "#008eaa", secondary: "#f9c55f", image: IMG.mode, people: IMG.samarbete, expression: "Tillgänglighet, affärsnärhet och enkelhet för växande företag.",
     compact: {
@@ -111,6 +119,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
       differentiators: ["Business Central och Power Platform", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
+      questions: ["Vad ingår i FastTrack respektive Elevate, och vilket av dem motsvarar ert läge?", "Hur hanterar Bisqo behov som ligger utanför standardlösningen och den fasta omfattningen?"],
     } },
 };
 

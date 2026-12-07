@@ -184,10 +184,35 @@ export function profileContacts(main: ProfileContact | null, areas: { label: str
 
 export interface DeliveryPhase { title: string; summary: string; full: string | null }
 
-/** Samarbetet i tidsordning: införande, efter driftstart, vidareutveckling. Bara faser som partnern har beskrivit visas. */
+/** Samarbetet i tidsordning: införande, efter driftstart, vidareutveckling. Bara faser som partnern har beskrivit visas, utan antaganden. */
 export function deliveryPhases(dp: { deliveryModel?: string; managedServices?: string; furtherDevelopment?: string }): DeliveryPhase[] {
   return ([["Införandet", dp.deliveryModel], ["Efter driftstart", dp.managedServices], ["När behoven förändras", dp.furtherDevelopment]] as const).flatMap(([title, text]) => {
-    const summary = firstSentence(text);
-    return summary ? [{ title, summary, full: text!.trim() !== summary ? text!.trim() : null }] : [];
+    const kept = supportedText(text);
+    const summary = firstSentence(kept);
+    return kept && summary ? [{ title, summary, full: kept !== summary ? kept : null }] : [];
+  });
+}
+
+/** Formuleringar som visar att en mening är en slutsats ur ett underlag, inte en uppgift från partnern. */
+const UNSUPPORTED = /\b(troligen|sannolikt|förmodligen|indikerar|tyder på|bedöms|kan antas|antas)\b|i underlaget|ur underlaget|beskrivs inte|framgår inte|specificeras inte|saknas i/i;
+
+/** Behåller bara meningar som är rena uppgifter. Antaganden och noteringar om vad som saknas visas aldrig som partnerns ord. */
+export function supportedText(text?: string | null): string | null {
+  const kept = (text || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/).filter((s) => s && !UNSUPPORTED.test(s));
+  return kept.length ? kept.join(" ") : null;
+}
+
+const words = (v: string) => new Set(v.toLowerCase().replace(/[^a-zåäö0-9& ]+/g, " ").split(/\s+/).filter((w) => w.length > 2));
+
+/**
+ * Kompetenspunkter under inledningen: så många som partnern faktiskt har, utan dem som redan står i inledningen
+ * och utan uppgifter som säger emot registrerade kontorsorter.
+ */
+export function distinctPoints(points: string[] | null | undefined, shownAbove: string[], officeCount: number): string[] {
+  const above = shownAbove.map(words);
+  return Array.from(new Set((points || []).map((p) => p.trim()).filter(Boolean))).filter((p) => {
+    if (officeCount <= 1 && /flera orter|flera kontor/i.test(p)) return false;
+    const w = words(p);
+    return !above.some((a) => { const shared = [...w].filter((x) => a.has(x)).length; return shared / Math.max(1, Math.min(w.size, a.size)) >= 0.8 && Math.abs(w.size - a.size) <= 2; });
   });
 }
