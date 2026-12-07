@@ -127,7 +127,7 @@ export default function AdvisoryOffer({ variant, placement, cta, pageType, headi
           </div>
         </aside>
       ) : variant === "card" ? (
-        <aside aria-label="Personlig vägledning" className="rounded-lg border border-primary-foreground/20 bg-primary-foreground/[0.06] p-4">
+        <aside aria-label="Personlig vägledning" className="rounded-lg border border-primary-foreground/20 bg-primary-foreground/[0.06] p-3">
           <div className="mb-2 flex items-center gap-3">
             <img src={advisorPhoto.url} alt="Thomas Laine, rådgivare på d365.se" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover object-[50%_0%] ring-2 ring-primary-foreground/25" />
             <p className="text-[13.5px] leading-tight text-primary-foreground/70"><span className="block text-[15px] font-bold text-primary-foreground">Thomas Laine</span>Personlig vägledning</p>

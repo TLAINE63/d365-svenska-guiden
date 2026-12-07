@@ -264,11 +264,11 @@ const Index = () => {
         {/* STARTSIDA 2.0 – inledning: huvudbudskap, personlig vägledning och ingångar */}
         <section
           aria-labelledby="beslutsmodell"
-          className="section-divider section-divider-dark bg-[hsl(var(--hero-dark))] relative overflow-hidden border-b border-[hsl(var(--line-dark))] pt-20 pb-10 sm:pt-28 sm:pb-14"
+          className="section-divider section-divider-dark bg-[hsl(var(--hero-dark))] relative overflow-hidden border-b border-[hsl(var(--line-dark))] pt-20 pb-10 sm:pt-24 lg:pt-32 sm:pb-14"
         >
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative">
             <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[hsl(var(--accent-dark-zone))] sm:text-[12px]">Köpguiden till Microsofts affärsapplikationer</p>
-            <h1 id="beslutsmodell" className="text-[20px] sm:text-[32px] lg:text-[40px] font-bold text-primary-foreground leading-tight tracking-normal mb-3 sm:mb-4">
+            <h1 id="beslutsmodell" className="text-[20px] sm:text-[32px] lg:text-[40px] font-bold text-primary-foreground leading-tight tracking-normal mb-3 sm:mb-2">
               Rätt <span className="whitespace-nowrap">Microsoft&nbsp;Dynamics&nbsp;365-beslut</span> börjar här.
             </h1>
             <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_320px] md:items-start lg:gap-8">
@@ -297,7 +297,7 @@ const Index = () => {
               />
             </div>
 
-            <div className="mt-5 border-t border-[hsl(var(--line-dark))] pt-5">
+            <div className="mt-2 border-t border-[hsl(var(--line-dark))] pt-2">
               <DecisionModel onStartNeedsAnalysis={() => setDirectionPicker("behovsanalys")} />
               <HomeEntrySections />
             </div>

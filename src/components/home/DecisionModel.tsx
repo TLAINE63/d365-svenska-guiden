@@ -34,7 +34,7 @@ export const DIRECT_ENTRIES: { icon: LucideIcon; label: string; to: string; entr
 ];
 
 const cardClass =
-  "group flex h-full min-h-[44px] w-full flex-col items-start gap-2 rounded-lg border border-primary-foreground/20 bg-transparent p-4 text-left transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]";
+  "group flex h-full min-h-[44px] w-full flex-col items-start gap-2 rounded-lg border border-primary-foreground/20 bg-transparent p-3 text-left transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]";
 
 const entryClass =
   "group flex min-h-[48px] w-full items-center gap-3 rounded-lg border border-primary-foreground/20 px-4 py-2.5 text-left text-[14.5px] font-semibold text-primary-foreground transition-colors hover:border-primary-foreground/70 hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--accent-dark-zone))]";
@@ -51,7 +51,7 @@ const DecisionModel = ({ onStartNeedsAnalysis }: DecisionModelProps) => (
   <>
     <nav aria-labelledby="situation-rubrik" id="situation" className="scroll-mt-24">
       <h2 id="situation-rubrik" className={homeSectionHeading}>Vilken situation befinner ni er i?</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {HERO_NODES.map((n) => (
           <Link
             key={n.cardId}
