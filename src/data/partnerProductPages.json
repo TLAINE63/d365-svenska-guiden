@@ -1,46 +1,13 @@
-{
-  "columbus/finance-supply-chain": {
-    "title": "Columbus: Dynamics 365 F&SCM-partner",
-    "description": "Columbus som Dynamics 365 F&SCM-partner med fokus på Tillverkningsindustri. Se kunder, leveransmodell och kontaktväg."
-  },
-  "fellowmind/business-central": {
-    "title": "Fellowmind: Business Central-partner",
-    "description": "Fellowmind som Business Central-partner med fokus på Grossist & Distribution, Konsulttjänster och Retail & E-handel. Se kunder, leveransmodell och kontaktväg."
-  },
-  "fellowmind/finance-supply-chain": {
-    "title": "Fellowmind: Dynamics 365 F&SCM-partner",
-    "description": "Fellowmind som Dynamics 365 F&SCM-partner med fokus på Tillverkningsindustri. Se kunder, leveransmodell och kontaktväg."
-  },
-  "fellowmind/crm": {
-    "title": "Fellowmind: Dynamics 365 CRM-partner",
-    "description": "Fellowmind som Dynamics 365 CRM-partner med fokus på Konsulttjänster. Se kunder, leveransmodell och kontaktväg."
-  },
-  "nab-solutions/business-central": {
-    "title": "NAB Solutions: Business Central-partner",
-    "description": "NAB Solutions som Business Central-partner med fokus på Grossist & Distribution. Se leveransmodell, målgrupp och kontaktväg."
-  },
-  "nab-solutions/crm": {
-    "title": "NAB Solutions: Dynamics 365 CRM-partner",
-    "description": "NAB Solutions som Dynamics 365 CRM-partner med fokus på Grossist & Distribution och Konsulttjänster. Se kunder, leveransmodell och kontaktväg."
-  },
-  "nexer/business-central": {
-    "title": "Nexer: Business Central-partner",
-    "description": "Nexer som Business Central-partner med fokus på Tillverkningsindustri, Grossist & Distribution och Retail & E-handel. Se kunder, leveransmodell och kontaktväg."
-  },
-  "nexer/crm": {
-    "title": "Nexer: Dynamics 365 CRM-partner",
-    "description": "Nexer som Dynamics 365 CRM-partner med fokus på Grossist & Distribution, Tillverkningsindustri och Retail & E-handel. Se kunder, leveransmodell och kontaktväg."
-  },
-  "vivicta/business-central": {
-    "title": "Vivicta: Business Central-partner",
-    "description": "Vivicta som Business Central-partner med fokus på Transport & Logistik. Se kunder, leveransmodell och kontaktväg."
-  },
-  "vivicta/finance-supply-chain": {
-    "title": "Vivicta: Dynamics 365 F&SCM-partner",
-    "description": "Vivicta som Dynamics 365 F&SCM-partner med fokus på Tillverkningsindustri. Se kunder, leveransmodell och kontaktväg."
-  },
-  "vivicta/crm": {
-    "title": "Vivicta: Dynamics 365 CRM-partner",
-    "description": "Vivicta som Dynamics 365 CRM-partner med fokus på Tillverkningsindustri, Transport & Logistik och Offentlig sektor. Se kunder, leveransmodell och kontaktväg."
-  }
-}
+[
+  "columbus/finance-supply-chain",
+  "fellowmind/business-central",
+  "fellowmind/finance-supply-chain",
+  "fellowmind/crm",
+  "nab-solutions/business-central",
+  "nab-solutions/crm",
+  "nexer/business-central",
+  "nexer/crm",
+  "vivicta/business-central",
+  "vivicta/finance-supply-chain",
+  "vivicta/crm"
+]

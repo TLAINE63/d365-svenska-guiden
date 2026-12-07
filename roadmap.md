@@ -1,3 +1,8 @@
+## Premiumprofil 2027, slutkontroll (2026-12-08)
+- [x] Slutkontroll före publicering: källor, simulerat ändringstest, 13 profiler på dator och mobil, SEO-tabell för 32 produktadresser. Rapport: docs/PREMIUMPROFIL-2027-SLUTKONTROLL.md.
+- [x] Rättat: produktsidornas titel och beskrivning byggs ur partnerns uppgifter, tom del hos Texus och United Hours, söktjänster aviseras inte längre vid bygge, inledningstexter för Columbus, Vivicta och Bisqo.
+- [ ] Väntar på Thomas: slutligt publiceringsgodkännande, samt att Texus och United Hours bekräftar sina uppgifter via profileringslänken.
+
 ## Premiumprofil 2027, slutfas (2026-12-07)
 - [x] Thomas godkände publicering av alla 13 återstående Premiumprofiler; de är aktiverade med enbart de allmänna frågorna.
 - [x] SEO-tabellen genomförd: 11 egna sökbara produktsidor i sajtkartan, övriga produktadresser pekar på huvudprofilen, alla förrenderas, en organisationsuppmärkning per sida. Kontrollerat i byggd HTML och i webbläsaren. Gäller på d365.se först efter publicering.

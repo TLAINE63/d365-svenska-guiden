@@ -178,7 +178,7 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
 
  const seoApps = (partner.applications || []).slice(0, 3).join(", ");
  // Bara godkända produktadresser är egna sökbara sidor; övriga följer huvudprofilen (titel, beskrivning, canonical).
- const ownPage = productPageSeo(partner.slug, productSlug);
+ const ownPage = productPageSeo(partner, productSlug);
  const seoTitle = buildMetaTitle(ownPage
  ? { baseTitle: ownPage.title }
  : { baseTitle: `${partner.name} – Dynamics 365-partner`, primaryKeyword: "Dynamics 365" }).value;

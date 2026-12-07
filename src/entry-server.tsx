@@ -844,7 +844,7 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
     .filter((p) => p.slug && p.name && partnerDataBySlug[p.slug])
     .flatMap((p) => getAvailableTabs(mapPartnerForSSR(partnerDataBySlug[p.slug])).map((tab) => {
       const productSlug = TAB_META[tab].slug;
-      const own = productPageSeo(p.slug, productSlug);
+      const own = productPageSeo(partnerDataBySlug[p.slug], productSlug);
       return {
         path: `/partner/${p.slug}/${productSlug}`,
         priority: '0.6',

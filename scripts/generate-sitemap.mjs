@@ -200,7 +200,7 @@ const partnerEntries = partners.map((p) => ({
 }));
 // Egna sökbara produktsidor (godkända av Thomas); övriga produktadresser pekar på huvudprofilen och står inte här.
 const partnerSlugs = new Set(partners.map((p) => p.slug));
-for (const key of Object.keys(JSON.parse(readText("src/data/partnerProductPages.json")))) {
+for (const key of JSON.parse(readText("src/data/partnerProductPages.json"))) {
   if (partnerSlugs.has(key.split("/")[0])) partnerEntries.push({ path: `/partner/${key}/`, changefreq: "monthly", priority: "0.6" });
 }
 

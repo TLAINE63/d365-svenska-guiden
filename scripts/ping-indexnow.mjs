@@ -2,6 +2,8 @@
 /**
  * Ping IndexNow (Bing, Yandex, Seznam) with all URLs from the generated sitemap.
  * Run after deploy. Google does not support IndexNow but accepts sitemap in robots.txt.
+ * Körs INTE i bygget (Thomas 2026-12-07): ett bygge är inte en publicering. Den dagliga funktionen
+ * refresh-sitemaps aviserar söktjänsterna utifrån den publicerade sajtkartan på d365.se.
  *
  * Notes:
  * - Google deprecated /ping?sitemap= in June 2023 — do not call it.

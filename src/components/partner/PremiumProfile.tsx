@@ -210,7 +210,8 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
       </Module>
     ),
     erbjudande: (points.length > 0 || data.whyChoose || data.apps.length > 1) && (
-      <Module key="erbjudande" title={nowrapBrand(compact ? `Det här utmärker ${display} inom ${meta.short}` : `Vad ${display} gör inom ${meta.label}`)} source={data.whyAiGenerated ? "Sammanställt av d365.se med AI-stöd" : "Partnerns egen beskrivning"}>
+      // Utan partnerns egen text visas bara applikationerna, utan rubrik eller källrad som antyder en beskrivning.
+      <Module key="erbjudande" title={nowrapBrand(points.length === 0 && !data.whyChoose ? `Applikationer inom ${meta.short}` : compact ? `Det här utmärker ${display} inom ${meta.short}` : `Vad ${display} gör inom ${meta.label}`)} source={points.length === 0 && !data.whyChoose ? undefined : data.whyAiGenerated ? "Sammanställt av d365.se med AI-stöd" : "Partnerns egen beskrivning"}>
         {data.apps.length > 1 && <p className="mb-4 flex flex-wrap gap-2">{data.apps.map((a) => <span key={a} className="rounded border border-border bg-card px-2.5 py-1 text-sm">{nowrapBrand(a)}</span>)}</p>}
         {points.length > 0 && (compact
           ? <ul className={`grid gap-4 ${points.length > 1 ? "sm:grid-cols-2" : ""}`}>{points.map((k) => <li key={k} className="rounded-lg border border-border border-l-4 border-l-accent bg-card p-5 leading-relaxed">{nowrapBrand(k)}</li>)}</ul>

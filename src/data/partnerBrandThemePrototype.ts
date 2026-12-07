@@ -114,7 +114,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       headline: "Digital verksamhetsutveckling för komplexa och internationella företag.",
       intro: "Arbetar med medelstora och stora företag som använder Microsoft Dynamics 365 för att driva och utveckla sina affärsprocesser.",
-      differentiators: ["Tillverkning, retail och distribution", "Business Central och F&SCM", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
+      differentiators: ["Tillverkning, retail och livsmedel", "Business Central, F&SCM och CRM", "Kontor i Stockholm, Göteborg, Malmö och Jönköping"],
       image: { url: columbusHero.url, alt: "Tre personer ser ut över en automatiserad produktionshall", position: "35% 40%" },
       questions: ["Hur samordnas det svenska leveransteamet med den internationella organisationen?", "Hur anpassas projektmetodiken och branschlösningarna efter vår verksamhets komplexitet?"],
     } },
@@ -122,7 +122,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       headline: "Affärskritiska verksamhetslösningar genom hela livscykeln.",
       intro: "Helhetsåtagande inom Microsoft Dynamics 365, från rådgivning och lösningsdesign till implementering, vidareutveckling och förvaltning.",
-      differentiators: ["Brett Dynamics 365-erbjudande", "Industri, transport och energi", "Åtta kontorsorter i Sverige"],
+      differentiators: ["Brett Dynamics 365-erbjudande", "Industri, transport och offentlig sektor", "Åtta kontorsorter i Sverige"],
       image: { url: vivictaHero.url, alt: "Två personer går igenom produktionsdata på en surfplatta i en fabrik", position: "40% 35%" },
       questions: ["Hur ser ansvarsfördelningen ut mellan oss som kund och Vivicta efter driftsättning?", "Hur säkerställs kontinuitet, specialistkompetens och vidareutveckling under lösningens livscykel?"],
     } },
@@ -130,7 +130,7 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
     compact: {
       headline: "Standardnära affärssystem för växande företag.",
       intro: "Hjälper medelstora grossist-, distributions- och tillverkningsföretag i Norden med Business Central, genom standardiserade system och paketlösningar.",
-      differentiators: ["Business Central och Power Platform", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
+      differentiators: ["Specialiserade på Business Central", "Paketerade implementationer", "Grossist, distribution och tillverkning"],
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
       questions: ["Vad ingår i FastTrack respektive Elevate, och vilket erbjudande motsvarar bäst era behov?", "Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?"],
     } },
