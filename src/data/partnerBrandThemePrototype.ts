@@ -10,6 +10,19 @@ import adbriqHero from "@/assets/brand-preview/adbriq-inledning.webp.asset.json"
 import columbusHero from "@/assets/brand-preview/columbus-inledning.webp.asset.json";
 import vivictaHero from "@/assets/brand-preview/vivicta-inledning.webp.asset.json";
 import b3Hero from "@/assets/brand-preview/b3-elevate-inledning.webp.asset.json";
+import crmKonsulternaHero from "@/assets/brand-preview/crm-konsulterna-inledning.webp.asset.json";
+import dizparcHero from "@/assets/brand-preview/dizparc-inledning.webp.asset.json";
+import implemaHero from "@/assets/brand-preview/implema-inledning.webp.asset.json";
+import inbizHero from "@/assets/brand-preview/inbiz-inledning.webp.asset.json";
+import modiaHero from "@/assets/brand-preview/modia-inledning.webp.asset.json";
+import nabSolutionsHero from "@/assets/brand-preview/nab-solutions-inledning.webp.asset.json";
+import nexerHero from "@/assets/brand-preview/nexer-inledning.webp.asset.json";
+import norraCommercePartnerHero from "@/assets/brand-preview/norra-commerce-partner-inledning.webp.asset.json";
+import pointTakenHero from "@/assets/brand-preview/point-taken-inledning.webp.asset.json";
+import siroccoGroupHero from "@/assets/brand-preview/sirocco-group-inledning.webp.asset.json";
+import texusHero from "@/assets/brand-preview/texus-inledning.webp.asset.json";
+import unitedHoursHero from "@/assets/brand-preview/united-hours-inledning.webp.asset.json";
+import updateAffarssystemHero from "@/assets/brand-preview/update-affarssystem-inledning.webp.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -121,6 +134,124 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       image: { url: vaxandeForetag.url, alt: "Tre kollegor går igenom order och affärssiffror vid ett ståbord", position: "70% 40%" },
       questions: ["Vad ingår i FastTrack respektive Elevate, och vilket erbjudande motsvarar bäst era behov?", "Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?"],
     } },
+  // Resterande 13 Premiumprofiler: förberedda förslag inför Thomas granskning (2026-12-07). Inte aktiverade.
+  "crm-konsulterna": { variant: "bild", tone: "dark", background: "#371c06", primary: "#ff7300", secondary: "#437a62", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "CRMK",
+      headline: "CRM-specialister för kunddialog, service och medlemsrelationer.",
+      intro: "Arbetar enbart med kundnära Dynamics 365-lösningar, med erfarenhet från finans och försäkring, medlemsorganisationer, life science och ideell sektor.",
+      differentiators: ["Renodlad CRM-partner utan affärssystemleverans", "Sales, Customer Insights och Customer Service", "Kontor i Stockholm och Kalmar"],
+      image: { url: crmKonsulternaHero.url, alt: "Två rådgivare går igenom en kundöversikt på en skärm i ett ljust kontor", position: "60% 35%" },
+      questions: ["Vilka av CRMK:s kunder liknar er organisation, och kan ni få tala med en av dem?", "Hur kopplas CRM-lösningen till ert affärssystem när en annan leverantör ansvarar för det?"],
+    } },
+  "dizparc": { variant: "bild", tone: "dark", background: "#281b44", primary: "#e0c7f2", secondary: "#ffc7f2", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Dizparc",
+      headline: "Business Central, data och AI i samma team.",
+      intro: "Inför och vidareutvecklar Business Central för tillverkande företag, grossister och konsultbolag, med standard först och anpassning där den ger tydlig nytta.",
+      differentiators: ["Business Central och dataanalys i samma team", "Standard först", "Kontor i Göteborg, Karlstad och Umeå"],
+      image: { url: dizparcHero.url, alt: "Två kollegor diskuterar affärsdiagram vid en stor skärm", position: "55% 35%" },
+      questions: ["Vilka anpassningar brukar Dizparc avråda från, och vad föreslås i stället?", "Hur ser teamet ut som följer er efter driftstart, och vem är er namngivna kontakt?"],
+    } },
+  "implema": { variant: "bild", tone: "dark", background: "#001469", primary: "#e61a78", secondary: "#d1eaff", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Implema",
+      headline: "Standardnära F&SCM-införanden för tillverkning, handel och life science.",
+      intro: "Tar helhetsansvar från strategi och införande till drift, med den egna metodiken Implema Way.",
+      differentiators: ["Metodiken Implema Way", "Dynamics 365 F&SCM och Project Operations", "Åtta kontorsorter i Sverige"],
+      image: { url: implemaHero.url, alt: "Två personer i vita rockar går genom en ren produktionsanläggning för medicinteknik", position: "60% 40%" },
+      questions: ["Vad innebär Implema Way i praktiken för er tidsplan, era resurser och graden av anpassning?", "Vilka referenskunder inom er bransch kan ni få tala med, eftersom inga kunder är namngivna i profilen?"],
+    } },
+  "inbiz": { variant: "bild", tone: "dark", background: "#1674a7", primary: "#00b3d8", secondary: "#db8888", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "InBiz",
+      headline: "Business Central för tillverkning, grossist och livsmedel.",
+      intro: "Litet team i Uppsala som sedan 2005 arbetar med införande, vidareutveckling och förvaltning av Business Central.",
+      differentiators: ["Renodlad Business Central-partner", "Införande och förvaltning i samma team", "Verksamhet från Uppsala"],
+      image: { url: inbizHero.url, alt: "Produktionsledare och operatör vid en förpackningslinje i en livsmedelsanläggning", position: "65% 40%" },
+      questions: ["Hur säkras kontinuiteten i ett mindre team vid sjukdom, semester eller hög belastning?", "Vilka livsmedels- eller tillverkningsföretag har InBiz infört Business Central hos, och kan ni få tala med ett av dem?"],
+    } },
+  "modia": { variant: "bild", tone: "dark", background: "#1c1c1c", primary: "#ff4a20", secondary: "#fdfec1", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Modia",
+      headline: "Samma konsulter från förstudie till förvaltning.",
+      intro: "Business Central-specialist i Göteborg för medelstora företag inom distribution, handel och konsulttjänster.",
+      differentiators: ["Renodlad Business Central-partner", "Grossist, handel och e-handel", "Verksamhet från Göteborg"],
+      image: { url: modiaHero.url, alt: "Två kollegor vid en packstation i ett mindre grossist- och e-handelslager", position: "55% 40%" },
+      questions: ["Vilka konsulter skulle följa er genom hela resan, och hur många kunder ansvarar de för samtidigt?", "Vilka referenskunder kan ni få tala med, eftersom kundexempel lämnas på förfrågan?"],
+    } },
+  "nab-solutions": { variant: "bild", tone: "dark", background: "#0b3b2e", primary: "#00d99e", secondary: "#c5fa46", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "NAB Solutions",
+      headline: "Business Central i kärnan, med CRM och service runt omkring.",
+      intro: "Partner med lång erfarenhet av Microsofts affärssystem, särskilt för grossister, tillverkande företag och uthyrningsverksamhet.",
+      differentiators: ["Business Central med CRM och service", "Erfarenhet av uthyrningsverksamhet", "Fem kontorsorter i Sverige"],
+      image: { url: nabSolutionsHero.url, alt: "En medarbetare lämnar ut en maskin till en kund på en uthyrningsdepå", position: "60% 45%" },
+      questions: ["Vilken lösning använder NAB Solutions för uthyrning, och vad ingår i standard?", "Hur samarbetar teamen för Business Central och CRM när ett projekt omfattar båda?"],
+    } },
+  "nexer": { variant: "bild", tone: "dark", background: "#190878", primary: "#9d6bee", secondary: "#ff5028", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Nexer",
+      headline: "Affärssystem och CRM som skalar med verksamheten.",
+      intro: "Bred Dynamics 365-partner för tillverkande företag, grossister och handelsbolag, med leveranser i Sverige och internationellt.",
+      differentiators: ["Business Central, CRM och Project Operations", "Svensk och internationell leverans", "Sex kontorsorter i Sverige"],
+      image: { url: nexerHero.url, alt: "Ett team samlat kring en industriprototyp i en ljus arbetsmiljö", position: "60% 40%" },
+      questions: ["Vilket kontor och vilket team skulle ansvara för ert projekt?", "Vilka referenskunder inom er bransch kan ni få tala med, eftersom kundexempel lämnas på förfrågan?"],
+    } },
+  "norra-commerce-partner": { variant: "bild", tone: "dark", background: "#1a2649", primary: "#d1a617", secondary: "#2d6be4", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Norra Commerce Partner",
+      headline: "Business Central för retail, mode och e-handel.",
+      intro: "Renodlat fokus på handelns processer, med integrationer mellan Business Central, e-handel, kassa och lager.",
+      differentiators: ["Renodlat fokus på retail och mode", "Integrationer mot e-handel, kassa och lager", "Kontor i Stockholm och Göteborg"],
+      image: { url: norraCommercePartnerHero.url, alt: "Butikschef och kollega vid kassan i en modebutik", position: "70% 35%" },
+      questions: ["Vilka integrationer mot e-handel, kassa och lager finns färdiga, och vilka byggs för varje kund?", "Vad löser branschlösningen för mode i standard, och vad kräver anpassning hos er?"],
+    } },
+  "point-taken": { variant: "bild", tone: "dark", background: "#1b1b1f", primary: "#ff8501", secondary: "#d9144b", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Point Taken",
+      headline: "CRM för konsult- och tjänsteföretag.",
+      intro: "Mindre Stockholmsteam som arbetar enbart med kundnära Dynamics 365-lösningar, med tyngdpunkt på Sales och Customer Service.",
+      differentiators: ["Renodlad CRM-partner", "Fokus på konsult- och tjänsteföretag", "Verksamhet från Stockholm"],
+      image: { url: pointTakenHero.url, alt: "Tre konsulter i samtal i ett mötesrum med glasväggar", position: "55% 45%" },
+      questions: ["Hur säkras kontinuiteten i ett mindre team under införande och förvaltning?", "Vilka konsultföretag har Point Taken infört CRM hos, och kan ni få tala med ett av dem?"],
+    } },
+  "sirocco-group": { variant: "bild", tone: "dark", background: "#143852", primary: "#cfc3a8", secondary: "#007cba", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Sirocco",
+      headline: "CRM för säljorganisationer i livsmedel och tillverkning.",
+      intro: "Arbetar med kundnära Dynamics 365-lösningar och Project Operations för större organisationer, från Stockholm med leveranser internationellt.",
+      differentiators: ["Sales, Customer Service och Project Operations", "Livsmedel och tillverkningsindustri", "Större och internationella organisationer"],
+      image: { url: siroccoGroupHero.url, alt: "En säljchef visar produktprover för en inköpare vid ett bord", position: "60% 40%" },
+      questions: ["Vilka svenska kunder inom livsmedel eller tillverkning kan ni få tala med?", "Hur stort är det svenska teamet, och vilka delar levereras från andra länder?"],
+    } },
+  "texus": { variant: "bild", tone: "dark", background: "#284532", primary: "#7cc68d", secondary: "#2098d1", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Texus",
+      headline: "Affärssystem för tillverkande industri.",
+      intro: "Malmöbaserad partner med inriktning på Dynamics 365 F&SCM för tillverkande företag. Profilen är ännu inte komplett.",
+      differentiators: ["Dynamics 365 F&SCM", "Tillverkningsindustri", "Verksamhet från Malmö"],
+      image: { url: texusHero.url, alt: "Två personer i varselvästar vid utlastningen i en fabrik", position: "65% 40%" },
+      questions: ["Hur fördelas Texus kompetens mellan Dynamics 365 F&SCM och andra affärssystem?", "Vilka tillverkande företag har Texus infört Dynamics 365 hos?"],
+    } },
+  "united-hours": { variant: "bild", tone: "dark", background: "#2b5672", primary: "#4eb7f5", secondary: "#e03939", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "United Hours",
+      headline: "Affärssystem och handelslösningar för retail.",
+      intro: "Arbetar med Dynamics 365 F&SCM och Commerce för handelsföretag, från Stockholm och Kungälv. Profilen är ännu inte komplett.",
+      differentiators: ["Dynamics 365 F&SCM och Commerce", "Retail och e-handel", "Kontor i Stockholm och Kungälv"],
+      image: { url: unitedHoursHero.url, alt: "Butiksmedarbetare packar en nätbeställning för upphämtning", position: "70% 45%" },
+      questions: ["Vilka handelsföretag har United Hours infört Dynamics 365 Commerce hos?", "Hur ser teamet ut som skulle ansvara för integrationerna mot butik och e-handel?"],
+    } },
+  "update-affarssystem": { variant: "bild", tone: "dark", background: "#0c3c60", primary: "#7fccf7", secondary: "#ff4040", image: IMG.samarbete, people: IMG.specialister, expression: "Förberedd inför granskning.",
+    compact: {
+      name: "Update",
+      headline: "Lokal Business Central-partner i Västsverige.",
+      intro: "Över 30 års erfarenhet av Dynamics NAV och Business Central för små och medelstora företag, kombinerat med servrar, nätverk och IT-support.",
+      differentiators: ["Migrering från NAV till Business Central", "Affärssystem och IT-drift från samma leverantör", "Verksamhet från Göteborg"],
+      image: { url: updateAffarssystemHero.url, alt: "En konsult hjälper en medarbetare vid hennes skrivbord på ett mindre handelsföretag", position: "50% 40%" },
+      questions: ["Vad ingår i en migrering från NAV, och hur hanteras era befintliga anpassningar?", "Hur skiljs ansvaret för affärssystemet från ansvaret för IT-driften i avtalet?"],
+    } },
 };
 
 export const BRAND_PREVIEW_PARTNERS: { slug: string; name: string }[] = [
@@ -131,4 +262,21 @@ export const BRAND_PREVIEW_PARTNERS: { slug: string; name: string }[] = [
   { slug: "columbus", name: "Columbus" },
   { slug: "vivicta", name: "Vivicta" },
   { slug: "bisqo", name: "Bisqo" },
+];
+
+/** Resterande Premiumprofiler som förbereds. Visas bara i förhandsvisningen tills Thomas granskat och godkänt varje profil. */
+export const BRAND_PREVIEW_NEXT: { slug: string; name: string }[] = [
+  { slug: "crm-konsulterna", name: "CRMK" },
+  { slug: "dizparc", name: "Dizparc" },
+  { slug: "implema", name: "Implema" },
+  { slug: "inbiz", name: "InBiz" },
+  { slug: "modia", name: "Modia" },
+  { slug: "nab-solutions", name: "NAB Solutions" },
+  { slug: "nexer", name: "Nexer" },
+  { slug: "norra-commerce-partner", name: "Norra Commerce Partner" },
+  { slug: "point-taken", name: "Point Taken" },
+  { slug: "sirocco-group", name: "Sirocco Group" },
+  { slug: "texus", name: "Texus" },
+  { slug: "united-hours", name: "United Hours" },
+  { slug: "update-affarssystem", name: "Update Affärssystem" },
 ];

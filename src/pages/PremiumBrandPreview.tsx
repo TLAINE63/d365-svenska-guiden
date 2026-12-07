@@ -8,7 +8,7 @@ import PremiumProfile from "@/components/partner/PremiumProfile";
 import { getAvailableTabs, TAB_META } from "@/components/partner/PartnerProductTabs";
 import type { TabKey } from "@/components/partner/types";
 import { usePartner } from "@/hooks/usePartners";
-import { BRAND_PREVIEW_PARTNERS, HERO_VARIANTS, PARTNER_BRAND_THEMES, type HeroVariant } from "@/data/partnerBrandThemePrototype";
+import { BRAND_PREVIEW_NEXT, BRAND_PREVIEW_PARTNERS, HERO_VARIANTS, PARTNER_BRAND_THEMES, type HeroVariant } from "@/data/partnerBrandThemePrototype";
 
 /**
  * Förhandsvisning av Partner Brand Theme (noindex, inte i sitemap, förrenderas inte).
@@ -24,9 +24,12 @@ function Overview() {
       <main className={`${WRAP} mt-16 py-12 sm:py-16`}>
         <p className="text-sm font-semibold text-accent">Förhandsvisning, inte publicerad</p>
         <h1 className="mt-2 max-w-3xl text-3xl font-semibold leading-tight sm:text-4xl">Hur ser Premiumprofilen ut med partnerns egna färger och bildspråk?</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">Alla sju använder samma kompakta inledning, med partnerns färger, ett kort huvudbudskap och en egen illustrationsbild. Resten av profilen, knapparna, verifieringen och d365.se:s analys är desamma för alla.</p>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {BRAND_PREVIEW_PARTNERS.map(({ slug, name }) => { const t = PARTNER_BRAND_THEMES[slug]; return (
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">Alla profiler använder samma kompakta inledning, med partnerns färger, ett kort huvudbudskap och en egen illustrationsbild. Resten av profilen, knapparna, verifieringen och d365.se:s analys är desamma för alla.</p>
+        {[{ title: "Under förberedelse: 13 profiler att granska", note: "Förslag från d365.se. Ingen av dem är publicerad, och varje profil publiceras först när du har granskat den.", list: BRAND_PREVIEW_NEXT }, { title: "Publicerade: sju profiler", note: "Visas redan för besökare på d365.se.", list: BRAND_PREVIEW_PARTNERS }].map((group) => <section key={group.title} className="mt-12">
+        <h2 className="text-xl font-semibold">{group.title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{group.note}</p>
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {group.list.map(({ slug, name }) => { const t = PARTNER_BRAND_THEMES[slug]; return (
             <li key={slug}>
               <Link to={`/forhandsvisning/premiumprofil/${slug}/`} className="group block h-full overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-md">
                 <span className="relative block h-32 overflow-hidden" style={{ background: t.background }}>
@@ -43,6 +46,7 @@ function Overview() {
               </Link>
             </li>); })}
         </ul>
+        </section>)}
         <h2 className="mt-14 text-xl font-semibold">Det här behöver stämmas av</h2>
         <ul className="mt-4 max-w-2xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
           <li>Huvudbudskap, ingress och de tre egenskaperna är redaktionella förslag ur partnerns uppgifter och är inte bekräftade av partnerna.</li>
@@ -72,7 +76,7 @@ export default function PremiumBrandPreview() {
   const tabs = getAvailableTabs(partner);
   const active = tab && tabs.includes(tab) ? tab : tabs[0];
   const chosen = variant ?? (theme?.compact ? "kompakt" : theme?.variant) ?? "standard";
-  const options: { value: HeroVariant | "standard" | "kompakt"; label: string }[] = [...(theme?.compact ? [{ value: "kompakt" as const, label: "Kompakt (godkänd grund)" }] : []), ...(theme ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
+  const options: { value: HeroVariant | "standard" | "kompakt"; label: string }[] = [...(theme?.compact ? [{ value: "kompakt" as const, label: "Kompakt (godkänd grund)" }] : []), ...(theme && !BRAND_PREVIEW_NEXT.some((n) => n.slug === slug) ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
 
   return (
     <div className="min-h-screen bg-background">
@@ -94,7 +98,7 @@ export default function PremiumBrandPreview() {
                   {options.map((o) => <button key={o.value} type="button" aria-pressed={chosen === o.value} onClick={() => setVariant(o.value)} className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${chosen === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}>{o.label}</button>)}
                 </div> : <span className="text-muted-foreground">Inget varumärkesmaterial är inlagt, så standardinledningen visas.</span>}
                 {theme && chosen !== "standard" && <span className="text-muted-foreground">{chosen === "varumarke" ? "Färger avlästa från partnerns webbplats, inte bekräftade." : chosen === "kompakt" ? "Texter är förslag och bilden är en illustration, inte partnerns medarbetare eller kundprojekt." : "Exempelbild, inte partnerns eget material."}</span>}
-                <Link to="/forhandsvisning/premiumprofil/" className="ml-auto font-semibold underline underline-offset-4">Alla sju</Link>
+                <Link to="/forhandsvisning/premiumprofil/" className="ml-auto font-semibold underline underline-offset-4">Alla förhandsvisningar</Link>
               </div>
             </div>
           }
