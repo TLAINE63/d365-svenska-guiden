@@ -2,8 +2,8 @@
 - [x] Huvudkontakt överst på publicerade profiler (ändras inte vid produktbyte), kontakt per produktområde i produktavsnittet, initialruta utan foto, ingen flikrad vid ett produktområde.
 - [x] Steg 2: visuell prototyp på /forhandsvisning/premiumprofil/ för Fellowmind, 4PS, B3 Elevate och Bisqo, samma mall provad med adbriq, Columbus och Vivicta. Acceptanstesterna körda på dator och mobil. Redovisning i docs/PREMIUMPROFIL-2027-PROTOTYP.md.
 - [x] Tidigare ändrad avsnittsordning och branschifyllnad på publicerade profiler borttagna enligt instruktionen.
-- [ ] Väntar på Thomas designgodkännande innan mallen införs på publicerade profiler.
-- [ ] Efter godkännande: strukturerade kundcase, certifieringar och paketerade erbjudanden kräver nya fält och uppgifter från partnerna.
+- [x] Thomas godkände prototypen 2026-12-07; mallen är införd på publicerade Premiumprofiler.
+- [ ] Väntar på Thomas beslut om nya fält: strukturerade kundcase, certifieringar och paketerade erbjudanden kräver nya fält och uppgifter från partnerna.
 
 ## Läsbarhet på sajten (2026-12-06)
 - [x] 119 publika adresser kontrollerade i ljust och mörkt läge; nio representativa vyer även visuellt på 390 och 1440 px.

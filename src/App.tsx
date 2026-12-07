@@ -3,7 +3,7 @@ import ChunkErrorBoundary from "@/components/ChunkErrorBoundary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { PartnerCompareProvider } from "@/contexts/PartnerCompareContext";
 import { ShortlistProvider } from "@/contexts/ShortlistContext";
 import { InquiryProvider } from "@/contexts/InquiryContext";
@@ -95,7 +95,6 @@ const D365ProjectOperations = lazy(() => import("./pages/D365ProjectOperations")
 const D365Commerce = lazy(() => import("./pages/D365Commerce"));
 const D365HumanResources = lazy(() => import("./pages/D365HumanResources"));
 const PartnerProfile = lazy(() => import("./pages/PartnerProfile"));
-const PremiumProfilePreview = lazy(() => import("./pages/PremiumProfilePreview"));
 const PartnerBasicProfile = lazy(() => import("./pages/PartnerBasicProfile"));
 const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -192,6 +191,9 @@ const PageLoader = () => (
 );
 
 // Inner component to use hooks
+/** Förhandsvisningen av Premiumprofil 2027 är införd; gamla länkar leder till den publicerade profilen. */
+const PreviewProfileRedirect = () => <Navigate to={`/partner/${useParams().slug}/`} replace />;
+
 const AppShell = () => {
   const deferredReady = useDeferredLoad(4000);
 
@@ -388,8 +390,8 @@ const AppShell = () => {
             <Route key={b + r.from + "*"} path={b + r.from + "/*"} element={<RedirectTo to={partnerSlugTarget(r)} />} />,
           ]))}
           {/* Isolerad förhandsvisning (noindex, ej i sitemap eller förrendering). */}
-          <Route path="/forhandsvisning/premiumprofil" element={<PremiumProfilePreview />} />
-          <Route path="/forhandsvisning/premiumprofil/:slug" element={<PremiumProfilePreview />} />
+          <Route path="/forhandsvisning/premiumprofil" element={<RedirectTo to="/valjdynamics365partner/" />} />
+          <Route path="/forhandsvisning/premiumprofil/:slug" element={<PreviewProfileRedirect />} />
           <Route path="/partner/:slug" element={<PartnerProfile />} />
           <Route path="/partner/:slug/fordjupning" element={<PartnerExtendedContent />} />
           <Route path="/partner/:slug/fordjupning/" element={<PartnerExtendedContent />} />

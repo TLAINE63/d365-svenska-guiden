@@ -1,6 +1,6 @@
 # Premiumprofil 2027, steg 2: visuell prototyp
 
-Datum: 2026-12-07. Status: väntar på designgodkännande. Ingen produktionsimplementation är gjord.
+Datum: 2026-12-07. Status: designen godkänd av Thomas 2026-12-07 ("följ prototypen") och införd på de publicerade Premiumprofilerna (`/partner/:slug/`). Förhandsvisningens adresser leder nu till den publicerade profilen. Texten nedan beskriver prototypen som den såg ut vid godkännandet.
 
 ## 1. Prototyperna
 
