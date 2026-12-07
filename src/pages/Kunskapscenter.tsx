@@ -1,5 +1,8 @@
 import D365InsideSection from "@/components/D365InsideSection";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
+import CommunityPostsSection from "@/components/aktuellt/CommunityPostsSection";
+import { usePublishedAktuellt } from "@/hooks/useAktuellt";
+import { latestCommunityPosts } from "@/lib/aktuellt";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { D365_INSIDE_EPISODES } from "@/data/d365Inside";
 import {
@@ -513,6 +516,8 @@ const Kunskapscenter = () => {
  const [events, setEvents] = useState<EventItem[]>([]);
  const [loading, setLoading] = useState(true);
  const { data: partnersForCounts } = usePartners();
+ const { data: aktuelltItems } = usePublishedAktuellt();
+ const community = latestCommunityPosts(aktuelltItems ?? []);
 
  const partnerCountByIndustry = (() => {
  const counts: Record<string, number> = {};
@@ -1148,6 +1153,8 @@ const Kunskapscenter = () => {
    </ul>
   </div>
  </section>
+
+ <CommunityPostsSection items={community} clickSource="knowledge_center" />
 
  {/* Hela kunskapsbiblioteket */}
  <div ref={libraryRef} className="scroll-mt-32" />

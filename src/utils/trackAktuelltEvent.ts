@@ -2,7 +2,7 @@ import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { setNewsAttribution } from "@/utils/newsAttribution";
 
 /** Var ett klick till en Aktuellt-artikel kom ifrån. */
-export type AktuelltClickSource = "aktuellt_list" | "contextual" | "related" | "home";
+export type AktuelltClickSource = "aktuellt_list" | "contextual" | "related" | "home" | "knowledge_center";
 
 /** Anonym mätning via befintlig funnel-händelsestruktur. Inga personuppgifter. */
 export function trackAktuelltView(article: { id: string; slug: string | null; product_keys?: string[]; topic?: string | null }) {

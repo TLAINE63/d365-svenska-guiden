@@ -142,6 +142,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/dynamics-365-ai-copilot-partners-sverige/": "2026-11-16",
   "/finance-supply-chain-partners-sverige/": "2026-11-16",
   "/forfragan/": "2026-11-16",
+  "/kunskapscenter/": "2026-12-07",
   "/kunskapscenter/agents/agenter-i-praktiken-roi-och-implementation/": "2026-11-16",
   "/kunskapscenter/agents/bygg-och-anpassa-egna-agenter/": "2026-11-16",
   "/kunskapscenter/agents/faltserviceagenten-som-planerar-sig-sjalv/": "2026-11-16",
