@@ -600,28 +600,6 @@ export default function PartnerProductTabs({
               )}
             </section>
 
-            {/* 1b. Leveransprofil per produktområde */}
-            {data.deliveryProfile && (
-              <ProductDeliveryProfile
-                value={data.deliveryProfile}
-                productLabel={tabMeta.label}
-                partnerName={partner.name}
-              />
-            )}
-
-            {/* 1c. Support, Förvaltning & Vidareutveckling */}
-            {data.deliveryProfile && (
-              <ProductSupportProfile
-                value={data.deliveryProfile}
-                productLabel={tabMeta.label}
-                partnerName={partner.name}
-              />
-            )}
-
-
-
-
-
             {/* 2. Branscherfarenhet – storlek/omsättning ligger i Partnerfakta */}
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
@@ -697,6 +675,59 @@ export default function PartnerProductTabs({
             </ul>
           </section>
 
+            {/* ISV-produkter där partnern angetts som återförsäljare */}
+            <PartnerResoldIsvProducts partnerSlug={partner.slug} partnerName={partner.name} tab={active} />
+
+            {/* Customer cases */}
+            {data.customerCaseLinks.length > 0 && (
+              <section>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">Se vad de gjort hos andra kunder</h2>
+                <ul className="grid sm:grid-cols-2 gap-2">
+                  {data.customerCaseLinks.map((url, idx) => (
+                    <li key={idx}>
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Läs kundcase {data.customerCaseLinks.length > 1 ? idx + 1 : ""}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* 1b. Leveransprofil per produktområde */}
+            {data.deliveryProfile && (
+              <ProductDeliveryProfile
+                value={data.deliveryProfile}
+                productLabel={tabMeta.label}
+                partnerName={partner.name}
+              />
+            )}
+
+            {/* 1c. Support, Förvaltning & Vidareutveckling */}
+            {data.deliveryProfile && (
+              <ProductSupportProfile
+                value={data.deliveryProfile}
+                productLabel={tabMeta.label}
+                partnerName={partner.name}
+              />
+            )}
+
+            {/* AI, Copilot & automation – partnerns dokumenterade AI-kompetens */}
+            {(partner as any).ai_profile && (
+              <section>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
+                  AI, Copilot &amp; automation
+                </h2>
+                <AiProfilePublic profile={(partner as any).ai_profile} informationStatus={(partner as any).information_status} />
+              </section>
+            )}
+
             {/* 3. Kompetenser – max 8 primära, övriga taggar används bara för matchning/sök */}
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
@@ -761,31 +792,6 @@ export default function PartnerProductTabs({
               )}
             </section>
 
-            {/* Customer cases */}
-            {data.customerCaseLinks.length > 0 && (
-              <section>
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">Se vad de gjort hos andra kunder</h2>
-                <ul className="grid sm:grid-cols-2 gap-2">
-                  {data.customerCaseLinks.map((url, idx) => (
-                    <li key={idx}>
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        Läs kundcase {data.customerCaseLinks.length > 1 ? idx + 1 : ""}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* ISV-produkter där partnern angetts som återförsäljare */}
-            <PartnerResoldIsvProducts partnerSlug={partner.slug} partnerName={partner.name} tab={active} />
-
             {/* Geografi redovisas i Partnerfakta – ingen dubblering här */}
 
             {/* Kontor */}
@@ -810,17 +816,6 @@ export default function PartnerProductTabs({
                 </section>
               ) : null;
             })()}
-
-            {/* AI, Copilot & automation – partnerns dokumenterade AI-kompetens */}
-            {(partner as any).ai_profile && (
-              <section>
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
-                  AI, Copilot &amp; automation
-                </h2>
-                <AiProfilePublic profile={(partner as any).ai_profile} informationStatus={(partner as any).information_status} />
-              </section>
-            )}
-
 
             {/* Partner news */}
             <PartnerProfileNewsSection

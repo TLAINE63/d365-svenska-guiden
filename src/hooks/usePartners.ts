@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invokeAdminEdgeWithRetry } from "@/lib/adminEdge";
 import { isPartnerExcluded } from "@/lib/partnerVisibility";
 import type { AiProfile } from "@/lib/aiProfile";
+import { withProductIndustries } from "@/lib/partnerIndustries";
 
 
 // Swedish regions for granular geography filtering
@@ -266,6 +267,7 @@ export function usePartners() {
               partner_size_tier_needs_review: (p as any).partner_size_tier_needs_review ?? false,
             }) as DatabasePartner
         )
+        .map(withProductIndustries)
         .filter((p) => !isPartnerExcluded(p.name, p.slug));
 
     },
@@ -294,7 +296,7 @@ export function usePartner(slug: string | undefined) {
 
       // Map database field names to frontend field names
 
-      return {
+      return withProductIndustries({
         ...data,
         contactPerson: data.contact_person,
         contact_photo_url: (data as any).contact_photo_url || null,
@@ -339,7 +341,7 @@ export function usePartner(slug: string | undefined) {
         ai_profile: ((data as any).ai_profile ?? null) as AiProfile | null,
         partner_size_tier: (data as any).partner_size_tier ?? null,
         partner_size_tier_needs_review: (data as any).partner_size_tier_needs_review ?? false,
-      } as DatabasePartner;
+      } as DatabasePartner);
     },
     enabled: !!slug,
   });

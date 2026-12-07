@@ -22,3 +22,19 @@ export function collectPartnerIndustries(p: DatabasePartner): Set<string> {
   });
   return set;
 }
+
+/**
+ * Publika listor läser ofta bara toppfältet industries. Är det tomt används partnerns egna
+ * registrerade fokusbranscher per produktområde, så att partnern inte ser ut att sakna bransch.
+ * Ett ifyllt toppfält ändras aldrig och inget skrivs tillbaka till databasen.
+ */
+export function withProductIndustries<T extends { industries?: string[] | null; product_filters?: unknown }>(p: T): T {
+  if (Array.isArray(p.industries) && p.industries.length > 0) return p;
+  const pf = p.product_filters && typeof p.product_filters === "object" ? (p.product_filters as Record<string, { industries?: unknown } | undefined>) : {};
+  const found: string[] = [];
+  PRODUCT_KEYS.forEach((k) => {
+    const list = pf[k]?.industries;
+    if (Array.isArray(list)) list.forEach((i) => { if (typeof i === "string" && i.trim() && !found.includes(i)) found.push(i); });
+  });
+  return { ...p, industries: found };
+}

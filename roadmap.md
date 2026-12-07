@@ -1,3 +1,11 @@
+## Premiummall 2027 för partnerprofiler (2026-12-07)
+- [x] Huvudkontakt överst (ändras inte vid produktbyte), kontakt per produktområde i produktavsnittet, initialruta utan foto, ingen flikrad vid ett produktområde.
+- [x] Tomt branschfält fylls vid läsning från partnerns branscher per produktområde (tio publicerade partner berördes); inget skrivs i databasen.
+- [x] Ny ordning: produktväxlare och produktinnehåll direkt efter inledningen, köparöversikt och redaktionellt innehåll därefter. Kontrollerat på Fellowmind, 4PS, B3 Elevate och Bisqo.
+- [ ] Slå ihop "Är partnern rätt för er?" med Partnerfakta så att samma uppgifter inte står två gånger. Väntar på Thomas syn på den nya ordningen.
+- [ ] Strukturerade kundcase (utmaning, lösning, resultat) och certifieringar/utmärkelser som egna delar. Kräver nya fält och uppgifter från partnerna.
+- [ ] Genomgång av Columbus, Vivicta, adbriq och BE-terna (grundprofilen ska vara oförändrad), därefter koppling till Min plan.
+
 ## Läsbarhet på sajten (2026-12-06)
 - [x] 119 publika adresser kontrollerade i ljust och mörkt läge; nio representativa vyer även visuellt på 390 och 1440 px.
 - [x] Rättade gemensamma knappar, färgade etiketter, nyhetskort, partnerkort, ISV-initialer, tabeller och typografins mörka läge utan ändrad saktext. Copilot-rubriken ryms nu på mobil.

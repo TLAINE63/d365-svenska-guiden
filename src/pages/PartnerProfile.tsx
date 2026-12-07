@@ -483,6 +483,25 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
   <div className="partner-profile-premium mt-16">
     <PartnerProfileOpening partner={partner} product={activeTabProduct || selectedProduct} industry={selectedIndustry} onIntro={() => openRequest("contact")} onVideo={() => setVideoOpen(true)} />
     <PartnerRequestDialog open={requestOpen} onOpenChange={setRequestOpen} partnerSlug={partner.slug} partnerName={partner.name} selectedProduct={activeTabProduct || selectedProduct} industry={selectedIndustry} mode={requestMode} />
+    {/* Premiummallen 2027: produktväxlaren och produktinnehållet kommer direkt efter inledningen. */}
+    <div className="partner-profile-continuation">
+  {/* Tabbed product profile */}
+  <div data-engagement="case" onClickCapture={handleProfileEngagementClick}>
+  <PartnerProductTabs
+   partner={partner}
+   initialTab={resolveInitialTab(productFromPath, selectedProduct)}
+   selectedIndustry={selectedIndustry}
+   selectedCompanySize={selectedCompanySize}
+   selectedGeography={selectedGeography}
+   selectedRevenue={selectedRevenue}
+    onActiveTabChange={(tab, label) => {
+      setActiveTabKey(tab);
+      setActiveTabProduct(label);
+    }}
+   onRequest={openRequest}
+    />
+  </div>
+    </div>
     <PartnerDecisionOverview partner={partner} />
     <NastaSteg typ="partnerprofil" partnerSlug={partner.slug} partnerName={partner.name} product={activeTabProduct || selectedProduct} industry={selectedIndustry} />
 
@@ -528,22 +547,6 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
 
 
 
-  {/* Tabbed product profile */}
-  <div data-engagement="case" onClickCapture={handleProfileEngagementClick}>
-  <PartnerProductTabs
-   partner={partner}
-   initialTab={resolveInitialTab(productFromPath, selectedProduct)}
-   selectedIndustry={selectedIndustry}
-   selectedCompanySize={selectedCompanySize}
-   selectedGeography={selectedGeography}
-   selectedRevenue={selectedRevenue}
-    onActiveTabChange={(tab, label) => {
-      setActiveTabKey(tab);
-      setActiveTabProduct(label);
-    }}
-   onRequest={openRequest}
-    />
-  </div>
 
  </div>
  </div>
