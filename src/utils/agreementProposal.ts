@@ -1,5 +1,5 @@
 import { ORGANIZATION } from "@/data/organization";
-import { ADDON_PRODUCT_NOTE, AGREEMENT_DURATION_TERMS, COMMERCIAL_PRINCIPLES, MONTHLY_BILLING_TERMS, ORDER_AREAS, ORDER_PRICES, ORDER_VERSION } from "@/lib/partnerOrder";
+import { ADDON_PRODUCT_NOTE, AGREEMENT_DURATION_TERMS, COMMERCIAL_PRINCIPLES, ORDER_AREAS, ORDER_PRICES, ORDER_VERSION } from "@/lib/partnerOrder";
 import type { AgreementPdfSection } from "./generatePartnerAgreementPdf";
 import { PARTNER_PROFILE_TERMS } from "./partnerProfileTerms";
 import { termsPriceRows, termsSections } from "./programTerms";
@@ -16,6 +16,8 @@ export interface AgreementProposal {
   mediation: boolean;
   startDate: string;
   validUntil: string;
+  /** Sista dag som årsavgiften täcker (ÅÅÅÅ-MM-DD). Krävs för Premium med årsbetalning eller när partnern väljer. */
+  periodEnd?: string;
 }
 
 const kr = (n: number) => `${n.toLocaleString("sv-SE")} kr`;
@@ -25,11 +27,51 @@ const SHARED_TITLES = ["Generella kommersiella principer", "Avtalstid och prisju
 const areaNames = (p: AgreementProposal) => p.areas.map((a) => ORDER_AREAS[a]).join(", ");
 const areaCount = (n: number) => `${n} produktområde${n > 1 ? "n" : ""}`;
 
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const hasYearTerm = (p: AgreementProposal) => p.level === "premium" && p.period !== "month";
+const hasMonthTerm = (p: AgreementProposal) => p.level === "premium" && p.period !== "year";
+
+/** Förvald avtalsperiod vid årsbetalning: tolv månader från start, till och med dagen före årsdagen. */
+export function proposalDefaultPeriodEnd(startDate: string): string {
+  if (!isDate(startDate)) return "";
+  const d = new Date(`${startDate}T00:00:00Z`);
+  d.setUTCFullYear(d.getUTCFullYear() + 1); d.setUTCDate(d.getUTCDate() - 1);
+  return iso(d);
+}
+
+/** Sista dag för uppsägning: en månad innan avtalsperioden löper ut (månadsslut ger föregående månadsslut). */
+export function proposalNoticeDeadline(periodEnd: string): string {
+  const [y, m, d] = periodEnd.split("-").map(Number);
+  const py = m === 1 ? y - 1 : y, pm = m === 1 ? 11 : m - 2;
+  const day = d === lastDay(y, m - 1) ? lastDay(py, pm) : Math.min(d, lastDay(py, pm));
+  return iso(new Date(Date.UTC(py, pm, day)));
+}
+
+const MONTHLY_NOTICE_RULE = "Månadsavtalet löper tills vidare med en månads uppsägningstid. Uppsägningen gäller till utgången av månaden efter den månad då den görs. Exempel: en uppsägning i december gäller till och med den sista januari. Uppsägning sker skriftligen via e-post.";
+
+/** Avtalsperiod och uppsägning för Premium, efter vald betalning. */
+export function proposalTermBody(p: AgreementProposal): string {
+  const year = () => `Årsbetalning: avtalsperioden löper från ${p.startDate} till och med ${p.periodEnd}, och årsavgiften täcker hela perioden. Uppsägning ska ske skriftligen via e-post senast en månad innan perioden löper ut, det vill säga senast ${proposalNoticeDeadline(p.periodEnd || "")}. Sägs avtalet inte upp i tid förlängs det med tolv månader i taget, med samma uppsägningstid.`;
+  const month = `Månadsbetalning: avtalet börjar gälla ${p.startDate}. ${MONTHLY_NOTICE_RULE}`;
+  return [hasYearTerm(p) ? year() : "", hasMonthTerm(p) ? month : ""].filter(Boolean).join("\n\n");
+}
+
+/** Kort rad om avtalsperioden för sammanfattning, prisrader och mejl. */
+export function proposalPeriodLine(p: AgreementProposal): string {
+  const year = () => `${p.startDate} till och med ${p.periodEnd}, uppsägning senast ${proposalNoticeDeadline(p.periodEnd || "")}`;
+  const month = "tills vidare, en månads uppsägningstid";
+  if (p.period === "month") return month;
+  if (p.period === "year") return year();
+  return `årsbetalning ${year()}; månadsbetalning ${month}`;
+}
+
 export function proposalError(p: AgreementProposal): string | null {
   if (!p.partnerName.trim()) return "Ange partnerns namn.";
   if (p.level === "premium" && (p.areas.length < 1 || p.areas.length > 3 || new Set(p.areas).size !== p.areas.length || p.areas.some((a) => !(a in ORDER_AREAS)))) return "Välj ett till tre produktområden.";
   if (p.level === "basic" && !p.mediation) return "Grundprofil är kostnadsfri. Välj Affärsförmedling för att det ska finnas något att godkänna.";
   if (!isDate(p.startDate) || !isDate(p.validUntil)) return "Ange startdatum och sista svarsdag som ÅÅÅÅ-MM-DD.";
+  if (hasYearTerm(p) && (!p.periodEnd || !isDate(p.periodEnd) || p.periodEnd <= p.startDate)) return "Ange till och med vilket datum årsavgiften gäller, efter startdatumet.";
   return null;
 }
 
@@ -50,7 +92,7 @@ export function proposalTitle(p: AgreementProposal): string {
 
 export function proposalIntro(p: AgreementProposal): string {
   const what = p.level === "premium" ? `Premium för ${areaCount(p.areas.length)}` : "Grundprofil";
-  return `Avtalsförslag från d365.se till ${p.partnerName.trim()}${p.contactName?.trim() ? `, ${p.contactName.trim()}` : ""}. Förslaget avser ${what}${p.mediation ? " samt Affärsförmedling" : ""} med start ${p.startDate} och gäller till och med ${p.validUntil}. Villkorsversion ${ORDER_VERSION}.`;
+  return `Avtalsförslag från d365.se till ${p.partnerName.trim()}${p.contactName?.trim() ? `, ${p.contactName.trim()}` : ""}. Förslaget avser ${what}${p.mediation ? " samt Affärsförmedling" : ""} med start ${p.startDate}${p.level === "premium" && p.period === "year" ? ` och avtalsperiod till och med ${p.periodEnd}` : ""}. Förslaget gäller till och med ${p.validUntil}. Villkorsversion ${ORDER_VERSION}.`;
 }
 
 export function proposalSections(p: AgreementProposal): AgreementPdfSection[] {
@@ -61,7 +103,8 @@ export function proposalSections(p: AgreementProposal): AgreementPdfSection[] {
   if (p.level === "premium") {
     sections.push(
       { title: "Avtalets omfattning", body: `Premium för ${areaCount(p.areas.length)}: ${areaNames(p)}. Avtalet börjar gälla ${p.startDate}.\n\nCRM-applikationerna räknas som ett produktområde. Upp till tre branscher per produktområde ingår.\n\n${ADDON_PRODUCT_NOTE}` },
-      { title: "Pris och betalning", body: `${proposalPremiumPrice(p)}. Alla priser exklusive moms.${p.period !== "year" ? `\n\n${MONTHLY_BILLING_TERMS}` : ""}` },
+      { title: "Pris och betalning", body: `${proposalPremiumPrice(p)}. Alla priser exklusive moms.` },
+      { title: "Avtalsperiod och uppsägning", body: proposalTermBody(p) },
       ...PARTNER_PROFILE_TERMS.filter((s) => PREMIUM_TERM_TITLES.includes(s.title)),
     );
   } else {
@@ -83,6 +126,7 @@ export function proposalPriceRows(p: AgreementProposal): [string, string][] {
     ? [[`Premium, ${areaCount(p.areas.length)}`, proposalPremiumPrice(p)], ["Produktområden", areaNames(p)]]
     : [["Grundprofil", "0 kr"]];
   rows.push(["Startdatum", p.startDate]);
+  if (p.level === "premium") rows.push(["Avtalsperiod", proposalPeriodLine(p)]);
   if (p.mediation) rows.push(...termsPriceRows(p.level === "premium" ? "commission_premium" : "commission_grund").map(([l, v]): [string, string] => [`Affärsförmedling: ${l}`, v]));
   return rows;
 }
@@ -103,7 +147,7 @@ export function proposalEmail(p: AgreementProposal): { subject: string; body: st
   const what = p.level === "premium" ? `Premium för ${areaNames(p)}` : "Grundprofil";
   return {
     subject: `${proposalTitle(p)} för ${p.partnerName.trim()}`,
-    body: `Hej${p.contactName?.trim() ? ` ${p.contactName.trim().split(" ")[0]}` : ""},\n\nBifogat finns vårt avtalsförslag: ${what}${p.mediation ? " samt Affärsförmedling" : ""}, med start ${p.startDate}.\n\nSvara ${proposalReplyWord(p)} på det här mejlet senast ${p.validUntil} så gäller avtalet. Ingen underskrift behövs.\n\nHör gärna av dig om du har frågor.\n\nVänliga hälsningar\nThomas Laine\nd365.se`,
+    body: `Hej${p.contactName?.trim() ? ` ${p.contactName.trim().split(" ")[0]}` : ""},\n\nBifogat finns vårt avtalsförslag: ${what}${p.mediation ? " samt Affärsförmedling" : ""}, med start ${p.startDate}${p.level === "premium" ? `. Avtalsperiod: ${proposalPeriodLine(p)}` : ""}.\n\nSvara ${proposalReplyWord(p)} på det här mejlet senast ${p.validUntil} så gäller avtalet. Ingen underskrift behövs.\n\nHör gärna av dig om du har frågor.\n\nVänliga hälsningar\nThomas Laine\nd365.se`,
   };
 }
 

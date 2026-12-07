@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ORDER_AREAS } from "@/lib/partnerOrder";
-import { generateAgreementProposalPdf, proposalEmail, proposalError, proposalFileName, proposalPremiumPrice, proposalReplyWord, type AgreementProposal, type ProposalArea, type ProposalPeriod } from "@/utils/agreementProposal";
+import { generateAgreementProposalPdf, proposalEmail, proposalError, proposalFileName, proposalDefaultPeriodEnd, proposalPeriodLine, proposalPremiumPrice, proposalReplyWord, type AgreementProposal, type ProposalArea, type ProposalPeriod } from "@/utils/agreementProposal";
 
 const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 const PERIODS: { id: ProposalPeriod; label: string }[] = [
@@ -18,12 +18,15 @@ const PERIODS: { id: ProposalPeriod; label: string }[] = [
 
 /** Bygger ett avtalsförslag som partnern godkänner genom att svara OK på mejlet. Sparar inget och skickar inget själv. */
 export default function RedaktionAgreementProposal() {
-  const [p, setP] = useState<AgreementProposal>({ partnerName: "", contactName: "", level: "premium", areas: ["bc"], period: "year", mediation: true, startDate: day(), validUntil: day(30) });
+  const [p, setP] = useState<AgreementProposal>({ partnerName: "", contactName: "", level: "premium", areas: ["bc"], period: "year", mediation: true, startDate: day(), validUntil: day(30), periodEnd: proposalDefaultPeriodEnd(day()) });
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
   const set = (patch: Partial<AgreementProposal>) => setP((prev) => ({ ...prev, ...patch }));
   const error = useMemo(() => proposalError(p), [p]);
   const premium = p.level === "premium";
+  const yearTerm = premium && p.period !== "month";
+  // Avtalsperiodens slut följer startdatumet tills Thomas har satt ett eget datum.
+  const setStart = (startDate: string) => set({ startDate, ...(p.periodEnd === proposalDefaultPeriodEnd(p.startDate) ? { periodEnd: proposalDefaultPeriodEnd(startDate) } : {}) });
   const toggleArea = (a: ProposalArea, on: boolean) => set({ areas: on ? [...p.areas.filter((x) => x !== a), a] : p.areas.filter((x) => x !== a) });
 
   async function download() {
@@ -85,9 +88,15 @@ export default function RedaktionAgreementProposal() {
           </div>
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5"><Label htmlFor="proposal-start">Startdatum</Label><Input id="proposal-start" type="date" value={p.startDate} onChange={(e) => set({ startDate: e.target.value })} /></div>
+          <div className="space-y-1.5"><Label htmlFor="proposal-start">Startdatum</Label><Input id="proposal-start" type="date" value={p.startDate} onChange={(e) => setStart(e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="proposal-valid">Svar senast</Label><Input id="proposal-valid" type="date" value={p.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></div>
         </div>
+        {yearTerm && <div className="space-y-1.5">
+          <Label htmlFor="proposal-period-end">Årsavgiften gäller till och med</Label>
+          <Input id="proposal-period-end" type="date" value={p.periodEnd || ""} onChange={(e) => set({ periodEnd: e.target.value })} className="sm:max-w-[calc(50%-0.5rem)]" />
+          <p className="text-xs text-muted-foreground">Förvalt tolv månader från start. Ändra om avgiften ska täcka längre, till exempel hela nästa kalenderår. Uppsägning senast en månad före.</p>
+        </div>}
+        {premium && p.period !== "year" && <p className="text-xs text-muted-foreground">Månadsbetalning: en månads uppsägningstid, räknat till utgången av månaden efter uppsägningen.</p>}
       </div>
       <div className="flex flex-col gap-4 rounded-md bg-muted p-4 text-sm">
         <h3 className="font-semibold">Förslaget innehåller</h3>
@@ -97,6 +106,7 @@ export default function RedaktionAgreementProposal() {
             : <li>Grundprofil, 0 kr</li>}
           {p.mediation && <li>Alla villkor för Affärsförmedling med {premium ? "Premiums 2,5\u00a0%" : "Grundprofilens 5\u00a0%"} vid vunnen affär, högst 100&nbsp;000&nbsp;kr per affär</li>}
           <li>Start {p.startDate}, svar senast {p.validUntil}</li>
+          {premium && !error && <li>Avtalsperiod: {proposalPeriodLine(p)}</li>}
           <li>Godkänns med {proposalReplyWord(p)} i svar på mejlet</li>
         </ul>
         {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
