@@ -13,6 +13,7 @@ import { industryMatches } from "@/lib/contextualPartnerNews";
 export * from "../../supabase/functions/_shared/aktuellt-taxonomy";
 export * from "../../supabase/functions/_shared/aktuellt-publish";
 export * from "../../supabase/functions/_shared/aktuellt-quick-post";
+export * from "../../supabase/functions/_shared/aktuellt-community";
 
 export interface AktuelltAnalysis {
   what_happened?: string;

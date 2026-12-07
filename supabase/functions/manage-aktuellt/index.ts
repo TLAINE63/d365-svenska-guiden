@@ -25,6 +25,9 @@ import {
 } from "../_shared/aktuellt-taxonomy.ts";
 import { aktuelltPublishBlockers } from "../_shared/aktuellt-publish.ts";
 import { cleanLinkedInQuickText, linkedInQuickTitle, quickPostDescription } from "../_shared/aktuellt-quick-post.ts";
+import { cleanLinkedInSourceUrl, communitySourceName, followedLinkedInSource } from "../_shared/aktuellt-community.ts";
+
+const NOT_OWN_POST = "Det här inlägget kommer från ett konto som d365.se följer, inte från dig. Använd Importera från länk längre ned, så blir det en kort notis med länk till originalet.";
 
 const ALLOWED_ORIGINS = ["https://d365.se", "https://www.d365.se", "http://localhost:5173", "http://localhost:8080"];
 function cors(req: Request): Record<string, string> {
@@ -263,8 +266,9 @@ serve(async (req) => {
   try {
     if (action === "quick-info" && req.method === "POST") {
       const body = await req.json();
-      const sourceUrl = clean(body.url, 2000);
+      const sourceUrl = cleanLinkedInSourceUrl(clean(body.url, 2000));
       if (!/^https?:\/\//i.test(sourceUrl)) return json({ error: "Ange en giltig käll-URL" }, 400);
+      if (followedLinkedInSource(sourceUrl)) return json({ error: NOT_OWN_POST }, 400);
       if (!isAllowedSourceUrl(sourceUrl)) return json({ error: "Automatisk hämtning stöds bara för Microsoft-källor, LinkedIn, GitHub och YouTube. Fyll i rubrik och ingress manuellt." }, 400);
       const response = await fetchAktuelltSource(sourceUrl, { signal: AbortSignal.timeout(20000) });
       if (!response.ok) return json({ error: `Källan svarade ${response.status}` }, 400);
@@ -278,7 +282,8 @@ serve(async (req) => {
     }
     if (action === "quick-save" && req.method === "POST") {
       const body = await req.json();
-      const sourceUrl = clean(body.url, 2000);
+      const sourceUrl = cleanLinkedInSourceUrl(clean(body.url, 2000));
+      if (followedLinkedInSource(sourceUrl)) return json({ error: NOT_OWN_POST }, 400);
       const fullText = cleanLinkedInQuickText(clean(body.lead, 12000));
       const title = linkedInQuickTitle(clean(body.title, 500), fullText).slice(0, 200);
       if (!/^https?:\/\//i.test(sourceUrl) || !title || !fullText) return json({ error: "Käll-URL, rubrik och inläggstext krävs" }, 400);
@@ -308,7 +313,8 @@ serve(async (req) => {
 
     if (action === "import" && req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      const sourceUrl = clean(body.url, 2000);
+      const sourceUrl = cleanLinkedInSourceUrl(clean(body.url, 2000));
+      const followed = followedLinkedInSource(sourceUrl);
       const pasted = clean(body.pasted_text, 30000);
       if (!sourceUrl && !pasted) return json({ error: "Ange en länk eller klistra in källans text." }, 400);
       if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) return json({ error: "Länken måste börja med http:// eller https://" }, 400);
@@ -402,7 +408,7 @@ serve(async (req) => {
           partner_questions: Array.isArray(ai.partner_questions) ? ai.partner_questions.map((q: unknown) => clean(q, 300)).filter(Boolean).slice(0, 4) : [],
         },
         source_url: sourceUrl || null,
-        source_name: norm.source_name || (sourceUrl ? hostName(sourceUrl) : null),
+        source_name: followed ? communitySourceName(followed) : norm.source_name || (sourceUrl ? hostName(sourceUrl) : null),
         source_published_at: norm.source_published_at,
         product_keys: norm.products,
         topic: norm.topic,

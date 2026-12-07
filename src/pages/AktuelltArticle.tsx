@@ -23,6 +23,8 @@ import {
   aktuelltPath,
   aktuelltProductLabel,
   aktuelltTopicLabel,
+  communitySourceName,
+  followedLinkedInSource,
   isOwnLinkedInQuickPost,
   showsAvailability,
   splitAktuelltParagraphs,
@@ -109,6 +111,7 @@ export default function AktuelltArticle({ initialData = null }: Props) {
   const canonical = aktuelltPath(item.slug);
   const ownLinkedInPost = isOwnLinkedInQuickPost(item);
   const displayTitle = aktuelltDisplayTitle(item);
+  const community = followedLinkedInSource(item.source_url);
   const lead = aktuelltLead(item);
   const authorName = ownLinkedInPost ? "Thomas Laine" : "d365.se-redaktionen";
   const productLabels = (item.product_keys ?? []).map(aktuelltProductLabel).filter(Boolean);
@@ -173,6 +176,20 @@ export default function AktuelltArticle({ initialData = null }: Props) {
             </div>
             <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">{nowrapBrand(displayTitle)}</h1>
             {lead && <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{nowrapBrand(lead)}</p>}
+            {community && item.source_url && (
+              <p className="mt-5 text-sm text-muted-foreground">
+                Bygger på ett inlägg från {nowrapBrand(communitySourceName(community))}.{" "}
+                <a
+                  href={item.source_url}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => trackAktuelltOutbound(item, "source", item.source_url!)}
+                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                >
+                  Se originalinlägget <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </p>
+            )}
             {ownLinkedInPost && (
               <div className="mt-6 flex items-center gap-4">
                 <Link to="/om-thomas-laine/" aria-label={`Om ${ORGANIZATION.advisors[0].name}`} className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">

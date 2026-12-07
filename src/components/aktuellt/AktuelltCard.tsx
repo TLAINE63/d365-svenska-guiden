@@ -10,6 +10,8 @@ import {
   aktuelltPath,
   aktuelltProductLabel,
   aktuelltTopicLabel,
+  communitySourceName,
+  followedLinkedInSource,
   isOwnLinkedInQuickPost,
   showsAvailability,
   type AktuelltArticle,
@@ -29,6 +31,7 @@ export default function AktuelltCard({ item, clickSource }: Props) {
   const dateLabel = item.fact_checked_at ? "Faktakontrollerad" : "Publicerad";
   const displayTitle = aktuelltDisplayTitle(item);
   const cardText = aktuelltCardText(item);
+  const community = followedLinkedInSource(item.source_url);
 
   return (
     <Link
@@ -46,6 +49,7 @@ export default function AktuelltCard({ item, clickSource }: Props) {
       </div>
       <h3 className="text-lg font-semibold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(displayTitle)}</h3>
       {cardText && <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{nowrapBrand(cardText)}</p>}
+      {community && <p className="mt-3 text-xs font-medium text-foreground">Källa: {nowrapBrand(communitySourceName(community))}</p>}
       {isOwnLinkedInQuickPost(item) && (
         <div className="mt-4 flex items-center gap-3 text-sm font-medium text-foreground">
           <img src={thomasPhoto} alt={ORGANIZATION.advisors[0].name} width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover object-top" />

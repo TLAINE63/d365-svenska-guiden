@@ -9,6 +9,7 @@ import { CollectionPageSchema } from "@/components/StructuredData";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import AktuelltCard from "@/components/aktuellt/AktuelltCard";
+import CommunityPostsSection from "@/components/aktuellt/CommunityPostsSection";
 import { usePublishedAktuellt } from "@/hooks/useAktuellt";
 import {
   AKTUELLT_AVAILABILITY,
@@ -16,6 +17,7 @@ import {
   AKTUELLT_PRODUCTS,
   AKTUELLT_TOPICS,
   aktuelltPath,
+  latestCommunityPosts,
   type AktuelltArticle,
 } from "@/lib/aktuellt";
 
@@ -71,6 +73,9 @@ export default function Aktuellt() {
     setParams(next, { replace: true });
   };
   const hasFilters = filters.some((f) => params.get(f.param));
+  // Community-notiserna lyfts överst i en egen sektion. Utan filter visas de inte en gång till i listan.
+  const community = useMemo(() => (hasFilters ? [] : latestCommunityPosts(items)), [items, hasFilters]);
+  const listed = useMemo(() => filtered.filter((a) => !community.some((c) => c.id === a.id)), [filtered, community]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -133,9 +138,11 @@ export default function Aktuellt() {
           </section>
         )}
 
+        <CommunityPostsSection items={community} clickSource="aktuellt_list" />
+
         <section className="py-12">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="sr-only">Publicerade analyser</h2>
+            <h2 className={community.length ? "mb-6 text-2xl font-bold text-foreground" : "sr-only"}>{community.length ? "Analyser från d365.se" : "Publicerade analyser"}</h2>
             {isLoading && <p className="text-center text-muted-foreground">Laddar analyser…</p>}
             {!isLoading && items.length === 0 && (
               <div className="mx-auto max-w-2xl py-12 text-center">
@@ -148,9 +155,9 @@ export default function Aktuellt() {
             {!isLoading && items.length > 0 && filtered.length === 0 && (
               <p className="py-12 text-center text-muted-foreground">Inga analyser matchar filtren. Prova att rensa filtren.</p>
             )}
-            {filtered.length > 0 && (
+            {listed.length > 0 && (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((a) => <AktuelltCard key={a.id} item={a} clickSource="aktuellt_list" />)}
+                {listed.map((a) => <AktuelltCard key={a.id} item={a} clickSource="aktuellt_list" />)}
               </div>
             )}
           </div>

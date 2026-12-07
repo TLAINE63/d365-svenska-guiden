@@ -258,6 +258,7 @@ export default function RedaktionAktuelltTab({ token, onSessionExpired }: Props)
             d365.se:s egen analys av förändringar i Dynamics&nbsp;365. Klistra in en källa, oftast från Microsoft. AI bedömer relevans och skriver ett utkast som hamnar i godkännandekön.
             Där granskar du, redigerar vid behov och väljer Publicera eller Ignorera. Publicerade analyser visas automatiskt på /aktuellt/ och på sidor med samma produkt, ämne eller bransch.
             Ingenting publiceras utan ditt beslut. Partners nyheter hör hemma i Partnernytt.
+            LinkedIn-inlägg från Microsoft Dynamics&nbsp;365 Community importeras här och samlas automatiskt i en egen sektion överst på /aktuellt/, med länk till originalinlägget.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
