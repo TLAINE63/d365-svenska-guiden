@@ -200,8 +200,13 @@ const partnerEntries = partners.map((p) => ({
 }));
 // Egna sökbara produktsidor (godkända av Thomas); övriga produktadresser pekar på huvudprofilen och står inte här.
 const partnerSlugs = new Set(partners.map((p) => p.slug));
+// En godkänd produktsida står bara i sajtkartan så länge partnern har produktområdet registrerat.
+const PRODUCT_PAGE_KEYS = { "business-central": ["bc"], "finance-supply-chain": ["fsc"], crm: ["sales", "service", "crm"] };
+const partnerFilters = Object.fromEntries(JSON.parse(readText("src/data/partnerData.json")).map((p) => [p.slug, p.product_filters || {}]));
 for (const key of JSON.parse(readText("src/data/partnerProductPages.json"))) {
-  if (partnerSlugs.has(key.split("/")[0])) partnerEntries.push({ path: `/partner/${key}/`, changefreq: "monthly", priority: "0.6" });
+  const [pSlug, product] = key.split("/");
+  const registered = (PRODUCT_PAGE_KEYS[product] || []).some((k) => partnerFilters[pSlug]?.[k]);
+  if (partnerSlugs.has(pSlug) && registered) partnerEntries.push({ path: `/partner/${key}/`, changefreq: "monthly", priority: "0.6" });
 }
 
 // Basic partners: fetch slugs live from Supabase (observed data only)

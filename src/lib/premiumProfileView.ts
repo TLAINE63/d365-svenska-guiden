@@ -1,4 +1,5 @@
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
+import { REVENUE_BANDS, contiguousGroups } from "@/lib/segmentRange";
 /**
  * Skrivskyddat presentationslager för Premiumprofil 2027 (prototyp).
  * Sammanställer bara partnerns redan registrerade uppgifter: inget skrivs tillbaka,
@@ -103,8 +104,9 @@ const mkr = (n: number) => (n >= 1000 ? `${String(n / 1000).replace(".", ",")}\u
 
 /** Sammanhängande omsättningsintervall visas som ett spann ("100 Mkr–5 Mdkr"). Luckor eller okända värden ger null, så listan visas som den är. */
 export function revenueSpan(bands: string[] | null | undefined): string | null {
-  const idx = Array.from(new Set(bands || [])).map((b) => REVENUE_BOUNDS.findIndex(([k]) => k === b)).sort((a, b) => a - b);
-  if (idx.length < 2 || idx[0] < 0 || idx.some((v, i) => i > 0 && v !== idx[i - 1] + 1)) return null;
+  const groups = contiguousGroups(REVENUE_BANDS, bands);
+  const idx = groups[0] || [];
+  if (groups.length !== 1 || idx.length < 2 || (bands || []).some((b) => !REVENUE_BANDS.includes(b))) return null;
   const from = REVENUE_BOUNDS[idx[0]][1];
   const to = REVENUE_BOUNDS[idx[idx.length - 1]][2];
   return to === null ? `Från ${mkr(from)}` : `${mkr(from)}–${mkr(to)}`;

@@ -1,4 +1,5 @@
 import { Check, Minus } from "lucide-react";
+import { employeeRangeText } from "@/lib/segmentRange";
 import { DatabasePartner } from "@/hooks/usePartners";
 import { trackPartnerCardEvent } from "@/utils/trackPartnerEvent";
 import EditorialReviewNote from "@/components/partner/EditorialReviewNote";
@@ -40,18 +41,7 @@ const PRODUCT_LABELS: Array<{ match: string[]; label: string }> = [
   { match: ["Customer Insights", "Customer Insights (Marketing)", "Marketing"], label: "Dynamics 365 Customer Insights" },
 ];
 
-const SIZE_ORDER = ["1-49", "50-99", "100-249", "250-999", "1.000-4.999", ">5.000"];
-
-function sizeSummary(sizes: string[]): string | null {
-  const ordered = sizes
-    .filter((s) => SIZE_ORDER.includes(s))
-    .sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
-  if (ordered.length === 0) return null;
-  const first = ordered[0].split("-")[0].replace(/[^\d.]/g, "");
-  const lastRaw = ordered[ordered.length - 1];
-  const last = lastRaw.startsWith(">") ? "5.000+" : lastRaw.split("-")[1];
-  return `${first}–${last} anställda`;
-}
+const sizeSummary = (sizes: string[]): string | null => employeeRangeText(sizes);
 
 /** Centrala matchningsfakta, kort och utan värderande språk. */
 function buildMatchFacts(partner: DatabasePartner): string[] {

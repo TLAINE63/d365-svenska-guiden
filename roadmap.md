@@ -1,3 +1,12 @@
+## Slutliga korrigeringar efter partnerdatarevisionen (2026-12-08)
+- [x] Del A och tvingande regel: gemensam intervallhantering, databasregel för alla skrivvägar, läsande kontroll av alla 88 partner (inga luckor). Rapport: docs/PARTNERDATA-SLUTLIGA-KORRIGERINGAR.md.
+- [x] Del B: inaktuella redaktionella texter döljs och ersätts av reservformulering ur registrerade uppgifter.
+- [x] Del C: SEO-tabell med faktiska titlar och beskrivningar för 32 produktadresser; borttagen produkt lämnar sajtkartan.
+- [x] Del D: inventering av Redaktionen inför arbetskö (inte byggd).
+- [x] Del E: slutkontroll av alla publicerade profiler i webbläsaren.
+- [ ] Väntar på Thomas: klartecken före publicering, beslut om arbetskö i Redaktionen och om "ändrat sedan senaste publicering".
+- [ ] Utanför uppdraget, inte åtgärdat: menylänk till /systemkollen/ utan sida, och Konsulttjänster har sex partner men fem bilder.
+
 ## Premiumprofil 2027, slutkontroll (2026-12-08)
 - [x] Slutkontroll före publicering: källor, simulerat ändringstest, 13 profiler på dator och mobil, SEO-tabell för 32 produktadresser. Rapport: docs/PREMIUMPROFIL-2027-SLUTKONTROLL.md.
 - [x] Rättat: produktsidornas titel och beskrivning byggs ur partnerns uppgifter, tom del hos Texus och United Hours, söktjänster aviseras inte längre vid bygge, inledningstexter för Columbus, Vivicta och Bisqo.

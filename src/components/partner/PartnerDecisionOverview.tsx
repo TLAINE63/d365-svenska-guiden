@@ -1,4 +1,5 @@
 import { nowrapBrand } from "@/lib/nowrapBrand";
+import { employeeRangeText } from "@/lib/segmentRange";
 import { Check, Minus, Info } from "lucide-react";
 import { DatabasePartner } from "@/hooks/usePartners";
 import EditorialReviewNote from "@/components/partner/EditorialReviewNote";
@@ -71,15 +72,7 @@ function parseSizeBound(value: string): { min: number; max: number | null } | nu
 }
 
 function formatSizeRange(sizes: string[]): string | null {
-  const ordered = sizes
-    .filter((s) => SIZE_ORDER.includes(s))
-    .sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
-  if (ordered.length === 0) return null;
-  const first = parseSizeBound(ordered[0]);
-  const last = parseSizeBound(ordered[ordered.length - 1]);
-  if (!first || !last) return null;
-  if (last.max === null) return `${first.min.toLocaleString("sv-SE")}+ anställda`;
-  return `${first.min.toLocaleString("sv-SE")}–${last.max.toLocaleString("sv-SE")} anställda`;
+  return employeeRangeText(sizes);
 }
 
 function statedCustomerSegment(typicalCustomers: string | null): string | null {

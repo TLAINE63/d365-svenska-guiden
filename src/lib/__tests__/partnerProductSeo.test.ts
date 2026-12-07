@@ -33,7 +33,10 @@ describe("produktsidans titel och beskrivning följer partnerns egna uppgifter",
   it("håller beskrivningen inom 155 tecken och skriver namnet utan bolagsform", () => {
     const seo = productPageSeo(vivicta({ industries: ["Livsmedel & Processindustri", "Bygg, Entreprenad & Installation", "Medlemsorganisationer"], customerExamples: ["A"] }), "crm");
     expect(seo!.description.length).toBeLessThanOrEqual(155);
-    expect(productPageSeo({ slug: "columbus", name: "Columbus Sweden AB" }, "finance-supply-chain")?.title).toBe("Columbus Sweden: Dynamics 365 F&SCM-partner");
+    expect(productPageSeo({ slug: "columbus", name: "Columbus Sweden AB", product_filters: { fsc: {} } }, "finance-supply-chain")?.title).toBe("Columbus Sweden: Dynamics 365 F&SCM-partner");
     expect(seo!.description).toContain("Livsmedel & Processindustri");
+  });
+  it("ger ingen egen sökbar sida när partnern har tagit bort produktområdet", () => {
+    expect(productPageSeo({ slug: "columbus", name: "Columbus Sweden AB", product_filters: { bc: {} } }, "finance-supply-chain")).toBeNull();
   });
 });

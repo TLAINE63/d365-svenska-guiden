@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { guardHeroCopy } from "@/lib/editorialCopyCheck";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, GitCompareArrows, Mail, MessageCircle, Minus, Phone, Play } from "lucide-react";
@@ -21,7 +22,7 @@ import { hasDatedVerification } from "@/lib/publicationLevel";
 import { optimizedLogo } from "@/lib/optimizedLogo";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { formatSwedishBand } from "@/lib/utils";
-import { premiumCustomerStory, targetSegment } from "@/lib/premiumCard";
+import { orderedGeography, premiumCustomerStory, targetSegment } from "@/lib/premiumCard";
 import { PARTNER_PROFILE_CTA } from "@/lib/conversionCtas";
 import PartnerBrandHero from "@/components/partner/PartnerBrandHero";
 import PartnerBrandHeroCompact from "@/components/partner/PartnerBrandHeroCompact";
@@ -161,9 +162,11 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     industrySolutionName: data.industryApps[0] ? `partnerns branschlösning (${data.industryApps[0].name.trim()})` : null,
     partnerText: [data.keyPoints.join(" "), data.whyChoose, dp.deliveryModel].filter(Boolean).join(" "), international, hasAiProfile: compact ? hasAiContent(p.ai_profile) : Boolean(p.ai_profile),
   });
-  const ownQuestions = compact ? brandTheme?.compact?.questions ?? [] : [];
+  // Redaktionell text som inte längre stöds av partnerns registrerade uppgifter visas inte (editorialCopyCheck).
+  const heroCopy = brandTheme?.compact ? guardHeroCopy(brandTheme.compact, p, { products: tabs.map((k) => TAB_META[k].short), geography: orderedGeography([...((p.geography as string[] | undefined) || []), ...tabs.flatMap((k) => buildTabData(partner, k).geography)]) }) : null;
+  const ownQuestions = compact ? heroCopy?.questions ?? [] : [];
   const allQuestions = [...ownQuestions, ...questions.filter((q) => !ownQuestions.includes(q))].slice(0, 5).map((q) => (tabs.length > 1 ? q.replace("registrerade på profilen.", `registrerade för ${meta.short}.`) : q));
-  const heroPoints = compact ? brandTheme?.compact?.differentiators ?? differentiators : [];
+  const heroPoints = compact ? heroCopy?.differentiators ?? differentiators : [];
   const points = compact ? distinctPoints(data.keyPoints, heroPoints, ((p.office_cities as string[] | undefined) || []).length) : distinctPoints(data.keyPoints, [], ((p.office_cities as string[] | undefined) || []).length).slice(0, 4);
   const offerSet = compact ? PARTNER_PACKAGED_OFFERS[partner.slug] : undefined;
   const offers = offerSet && offerSet.tab === tab ? offerSet.offers : [];
@@ -284,8 +287,8 @@ export default function PremiumProfile({ partner, tab: requested, onSelectTab: s
     {topSlot}
     {brandTheme && brandVariant === "kompakt" ? <PartnerBrandHeroCompact
       theme={brandTheme} name={display} nameSuffix={headingSuffix} slug={partner.slug} logoUrl={brandTheme.compact?.logo ?? partner.logo_url} logoPlain={Boolean(brandTheme.compact?.logo)} logoOnDark={Boolean(p.logo_dark_bg)}
-      headline={brandTheme.compact?.headline ?? p.positioning_statement} intro={brandTheme.compact?.intro}
-      differentiators={brandTheme.compact?.differentiators ?? differentiators}
+      headline={heroCopy ? heroCopy.headline : p.positioning_statement} intro={heroCopy?.intro}
+      differentiators={heroCopy?.differentiators ?? differentiators}
       differentiatorsLabel={brandTheme.compact ? "Rubrik, ingress och punkter är sammanställda av d365.se och inte bekräftade av partnern" : p.key_differentiators_source === "partner" ? "Det här särskiljer oss, enligt partnern" : "Det här särskiljer partnern, sammanställt av d365.se ur partnerns uppgifter"}
       apps={((partner.applications as string[] | undefined) || []).length
         ? (partner.applications as string[]).map((a) => ({ key: a, icon: D365_PRODUCT_BRANDING[a]?.icon, label: a.replace(/\s*\(.*\)$/, "") }))

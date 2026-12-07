@@ -40,6 +40,8 @@ export function productPageSeo(partner: SeoPartner | undefined | null, productSl
   const product = productSlug ? PRODUCT[productSlug.toLowerCase()] : undefined;
   if (!partner?.slug || !partner.name || !product || !isOwnProductPage(partner.slug, productSlug)) return null;
   const pf = (partner.product_filters || {}) as Record<string, any>;
+  // Har partnern tagit bort produktområdet finns ingen egen sökbar sida kvar, även om adressen är godkänd.
+  if (!product.keys.some((k) => pf[k] && typeof pf[k] === "object")) return null;
   // Bara produktområdets egna branscher och kunder: inget lånas från partnerns övriga områden.
   const industries = listOf(pf, product.keys, "industries").slice(0, 3);
   const closing = listOf(pf, product.keys, "customerExamples").length > 0

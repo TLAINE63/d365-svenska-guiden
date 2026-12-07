@@ -3,6 +3,8 @@
  * registrerade uppgifter per produkt; inget gissas och inget påverkar ordningen.
  */
 
+import { EMPLOYEE_BANDS, contiguousGroups, employeeRangeText } from "@/lib/segmentRange";
+
 export type PremiumProductKey = "bc" | "fsc" | "sales" | "service" | "crm";
 
 export const PREMIUM_PRODUCT_ORDER: PremiumProductKey[] = ["bc", "fsc", "sales", "service", "crm"];
@@ -68,8 +70,6 @@ const TIER_SINGLE = ["Mindre företag", "Medelstora företag", "Större företag
 const TIER_FROM = ["Mindre", "Medelstora", "Större", "Enterprise"];
 const TIER_TO = ["mindre företag", "medelstora företag", "större företag", "enterprise"];
 
-const fmt = (n: number) => n.toLocaleString("sv-SE").replace(/\s/g, NB);
-
 export interface TargetSegment {
   /** T.ex. "Medelstora till större företag". */
   label: string;
@@ -77,20 +77,26 @@ export interface TargetSegment {
   range: string;
 }
 
-/** Målgrupp i ord (mindre, medelstora, större, enterprise) utifrån valda storleksintervall. */
+/**
+ * Målgrupp i ord (mindre, medelstora, större, enterprise) utifrån valda storleksintervall.
+ * Bara sammanhängande intervall slås ihop; en lucka i äldre data ger två målgrupper, aldrig ett utökat spann.
+ */
 export function targetSegment(sizes: string[] | null | undefined): TargetSegment | null {
-  const picked = SIZE_BUCKETS.filter((b) => (sizes || []).includes(b.key));
-  if (!picked.length) return null;
-  const low = picked[0];
-  const high = picked[picked.length - 1];
-  const label =
-    low.tier === high.tier
-      ? TIER_SINGLE[low.tier]
-      : high.tier === 3
-        ? `${TIER_SINGLE[low.tier]} till enterprise`
-        : `${TIER_FROM[low.tier]} till ${TIER_TO[high.tier]}`;
-  const range = high.to === null ? `från ${fmt(low.from)} anställda` : `${fmt(low.from)}–${fmt(high.to)} anställda`;
-  return { label, range };
+  const groups = contiguousGroups(EMPLOYEE_BANDS, sizes);
+  const range = employeeRangeText(sizes);
+  if (!groups.length || !range) return null;
+  const labels = groups.map((g, i) => {
+    const low = SIZE_BUCKETS[g[0]];
+    const high = SIZE_BUCKETS[g[g.length - 1]];
+    const text =
+      low.tier === high.tier
+        ? TIER_SINGLE[low.tier]
+        : high.tier === 3
+          ? `${TIER_SINGLE[low.tier]} till enterprise`
+          : `${TIER_FROM[low.tier]} till ${TIER_TO[high.tier]}`;
+    return i === 0 ? text : text.charAt(0).toLowerCase() + text.slice(1);
+  });
+  return { label: labels.join(" samt "), range };
 }
 
 const GEO_ORDER = ["Sverige", "Norden", "Europa", "Globalt", "Övriga världen", "Internationellt"];

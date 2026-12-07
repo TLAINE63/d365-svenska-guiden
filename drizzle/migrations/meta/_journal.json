@@ -617,6 +617,13 @@
       "when": 1796399014630,
       "tag": "0087_behovsguide_matning_och_underlag",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796687040423,
+      "tag": "0088_partner_segment_ranges_validate",
+      "breakpoints": true
     }
   ]
 }

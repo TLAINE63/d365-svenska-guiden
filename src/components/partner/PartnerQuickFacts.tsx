@@ -1,6 +1,7 @@
 import { DatabasePartner } from "@/hooks/usePartners";
 import { Card, CardContent } from "@/components/ui/card";
 import type { TabKey } from "./types";
+import { employeeRangeText } from "@/lib/segmentRange";
 
 const SIZE_ORDER = ["1-49", "50-99", "100-249", "250-999", "1.000-4.999", ">5.000"];
 
@@ -26,31 +27,9 @@ function parseSizeBound(value: string): { min: number; max: number | null } | nu
   return { min, max };
 }
 
+/** Gemensam intervalltext; okända värden visas som de är registrerade. */
 function formatSizeRange(sizes: string[]): string {
-  if (sizes.length === 0) return "";
-  const orderedIdx = sizes
-    .filter((s) => SIZE_ORDER.includes(s))
-    .map((s) => SIZE_ORDER.indexOf(s))
-    .sort((a, b) => a - b);
-  if (orderedIdx.length === 0) return `${sizes.join(", ")} anställda`;
-
-  // Gruppera i sammanhängande segment så att luckor inte döljs.
-  // Ex: [0,1,3] → [[0,1],[3]] → "1–99, 250–999".
-  const groups: number[][] = [];
-  for (const idx of orderedIdx) {
-    const last = groups[groups.length - 1];
-    if (last && idx === last[last.length - 1] + 1) last.push(idx);
-    else groups.push([idx]);
-  }
-
-  const parts = groups.map((g) => {
-    const first = parseSizeBound(SIZE_ORDER[g[0]]);
-    const last = parseSizeBound(SIZE_ORDER[g[g.length - 1]]);
-    if (!first || !last) return SIZE_ORDER[g[0]];
-    if (last.max === null) return `${first.min.toLocaleString("sv-SE")}+`;
-    return `${first.min.toLocaleString("sv-SE")}–${last.max.toLocaleString("sv-SE")}`;
-  });
-  return `${parts.join(", ")} anställda`;
+  return employeeRangeText(sizes) ?? (sizes.length ? `${sizes.join(", ")} anställda` : "");
 }
 
 function dedupeStrings<T>(arr: T[]): T[] {
