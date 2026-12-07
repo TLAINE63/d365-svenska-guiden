@@ -150,7 +150,6 @@ import { BLOG_ARTICLES } from './data/blogArticles';
 import partnerRoutesData from './data/partnerRoutes.json';
 import { basicPartnerSeoDescription, basicPartnerSeoTitle } from './lib/partnerSeo';
 import partnerDataJson from './data/partnerData.json';
-import { withProductIndustries } from './lib/partnerIndustries';
 
 // Re-export buildRedirectHtml; LEGACY_REDIRECTS is extended below with
 // dynamic kunskapscenter redirects that map old hyphenated/d365-prefixed
@@ -170,7 +169,7 @@ partnerDataJson.forEach((p) => {
 
 // Map a raw partnerData.json entry to the DatabasePartner shape used by components
 function mapPartnerForSSR(p: typeof partnerDataJson[number]): any {
-  return withProductIndustries({
+  return {
     ...p,
     contactPerson: (p as any).contact_person,
     address: null,
@@ -193,7 +192,7 @@ function mapPartnerForSSR(p: typeof partnerDataJson[number]): any {
     admin_contact_email: null,
     agreement_signed: (p as any).agreement_signed ?? false,
     related_party: (p as any).related_party ?? false,
-  });
+  };
 }
 
 // Pre-build per-industry partner lists (filtered + mapped) for SSR injection.
@@ -585,7 +584,7 @@ export function render(url: string) {
     : null;
 
   // Map DB fields to the shape PartnerProfile expects (DatabasePartner)
-  const mappedPartnerData = partnerInitialData ? withProductIndustries({
+  const mappedPartnerData = partnerInitialData ? {
     ...partnerInitialData,
     contactPerson: partnerInitialData.contact_person,
     address: null as string | null,
@@ -605,7 +604,7 @@ export function render(url: string) {
     admin_notes: null as string | null,
     admin_contact_name: null as string | null,
     admin_contact_email: null as string | null,
-  }) : null;
+  } : null;
 
   const html = renderToString(
     <HelmetProvider context={helmetContext}>

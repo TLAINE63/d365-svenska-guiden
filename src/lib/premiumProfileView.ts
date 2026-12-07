@@ -1,0 +1,91 @@
+/**
+ * Skrivskyddat presentationslager för Premiumprofil 2027 (prototyp).
+ * Sammanställer bara partnerns redan registrerade uppgifter: inget skrivs tillbaka,
+ * inget hämtas från ett annat produktområde och inget påverkar urval eller ordning.
+ */
+
+export interface CustomerCase {
+  customer: string;
+  url: string;
+}
+
+export interface CaseSplit {
+  /** Namngiven kund med länk till partnerns eget kundcase. */
+  cases: CustomerCase[];
+  /** Namngivna kundreferenser utan registrerat kundcase. */
+  references: string[];
+  /** Länk som inte hör till en enskild kund, t.ex. partnerns kundsida. */
+  overviewUrl: string | null;
+}
+
+const slugify = (v: string) =>
+  v.toLowerCase().replace(/\b(ab|group|sweden|sverige)\b/g, " ").replace(/[åä]/g, "a").replace(/ö/g, "o").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/** Skiljer fullständiga kundcase (namn + länk) från namngivna referenser. Kopplar bara ihop det som bevisligen hör ihop. */
+export function splitCasesAndReferences(examples: string[] | null | undefined, links: string[] | null | undefined): CaseSplit {
+  const names = Array.from(new Set((examples || []).map((n) => n.trim()).filter(Boolean)));
+  const urls = Array.from(new Set((links || []).map((u) => u.trim()).filter((u) => /^https?:\/\//.test(u))));
+  const cases: CustomerCase[] = [];
+  const unmatched: string[] = [];
+  for (const url of urls) {
+    let path = "";
+    try { path = new URL(url).pathname.toLowerCase(); } catch { continue; }
+    const customer = names.find((n) => slugify(n).length > 2 && path.includes(slugify(n)) && !cases.some((c) => c.customer === n));
+    if (customer) cases.push({ customer, url }); else unmatched.push(url);
+  }
+  return { cases, references: names.filter((n) => !cases.some((c) => c.customer === n)), overviewUrl: unmatched[0] ?? null };
+}
+
+export type ProfileModule = "produktbredd" | "branschlosning" | "erbjudande" | "leverans" | "bransch" | "tillagg" | "forvaltning" | "ai";
+
+/** Modulordning efter partnerns faktiska erbjudande: egen branschlösning först, annars produktbredd, annars erbjudande och leveransmodell. */
+export function moduleOrder(input: { productAreas: number; hasIndustrySolution: boolean }): ProfileModule[] {
+  const single = input.productAreas <= 1;
+  const lead: ProfileModule[] = input.hasIndustrySolution ? ["branschlosning", "erbjudande"] : single ? ["erbjudande", "leverans"] : ["produktbredd", "erbjudande"];
+  const rest: ProfileModule[] = ["bransch", "tillagg", "leverans", "forvaltning", "ai"];
+  return [...lead, ...rest.filter((m) => !lead.includes(m))];
+}
+
+export interface QuestionInput {
+  productLabel: string;
+  productAreas: number;
+  caseCount: number;
+  referenceCount: number;
+  industrySolutionName: string | null;
+  /** Partnerns egna texter för produktområdet; används bara för att välja fråga, aldrig för att påstå något. */
+  partnerText: string;
+  international: boolean;
+  hasAiProfile: boolean;
+}
+
+/** d365.se:s frågor att ställa inför partnerbeslutet. Fast, redaktionellt underhållen lista; uppgifterna styr bara vilka som visas. */
+export function editorialQuestions(i: QuestionInput): string[] {
+  const q: string[] = [];
+  if (i.caseCount === 0 && i.referenceCount === 0) q.push("Be om två till tre referenskunder i er bransch och storlek. Inga kundcase är registrerade på profilen.");
+  else if (i.caseCount === 0) q.push("Be att få tala med en av de namngivna referenskunderna om hur införandet gick.");
+  if (i.industrySolutionName) q.push(`Vad ingår i standard i ${i.industrySolutionName}, och vad kräver anpassning eller tillägg hos er?`);
+  if (/fast pris|fast scope|paketera/i.test(i.partnerText)) q.push("Vad ingår i fast pris och fast omfattning, och hur hanteras ändringar under projektet?");
+  if (i.productAreas > 1) q.push(`Vilket team ansvarar för ${i.productLabel}, och hur samarbetar det med partnerns övriga produktområden?`);
+  q.push("Vilka konsulter skulle bemanna just ert projekt, och vilken erfarenhet har de av er bransch?");
+  if (i.international) q.push("I vilka länder levererar partnern med eget team, och var används underleverantörer?");
+  if (i.hasAiProfile) q.push("Vilka AI- och Copilot-funktioner har partnern infört hos kund, och vad blev effekten?");
+  q.push("Hur ser förvaltningen ut efter driftstart: svarstider, namngivet team och kostnad?");
+  return q.slice(0, 5);
+}
+
+export type NextStep = "spara" | "jamfor" | "radgivning" | "kontakt";
+
+/** Primärt nästa steg efter sammanhang: jämför när flera partner är sparade, kontakt när partnern redan är sparad, annars spara. */
+export function primaryNextStep(input: { saved: boolean; savedCount: number }): NextStep {
+  if (input.savedCount >= 2) return "jamfor";
+  return input.saved ? "kontakt" : "spara";
+}
+
+/** Första meningen ur en längre partnertext, som kort sammanfattning före fördjupning. */
+export function firstSentence(text?: string | null, max = 220): string | null {
+  const t = (text || "").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const m = t.match(/^.*?[.!?](?=\s|$)/);
+  const s = (m ? m[0] : t).trim();
+  return s.length > max ? `${s.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : s;
+}

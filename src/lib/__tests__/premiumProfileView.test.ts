@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { editorialQuestions, moduleOrder, primaryNextStep, splitCasesAndReferences } from "@/lib/premiumProfileView";
+
+const baseQ = { productLabel: "Business Central", productAreas: 1, caseCount: 0, referenceCount: 0, industrySolutionName: null, partnerText: "", international: false, hasAiProfile: false };
+
+describe("Premiumprofil 2027, presentationslager", () => {
+  it("skiljer kundcase med länk från namngivna referenser och hittar inte på kopplingar", () => {
+    const r = splitCasesAndReferences(["Swecon", "Stena Recycling", "Ponsse", "IsaDora"], ["https://www.fellowmind.com/sv-se/cases/swecon/", "https://www.fellowmind.com/sv-se/cases/stena-recycling/"]);
+    expect(r.cases).toEqual([{ customer: "Swecon", url: "https://www.fellowmind.com/sv-se/cases/swecon/" }, { customer: "Stena Recycling", url: "https://www.fellowmind.com/sv-se/cases/stena-recycling/" }]);
+    expect(r.references).toEqual(["Ponsse", "IsaDora"]);
+    expect(r.overviewUrl).toBeNull();
+  });
+  it("behandlar en allmän kundsida som översiktslänk, inte som ett kundcase", () => {
+    const r = splitCasesAndReferences(["Assemblin", "Caverion"], ["https://www.4ps.se/kunder/"]);
+    expect(r.cases).toEqual([]);
+    expect(r.references).toEqual(["Assemblin", "Caverion"]);
+    expect(r.overviewUrl).toBe("https://www.4ps.se/kunder/");
+  });
+  it("ger tomt resultat utan registrerade kunder, så att avsnittet kan döljas", () => {
+    expect(splitCasesAndReferences([], null)).toEqual({ cases: [], references: [], overviewUrl: null });
+  });
+  it("lyfter egen branschlösning först, produktbredd för breda partner och leveransmodell för enproduktspartner", () => {
+    expect(moduleOrder({ productAreas: 1, hasIndustrySolution: true })[0]).toBe("branschlosning");
+    expect(moduleOrder({ productAreas: 3, hasIndustrySolution: false })[0]).toBe("produktbredd");
+    expect(moduleOrder({ productAreas: 1, hasIndustrySolution: false }).slice(0, 2)).toEqual(["erbjudande", "leverans"]);
+    expect(new Set(moduleOrder({ productAreas: 1, hasIndustrySolution: false })).size).toBe(6);
+  });
+  it("väljer frågor efter underlaget och visar högst fem", () => {
+    expect(editorialQuestions(baseQ)[0]).toContain("Inga kundcase är registrerade");
+    expect(editorialQuestions({ ...baseQ, referenceCount: 2 })[0]).toContain("namngivna referenskunderna");
+    expect(editorialQuestions({ ...baseQ, caseCount: 1, partnerText: "Leverans med fast pris och fast scope" }).join(" ")).toContain("fast pris och fast omfattning");
+    expect(editorialQuestions({ ...baseQ, caseCount: 1 }).join(" ")).not.toContain("fast pris");
+    expect(editorialQuestions({ ...baseQ, industrySolutionName: "4PS Construct", productAreas: 3, international: true, hasAiProfile: true })).toHaveLength(5);
+  });
+  it("anpassar primärt nästa steg: spara, sedan kontakt, och jämför när flera partner är sparade", () => {
+    expect(primaryNextStep({ saved: false, savedCount: 0 })).toBe("spara");
+    expect(primaryNextStep({ saved: true, savedCount: 1 })).toBe("kontakt");
+    expect(primaryNextStep({ saved: true, savedCount: 2 })).toBe("jamfor");
+  });
+});
