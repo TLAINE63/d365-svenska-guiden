@@ -113,3 +113,7 @@ Iakttagelser utanför uppdraget, inte åtgärdade: land och organisation har int
 ## Återgång
 
 Varje del är en avgränsad kodändring i en versionssatt ändring. Återgång görs genom att återställa ändringen och driftsätta de berörda funktionerna igen; inga tabeller, data eller nycklar har ändrats. Den interna markeringen kan återställas för sig (webbläsardelen och de två mätfunktionerna).
+
+## Beslut 2026-12-08: produktanalys (varning 14)
+
+Thomas Laine beslutade att preliminära uppgifter om teknisk modell och målgrupp fortsätter visas på tilläggsprodukternas sidor. Den publika läsningen omfattar bara teknisk modell, målgrupp, pris och länder för publicerade produkter. Källor, säkerhetsgrad, namngivna partner och övrig analys är fortsatt interna. Varningen är markerad som avsiktlig.
