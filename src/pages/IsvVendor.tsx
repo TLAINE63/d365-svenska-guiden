@@ -16,7 +16,7 @@ export default function IsvVendor() {
   const description = (vendor.description || `${vendor.name} levererar tilläggslösningar för Dynamics 365. Se företagets produkter i katalogen på d365.se.`).replace(/\s+/g, ' ').trim();
   return <>
     <Navbar />
-    <main className="bg-background text-foreground pt-24">
+    <main className="bg-background text-foreground nav-offset">
       <SEOHead title={`${vendor.name} | Tilläggslösningar för Dynamics 365`} description={description} canonicalPath={isvVendorPath(vendor.slug)} dateModified="2026-12-08" breadcrumbs={[{ name: 'Tilläggslösningar', url: '/kunskapscenter/dynamics-365-tillagg/' }, { name: vendor.name, url: isvVendorPath(vendor.slug) }]} />
       <IsvVendorPresentation vendor={vendor} products={products} />
     </main><Footer />

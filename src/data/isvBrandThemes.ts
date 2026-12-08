@@ -4,7 +4,7 @@ import { PARTNER_BRAND_THEMES } from "@/data/partnerBrandThemePrototype";
 import type { PartnerBrandColors } from "@/components/partner-brand/types";
 
 /**
- * ISV Brand Theme (förhandsvisning 2026-12-09): produktutvecklarens färger och en illustrationsbild för
+ * ISV Brand Theme (2026-12-09): produktutvecklarens färger och en illustrationsbild för
  * produkter med ISV Presence, i samma formspråk som Premiumpartnernas inledning.
  * Färgerna är avlästa från leverantörernas publika webbplatser och inte bekräftade av dem.
  * Bilderna är illustrationer framtagna av d365.se, aldrig leverantörens eget material eller logotyp.
@@ -31,7 +31,8 @@ export const ISV_BRAND_THEMES: Record<string, IsvBrandTheme> = {
 };
 
 /**
- * Leverantörer vars tema visas för besökare. Tom tills Thomas har godkänt respektive tema;
- * att ta bort ett kortnamn återställer den mörkblå standarddesignen för ISV Presence.
+ * Leverantörer vars tema visas för besökare, godkända av Thomas (2026-12-09: Truvio, XMReality, 4PS).
+ * Ett nytt tema läggs till här först efter hans godkännande; att ta bort ett kortnamn återställer
+ * den mörkblå standarddesignen för ISV Presence.
  */
-export const ISV_BRAND_LIVE: string[] = [];
+export const ISV_BRAND_LIVE: string[] = ["truvio", "xmreality", "4ps"];
