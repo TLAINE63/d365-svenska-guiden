@@ -15,15 +15,15 @@ export default function OwnershipAndInterests() {
         canonicalPath="/agande-och-intressen"
       />
       <Navbar />
-      <main className="flex-1 container mx-auto px-4 pt-28 pb-12 max-w-3xl">
+      <main className="text-page flex-1 container mx-auto px-4 sm:px-6 page-top pb-12 max-w-6xl">
         <div className="mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-primary/10 text-primary text-sm font-medium mb-4">
             <BookOpen className="h-4 w-4" /> Partnersamarbetet
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground max-w-4xl">
             Så fungerar partnersamarbetet på d365.se
           </h1>
-          <SiteTextParagraphs textKey="ownership.intro" className="text-lg text-muted-foreground leading-relaxed" />
+          <SiteTextParagraphs textKey="ownership.intro" className="text-lg text-muted-foreground leading-relaxed max-w-4xl" />
         </div>
 
         <section className="mb-10">

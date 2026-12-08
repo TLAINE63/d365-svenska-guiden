@@ -85,7 +85,7 @@ const KunskapscenterHub = ({ slug }: Props) => {
         ]}
       />
       <Navbar />
-      <main className="min-h-screen bg-background pt-10 lg:pt-28">
+      <main className="min-h-screen bg-background nav-offset">
         {/* Header */}
         <section className="border-b border-border bg-[hsl(var(--hero-dark))] text-white">
           <div className="container mx-auto px-4 py-10 md:py-10 max-w-6xl">

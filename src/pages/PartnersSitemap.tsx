@@ -44,7 +44,7 @@ export default function PartnersSitemap() {
       <BreadcrumbSchema items={breadcrumbs} />
       <Navbar />
 
-      <main className="pt-10">
+      <main className="nav-offset">
         <section className="py-8 sm:py-12 bg-gradient-to-br from-secondary/60 to-background">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
             <nav aria-label="Brödsmulor" className="text-xs text-muted-foreground mb-4">

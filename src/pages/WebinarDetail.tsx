@@ -24,7 +24,7 @@ export default function WebinarDetail({ initialWebinar = null }: { initialWebina
       <BreadcrumbSchema items={[{ name: "Hem", url: "https://d365.se/" }, { name: "Webinar", url: "https://d365.se/webinar/" }, { name: webinar.title, url: `https://d365.se${canonicalPath}/` }]} />
       <Helmet><script type="application/ld+json">{JSON.stringify(webinarSchema(webinar))}</script></Helmet>
       <Navbar />
-      <main className="pt-16 lg:pt-24">
+      <main className="nav-offset">
         <section className="py-10 sm:py-14 bg-secondary/30 border-b border-border">
           <div className="container mx-auto max-w-4xl px-4 sm:px-6">
             <Link to="/webinar/" className="text-sm text-primary hover:underline">← Alla webinar</Link>

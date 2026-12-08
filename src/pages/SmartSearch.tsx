@@ -120,7 +120,7 @@ export default function SmartSearch() {
         <link rel="canonical" href="https://d365.se/fraga/" />
       </Helmet>
       <Navbar />
-      <main className="container mx-auto px-4 pt-28 pb-12 max-w-3xl">
+      <main className="container mx-auto px-4 sm:px-6 page-top pb-12 max-w-6xl">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-primary/10 text-primary text-sm font-medium mb-4">
             <Sparkles className="h-4 w-4" /> Fråga d365.se

@@ -1804,7 +1804,7 @@ const ComparePartners = () => {
       />
       <Navbar />
 
-      <main className="pt-24 lg:pt-32 pb-12">
+      <main className="page-top pb-12">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-5xl mx-auto">
             <header className="text-center mb-8">

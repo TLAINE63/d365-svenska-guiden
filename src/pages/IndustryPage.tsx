@@ -284,7 +284,7 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  noIndex
  />
  <Navbar />
- <main className="min-h-screen bg-background pt-24 lg:pt-32">
+ <main className="min-h-screen bg-background page-top">
  <div className="container mx-auto px-4 max-w-6xl text-center py-10">
  <h1 className="text-2xl md:text-3xl font-bold mb-3">{industryName}</h1>
  <p className="text-muted-foreground mb-6">
@@ -349,7 +349,7 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  )}
 
  <Navbar />
- <main className="min-h-screen bg-background pt-12 lg:pt-28">
+ <main className="min-h-screen bg-background nav-offset">
  {/* Hero med bakgrundsbild */}
  <section className="relative border-b border-border overflow-hidden min-h-[320px] md:min-h-[420px] flex items-center">
  {heroImage ? (

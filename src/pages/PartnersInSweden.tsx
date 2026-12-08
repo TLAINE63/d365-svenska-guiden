@@ -72,7 +72,7 @@ export default function PartnersInSweden() {
       />
       <Navbar />
 
-      <main className="pt-24 lg:pt-32">
+      <main className="nav-offset">
         <section className="border-b border-border bg-secondary/40 py-12 sm:py-16">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.2em] text-accent">Partner directory · Sweden</span>

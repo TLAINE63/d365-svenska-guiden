@@ -166,7 +166,7 @@ const NavTillBusinessCentral = () => {
 
       <main>
         {/* Hero */}
-        <section ref={heroRef} className="pt-24 pb-12 sm:pt-28 sm:pb-16 bg-muted/30 border-b border-border">
+        <section ref={heroRef} className="page-top pb-12 sm:pb-16 bg-muted/30 border-b border-border">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-4xl mx-auto">
               <nav aria-label="Brödsmulor" className="mb-6 text-sm text-muted-foreground">

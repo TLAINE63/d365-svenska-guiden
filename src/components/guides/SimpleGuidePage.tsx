@@ -43,7 +43,7 @@ const SimpleGuidePage = (p: SimpleGuideProps) => {
       <SEOHead title={p.seoTitle} titleMaxLength={p.seoTitleMaxLength} description={p.seoDescription} canonicalPath={p.path} breadcrumbs={p.crumbs} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <Navbar />
-      <main className="min-h-screen pt-28 lg:pt-32 pb-16">
+      <main className="min-h-screen page-top pb-16">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <GuideBreadcrumb items={p.crumbs} className="mb-5" />
           <header className="max-w-3xl mb-10">

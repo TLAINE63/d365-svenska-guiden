@@ -38,15 +38,15 @@ const OmOss = () => {
         canonicalPath="/om-oss/"
       />
       <Navbar />
-      <main>
+      <main className="nav-offset">
         {/* Hero */}
-        <section className="px-4 sm:px-6 py-14 sm:py-20 bg-secondary/40 border-b border-border">
-          <div className="container mx-auto max-w-3xl">
+        <section className="px-4 sm:px-6 py-10 sm:py-14 bg-secondary/40 border-b border-border">
+          <div className="container mx-auto px-0 max-w-6xl [&>p]:max-w-4xl [&>div]:max-w-4xl">
             <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--signature))] mb-3">
               Om d365.se
             </span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground leading-tight mb-5">
-              Vi står på köparens sida när du väljer Microsoft {D365}-partner
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground leading-tight mb-5 max-w-5xl">
+              Vi står på köparens sida när du väljer <span className="whitespace-nowrap">Microsoft {D365}-partner</span>
             </h1>
             <p className="text-base sm:text-lg text-foreground leading-relaxed mb-4">
               {BUYER_SIDE_DESCRIPTION}
@@ -63,7 +63,7 @@ const OmOss = () => {
 
         {/* Vad d365.se gör */}
         <section className="px-4 sm:px-6 py-12 sm:py-16 border-b border-border">
-          <div className="container mx-auto max-w-3xl">
+          <div className="container mx-auto px-0 max-w-6xl split-row">
             <h2 className="text-2xl font-bold text-foreground mb-4">Vad d365.se gör</h2>
             <SiteTextParagraphs textKey="omoss.what" className="text-[15px] text-muted-foreground leading-relaxed mb-4" />
             <ul className="space-y-2.5 text-[15px] text-muted-foreground leading-relaxed list-none">
@@ -89,7 +89,7 @@ const OmOss = () => {
 
         {/* Så finansieras sajten */}
         <section className="px-4 sm:px-6 py-12 sm:py-16 bg-secondary/40 border-b border-border">
-          <div className="container mx-auto max-w-3xl">
+          <div className="container mx-auto px-0 max-w-6xl split-row">
             <h2 className="text-2xl font-bold text-foreground mb-4">Så finansieras d365.se</h2>
             <div className="mb-5"><SiteTextParagraphs textKey="omoss.funding" className="text-[15px] text-muted-foreground leading-relaxed" /></div>
             <Link
@@ -103,7 +103,7 @@ const OmOss = () => {
 
         {/* Vilka vi är */}
         <section className="px-4 sm:px-6 py-12 sm:py-16 border-b border-border">
-          <div className="container mx-auto max-w-3xl">
+          <div className="container mx-auto px-0 max-w-6xl split-row">
             <h2 className="text-2xl font-bold text-foreground mb-6">Vilka vi är</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
               {advisors.map((advisor) => (
@@ -138,7 +138,7 @@ const OmOss = () => {
 
         {/* Kontakt */}
         <section className="px-4 sm:px-6 py-12 sm:py-16">
-          <div className="container mx-auto max-w-3xl text-center">
+          <div className="container mx-auto px-0 max-w-6xl text-center">
             <h2 className="text-2xl font-bold text-foreground mb-3">Vill du ha hjälp att komma vidare?</h2>
             <p className="text-[15px] text-muted-foreground leading-relaxed mb-6 max-w-xl mx-auto">
               Beskriv kort vad ni behöver så hjälper vi er att ringa in rätt lösning och rätt partners.

@@ -84,7 +84,7 @@ const BefintligKund = () => (
       breadcrumbs={breadcrumbs}
     />
     <Navbar />
-    <main className="min-h-screen pt-28 lg:pt-32 pb-16">
+    <main className="min-h-screen page-top pb-16">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <GuideBreadcrumb items={breadcrumbs} className="mb-5" />
         <header className="max-w-3xl mb-10">

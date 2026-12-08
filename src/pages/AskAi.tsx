@@ -15,7 +15,7 @@ export default function AskAi() {
         <link rel="canonical" href="https://d365.se/fraga-ai/" />
       </Helmet>
       <Navbar />
-      <main className="flex-1 container mx-auto px-4 pt-28 pb-12 max-w-3xl w-full flex flex-col">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 page-top pb-12 max-w-6xl w-full flex flex-col">
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-primary/10 text-primary text-sm font-medium mb-3">
             <Sparkles className="h-4 w-4" /> AI-assistent

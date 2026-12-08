@@ -14,7 +14,7 @@ export default function BeslutsmognadTack() {
       </Helmet>
       <Navbar />
 
-      <main className="max-w-[720px] mx-auto px-6 pt-24 lg:pt-32 pb-12 text-center">
+      <main className="max-w-[720px] mx-auto px-6 page-top pb-12 text-center">
         <p className="font-bm-body text-bm-ink-muted text-base mb-6">Tack.</p>
         <h1
           className="font-bm-display text-bm-ink leading-tight tracking-tight mb-8"

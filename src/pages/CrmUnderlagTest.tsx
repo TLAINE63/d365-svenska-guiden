@@ -48,7 +48,7 @@ export default function CrmUnderlagTest() {
       <Navbar />
       <main className="flex-1">
         <section className="bg-[hsl(var(--hero-dark))] border-b border-primary/20">
-          <div className="container mx-auto px-4 sm:px-6 max-w-6xl pt-24 sm:pt-28 pb-8">
+          <div className="container mx-auto px-4 sm:px-6 max-w-6xl page-top pb-8">
             <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold leading-tight text-primary-foreground [hyphens:manual]">
               Vilka <span className="whitespace-nowrap">Dynamics 365</span> CRM-applikationer verkar relevanta?
             </h1>

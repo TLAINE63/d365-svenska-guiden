@@ -58,7 +58,7 @@ const ErpComparisonPage = () => {
       <FAQSchema faqs={data.faqs.map((f) => ({ question: f.q, answer: f.a }))} />
       <Navbar />
 
-      <main className="pt-10 flex-1">
+      <main className="nav-offset flex-1">
         {/* HERO */}
         <section className="bg-[hsl(var(--hero-dark))] border-b border-primary/20 text-white">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl py-8 sm:py-12">

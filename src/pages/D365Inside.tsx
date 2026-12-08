@@ -21,7 +21,7 @@ const D365Inside = () => (
       ]}
     />
     <Navbar />
-    <main className="min-h-screen bg-background pt-24 lg:pt-32 pb-16">
+    <main className="min-h-screen bg-background page-top pb-16">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-3xl">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">

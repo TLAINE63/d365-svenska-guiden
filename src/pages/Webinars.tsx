@@ -21,7 +21,7 @@ export default function Webinars({ initialWebinars = null }: { initialWebinars?:
       <SEOHead title="Webinar om Dynamics 365" description="Anmäl dig till kostnadsfria webinar om Dynamics 365 eller se inspelningar i efterhand på d365.se." canonicalPath="/webinar" />
       <BreadcrumbSchema items={[{ name: "Hem", url: "https://d365.se/" }, { name: "Webinar", url: "https://d365.se/webinar/" }]} />
       <Navbar />
-      <main className="pt-16 lg:pt-24">
+      <main className="nav-offset">
         <section className="py-10 sm:py-14 border-b border-border bg-secondary/30">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <p className="text-sm font-semibold text-primary mb-3">d365.se webinar</p>

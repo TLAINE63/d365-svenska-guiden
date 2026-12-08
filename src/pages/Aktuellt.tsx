@@ -149,7 +149,7 @@ export default function Aktuellt() {
         items={filtered.slice(0, 20).map((a) => ({ name: a.title, url: `https://d365.se${aktuelltPath(a.slug)}` }))}
       />
       <Navbar />
-      <main className="pt-24 lg:pt-32">
+      <main className="page-top">
         <section className="border-b border-border bg-secondary/40 py-12 sm:py-14">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <span className="mb-3 block text-xs font-bold uppercase tracking-[0.2em] text-accent">Marknaden just nu</span>

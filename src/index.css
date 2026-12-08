@@ -301,6 +301,20 @@ All colors MUST be HSL.
     letter-spacing: -0.01em;
   }
 
+  /* Samma regel för rubrikliknande text som inte är h1–h6 (stor och fet text, legend, summary):
+     raderna fördelas jämnt så att inget ensamt ord hamnar sist. */
+  :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl):where(.font-semibold, .font-bold, .font-extrabold),
+  legend, summary, [role="heading"], [data-heading] {
+    text-wrap: balance;
+  }
+
+  /* Belopp och tal bryts inte mellan siffror och enhet (till exempel "2 338 166 kr"). */
+  .tabular-nums { white-space: nowrap; }
+
+  /* Den fasta menyns höjd: en rad på mobil och surfplatta, två rader från 1024 px. */
+  :root { --site-nav-h: 67px; }
+  @media (min-width: 1024px) { :root { --site-nav-h: 104px; } }
+
   
   /* Mobile optimizations */
   @media (max-width: 768px) {
@@ -926,4 +940,27 @@ html, body {
   :is(.home-preview, .compact-newsletter) [data-newsletter-signup] form > .grid { grid-column: 1; }
   :is(.home-preview, .compact-newsletter) [data-newsletter-signup] form > button { grid-column: 2; margin-top: 0 !important; }
   :is(.home-preview, .compact-newsletter) [data-newsletter-signup] form > p { grid-column: 1 / -1; margin-top: 0 !important; font-size: 0.75rem; }
+}
+
+/* Avstånd under den fasta menyn. nav-offset: sidan börjar med en egen inledning som har eget luftrum.
+   page-top: innehållet börjar direkt och får 32 px luft under menyn. */
+@layer utilities {
+  .nav-offset { padding-top: var(--site-nav-h); }
+  .page-top { padding-top: calc(var(--site-nav-h) + 2rem); }
+}
+
+/* Textsidor i sajtens fulla bredd (72rem): på dator står avsnittsrubriken i en vänsterspalt och texten
+   till höger, så att bredden används utan att raderna blir för långa. */
+@media (min-width: 1024px) {
+  :is(.text-page section:has(> h2:first-child), .split-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  :is(.text-page section:has(> h2:first-child), .split-row) > h2 { grid-column: 1; margin-bottom: 0; }
+  :is(.text-page section:has(> h2:first-child), .split-row) > :not(h2) { grid-column: 2; }
+  :is(.text-page section:has(> h2:first-child), .split-row) > h2 + * { margin-top: 0; }
+  :is(.text-page section:has(> h2:first-child), .split-row) > h2 { align-items: flex-start; }
+  :is(.text-page section:has(> h2:first-child), .split-row) > h2 > svg { margin-top: 0.3rem; flex-shrink: 0; }
 }

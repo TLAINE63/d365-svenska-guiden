@@ -95,7 +95,7 @@ export default function Aktuellt2027() {
         noIndexFollow={filtered}
       />
       <Navbar />
-      <main className="pt-24 lg:pt-32">
+      <main className="page-top">
         <header className="border-b border-border bg-secondary/40 pb-5 pt-7 sm:pt-9">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Nyheter, insikter och erfarenheter</p>
