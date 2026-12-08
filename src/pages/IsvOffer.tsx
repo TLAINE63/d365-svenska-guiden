@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import IsvProductPresentation from '@/components/isv/IsvProductPresentation';
 import IsvVendorPresentation from '@/components/isv/IsvVendorPresentation';
 import IsvOrderDialog from '@/components/IsvOrderDialog';
+import IsvOfferReach from '@/components/isv/IsvOfferReach';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsvSolutions } from '@/hooks/useIsvSolutions';
 import { isvProductPath } from '@/lib/isvPresentation';
@@ -180,7 +181,15 @@ export default function IsvOffer() {
               <h2 className="text-2xl sm:text-3xl font-bold">Gör era lösningar synliga under hela 2027</h2>
               <h3 className="mt-7 font-semibold">Detta ingår i ISV Presence</h3>
               <ul className="mt-4 space-y-3">{ISV_BENEFITS.map((b) => <li key={b} className="flex gap-3"><Check className="w-5 h-5 shrink-0 mt-0.5 text-accent" aria-hidden="true" /><span>{nowrapBrand(b)}</span></li>)}</ul>
-              <p className="mt-6 text-sm text-muted-foreground">Verifiering beslutas av d365.se-redaktionen och kan inte köpas. ISV Presence aktiveras först när beställningen är granskad och godkänd.</p>
+              <h3 className="mt-8 font-semibold">Så går det till efter beställning</h3>
+              <ol className="mt-4 space-y-2 list-decimal pl-5 marker:font-semibold">
+                <li>Ni får en orderbekräftelse via e-post.</li>
+                <li>Vi kontrollerar företag, kontaktuppgifter och beställning.</li>
+                <li>ISV Presence och de produktprofiler som ingår aktiveras.</li>
+                <li>Ni kompletterar bilder, produktfakta och kundcase.</li>
+                <li>Den fördjupade presentationen publiceras.</li>
+              </ol>
+              <p className="mt-6 text-sm text-muted-foreground">Kontaktvägar, logotyp och webblänk visas när kontrollen är klar. Verifiering beslutas av d365.se-redaktionen och följer inte automatiskt av beställning eller betalning.</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-6 sm:p-8 self-start">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Introduktionserbjudande 2027</p>
@@ -200,6 +209,8 @@ export default function IsvOffer() {
           </div>
         </section>
 
+        <IsvOfferReach currentVendorSlug={vendor.slug} />
+
         <section className="max-w-6xl mx-auto px-5 sm:px-8 py-10 text-sm text-muted-foreground space-y-3">
           <p className="text-base text-foreground">Frågor? Mejla {thomas.name} på <a className="text-primary underline underline-offset-4" href={`mailto:${thomas.email}?subject=${encodeURIComponent(`ISV Presence 2027, ${vendor.name}`)}`}>{thomas.email}</a>.</p>
           <p>Erbjudandet är personligt för {vendor.name} och kan delas internt. Länken ger ingen rätt att ändra uppgifter.</p>
@@ -207,7 +218,7 @@ export default function IsvOffer() {
           <p>{ORGANIZATION.name} drivs av {ORGANIZATION.legalName}.</p>
         </section>
       </main>
-      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} defaultStart={start} onPdf={() => event('pdf')} onOrdered={(id) => event('ordered', id)} />
+      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} offerToken={token} defaultStart={start} onPdf={() => event('pdf')} onOrdered={(id) => event('ordered', id)} />
     </div>
   );
 }

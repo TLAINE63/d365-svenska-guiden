@@ -20,14 +20,16 @@ interface Props {
   /** Kända företagsuppgifter att förifylla. */
   company?: string; defaultStart?: string;
   onPdf?: () => void; onOrdered?: (orderId: string) => void;
+  /** Erbjudandelänkens nyckel: låter servern hämta företags- och produktnamn ur registret till orderbekräftelsen. */
+  offerToken?: string;
 }
 
 const money = (n: number) => n.toLocaleString('sv-SE');
 const FIELDS = [['company', 'Företagsnamn'], ['organization_number', 'Organisationsnummer'], ['contact_name', 'Beställarens namn'], ['email', 'Företagsmejl'], ['invoice_email', 'Fakturamejl'], ['invoice_address', 'Fakturaadress']] as const;
 
 /** ISV Presence offer and order; same order flow and table as the partner program, priced on the server. */
-export default function IsvOrderDialog({ open: controlled, onOpenChange, company = '', defaultStart, onPdf, onOrdered }: Props = {}) {
-  const [own, setOwn] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState('');
+export default function IsvOrderDialog({ open: controlled, onOpenChange, company = '', defaultStart, onPdf, onOrdered, offerToken }: Props = {}) {
+  const [own, setOwn] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState(''), [confirmed, setConfirmed] = useState(false);
   const open = controlled ?? own; const setOpen = (v: boolean) => { setOwn(v); onOpenChange?.(v); };
   const request = useRef(crypto.randomUUID()); const submitting = useRef(false);
   const [selection, setSelection] = useState<IsvOrderSelection>({ kind: 'isv', extra_apps: 0, mediation: false, start_date: defaultStart || new Date().toISOString().slice(0, 10) });
@@ -50,9 +52,9 @@ export default function IsvOrderDialog({ open: controlled, onOpenChange, company
     if (!check.success) { toast.error('Kontrollera företagsuppgifter, organisationsnummer och företagsmejl.'); return; }
     submitting.current = true; setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('partner-program-order', { body: { ...check.data, selection, accept, authority, mediation_accept: false, request_id: request.current } });
+      const { data, error } = await supabase.functions.invoke('partner-program-order', { body: { ...check.data, selection, accept, authority, mediation_accept: false, request_id: request.current, ...(offerToken ? { offer_token: offerToken } : {}) } });
       if (error || !data?.success) throw new Error(data?.error || 'Beställningen kunde inte sparas.');
-      setDone(data.order_id); onOrdered?.(data.order_id);
+      setConfirmed(data.confirmed === true); setDone(data.order_id); onOrdered?.(data.order_id);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Beställningen kunde inte sparas.'); } finally { setBusy(false); submitting.current = false; }
   }
 
@@ -60,7 +62,7 @@ export default function IsvOrderDialog({ open: controlled, onOpenChange, company
     {controlled === undefined && <DialogTrigger asChild><Button className="mt-5 gap-2"><ShoppingCart className="h-4 w-4" />Se offert och beställ</Button></DialogTrigger>}
     <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
       <DialogHeader><DialogTitle>Offert och beställning: ISV Presence</DialogTitle><DialogDescription>ISV-programmet · villkor {ISV_ORDER_VERSION} · priser exklusive moms</DialogDescription></DialogHeader>
-      {done ? <div className="space-y-4"><h2 className="text-xl font-semibold">Beställningen är registrerad</h2><p className="break-all">Beställningsnummer: {done}</p><p>Beställningen är sparad hos d365.se. Verifiering och visning aktiveras inte automatiskt.</p><Button variant="outline" onClick={pdf}><Download className="mr-2 h-4 w-4" />Hämta offertförslaget</Button></div> :
+      {done ? <div className="space-y-4"><h2 className="text-xl font-semibold">Beställningen är registrerad</h2><p className="break-all">Beställningsnummer: {done}</p><p>{confirmed ? `En orderbekräftelse är skickad till ${fields.email}.` : 'Beställningen är sparad hos d365.se. Spara beställningsnumret, vi återkommer med bekräftelse.'}</p><p>Nästa steg: vi kontrollerar företag, kontaktuppgifter och beställning. Därefter aktiveras ISV Presence och ni kompletterar bilder, produktfakta och kundcase. Verifiering och visning aktiveras inte automatiskt.</p><Button variant="outline" onClick={pdf}><Download className="mr-2 h-4 w-4" />Hämta offertförslaget</Button></div> :
       <form onSubmit={submit} className="space-y-6">
         <div><Label htmlFor="isv-extra">Extra produkter utöver de tre som ingår</Label><Input id="isv-extra" type="number" min={0} max={ISV_MAX_EXTRA_APPS} value={selection.extra_apps} onChange={e => setSelection(s => ({ ...s, extra_apps: Math.max(0, Math.min(ISV_MAX_EXTRA_APPS, Math.floor(Number(e.target.value) || 0))) }))} className="max-w-[10rem]" /><p className="text-xs text-muted-foreground mt-1">{money(ISV_ORDER_FEES.extraApp)} kr per år och extra app.</p></div>
         <div className="border-y border-border py-4"><p className="text-lg font-semibold">ISV Presence första året: {money(price)} kr</p><p className="text-sm text-muted-foreground">Introduktionspris {money(ISV_ORDER_FEES.introFirstYear)} kr inklusive tre produkter{selection.extra_apps ? ` + ${selection.extra_apps} × ${money(ISV_ORDER_FEES.extraApp)} kr` : ''}. Från år två {money(regular)} kr / år. Gäller de första 20 nya ISV-leverantörerna. Faktureras årsvis i förskott.</p></div>

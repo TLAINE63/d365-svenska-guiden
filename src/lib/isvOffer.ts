@@ -1,4 +1,4 @@
-import { ISV_ORDER_FEES, ISV_INTRO_SEATS, ISV_FIRST_YEAR_START, ISV_FIRST_YEAR_END } from '@/lib/isvOrder';
+import { ISV_ORDER_FEES, ISV_INTRO_SEATS, ISV_FIRST_YEAR_START, isvFirstYearPeriod } from '@/lib/isvOrder';
 
 /**
  * ISV Presence 2027: personliga erbjudanden och Redaktionens kampanjvy.
@@ -10,19 +10,32 @@ export const isvOfferUrl = (token: string) => `https://d365.se${ISV_OFFER_PATH}$
 /** Förvalt startdatum är beställningsdagen: visningen kan starta direkt efter godkännande. */
 export function isvOfferStart(today = new Date().toISOString().slice(0, 10)): string { return today; }
 /** Första avtalsåret: start före 2027 löper till och med 2027-12-31 (december ingår utan kostnad), annars tolv månader. */
-export function isvOfferPeriod(start: string): { start: string; end: string } {
-  if (start < ISV_FIRST_YEAR_START) return { start, end: ISV_FIRST_YEAR_END };
-  const d = new Date(`${start}T00:00:00Z`);
-  d.setUTCFullYear(d.getUTCFullYear() + 1); d.setUTCDate(d.getUTCDate() - 1);
-  return { start, end: d.toISOString().slice(0, 10) };
-}
+export const isvOfferPeriod = isvFirstYearPeriod;
 export const isvOfferPriceFacts = () => ({ intro: ISV_ORDER_FEES.introFirstYear, regular: ISV_ORDER_FEES.base, extra: ISV_ORDER_FEES.extraApp, included: ISV_ORDER_FEES.includedApps, seats: ISV_INTRO_SEATS });
 const kr = (n: number) => `${n.toLocaleString('sv-SE').replace(/\s/g, '\u00A0')}\u00A0kr`;
 export const isvOfferKr = kr;
 
 export interface CampaignProduct { id: string; name: string; category: string; apps: string[]; geo: string[]; short_description: string | null }
-export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null; declined_at?: string | null }
-export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null }
+export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null; declined_at?: string | null; company_checked_at?: string | null; contact_checked_at?: string | null; confirmation_sent_at?: string | null }
+export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null; verified?: boolean; details?: CampaignDetails }
+export type LogoStatus = 'saknas' | 'forslag' | 'godkand' | 'avbojd';
+/** Interna kompletteringar per leverantör. Logotypstatus är redaktionens granskning; publik visning styrs fortfarande av registrets logotyp. */
+export interface CampaignDetails { contact_title: string | null; contact_linkedin: string | null; logo_candidate_url: string | null; logo_source: string | null; logo_status: LogoStatus }
+export const LOGO_STATUS_LABEL: Record<LogoStatus, string> = { saknas: 'Logotyp saknas, namn i text', forslag: 'Logotypförslag att granska', godkand: 'Logotyp godkänd av leverantören, inte publicerad', avbojd: 'Logotyp avböjd, namn i text' };
+/** Publicerad logotyp går före granskningsstatus: bara den visas publikt. */
+export const campaignLogoLabel = (row: Pick<CampaignRow, 'logo_url' | 'details'>): string => row.logo_url ? 'Godkänd logotyp publicerad' : LOGO_STATUS_LABEL[row.details?.logo_status ?? 'saknas'];
+/** Orderhantering: vad som återstår från mottagen beställning till aktiverad ISV Presence. Betalning eller beställning ger aldrig verifiering. */
+export function campaignOrderSteps(row: Pick<CampaignRow, 'presence_active' | 'verified' | 'offer'>): { id: string; label: string; done: boolean }[] {
+  const o = row.offer;
+  return [
+    { id: 'order', label: 'Beställning mottagen', done: !!o?.ordered_at },
+    { id: 'confirmation', label: 'Orderbekräftelse skickad', done: !!o?.confirmation_sent_at },
+    { id: 'company', label: 'Företaget kontrollerat', done: !!o?.company_checked_at },
+    { id: 'contact', label: 'Kontaktuppgifter kontrollerade', done: !!o?.contact_checked_at },
+    { id: 'verified', label: 'Leverantören verifierad i ISV-registret', done: row.verified === true },
+    { id: 'presence', label: 'ISV Presence aktiverat', done: row.presence_active },
+  ];
+}
 
 /** Kampanjens steg. Ett besök eller en nedladdning är intresse, aldrig en beställning. */
 export type CampaignStage = 'aktiverad' | 'bestalld' | 'avbojt' | 'paborjad' | 'underlag' | 'besokt' | 'utskickad' | 'ej_kontaktad';
@@ -133,11 +146,11 @@ export function campaignEmailHtml(c: { contactName?: string | null; product: str
 /** CSV med semikolon; celler som börjar med formeltecken neutraliseras. */
 const cell = (v: unknown) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
 export function campaignCsv(rows: CampaignRow[]): string {
-  const head = ['Företag', 'Redo för utskick', 'Återstår', 'Logotyp', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'E-post', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning'];
+  const head = ['Företag', 'Webbplats', 'Redo för utskick', 'Återstår', 'Logotyp', 'Logotypkälla', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'Befattning', 'E-post', 'LinkedIn', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning'];
   const day = (v?: string | null) => (v ? v.slice(0, 10) : '');
   const lines = rows.map((r) => { const lead = campaignLeadProduct(r); const o = r.offer;
     const ready = campaignReadiness(r);
-    return [r.vendor_name, ready.ready ? 'Ja' : 'Nej', ready.checks.filter((c) => !c.ok).map((c) => c.label).join(', '), r.logo_url ? 'Godkänd' : 'Saknas', r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.contact?.email ?? '', r.contact?.source ?? '',
+    return [r.vendor_name, r.website ?? '', ready.ready ? 'Ja' : 'Nej', ready.checks.filter((c) => !c.ok).map((c) => c.label).join(', '), campaignLogoLabel(r), r.details?.logo_source ?? '', r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.details?.contact_title ?? '', r.contact?.email ?? '', r.details?.contact_linkedin ?? '', r.contact?.source ?? '',
       CAMPAIGN_STAGE_LABEL[campaignStage(r)], day(o?.sent_at), day(o?.first_viewed_at), day(o?.pdf_downloaded_at), day(o?.order_started_at), day(o?.ordered_at),
       lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(o.token) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? ''].map(cell).join(';'); });
   return `\uFEFF${[head.map(cell).join(';'), ...lines].join('\r\n')}`;
@@ -163,4 +176,11 @@ export function parseContactImport(text: string): { rows: ContactImportRow[]; sk
     rows.push({ company: rest[0].slice(0, 200), name: (rest[1] ?? '').slice(0, 120), email: email.toLowerCase() });
   }
   return { rows, skipped };
+}
+
+/** Produktintressen på erbjudandesidan: hela procent av de kategoriserade sidvisningarna, störst först. Rader under en procent utelämnas. */
+export function offerInterestShares(rows: { label: string; count: number }[]): { label: string; share: number }[] {
+  const total = rows.reduce((sum, r) => sum + Math.max(0, r.count), 0);
+  if (!total) return [];
+  return rows.map((r) => ({ label: r.label, share: Math.round((Math.max(0, r.count) / total) * 100) })).filter((r) => r.share >= 1).sort((a, b) => b.share - a.share);
 }

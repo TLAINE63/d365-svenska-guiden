@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { isvOrderConfirmation } from './isvOrder';
 import { isCampaignPath, isIsolatedPreviewPath } from './previewPaths';
-import { campaignCsv, campaignEmailText, campaignReadiness, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferUrl, type CampaignRow } from './isvOffer';
+import { campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferUrl, type CampaignRow } from './isvOffer';
 
 const offer = { token: 't'.repeat(43), revoked_at: null, sent_at: null, note: null, first_viewed_at: null, last_viewed_at: null, view_count: 0, pdf_downloaded_at: null, order_started_at: null, ordered_at: null, order_id: null };
 const row = (o: Partial<typeof offer> = {}, presence = false): CampaignRow => ({ vendor_slug: 'acme', vendor_name: 'Acme', website: null, logo_url: null, presence_active: presence, contact: null, offer: { ...offer, ...o }, products: [{ id: 'acme-pay', name: 'Acme Pay', category: 'Finance', apps: ['Business Central', 'Sales'], geo: [], short_description: null }] });
@@ -69,5 +70,39 @@ describe('ISV Presence-erbjudandet', () => {
     const r = parseContactImport('Företag;Namn;E-post\nAcme AB;Anna Berg;Anna@Acme.se\nBeta AB;;info(at)beta.se\nGamma\tKarl Ek\tkarl@gamma.se');
     expect(r.rows).toEqual([{ company: 'Acme AB', name: 'Anna Berg', email: 'anna@acme.se' }, { company: 'Gamma', name: 'Karl Ek', email: 'karl@gamma.se' }]);
     expect(r.skipped).toEqual(['Beta AB;;info(at)beta.se']);
+  });
+  it('orderbekräftelsen bär namn ur registret, pris, period och nästa steg, aldrig beställarens egen text', () => {
+    const c = isvOrderConfirmation({ orderId: 'ref-1', vendorName: 'Acme AB', productNames: ['Acme Pay', 'Acme Tax'], selection: { kind: 'isv', extra_apps: 2, mediation: false, start_date: '2026-12-10' } });
+    expect(c.company).toBe('Acme AB');
+    expect(c.orderId).toBe('ref-1');
+    expect(c.registered).toBe('Acme Pay, Acme Tax');
+    expect(c.extra).toContain('2 extra produkter');
+    expect(c.total).toBe('4\u00A0500\u00A0kr exklusive moms för första avtalsåret');
+    expect(c.regular).toContain('6\u00A0000\u00A0kr');
+    expect(c.period).toContain('2026-12-10 till 2027-12-31');
+    expect(c.steps).toHaveLength(4);
+    expect(c.note).toContain('följer inte automatiskt av beställning eller betalning');
+    const open = isvOrderConfirmation({ orderId: 'ref-2', selection: { kind: 'isv', extra_apps: 0, mediation: false, start_date: '2027-02-01' } });
+    expect(open.company).toBe('Enligt er beställning');
+    expect(open.registered).toBe('');
+    expect(open.total).toContain('3\u00A0500\u00A0kr');
+    expect(open.period).toContain('2027-02-01 till 2028-01-31');
+  });
+  it('en mottagen beställning ger varken verifiering eller aktiv ISV Presence', () => {
+    const ordered = { ...row({ ordered_at: '2026-12-10', confirmation_sent_at: '2026-12-10' } as never), verified: false };
+    const steps = Object.fromEntries(campaignOrderSteps(ordered).map((x) => [x.id, x.done]));
+    expect(steps).toEqual({ order: true, confirmation: true, company: false, contact: false, verified: false, presence: false });
+    const done = Object.fromEntries(campaignOrderSteps({ ...row({ ordered_at: '2026-12-10', company_checked_at: '2026-12-11', contact_checked_at: '2026-12-11' } as never, true), verified: true }).map((x) => [x.id, x.done]));
+    expect(done).toMatchObject({ company: true, contact: true, verified: true, presence: true });
+  });
+  it('en granskad logotyp räknas inte som publicerad förrän den finns i registret', () => {
+    const details = { contact_title: null, contact_linkedin: null, logo_candidate_url: 'https://acme.se/logo.svg', logo_source: 'Presskit', logo_status: 'godkand' as const };
+    expect(campaignLogoLabel({ logo_url: null, details })).toBe('Logotyp godkänd av leverantören, inte publicerad');
+    expect(campaignLogoLabel({ logo_url: 'https://d365.se/logo.png', details })).toBe('Godkänd logotyp publicerad');
+    expect(campaignLogoLabel({ logo_url: null })).toBe('Logotyp saknas, namn i text');
+  });
+  it('produktintressen visas som andelar av de kategoriserade sidvisningarna', () => {
+    expect(offerInterestShares([{ label: 'A', count: 30 }, { label: 'B', count: 60 }, { label: 'C', count: 10 }, { label: 'D', count: 0 }])).toEqual([{ label: 'B', share: 60 }, { label: 'A', share: 30 }, { label: 'C', share: 10 }]);
+    expect(offerInterestShares([])).toEqual([]);
   });
 });

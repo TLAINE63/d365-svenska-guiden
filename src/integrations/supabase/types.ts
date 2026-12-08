@@ -1640,6 +1640,9 @@ export type Database = {
       }
       isv_offers: {
         Row: {
+          company_checked_at: string | null
+          confirmation_sent_at: string | null
+          contact_checked_at: string | null
           created_at: string
           declined_at: string | null
           first_viewed_at: string | null
@@ -1658,6 +1661,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company_checked_at?: string | null
+          confirmation_sent_at?: string | null
+          contact_checked_at?: string | null
           created_at?: string
           declined_at?: string | null
           first_viewed_at?: string | null
@@ -1675,6 +1681,9 @@ export type Database = {
           view_count?: number
         }
         Update: {
+          company_checked_at?: string | null
+          confirmation_sent_at?: string | null
+          contact_checked_at?: string | null
           created_at?: string
           declined_at?: string | null
           first_viewed_at?: string | null
@@ -2293,8 +2302,13 @@ export type Database = {
         Row: {
           buyer_opportunity_agreement_status: string
           contact_email: string | null
+          contact_linkedin: string | null
           contact_name: string | null
           contact_phone: string | null
+          contact_title: string | null
+          logo_candidate_url: string | null
+          logo_source: string | null
+          logo_status: string
           updated_at: string
           vendor_slug: string
         }
@@ -2302,16 +2316,26 @@ export type Database = {
         Insert: {
           buyer_opportunity_agreement_status?: string
           contact_email?: string | null
+          contact_linkedin?: string | null
           contact_name?: string | null
           contact_phone?: string | null
+          contact_title?: string | null
+          logo_candidate_url?: string | null
+          logo_source?: string | null
+          logo_status?: string
           updated_at?: string
           vendor_slug: string
         }
         Update: {
           buyer_opportunity_agreement_status?: string
           contact_email?: string | null
+          contact_linkedin?: string | null
           contact_name?: string | null
           contact_phone?: string | null
+          contact_title?: string | null
+          logo_candidate_url?: string | null
+          logo_source?: string | null
+          logo_status?: string
           updated_at?: string
           vendor_slug?: string
         }

@@ -638,6 +638,13 @@
       "when": 1796746111951,
       "tag": "0090_isv_offers_declined",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1796747148691,
+      "tag": "0091_isv_campaign_completion_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { isvProductPath } from "@/lib/isvPresentation";
 import {
-  CAMPAIGN_SEGMENTS, CAMPAIGN_STAGE_LABEL, CAMPAIGN_SUBJECTS, campaignCsv, campaignEmailHtml, campaignEmailText, campaignReadiness, campaignSegments, campaignStage, parseContactImport,
-  isvOfferKr, isvOfferPriceFacts, isvOfferUrl, type CampaignRow, type CampaignStage,
+  CAMPAIGN_SEGMENTS, CAMPAIGN_STAGE_LABEL, CAMPAIGN_SUBJECTS, campaignCsv, campaignEmailHtml, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, LOGO_STATUS_LABEL, campaignSegments, campaignStage, parseContactImport,
+  isvOfferKr, isvOfferPriceFacts, isvOfferUrl, type CampaignRow, type CampaignStage, type LogoStatus,
 } from "@/lib/isvOffer";
 import { blobToDataUrl, campaignImageFilename, downloadBlob, renderCampaignImage } from "@/lib/isvCampaignImage";
 
@@ -28,7 +28,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const [search, setSearch] = useState(""), [segment, setSegment] = useState(""), [stage, setStage] = useState(""), [onlyEmail, setOnlyEmail] = useState(false), [showActive, setShowActive] = useState(false);
   const [subject, setSubject] = useState<string>("A");
   const [lead, setLead] = useState<Record<string, string>>({});
-  const [editing, setEditing] = useState<{ slug: string; name: string; email: string } | null>(null);
+  const [editing, setEditing] = useState<{ slug: string; name: string; email: string; title: string; linkedin: string; website: string; logoUrl: string; logoSource: string; logoStatus: LogoStatus } | null>(null);
   const [busy, setBusy] = useState("");
   const [onlyReady, setOnlyReady] = useState(false);
   const [importOpen, setImportOpen] = useState(false), [importText, setImportText] = useState("");
@@ -69,6 +69,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
     && (!onlyReady || campaignReadiness(r).ready)
     && (!search || `${r.vendor_name} ${r.products.map((p) => p.name).join(" ")}`.toLowerCase().includes(search.toLowerCase())));
 
+  const editOf = (r: CampaignRow) => ({ slug: r.vendor_slug, name: r.contact?.name ?? "", email: r.contact?.email ?? "", title: r.details?.contact_title ?? "", linkedin: r.details?.contact_linkedin ?? "", website: r.website ?? "", logoUrl: r.details?.logo_candidate_url ?? "", logoSource: r.details?.logo_source ?? "", logoStatus: r.details?.logo_status ?? "saknas" as LogoStatus });
   const leadOf = (r: CampaignRow) => r.products.find((p) => p.id === lead[r.vendor_slug]) ?? r.products[0];
   const urlOf = (r: CampaignRow) => { const p = leadOf(r); const base = isvOfferUrl(r.offer!.token); return p && p.id !== r.products[0]?.id ? `${base}?produkt=${encodeURIComponent(p.id)}` : base; };
   const subjectOf = (r: CampaignRow) => (CAMPAIGN_SUBJECTS.find((s) => s.id === subject) ?? CAMPAIGN_SUBJECTS[0]).build({ product: leadOf(r)?.name ?? r.vendor_name, company: r.vendor_name });
@@ -172,7 +173,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {ready.ready ? <Badge className="bg-accent text-accent-foreground hover:bg-accent"><CheckCircle2 className="w-3.5 h-3.5 mr-1" />Redo för utskick</Badge> : !r.presence_active && <Badge variant="outline">Inte redo</Badge>}
-                    <Badge variant="outline">{r.logo_url ? "Godkänd logotyp" : "Logotyp saknas, namn i text"}</Badge>
+                    <Badge variant="outline">{campaignLogoLabel(r)}</Badge>
                     <Badge variant={st === "avbojt" ? "destructive" : st === "ej_kontaktad" ? "outline" : "secondary"}>{CAMPAIGN_STAGE_LABEL[st]}</Badge>
                   </div>
                 </div>
@@ -181,16 +182,27 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                 <div className="mt-3 grid gap-3 md:grid-cols-2 text-sm">
                   <div>
                     {editing?.slug === r.vendor_slug ? (
-                      <form className="flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); await change({ action: "save_contact", vendor_slug: r.vendor_slug, contact_name: editing.name, contact_email: editing.email }, "Kontakten är sparad."); setEditing(null); }}>
-                        <label className="grid gap-1">Namn<Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="w-44" /></label>
-                        <label className="grid gap-1">E-post<Input type="email" value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} className="w-56" /></label>
-                        <Button type="submit" size="sm">Spara</Button><Button type="button" size="sm" variant="ghost" onClick={() => setEditing(null)}>Avbryt</Button>
+                      <form className="grid gap-3 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); await change({ action: "save_contact", vendor_slug: r.vendor_slug, contact_name: editing.name, contact_email: editing.email, contact_title: editing.title, contact_linkedin: editing.linkedin.trim(), ...(editing.website.trim() !== (r.website ?? "") ? { website: editing.website.trim() } : {}), logo_candidate_url: editing.logoUrl.trim(), logo_source: editing.logoSource, logo_status: editing.logoStatus }, "Uppgifterna är sparade."); setEditing(null); }}>
+                        <label className="grid gap-1">Kontaktperson<Input value={editing.name} maxLength={120} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
+                        <label className="grid gap-1">Befattning<Input value={editing.title} maxLength={120} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></label>
+                        <label className="grid gap-1">E-post<Input type="email" value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} /></label>
+                        <label className="grid gap-1">LinkedIn<Input type="url" placeholder="https://www.linkedin.com/in/..." value={editing.linkedin} onChange={(e) => setEditing({ ...editing, linkedin: e.target.value })} /></label>
+                        <label className="grid gap-1 sm:col-span-2">Officiell webbplats<Input type="url" placeholder="https://" value={editing.website} onChange={(e) => setEditing({ ...editing, website: e.target.value })} /></label>
+                        <label className="grid gap-1">Logotyp, länk till förslaget<Input type="url" placeholder="https://" value={editing.logoUrl} onChange={(e) => setEditing({ ...editing, logoUrl: e.target.value })} /></label>
+                        <label className="grid gap-1">Logotypens källa<Input placeholder="Till exempel leverantörens presskit" maxLength={300} value={editing.logoSource} onChange={(e) => setEditing({ ...editing, logoSource: e.target.value })} /></label>
+                        <label className="grid gap-1">Logotypens granskning
+                          <select className={select} value={editing.logoStatus} onChange={(e) => setEditing({ ...editing, logoStatus: e.target.value as LogoStatus })}>{(Object.keys(LOGO_STATUS_LABEL) as LogoStatus[]).map((k) => <option key={k} value={k}>{LOGO_STATUS_LABEL[k]}</option>)}</select>
+                        </label>
+                        <p className="text-muted-foreground sm:col-span-2">Uppgifterna är interna. En logotyp visas publikt först när den är uppladdad i ISV-registret efter leverantörens godkännande.</p>
+                        <div className="flex gap-2 sm:col-span-2"><Button type="submit" size="sm">Spara</Button><Button type="button" size="sm" variant="ghost" onClick={() => setEditing(null)}>Avbryt</Button></div>
                       </form>
-                    ) : r.contact ? (
-                      <p><span className="font-medium">{r.contact.name || "Namn saknas"}</span> · {r.contact.email} <span className="text-muted-foreground">({r.contact.source})</span> <button type="button" className="underline text-primary ml-1" onClick={() => setEditing({ slug: r.vendor_slug, name: r.contact?.name ?? "", email: r.contact?.email ?? "" })}>Ändra</button></p>
-                    ) : (
-                      <div className="flex flex-wrap items-center gap-2"><Badge variant="destructive">Kontaktuppgift saknas</Badge><button type="button" className="underline text-primary" onClick={() => setEditing({ slug: r.vendor_slug, name: "", email: "" })}>Lägg till kontakt</button></div>
-                    )}
+                    ) : (<>
+                      {r.contact
+                        ? <p><span className="font-medium">{r.contact.name || "Namn saknas"}</span>{r.details?.contact_title ? `, ${r.details.contact_title}` : ""} · {r.contact.email} <span className="text-muted-foreground">({r.contact.source})</span></p>
+                        : <Badge variant="destructive">Kontaktuppgift saknas</Badge>}
+                      <p className="mt-1 text-muted-foreground">{r.website ? <a className="underline" href={r.website} target="_blank" rel="noopener noreferrer">{r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a> : "Webbplats saknas"}{r.details?.contact_linkedin && <> · <a className="underline" href={r.details.contact_linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></>}{r.details?.logo_candidate_url && <> · <a className="underline" href={r.details.logo_candidate_url} target="_blank" rel="noopener noreferrer">Logotypförslag</a></>}{r.details?.logo_source ? ` · Källa: ${r.details.logo_source}` : ""}</p>
+                      <button type="button" className="mt-1 underline text-primary" onClick={() => setEditing(editOf(r))}>{r.contact ? "Ändra uppgifter" : "Lägg till kontakt och uppgifter"}</button>
+                    </>)}
                     {r.products.length > 1 && (
                       <label className="mt-3 grid gap-1">Produkt i mejl och bild
                         <select className={`${select} max-w-sm`} value={p?.id} onChange={(e) => setLead({ ...lead, [r.vendor_slug]: e.target.value })}>{r.products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
@@ -204,6 +216,23 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                       onBlur={(e) => { if (e.target.value.trim() !== (o?.note ?? "")) void change({ action: "note", vendor_slug: r.vendor_slug, note: e.target.value }, "Anteckningen är sparad."); }} />
                   </div>
                 </div>
+
+                {o?.ordered_at && (
+                  <div className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-sm" data-order-handling>
+                    <p className="font-semibold">Orderhantering</p>
+                    <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                      {campaignOrderSteps(r).map((step) => {
+                        const editable = step.id === "company" || step.id === "contact";
+                        return <li key={step.id} className="flex items-center gap-2">
+                          {editable
+                            ? <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="h-4 w-4" checked={step.done} onChange={(e) => void change({ action: "order_check", vendor_slug: r.vendor_slug, check: step.id, done: e.target.checked }, "Kontrollen är sparad.")} />{step.label}</label>
+                            : <><CheckCircle2 className={`w-4 h-4 shrink-0 ${step.done ? "text-accent" : "text-muted-foreground/40"}`} aria-hidden="true" /><span className={step.done ? "" : "text-muted-foreground"}>{step.label}{step.done ? "" : ": återstår"}</span></>}
+                        </li>;
+                      })}
+                    </ul>
+                    <p className="mt-2 text-muted-foreground">Verifiering och ISV Presence sätts i ISV-registret när kontrollen är klar. Beställning eller betalning ger aldrig verifiering automatiskt. Kontaktvägar visas publikt först när båda är satta.</p>
+                  </div>
+                )}
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   {live && <>
