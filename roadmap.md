@@ -1,3 +1,8 @@
+## Aktuellt 2027 (2026-12-08)
+- [x] Slutliga justeringar, slutkontroll, publicering på /aktuellt/ och produktionskontroll. Rapport: docs/AKTUELLT-2027-PUBLICERING.md.
+- [ ] Väntar på Thomas, separata godkännanden: produkttaggar för d365.se INSIDE, 13 eventinlägg utan eventdatum, betydelsen av Utvald, kvalitet på innehållstyper, rubriker och artikelbilder.
+- [ ] Separat projekt enligt Thomas: CTA och sidavslut (Fortsätt er utvärdering).
+
 ## Slutliga korrigeringar efter partnerdatarevisionen (2026-12-08)
 - [x] Del A och tvingande regel: gemensam intervallhantering, databasregel för alla skrivvägar, läsande kontroll av alla 88 partner (inga luckor). Rapport: docs/PARTNERDATA-SLUTLIGA-KORRIGERINGAR.md.
 - [x] Del B: inaktuella redaktionella texter döljs och ersätts av reservformulering ur registrerade uppgifter.
