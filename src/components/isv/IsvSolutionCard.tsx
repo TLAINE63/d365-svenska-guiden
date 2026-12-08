@@ -19,6 +19,8 @@ import {
   type IsvCardVendor,
 } from "@/lib/isvSolutionCard";
 import { nowrapBrand } from "@/lib/nowrapBrand";
+import { isvBrandCardVars, useIsvBrand } from "@/lib/isvBrand";
+import { partnerBrandAccent } from "@/components/partner-brand/brandVars";
 import partnerData from "@/data/partnerData.json";
 
 const FEATURED_PARTNERS = (partnerData as FeaturedPartnerLite[]).filter((p) => p.is_featured);
@@ -50,6 +52,10 @@ interface Props {
 export default function IsvSolutionCard({ solution: s, variant = "full", vendor, onOpen, example, heading = "h3", fill = true, saveSlot, className = "" }: Props) {
   const tier = isvCardTier(s, !!example);
   const presence = tier === "presence";
+  // Leverantörens färger och bild: bara utseendet, och bara för kort som redan visas med ISV Presence.
+  const brand = useIsvBrand(s.vendorSlug, presence);
+  const brandProps = brand ? { "data-brand": s.vendorSlug, style: isvBrandCardVars(brand.colors) } : {};
+  const stripe = brand && <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1" style={{ background: partnerBrandAccent() }} />;
   const full = variant === "full";
   const logo = isvCardLogo(s, vendor, FEATURED_PARTNERS, example ? example.logoUrl ?? null : undefined);
   const apps = [...isvCardProducts(s), ...ceApps(s).map((a) => CE_APP_LABEL[a])].filter((v, i, arr) => arr.indexOf(v) === i);
@@ -93,7 +99,8 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
 
   if (!full) {
     return (
-      <article data-isv-solution-card="compact" data-tier={tier} className={`${shell} p-4`}>
+      <article data-isv-solution-card="compact" data-tier={tier} {...brandProps} className={`${shell} p-4 ${brand ? "pt-5" : ""}`}>
+        {stripe}
         <div className="flex items-start gap-3">
           {tile("h-10 w-10")}
           <div className="min-w-0 flex-1">
@@ -119,8 +126,14 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
   if (alsoPartner) facts.push({ icon: Handshake, label: "Produktutvecklaren", value: "Är även Dynamics\u00A0365-partner" });
 
   return (
-    <article data-isv-solution-card="full" data-tier={tier} className={shell}>
-      <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+    <article data-isv-solution-card="full" data-tier={tier} {...brandProps} className={shell}>
+      {stripe}
+      {brand && <div aria-hidden className="relative h-28 shrink-0">
+        <img src={brand.image.url} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: brand.image.position }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--bh-bg) 60%, transparent) 72%, var(--bh-bg) 100%)" }} />
+        <span className="absolute right-2 top-3 rounded bg-background/60 px-1.5 py-0.5 text-[11px] leading-tight text-foreground">Illustrationsbild</span>
+      </div>}
+      <div className={`flex items-start justify-between gap-4 border-b border-border px-6 ${brand ? "pb-5 pt-2" : "py-5"}`}>
         <div className="min-w-0 flex-1">
           <Heading className="break-words text-xl font-bold leading-tight text-foreground" data-heading>{s.name}</Heading>
           <p className="mt-1.5 text-sm text-muted-foreground">av {s.vendor}</p>

@@ -1,0 +1,37 @@
+import truvioHero from "@/assets/isv-brand/truvio-inledning.webp.asset.json";
+import xmrealityHero from "@/assets/isv-brand/xmreality-inledning.webp.asset.json";
+import { PARTNER_BRAND_THEMES } from "@/data/partnerBrandThemePrototype";
+import type { PartnerBrandColors } from "@/components/partner-brand/types";
+
+/**
+ * ISV Brand Theme (förhandsvisning 2026-12-09): produktutvecklarens färger och en illustrationsbild för
+ * produkter med ISV Presence, i samma formspråk som Premiumpartnernas inledning.
+ * Färgerna är avlästa från leverantörernas publika webbplatser och inte bekräftade av dem.
+ * Bilderna är illustrationer framtagna av d365.se, aldrig leverantörens eget material eller logotyp.
+ * Temat ändrar bara utseendet: märkning, logotyp, kontaktvägar, urval och ordning följer sina egna regler.
+ */
+export interface IsvBrandTheme {
+  colors: PartnerBrandColors;
+  image: { url: string; alt: string; position?: string };
+}
+
+const fourPs = PARTNER_BRAND_THEMES["4ps-sweden"];
+
+/** Nyckel: leverantörens kortnamn (vendor_slug). */
+export const ISV_BRAND_THEMES: Record<string, IsvBrandTheme> = {
+  truvio: {
+    colors: { tone: "dark", background: "#400685", primary: "#2bb3e6", secondary: "#f73636" },
+    image: { url: truvioHero.url, alt: "Ekonomimedarbetare granskar leverantörsfakturor vid en skärm i ett ljust kontor", position: "62% 35%" },
+  },
+  xmreality: {
+    colors: { tone: "dark", background: "#00172d", primary: "#adefd1", secondary: "#007bff" },
+    image: { url: xmrealityHero.url, alt: "Servicetekniker håller upp en surfplatta mot en maskin och får vägledning på distans", position: "70% 40%" },
+  },
+  ...(fourPs?.compact ? { "4ps": { colors: { tone: fourPs.tone, background: fourPs.background, primary: fourPs.primary, secondary: fourPs.secondary }, image: fourPs.compact.image } } : {}),
+};
+
+/**
+ * Leverantörer vars tema visas för besökare. Tom tills Thomas har godkänt respektive tema;
+ * att ta bort ett kortnamn återställer den mörkblå standarddesignen för ISV Presence.
+ */
+export const ISV_BRAND_LIVE: string[] = [];

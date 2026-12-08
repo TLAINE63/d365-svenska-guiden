@@ -14,6 +14,8 @@ import { vendorOfficeText } from '@/lib/isvVendorOffice';
 import { nowrapBrand } from '@/lib/nowrapBrand';
 import partnerData from '@/data/partnerData.json';
 import type { IsvSolution } from '@/data/bcIsvSolutions';
+import IsvBrandHero from '@/components/isv/IsvBrandHero';
+import { useIsvBrand } from '@/lib/isvBrand';
 
 /** Tom yta i ett exempel: visar var leverantörens eget material hamnar, utan påhittat innehåll. */
 function Slot({ label, className = '' }: { label: string; className?: string }) {
@@ -47,11 +49,17 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
   const Title = example ? 'h2' : 'h1';
   const Sub = example ? 'h3' : 'h2';
   const section = 'max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16';
+  const brand = useIsvBrand(vendor.slug, true);
 
   return (
     <div className="isv-product-premium bg-background text-foreground" data-isv-vendor-profile={vendor.slug}>
       <Helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" /></Helmet>
-      <header className="isv-product-opening bg-background text-foreground border-b border-border">
+      {brand ? <IsvBrandHero theme={brand} titleAs={Title} eyebrow="Leverantör av tilläggslösningar för Dynamics 365" title={vendor.name} logo={logo} intro={vendor.description}
+        back={!example && <Link to="/kunskapscenter/dynamics-365-tillagg/"><ArrowLeft className="w-4 h-4" />Alla tilläggslösningar</Link>}
+        badges={<><span className="rounded-full bg-card text-card-foreground"><InformationStatusBadge kind="isv" showDate explain partner={{ information_status: vendor.information_status, information_verified_at: vendor.last_verified_date }} /></span>{office && <span className="rounded-full border border-[color:var(--bh-line)] px-2.5 py-1 text-xs font-medium">{office}</span>}</>}
+        apps={apps} points={areas.slice(0, 3)} pointsLabel={areas.length ? `Områden bland leverantörens ${products.length} produkter i katalogen` : undefined}
+        actions={<span className="contents" {...inert}>{website && <Button asChild><a href={website} target="_blank" rel="noopener noreferrer">Besök leverantörens webbplats<ExternalLink className="w-4 h-4" /></a></Button>}<Button asChild variant="outline"><a href="#produkter">Se produkterna<ArrowRight className="w-4 h-4" /></a></Button></span>}
+        aside={contact ? <><span className="font-semibold">Kontakt{contact.contact_name ? `: ${contact.contact_name}` : ''}</span>{contact.contact_email && <ProtectedContact kind="email" value={contact.contact_email} />}{contact.contact_phone && <ProtectedContact kind="phone" value={contact.contact_phone} />}</> : example ? <span className="text-muted-foreground">Här visas er kontaktperson</span> : undefined} /> : <header className="isv-product-opening bg-background text-foreground border-b border-border">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
           {!example && <Button asChild variant="ghost" className="px-0 text-muted-foreground mb-8"><Link to="/kunskapscenter/dynamics-365-tillagg/"><ArrowLeft className="w-4 h-4" />Alla tilläggslösningar</Link></Button>}
           <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center">
@@ -87,7 +95,7 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
             </aside>
           </div>
         </div>
-      </header>
+      </header>}
 
       <section id="produkter" className={`${section} scroll-mt-32`}>
         <p className="text-sm text-accent font-semibold mb-3">Produktportfölj</p>
