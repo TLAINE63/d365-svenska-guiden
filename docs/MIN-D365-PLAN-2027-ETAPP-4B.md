@@ -29,5 +29,49 @@ Safari, fysisk mobil, skärmläsare, utskrift i Safari och Firefox.
 ## Återställning
 Sätt PLAN_WORKSPACE_2027_LIVE till false i src/lib/plan2027/rollout.ts. Då visas den tidigare sidan (UnderlagEtapp3). Sparade planer påverkas inte.
 
+## Slutkontroll och projektavslut 2026-12-08
+
+Etapp 4B är funktionellt godkänd av Thomas, genomförd och publicerad på d365.se (/underlag/).
+
+### A. Säkerhet
+Snabbkontrollen av databasen: inga anmärkningar. Den fördjupade kodgenomgången startades 2026-12-08 efter publiceringen; resultatet förs in nedan när den är klar.
+
+Egen granskning av ändringarna från Etapp 3 och 4B:
+- Åtkomst till kontosparade planer: tabellen har åtkomstregler för läsning, skrivning, ändring och radering som alla kräver att raden tillhör den inloggade. Provat mot databasen: ett inloggat konto får bara tillbaka sin egen rad, en oinloggad får ingen rad, och försök att skriva en rad åt ett annat konto avvisas (403 inloggad, 401 oinloggad).
+- Kontosynkning och kontoseparation: logiken är oförändrad sedan slutkontrollen av Etapp 3 (filen för kontosynkning är inte ändrad i 4B). Modellen har bara fått fältet för behov och underlagstyper.
+- Radering: ett borttaget underlag var borta på kontot och kom inte tillbaka när en ny, tom webbläsare loggade in och synkade.
+- Fritext (behov): finns bara i planen och i kontots egen rad. I rådgivningsformuläret är den en egen ruta som är avmarkerad från början, även för initiativet frågan gäller.
+- Sparade kravspecifikationer, kalkyler och Behovsguidens resultat: ligger i samma plan och samma kontorad, med samma åtkomstregler.
+- Formulärmetadata och mätning: under provet stoppades och lästes alla utgående anrop. Inget innehöll behovstexten, initiativets namn eller kalkylens värden. Mäthändelserna från planen innehåller bara antal.
+- Ingen ny mätning, rankning, matchning eller CRM-koppling har införts.
+
+Sedan tidigare kända anmärkningar (9 varningar, ingen kritisk, ingen rör Min plan): exportnyckeln kan ändra poängsättning, aktivera stadieregler och läsa adminstatistik; besök kan döljas från personalrapporter; köparaktivitet kan märkas fel; falska blockerade kontakthändelser; andra besökares mätdata kan ändras; en annans underlagsbegäran kan blockeras; intern produktanalys är läsbar. Databasens egen kontroll visar dessutom äldre påpekanden om vyer och funktioner som inte ändrats i Etapp 3 eller 4B. Dessa prioriteras separat.
+
+### B. Kvarvarande manuella kontroller
+Genomfört i testmiljön (motorer, inte de riktiga programmen):
+- Firefox 148, datorbredd: spara från produktsida, siffran i menyn, plan från Etapp 3, alla fem delar, utskriftsläget med hela planen.
+- WebKit 26.4 (Safaris motor), datorbredd och iPhone 13-storlek: samma kontroller, inklusive siffran i mobilmenyn.
+
+Inte genomfört och därför inte godkänt:
+- Safari på Mac.
+- Fysisk iPhone.
+- Skärmläsare (VoiceOver, NVDA).
+- Verklig utskrift och Spara som PDF i Safari och Firefox. Bara utskriftsläget är kontrollerat där; den faktiska PDF-filen är bara framställd i Chromium.
+
+### C. Produktionskontroll (d365.se)
+- Ordinarie Min plan visar en sparad plan med tre initiativ, fem alternativ och fyra underlag, på dator och i mobilbredd.
+- Siffran vid Min plan fungerar i datormenyn och mobilmenyn.
+- En plan sparad i Etapp 3:s format visas och ligger kvar oförändrad i webbläsaren.
+- Sparade underlag, initiativ och behov finns kvar efter ny inloggning i en tom webbläsare. Provat med testkonto mot samma databas som produktion, i utvecklingsmiljön, eftersom testinloggningen bara fungerar där.
+- Partner Design System är fortsatt isolerat: delarna används bara av förhandsvisningen, som är märkt noindex.
+- Under produktionsprovet stoppades alla skrivande anrop, så provet skapade ingen statistik och inga ärenden.
+- Testdata: testkontonas sparade planer är raderade. Inga testärenden skapades.
+
+### Etapp 4C (registrerad, inte beställd)
+Professionellt formgiven PDF av hela planen eller ett valt initiativ med tillhörande produkter, partners och underlag, samt förbättrad delning. Ingen ny PDF-generator byggs nu; webbläsarens utskrift gäller tills vidare.
+
+### Nästa utvecklingsområde
+Partner Design System och en gemensam partneridentitet för d365.se och businesscentral.se. Det är ett separat projekt.
+
 ## Inte påbörjat
 Etapp 5. Partner Design System och Partner Insight är fortsatt åtskilda från Min plan.
