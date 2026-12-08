@@ -1,3 +1,10 @@
+## ISV Presence 2027, personliga erbjudanden (2026-12-08)
+- [x] Erbjudandesida, erbjudandelänkar, kampanjvy i Redaktionen, kampanjbilder, mejlmall och CSV. Rapport: docs/ISV-PRESENCE-2027-KAMPANJ.md.
+- [x] December ingår utan kostnad vid beställning före årsskiftet (villkor, erbjudande, beslutsunderlag).
+- [x] Test av flödet utan verklig beställning, tre exempelunderlag i Files.
+- [ ] Väntar på Thomas: kontaktuppgifter för de 100 leverantörerna (ingen har e-post registrerad), logotyper, och att kampanjvyn öppnas som inloggad redaktör första gången.
+- [ ] Nästa steg enligt Thomas: egen företagsprofil per ISV-leverantör (mejlet lovar en sådan).
+
 ## Branschsidor 2027, version 7 (2026-12-08)
 - [x] Partnerknappen räknar verifierade partnerprofiler och grundprofiler tillsammans, med fördelningen under knappen.
 - [x] Nya mallen på ordinarie adresser för alla 21 branscher; förhandsvisningsadresserna leder dit. Rapport: docs/BRANSCHSIDOR-2027-VERSION-7.md.

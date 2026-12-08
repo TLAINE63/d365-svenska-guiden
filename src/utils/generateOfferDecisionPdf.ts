@@ -10,6 +10,7 @@ import { ORGANIZATION } from "@/data/organization";
 import { PREMIUM_BENEFITS, ISV_BENEFITS } from "./partnerProfileTerms";
 import { SUBSCRIPTION_TERMS, MEDIATION_TERMS, ADDON_PRODUCT_NOTE, ORDER_VERSION, ORDER_PRICES, AGREEMENT_DURATION_TERMS, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_AFFAR } from "@/lib/partnerOrder";
 import { ISV_SUBSCRIPTION_TERMS, ISV_ORDER_FEES, ISV_ORDER_VERSION } from "@/lib/isvOrder";
+import { isvOfferPeriod } from "@/lib/isvOffer";
 import { drawPremiumPriceTable } from "./pdfPremiumPricing";
 import { PREMIUM_REASONS, JOURNEY_PRESENCE, VISIBILITY_QUESTIONS, INSIGHT_COLUMNS } from "@/data/premiumValueStory";
 import { effectiveMonthly, premiumBreakEvenDealValue } from "@/lib/premiumValue";
@@ -165,7 +166,7 @@ export async function generateOfferDecisionPdf(input: OfferPdfInput): Promise<Bl
   table(priceRows, { head: ["Prisöversikt", "Belopp"] });
   const scope: [string, string][] = input.kind === "partner"
     ? [["Produktområden", input.areas.join(", ") || "Ej valda"], ["Önskad start", input.startDate], ["Avtalsperiod", input.premium ? (input.period === "year" ? "Tills vidare, årsvis betalning i förskott" : "Tills vidare, en månads uppsägningstid") : "Tills vidare"]]
-    : [["Produkter", `3 ingår${input.extraApps ? ` + ${input.extraApps} extra` : ""}`], ["Önskad start", input.startDate], ["Avtalsperiod", "Tills vidare, årsvis betalning i förskott"]];
+    : [["Produkter", `3 ingår${input.extraApps ? ` + ${input.extraApps} extra` : ""}`], ["Önskad start", input.startDate], ...(/^\d{4}-\d{2}-\d{2}$/.test(input.startDate) ? [["Första avtalsåret", `${input.startDate} till ${isvOfferPeriod(input.startDate).end}`] as [string, string]] : []), ["Avtalsperiod", "Tills vidare, årsvis betalning i förskott"]];
   table(scope, { head: ["Vald omfattning", ""] });
   text("Detta är ett offertförslag, inte en beställning. Nedladdningen är inte bindande.", { size: 8.5, color: PDF_BRAND.textMuted });
 

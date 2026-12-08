@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // Mekanismen testas med en påhittad adress, oberoende av vilka förhandsvisningar som är aktiva.
 vi.mock("@/lib/previewPaths", () => {
   const ISOLATED_PREVIEW_PATHS = ["/forhandsvisning/exempel/"];
-  return { ISOLATED_PREVIEW_PATHS, isIsolatedPreviewPath: (p: string) => ISOLATED_PREVIEW_PATHS.includes(p.endsWith("/") ? p : `${p}/`) };
+  return { ISOLATED_PREVIEW_PATHS, isIsolatedPreviewPath: (p: string) => ISOLATED_PREVIEW_PATHS.includes(p.endsWith("/") ? p : `${p}/`), isCampaignPath: (p: string) => p.startsWith("/isv-erbjudande/") };
 });
 import { isIsolatedPreviewPath, isPreviewTraffic, previewBoundaryCrossed, resetPreviewLoadState } from "@/lib/previewTraffic";
 
@@ -67,5 +67,14 @@ describe("förhandsvisningens mätspärr", () => {
     go("/forhandsvisning/exempel/");
     expect(isPreviewTraffic()).toBe(true);
     expect(previewBoundaryCrossed()).toBe(true);
+  });
+
+  it("ett personligt ISV-erbjudande mäts inte som vanligt besök, och nästa vanliga sida laddas om och mäts", () => {
+    load("/isv-erbjudande/abc/");
+    expect(isPreviewTraffic()).toBe(true);
+    go("/isvprogram/");
+    expect(previewBoundaryCrossed()).toBe(true);
+    load("/isvprogram/");
+    expect(isPreviewTraffic()).toBe(false);
   });
 });

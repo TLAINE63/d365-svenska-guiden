@@ -3,6 +3,12 @@ project_id = "vnvphfrrmoaskiwlspeo"
 [functions.partner-program-order]
 verify_jwt = false
 
+[functions.isv-offer]
+verify_jwt = false
+
+[functions.manage-isv-offers]
+verify_jwt = false
+
 [functions]
   [functions.admin-login]
     verify_jwt = false

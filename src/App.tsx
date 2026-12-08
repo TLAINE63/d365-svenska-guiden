@@ -29,7 +29,7 @@ const CookieBanner = lazy(() => import("@/components/CookieBanner"));
 const ExitIntentOffer = lazy(() => import("@/components/ExitIntentOffer"));
 import SnitcherTracking from "@/components/SnitcherTracking";
 import SessionPagesRecorder from "@/components/SessionPagesRecorder";
-import { isPreviewTraffic, previewBoundaryCrossed } from "@/lib/previewTraffic";
+import { isPreviewTraffic, previewBoundaryCrossed, isCampaignPath } from "@/lib/previewTraffic";
 const PostHogTracking = lazy(() => import("@/components/PostHogTracking"));
 // Besöksmätningen laddas eagerly (mycket liten) – som lazy chunk tappades
 // sidvisningar från besökare som lämnade innan chunken hunnit laddas.
@@ -183,6 +183,7 @@ const WebinarThanks = lazy(() => import("./pages/WebinarThanks"));
 const WebinarCancel = lazy(() => import("./pages/WebinarCancel"));
 const NewsletterTokenAction = lazy(() => import("./pages/NewsletterTokenAction"));
 const IsvProfile = lazy(() => import("./pages/IsvProfile"));
+const IsvOffer = lazy(() => import("./pages/IsvOffer"));
 const AiChatBubble = lazy(() => import("@/components/AiChatBubble"));
 
 const queryClient = new QueryClient();
@@ -207,8 +208,10 @@ const AppShell = () => {
   useEffect(() => {
     if (previewBoundaryCrossed()) window.location.reload();
   }, [pathname]);
+  // Kampanjsidor mäts inte som vanliga besök, men deras beställningsformulär ska fungera.
+  const blockForms = previewTraffic && !isCampaignPath(pathname);
   useEffect(() => {
-    if (!previewTraffic) return;
+    if (!blockForms) return;
     const preventSend = (event: Event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -216,7 +219,7 @@ const AppShell = () => {
     };
     document.addEventListener("submit", preventSend, true);
     return () => document.removeEventListener("submit", preventSend, true);
-  }, [previewTraffic]);
+  }, [blockForms]);
 
   return (
     <>
@@ -553,6 +556,7 @@ const AppShell = () => {
           <Route path="/jamfor-partners" element={<ComparePartners />} />
           <Route path="/compare/:slug" element={<IsvCompare />} />
           <Route path="/isv-profil/:token" element={<IsvProfile />} />
+          <Route path="/isv-erbjudande/:token" element={<IsvOffer />} />
           <Route path="/partnernytt" element={<Partnernytt />} />
           <Route path="/partnernytt/artikel/:id" element={<PartnerNewsDetail />} />
           {/* Återställning: byt till <Aktuellt /> (Aktuellt.tsx, den tidigare översikten). */}

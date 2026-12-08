@@ -1,0 +1,95 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { z } from 'npm:zod@3.23.8';
+import { verifyAdminJWT } from '../_shared/isvAuth.ts';
+
+/**
+ * Redaktionens kampanjvy för ISV Presence (admin och redaktör). Läser befintliga ISV-register,
+ * skapar en personlig erbjudandelänk per leverantör och håller kampanjens status på samma rad.
+ * Skickar aldrig e-post och ändrar aldrig publicering, verifiering eller Presence-status.
+ */
+const schema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('list'), token: z.string() }),
+  z.object({ action: z.literal('mark_sent'), token: z.string(), vendor_slug: z.string().min(1).max(200), sent: z.boolean() }),
+  z.object({ action: z.literal('note'), token: z.string(), vendor_slug: z.string().min(1).max(200), note: z.string().max(1000) }),
+  z.object({ action: z.literal('revoke'), token: z.string(), vendor_slug: z.string().min(1).max(200) }),
+  z.object({ action: z.literal('renew'), token: z.string(), vendor_slug: z.string().min(1).max(200) }),
+  z.object({ action: z.literal('save_contact'), token: z.string(), vendor_slug: z.string().min(1).max(200), contact_name: z.string().trim().max(120), contact_email: z.union([z.literal(''), z.string().trim().email().max(255)]) }),
+]);
+const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+const newToken = () => { const b = crypto.getRandomValues(new Uint8Array(32)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return response({ error: 'Metoden stöds inte.' }, 405);
+  try {
+    const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); const url = Deno.env.get('SUPABASE_URL');
+    if (!key || !url) return response({ error: 'Tillfälligt otillgängligt.' }, 503);
+    const parsed = schema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return response({ error: 'Ogiltig begäran.', fields: parsed.error.flatten().fieldErrors }, 400);
+    const d = parsed.data;
+    if (!(await verifyAdminJWT(d.token, key, ['admin', 'editor']))) return response({ error: 'Åtkomst saknas.' }, 401);
+    const db = createClient(url, key);
+
+    if (d.action === 'mark_sent') { const { error } = await db.from('isv_offers').update({ sent_at: d.sent ? new Date().toISOString() : null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
+    if (d.action === 'note') { const { error } = await db.from('isv_offers').update({ note: d.note.trim() || null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
+    if (d.action === 'revoke') { const { error } = await db.from('isv_offers').update({ revoked_at: new Date().toISOString() }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
+    if (d.action === 'renew') { const token = newToken(); const { error } = await db.from('isv_offers').update({ token, revoked_at: null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true, offer_token: token }); }
+    if (d.action === 'save_contact') {
+      const { data: vendor } = await db.from('isv_vendors').select('slug').eq('slug', d.vendor_slug).maybeSingle();
+      if (!vendor) return response({ error: 'Leverantören finns inte.' }, 404);
+      const { data: existing } = await db.from('isv_vendor_internal').select('vendor_slug').eq('vendor_slug', d.vendor_slug).maybeSingle();
+      const fields = { contact_name: d.contact_name || null, contact_email: d.contact_email ? d.contact_email.toLowerCase() : null };
+      const { error } = existing ? await db.from('isv_vendor_internal').update(fields).eq('vendor_slug', d.vendor_slug) : await db.from('isv_vendor_internal').insert({ vendor_slug: d.vendor_slug, ...fields });
+      if (error) throw error; return response({ ok: true });
+    }
+
+    // list
+    const [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR] = await Promise.all([
+      db.from('isv_vendors').select('slug, name, website, logo_url, premium_vendor').order('name'),
+      db.from('isv_solutions').select('solution_id, name, vendor_slug, category, products, geo, short_description, premium_product, sort_order').eq('is_published', true).eq('publish_d365', true).order('sort_order').order('name'),
+      db.from('isv_vendor_internal').select('vendor_slug, contact_name, contact_email'),
+      db.from('isv_solution_overrides').select('solution_id, sales_contact_name, sales_contact_email, admin_contact_name, admin_contact_email, vendor_contact_name, vendor_contact_email'),
+      db.from('isv_invitations').select('vendor_slug, solution_id, email, created_at').order('created_at', { ascending: false }),
+      db.from('isv_offers').select('*'),
+    ]);
+    for (const r of [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR]) if (r.error) throw r.error;
+    const solutions = solutionsR.data ?? [];
+    const byVendor = new Map<string, typeof solutions>();
+    for (const s of solutions) { if (!s.vendor_slug) continue; const list = byVendor.get(s.vendor_slug) ?? []; list.push(s); byVendor.set(s.vendor_slug, list); }
+    const offers = new Map((offersR.data ?? []).map((o) => [o.vendor_slug, o]));
+    const missing = (vendorsR.data ?? []).filter((v) => byVendor.has(v.slug) && !offers.has(v.slug)).map((v) => ({ vendor_slug: v.slug, token: newToken() }));
+    if (missing.length) {
+      const { data: created, error } = await db.from('isv_offers').upsert(missing, { onConflict: 'vendor_slug', ignoreDuplicates: true }).select('*');
+      if (error) throw error;
+      for (const o of created ?? []) offers.set(o.vendor_slug, o);
+      if ((created ?? []).length < missing.length) { const { data: again } = await db.from('isv_offers').select('*'); for (const o of again ?? []) offers.set(o.vendor_slug, o); }
+    }
+    const internal = new Map((internalR.data ?? []).map((i) => [i.vendor_slug, i]));
+    const overrides = new Map((overridesR.data ?? []).map((o) => [o.solution_id, o]));
+    const rows = (vendorsR.data ?? []).filter((v) => byVendor.has(v.slug)).map((v) => {
+      const products = byVendor.get(v.slug)!;
+      // Kontakt: leverantörens interna kontakt först, sedan produktens säljkontakt, adminkontakt, leverantörskontakt och sist senaste profileringslänk.
+      let contact: { name: string | null; email: string; source: string } | null = null;
+      const i = internal.get(v.slug);
+      if (i?.contact_email) contact = { name: i.contact_name, email: i.contact_email, source: 'Leverantörskontakt' };
+      for (const p of products) { if (contact) break; const o = overrides.get(p.solution_id); if (!o) continue;
+        if (o.sales_contact_email) contact = { name: o.sales_contact_name, email: o.sales_contact_email, source: 'Säljkontakt för produkt' };
+        else if (o.admin_contact_email) contact = { name: o.admin_contact_name, email: o.admin_contact_email, source: 'Adminkontakt för produkt' };
+        else if (o.vendor_contact_email) contact = { name: o.vendor_contact_name, email: o.vendor_contact_email, source: 'Kontakt från profilering' }; }
+      if (!contact) { const ids = new Set(products.map((p) => p.solution_id)); const inv = (invitesR.data ?? []).find((n) => n.vendor_slug === v.slug || ids.has(n.solution_id)); if (inv?.email) contact = { name: null, email: inv.email, source: 'Profileringslänk' }; }
+      const o = offers.get(v.slug);
+      return {
+        vendor_slug: v.slug, vendor_name: v.name, website: v.website, logo_url: v.logo_url,
+        presence_active: v.premium_vendor === true || products.some((p) => p.premium_product === true),
+        products: products.map((p) => ({ id: p.solution_id, name: p.name, category: p.category, apps: p.products ?? [], geo: p.geo ?? [], short_description: p.short_description })),
+        contact,
+        offer: o ? { token: o.token, revoked_at: o.revoked_at, sent_at: o.sent_at, note: o.note, first_viewed_at: o.first_viewed_at, last_viewed_at: o.last_viewed_at, view_count: o.view_count, pdf_downloaded_at: o.pdf_downloaded_at, order_started_at: o.order_started_at, ordered_at: o.ordered_at, order_id: o.order_id } : null,
+      };
+    });
+    return response({ rows, vendors_without_products: (vendorsR.data ?? []).filter((v) => !byVendor.has(v.slug)).map((v) => v.name) });
+  } catch {
+    console.error('manage isv offers failed');
+    return response({ error: 'Kampanjvyn kunde inte läsas.' }, 500);
+  }
+});

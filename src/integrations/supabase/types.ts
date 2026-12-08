@@ -1638,6 +1638,73 @@ export type Database = {
         }
         Relationships: []
       }
+      isv_offers: {
+        Row: {
+          created_at: string
+          first_viewed_at: string | null
+          last_viewed_at: string | null
+          note: string | null
+          order_id: string | null
+          order_started_at: string | null
+          ordered_at: string | null
+          pdf_downloaded_at: string | null
+          revoked_at: string | null
+          sent_at: string | null
+          token: string
+          updated_at: string
+          vendor_slug: string
+          view_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_viewed_at?: string | null
+          last_viewed_at?: string | null
+          note?: string | null
+          order_id?: string | null
+          order_started_at?: string | null
+          ordered_at?: string | null
+          pdf_downloaded_at?: string | null
+          revoked_at?: string | null
+          sent_at?: string | null
+          token: string
+          updated_at?: string
+          vendor_slug: string
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          first_viewed_at?: string | null
+          last_viewed_at?: string | null
+          note?: string | null
+          order_id?: string | null
+          order_started_at?: string | null
+          ordered_at?: string | null
+          pdf_downloaded_at?: string | null
+          revoked_at?: string | null
+          sent_at?: string | null
+          token?: string
+          updated_at?: string
+          vendor_slug?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isv_offers_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: true
+            referencedRelation: "isv_vendors"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "isv_offers_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: true
+            referencedRelation: "isv_vendors_d365_public"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       isv_solution_analysis: {
         Row: {
           analysis_industry: string | null

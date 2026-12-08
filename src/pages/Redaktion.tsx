@@ -71,6 +71,7 @@ import RedaktionNewsletterTab from "@/components/RedaktionNewsletterTab";
 import AdminAdvisoryTab from "@/components/admin/AdminAdvisoryTab";
 import AdminVideosTab from "@/components/AdminVideosTab";
 import AdminIsvCatalogTab from "@/components/AdminIsvCatalogTab";
+import IsvCampaignTab from "@/components/isv/IsvCampaignTab";
 import { Link, useLocation } from "react-router-dom";
 import DemandExportsPanel from "@/components/DemandExportsPanel";
 import { Lock, Loader2, LogOut, PenLine } from "lucide-react";
@@ -275,6 +276,7 @@ export default function Redaktion() {
                 ["partners", "Partnerprofiler", "Publicering, profileringslänkar och aktualitet"],
                 ...(isAdmin ? [["partner-admin", "Detaljredigering", "Öppna en partner och ändra enskilda uppgifter"] as [string, string, string]] : []),
                 ["isv", "ISV-katalog", "Tilläggslösningar och leverantörer"],
+                ["isv-campaign", "ISV-kampanj", "Personliga erbjudanden om ISV Presence 2027"],
                 ["assignment-profiles", "Uppdragsprofiler", "Konsulter och roller"],
                 ["newsletter", "Månadsbrev", "Utskick till partners"]] },
               { id: "innehall", label: "3. Innehåll", hint: "Det besökarna läser och ser", tabs: [
@@ -333,6 +335,10 @@ export default function Redaktion() {
 
           <TabsContent value="isv">
             <AdminIsvCatalogTab token={token || null} onSessionExpired={logout} />
+          </TabsContent>
+
+          <TabsContent value="isv-campaign">
+            <IsvCampaignTab token={token || null} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="help-requests">
