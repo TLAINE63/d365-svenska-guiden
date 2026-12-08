@@ -98,6 +98,7 @@ const D365HumanResources = lazy(() => import("./pages/D365HumanResources"));
 const PartnerProfile = lazy(() => import("./pages/PartnerProfile"));
 const PartnerBasicProfile = lazy(() => import("./pages/PartnerBasicProfile"));
 const PremiumBrandPreview = lazy(() => import("./pages/PremiumBrandPreview"));
+const PartnerDesignSystemPreview = lazy(() => import("./pages/PartnerDesignSystemPreview"));
 const Aktuellt2027 = lazy(() => import("./pages/Aktuellt2027"));
 const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -421,6 +422,7 @@ const AppShell = () => {
           ]))}
           {/* Aktuellt 2027 är infört på /aktuellt/; förhandsvisningens adress leder dit. */}
           <Route path="/forhandsvisning/aktuellt" element={<RedirectTo to="/aktuellt/" />} />
+          <Route path="/forhandsvisning/partner-design-system" element={<PartnerDesignSystemPreview />} />
           <Route path="/forhandsvisning/premiumprofil" element={<PremiumBrandPreview />} />
           <Route path="/forhandsvisning/premiumprofil/:slug" element={<PremiumBrandPreview />} />
           <Route path="/partner/:slug" element={<PartnerProfile />} />

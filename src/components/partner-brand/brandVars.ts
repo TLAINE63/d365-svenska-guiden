@@ -9,6 +9,8 @@ export const PB_LINE_MIX = 26;
 /** Toppstrecket: primärfärg 70 %, sekundärfärg 30 %. */
 export const PB_ACCENT_SPLIT = 70;
 export const PB_FONT_DISPLAY = "'Sora', 'Manrope', ui-sans-serif, system-ui, sans-serif";
+/** Typsnitten laddas av sidan som använder komponenterna (en stilmall i sidhuvudet). */
+export const PB_FONT_HREF = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap";
 export const PB_FONT_BODY = "'Manrope', ui-sans-serif, system-ui, sans-serif";
 
 /**

@@ -56,7 +56,7 @@ export default function PartnerBrandCard({ brand, href, linkAs: LinkAs = "a", li
         </div>
       </Surface>
       {(badge || footer) && <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-5 py-3 text-card-foreground">
-        {badge}
+        {badge && <span className="shrink-0">{badge}</span>}
         {footer && <div className="flex flex-wrap items-center gap-2 sm:ml-auto">{footer}</div>}
       </div>}
     </article>

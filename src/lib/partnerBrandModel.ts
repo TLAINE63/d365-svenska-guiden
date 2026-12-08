@@ -56,7 +56,11 @@ export function partnerBrandFromD365(partner: PartnerRow, theme?: PartnerBrandTh
 
 /** Varumärkesmodellen för en publicerad partner, med det tema som är aktiverat för publicerade profiler. */
 export function d365PartnerBrand(partner: DatabasePartner, opts: { origin?: string } = {}): PartnerBrand {
+  return partnerBrandFromD365(partner as unknown as PartnerRow, productionBrandTheme(partner.slug), { registered: registeredFacts(partner), origin: opts.origin });
+}
+
+/** Partnerns registrerade produktområden och geografi, över alla produktområden. Samma underlag som profilen använder. */
+export function registeredFacts(partner: DatabasePartner): { products: string[]; geography: string[] } {
   const tabs = getAvailableTabs(partner);
-  const geography = orderedGeography([...((partner.geography as string[] | undefined) || []), ...tabs.flatMap((k) => buildTabData(partner, k).geography)]);
-  return partnerBrandFromD365(partner as unknown as PartnerRow, productionBrandTheme(partner.slug), { registered: { products: tabs.map((k) => TAB_META[k].short), geography }, origin: opts.origin });
+  return { products: tabs.map((k) => TAB_META[k].short), geography: orderedGeography([...((partner.geography as string[] | undefined) || []), ...tabs.flatMap((k) => buildTabData(partner, k).geography)]) };
 }

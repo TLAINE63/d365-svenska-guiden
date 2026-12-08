@@ -5,9 +5,9 @@ import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 import { usePartners, type DatabasePartner } from "@/hooks/usePartners";
-import { d365PartnerBrand, partnerBrandFromD365 } from "@/lib/partnerBrandModel";
-import { orderedGeography } from "@/lib/premiumCard";
-import { PartnerBrandCard, PartnerBrandCompare, partnerBrandNewsletterHtml, resolvePartnerBrand } from "@/components/partner-brand";
+import { Helmet } from "react-helmet-async";
+import { d365PartnerBrand, partnerBrandFromD365, registeredFacts } from "@/lib/partnerBrandModel";
+import { PB_FONT_HREF, PartnerBrandCard, PartnerBrandCompare, partnerBrandNewsletterHtml, resolvePartnerBrand } from "@/components/partner-brand";
 
 /**
  * Förhandsvisning av Partner Design System (noindex, inte i sitemap, förrenderas inte).
@@ -30,6 +30,7 @@ export default function PartnerDesignSystemPreview() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title="Förhandsvisning: Partner Design System" description="Intern förhandsvisning." canonicalPath="/forhandsvisning/partner-design-system/" noIndex />
+      <Helmet><link rel="stylesheet" href={PB_FONT_HREF} /></Helmet>
       <Navbar />
       <main className={`${WRAP} page-top pb-16`}>
         <p className="text-sm font-semibold text-accent">Förhandsvisning, inte publicerad</p>
@@ -65,7 +66,7 @@ export default function PartnerDesignSystemPreview() {
                 columns={resolved.map(({ partner, brand }) => ({ brand, href: `/partner/${partner.slug}/`, badge: badge(partner, brand.verified) }))}
                 rows={[
                   { label: "Det här lyfter partnern fram", values: resolved.map(({ brand }) => (brand.differentiators.length ? <ul className="list-disc space-y-1 pl-4">{brand.differentiators.map((d) => <li key={d}>{d}</li>)}</ul> : null)) },
-                  { label: "Geografi", values: resolved.map(({ partner }) => orderedGeography(partner.geography).join(", ") || null) },
+                  { label: "Geografi", values: resolved.map(({ partner }) => registeredFacts(partner).geography.join(", ") || null) },
                   { label: "Uppgifterna granskade", values: resolved.map(({ brand }) => brand.verifiedAt) },
                 ]} />
             </div>

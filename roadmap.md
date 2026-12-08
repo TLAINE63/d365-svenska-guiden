@@ -708,3 +708,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Visuell leverans: skärmbilder av alla 21 inledningar i tre grupper samt mobilbilder.
 - [x] Teknisk slutkontroll efter genomförande. Rapport: docs/BRANSCHSIDOR-2027-VERSION-6.md.
 - [ ] Väntar på Thomas: slutligt visuellt och tekniskt godkännande före publicering; om knappen ska räkna även grundprofiler; Point Taken är avpublicerad i registret sedan 2026-12-08.
+
+## Partner Design System (2026-12-08)
+- [x] Designstandard, gemensam varumärkesmodell, kort, jämförelse och månadsbrevsblock, förhandsvisning och överföringspaket. Standard: docs/PARTNER-DESIGN-SYSTEM.md.
+- [ ] Väntar på Thomas godkännande: publicera varumärkesdata för de andra sajterna, ta de nya delarna i bruk på publicerade sidor, partnerblock i månadsbrevet (kräver JPG/PNG-bilder), införande i businesscentral.se och d365guide.com.
