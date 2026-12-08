@@ -86,6 +86,9 @@ import offentligSektorImg from "@/assets/industries/offentlig-sektor.webp";
 import uthyrningImg from "@/assets/industries/uthyrning.webp";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
 import { INDUSTRY_IMAGE_ORIGIN, INDUSTRY_IMAGE_ORIGIN_LABEL } from "@/data/industryImages";
+import { INDUSTRY_THEME_PREVIEW } from "@/data/industryThemePrototype";
+import IndustryHero2027 from "@/components/industry/IndustryHero2027";
+import IndustrySections2027 from "@/components/industry/IndustrySections2027";
 
 const INDUSTRY_IMAGES: Record<string, string> = {
  "tillverkning": tillverkningImg,
@@ -160,10 +163,13 @@ const hashString = (s: string): number => {
 
 interface IndustryPageProps {
  initialPartners?: any[] | null;
+ /** Branschsidor 2027 (endast förhandsvisning): visar branschen med den nya presentationen på en egen, oindexerad adress. */
+ previewSlug?: string;
 }
 
-const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
- const { slug } = useParams<{ slug: string }>();
+const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) => {
+ const params = useParams<{ slug: string }>();
+ const slug = previewSlug ?? params.slug;
  const meta = slug ? findIndustryBySlug(slug) : undefined;
  const { page, loading } = useIndustryPage(slug);
  const { data: partnersLive } = usePartners();
@@ -196,6 +202,9 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  const heroImage = slug ? INDUSTRY_IMAGES[slug] : undefined;
  const seoDefaults = getIndustrySEO(slug);
  const sharpening = slug ? INDUSTRY_SHARPENING[slug] : undefined;
+ // Ny presentation visas bara i förhandsvisningen och bara för branscher med ett förberett tema.
+ const theme2027 = previewSlug ? INDUSTRY_THEME_PREVIEW[previewSlug] : undefined;
+ const is2027 = Boolean(theme2027 && page);
 
  const matchingPartners = useMemo(() => {
  if (!partners || !meta) return [];
@@ -317,7 +326,8 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  seoDefaults?.description ||
  `Microsoft Dynamics 365 för ${industryName.toLowerCase()}: affärsprocesser, utmaningar, roller och partners.`
  }
- canonicalPath={`/branscher/${slug}`}
+ canonicalPath={previewSlug ? `/forhandsvisning/bransch-livsmedel/` : `/branscher/${slug}`}
+ noIndex={Boolean(previewSlug)}
  ogImage={heroImage}
  ogImageAlt={`${industryName} – Microsoft Dynamics 365`}
  ogType="article"
@@ -326,14 +336,14 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  articleAuthor="Thomas Laine"
  articleSection={industryName}
  />
- <BreadcrumbSchema
+ {!previewSlug && <BreadcrumbSchema
  items={[
  { name: "Hem", url: "https://d365.se/" },
  { name: "Branscher", url: "https://d365.se/branscher" },
  { name: industryName, url: `https://d365.se/branscher/${slug}` },
  ]}
- />
- <ArticleSchema
+ />}
+ {!previewSlug && <ArticleSchema
  headline={(page as any)?.h1 || `${industryName} – Microsoft Dynamics 365`}
  description={
  page?.meta_description ||
@@ -344,15 +354,19 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  datePublished={(page as any)?.created_at || (page as any)?.updated_at || "2024-01-01T00:00:00+01:00"}
  dateModified={(page as any)?.updated_at || "2024-01-01T00:00:00+01:00"}
  section={industryName}
- />
- {page?.faq && page.faq.length > 0 && (
+ />}
+ {!previewSlug && page?.faq && page.faq.length > 0 && (
  <FAQSchema faqs={page.faq.map((f) => ({ question: f.q, answer: f.a }))} />
  )}
 
  <Navbar />
  <main className="min-h-screen bg-background nav-offset">
+ {is2027 && theme2027 && page && <>
+  <IndustryHero2027 theme={theme2027} industryName={industryName} partnerCount={matchingPartners.length} processes={page.processes.slice(0, 5).map((p) => p.title)} />
+  <IndustrySections2027 page={page} theme={theme2027} />
+ </>}
  {/* Hero med bakgrundsbild */}
- <section className="relative border-b border-border overflow-hidden min-h-[320px] md:min-h-[420px] flex items-center">
+ {!is2027 && <section className="relative border-b border-border overflow-hidden min-h-[320px] md:min-h-[420px] flex items-center">
  {heroImage ? (
  <>
  <div
@@ -414,7 +428,7 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  <ArrowRight className="w-4 h-4" />
  </a>
  </div>
- </section>
+ </section>}
 
       {/* Dold tills vidare: Hur passar Dynamics 365 för branschen */}
       {false && (
@@ -446,7 +460,28 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  )}
  {/* Collapsible sektioner – endast rubriker visas tills man klickar */}
  <Accordion type="multiple" className="space-y-3">
- {page?.processes && page.processes.length > 0 && (
+ {is2027 && page?.intro && (
+ <AccordionItem value="om-branschen" className="border border-border rounded-lg bg-card px-5">
+ <AccordionTrigger headingLevel="h2" className="hover:no-underline py-4">
+ <span className="flex items-center gap-2 text-lg md:text-xl font-bold">
+ <Building2 className="w-5 h-5 text-primary" />
+ Om branschen och digitaliseringen
+ </span>
+ </AccordionTrigger>
+ <AccordionContent>
+ <div className="max-w-4xl space-y-3 pb-4 text-sm leading-relaxed text-muted-foreground">
+ <p className="whitespace-pre-line">{page.intro}</p>
+ {sharpening?.lead && <p>{nowrapBrand(sharpening.lead)}</p>}
+ <p>
+ Välj applikation och partner utifrån branschens processer, inte bara efter produktnamn. Läs vår guide om{" "}
+ <Link to="/affarssystem/" className="text-primary hover:underline font-medium">affärssystem (ERP): pris, funktioner och implementationstid</Link>{" "}
+ innan du jämför partners nedan.
+ </p>
+ </div>
+ </AccordionContent>
+ </AccordionItem>
+ )}
+ {!is2027 && page?.processes && page.processes.length > 0 && (
  <AccordionItem value="processes" className="border border-border rounded-lg bg-card px-5">
  <AccordionTrigger headingLevel="h2" className="hover:no-underline py-4">
  <span className="flex items-center gap-2 text-lg md:text-xl font-bold">
@@ -468,17 +503,17 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  )}
 
 
- {page?.challenges && page.challenges.length > 0 && (
+ {page?.challenges && page.challenges.length > (is2027 ? 3 : 0) && (
  <AccordionItem value="challenges" className="border border-border rounded-lg bg-card px-5">
  <AccordionTrigger headingLevel="h2" className="hover:no-underline py-4">
  <span className="flex items-center gap-2 text-lg md:text-xl font-bold">
  <AlertTriangle className="w-5 h-5 text-primary" />
- Risker att tänka på
+ {is2027 ? "Fler risker att tänka på" : "Risker att tänka på"}
  </span>
  </AccordionTrigger>
  <AccordionContent>
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 pb-4">
- {page.challenges.map((c, i) => (
+ {(is2027 ? page.challenges.slice(3) : page.challenges).map((c, i) => (
  <div key={i} className="rounded-lg border border-border bg-background p-5">
  <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
  <p className="text-sm text-muted-foreground">{c.description}</p>
@@ -511,7 +546,7 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
               </AccordionItem>
             )}
 
- {page?.applications && page.applications.length > 0 && (
+ {!is2027 && page?.applications && page.applications.length > 0 && (
  <AccordionItem value="applications" className="border border-border rounded-lg bg-card px-5">
  <AccordionTrigger headingLevel="h2" className="hover:no-underline py-4">
  <span className="flex items-center gap-2 text-lg md:text-xl font-bold">

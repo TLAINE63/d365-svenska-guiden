@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// Ingen förhandsvisning är aktiv just nu (Aktuellt 2027 är infört). Mekanismen testas med en påhittad adress.
+// Mekanismen testas med en påhittad adress, oberoende av vilka förhandsvisningar som är aktiva.
 vi.mock("@/lib/previewPaths", () => {
   const ISOLATED_PREVIEW_PATHS = ["/forhandsvisning/exempel/"];
   return { ISOLATED_PREVIEW_PATHS, isIsolatedPreviewPath: (p: string) => ISOLATED_PREVIEW_PATHS.includes(p.endsWith("/") ? p : `${p}/`) };
@@ -23,7 +23,11 @@ describe("förhandsvisningens mätspärr", () => {
 
   it("den införda sidan /aktuellt/ och den gamla förhandsvisningsadressen har ingen spärr", async () => {
     const real = await vi.importActual<typeof import("@/lib/previewPaths")>("@/lib/previewPaths");
-    expect(real.ISOLATED_PREVIEW_PATHS).toEqual([]);
+    // Enda aktiva förhandsvisningen är branschpiloten; den publicerade branschsidan mäts som vanligt.
+    expect(real.ISOLATED_PREVIEW_PATHS).toEqual(["/forhandsvisning/bransch-livsmedel/"]);
+    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch-livsmedel/")).toBe(true);
+    expect(real.isIsolatedPreviewPath("/branscher/livsmedel-processindustri/")).toBe(false);
+    expect(real.isIsolatedPreviewPath("/branscher/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/aktuellt/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/forhandsvisning/aktuellt/")).toBe(false);
   });

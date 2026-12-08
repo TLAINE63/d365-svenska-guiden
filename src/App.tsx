@@ -383,6 +383,7 @@ const AppShell = () => {
           <Route path="/branschlosningar/*" element={<RedirectTo to="/branscher" />} />
           <Route path="/branscher" element={<Branscher />} />
           <Route path="/branscher/:slug" element={<IndustryPage />} />
+          <Route path="/forhandsvisning/bransch-livsmedel" element={<IndustryPage previewSlug="livsmedel-processindustri" />} />
           <Route path="/d365sales" element={<D365Sales />} />
           <Route path="/d365-sales" element={<RedirectTo to="/d365sales" />} />
           <Route path="/d365marketing" element={<D365Marketing />} />
