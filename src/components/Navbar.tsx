@@ -213,6 +213,16 @@ export const MENUS: NavMenu[] = [
   },
 ];
 
+/** Toppradens samlade ingång till allt löpande innehåll. Alla adresser är befintliga sidor. */
+export const AKTUELLT_MENU: { label: string; note?: string; path: string; strong?: boolean }[] = [
+  { label: "Allt aktuellt", path: "/aktuellt/", strong: true },
+  { label: "Nyheter och analyser", note: "d365.se:s redaktionella innehåll", path: "/aktuellt/?typ=analys" },
+  { label: "Partnernytt", note: "Nyheter från partnerekosystemet", path: "/partnernytt/" },
+  { label: "Kundcase", note: "Erfarenheter från verkliga projekt", path: "/aktuellt/?typ=kundcase" },
+  { label: "d365.se INSIDE", note: "Intervjuer och fördjupningar", path: "/d365-inside/" },
+  { label: "Event och webbinarier", note: "Kommande aktiviteter", path: "/aktuellt/?typ=event" },
+];
+
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 type ItemLinkProps = ComponentPropsWithoutRef<"a"> & { item: NavLinkItem };
@@ -340,8 +350,27 @@ const Navbar = () => {
               Fråga d365.se
             </Link>
             <Link to="/kunskapscenter" className={utilityLink}>Kunskapscenter</Link>
-            <Link to="/aktuellt/" className={utilityLink}>Aktuellt</Link>
-            <Link to="/partnernytt/" className={utilityLink}>Partnernytt</Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger onClick={() => track("nav_menu_open", { menu: "Aktuellt" })} className={`inline-flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--signature))] ${utilityLink}`}>
+                Aktuellt
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="z-50 w-[300px] rounded-xl border border-border bg-background p-2 shadow-xl">
+                {AKTUELLT_MENU.map((item) => (
+                  <DropdownMenuItem key={item.path} asChild>
+                    <Link
+                      to={item.path}
+                      className={`group flex cursor-pointer flex-col !items-start gap-0 rounded-lg text-left px-3 py-2 text-sm leading-snug transition-colors hover:bg-primary/10 focus:bg-primary/10 data-[highlighted]:bg-primary/10 ${
+                        item.strong ? "mb-1 border border-primary/30 bg-primary/5 font-semibold text-primary" : "font-medium text-foreground hover:text-primary data-[highlighted]:text-primary"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {item.note && <span className="text-xs font-normal text-muted-foreground">{item.note}</span>}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link to="/kontakt/" className={utilityLink}>Kontakt</Link>
             <Link to="/underlag/" className={utilityLink}>Min plan</Link>
             <RegionLanguageSwitcher />
@@ -407,8 +436,18 @@ const Navbar = () => {
                   <SheetClose asChild><Link to="/befintlig-kund/" className={mobileLink}>Redan Dynamics-kund?</Link></SheetClose>
                   <SheetClose asChild><Link to="/fraga/" className={`inline-flex items-center gap-2 ${mobileLink}`}><Sparkles className="h-4 w-4" aria-hidden="true" />Fråga d365.se</Link></SheetClose>
                   <SheetClose asChild><Link to="/kunskapscenter" className={mobileLink}>Kunskapscenter</Link></SheetClose>
-                  <SheetClose asChild><Link to="/aktuellt/" className={mobileLink}>Aktuellt</Link></SheetClose>
-                  <SheetClose asChild><Link to="/partnernytt/" className={mobileLink}>Partnernytt</Link></SheetClose>
+                  <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="aktuellt" className="border-b-0">
+                      <AccordionTrigger className="py-1.5 font-bm-body text-base font-medium text-muted-foreground hover:no-underline">Aktuellt</AccordionTrigger>
+                      <AccordionContent className="pb-1 pl-3">
+                        {AKTUELLT_MENU.map((item) => (
+                          <SheetClose asChild key={item.path}>
+                            <Link to={item.path} className={`${mobileLink} ${item.strong ? "!text-primary font-semibold" : ""}`}>{item.label}</Link>
+                          </SheetClose>
+                        ))}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
                   <SheetClose asChild><Link to="/kontakt/" className={mobileLink}>Kontakt</Link></SheetClose>
                   <SheetClose asChild><Link to="/underlag/" className={mobileLink}>Min plan</Link></SheetClose>
                 </div>

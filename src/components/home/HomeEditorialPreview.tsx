@@ -53,9 +53,12 @@ export default function HomeEditorialPreview() {
       <p className="mb-2 text-xs font-bold uppercase text-accent">Marknaden just nu</p>
       <h2 id="home-editorial-title" className="mb-7 text-2xl font-bold sm:text-3xl">Aktuellt inom <span className="whitespace-nowrap">Dynamics&nbsp;365</span></h2>
       <div className="grid gap-8 md:grid-cols-3">
-        <EditorialColumn name="Aktuellt" stories={aktuellt} to="/aktuellt/" label="Visa allt aktuellt" loading={articles.isLoading} failed={articles.isError} />
+        <EditorialColumn name="Aktuellt" stories={aktuellt} to="/aktuellt/?typ=analys" label="Visa alla analyser" loading={articles.isLoading} failed={articles.isError} />
         <EditorialColumn name="Partnernytt" stories={partnerNews} to="/partnernytt/" label="Visa allt partnernytt" loading={news.isLoading} failed={news.isError} />
         <EditorialColumn name="d365.se INSIDE" stories={inside.map(e => ({ id: e.youtubeId, title: e.title, summary: e.summary, date: e.publishedAt, to: e.articlePath ?? "/d365-inside/", type: "Videointervju", videoId: e.youtubeId, partner: e.partnerName }))} to="/d365-inside/" label="Visa alla intervjuer" loading={videos.isLoading} failed={videos.isError} />
+      </div>
+      <div className="mt-8 border-t border-border pt-5">
+        <Link to="/aktuellt/" className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">Visa allt aktuellt inom <span className="whitespace-nowrap">Dynamics&nbsp;365</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
       </div>
     </div>
   </section>;

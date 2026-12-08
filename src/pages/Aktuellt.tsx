@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import ContinueEvaluation from "@/components/ContinueEvaluation";
 import { Link, useSearchParams } from "react-router-dom";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -11,6 +11,11 @@ import { Button } from "@/components/ui/button";
 import AktuelltCard from "@/components/aktuellt/AktuelltCard";
 import CommunityPostsSection from "@/components/aktuellt/CommunityPostsSection";
 import { usePublishedAktuellt } from "@/hooks/useAktuellt";
+import { usePublishedPartnerNews } from "@/hooks/usePartnerNews";
+import PartnerNewsCard from "@/components/PartnerNewsCard";
+import D365InsideSection from "@/components/D365InsideSection";
+import PartnernyttEventsSection from "@/components/PartnernyttEventsSection";
+import { HUB_AREA_TABS, HUB_TABS, articleInArea, availableHubAreas, hubTabPath, partnerNewsFor, resolveHubTab, type HubTab } from "@/lib/aktuelltHub";
 import {
   AKTUELLT_AVAILABILITY,
   AKTUELLT_CUSTOMER_STATUS,
@@ -29,13 +34,65 @@ type FilterDef = {
 };
 
 const INTRO =
-  "Förändringar i Dynamics 365 som kan påverka systemval, arbetssätt och befintliga lösningar. d365.se sammanfattar vad som har hänt, vem som berörs och om det finns anledning att agera.";
+  "Nyheter, analyser, kundcase, intervjuer och event från Microsofts affärsekosystem. Varje del visar vem som står bakom innehållet.";
+
+/** Så många poster visas per innehållstyp i översikten "Alla". */
+const OVERVIEW_COUNT = 3;
+
+/** Rubrik med avsändare för en innehållstyp, så redaktionellt innehåll och partnerinnehåll aldrig blandas ihop. */
+function HubSection({ id, title, sender, more, children, tinted }: { id: string; title: string; sender: string; more?: { tab: HubTab; label: string; area?: string | null }; children: ReactNode; tinted?: boolean }) {
+  return (
+    <section aria-labelledby={id} className={`border-b border-border py-10 ${tinted ? "bg-card/40" : ""}`}>
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <h2 id={id} className="text-2xl font-bold text-foreground">{title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Avsändare:</span> {sender}</p>
+          </div>
+          {more && (
+            <Link to={hubTabPath(more.tab, more.area)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              {more.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+const SENDER = {
+  analys: "d365.se-redaktionen. Egna analyser med angiven källa och datum för faktakontroll.",
+  partnernytt: "partnerna själva. d365.se väljer ut och länkar till originalkällan.",
+  kundcase: "partnern som genomfört projektet, med länk till originalkällan.",
+  inside: "d365.se-redaktionen. Videointervjuer ledda av Thomas Laine.",
+};
 
 export default function Aktuellt() {
   const [params, setParams] = useSearchParams();
   const { data, isLoading } = usePublishedAktuellt({});
   const items = data ?? [];
   const sort = params.get("sortera") === "faktakontroll" ? "faktakontroll" : "publicerad";
+  const tab = resolveHubTab(params);
+  const news = usePublishedPartnerNews({});
+  const allNews = news.data ?? [];
+  const areas = useMemo(() => availableHubAreas(items, allNews), [items, allNews]);
+  const areaParam = params.get("omrade");
+  const area = HUB_AREA_TABS.includes(tab) && areas.some((a) => a.key === areaParam) ? areaParam : null;
+  const partnerPosts = useMemo(() => partnerNewsFor(allNews, "partnernytt", area), [allNews, area]);
+  const customerCases = useMemo(() => partnerNewsFor(allNews, "kundcase", area), [allNews, area]);
+  const eventPosts = useMemo(() => partnerNewsFor(allNews, "event"), [allNews]);
+  const latestArticles = useMemo(() => items.filter((a) => articleInArea(a, area)).slice(0, OVERVIEW_COUNT), [items, area]);
+  const newsGrid = (list: typeof allNews) => (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 [&_p]:line-clamp-4">
+      {list.map((n) => <PartnerNewsCard key={n.id} item={n} clickSource="partnernytt_list" />)}
+    </div>
+  );
+  const emptyNote = (what: string) => (
+    <p role="status" className="py-8 text-muted-foreground">
+      {news.isLoading ? "Hämtar senaste innehållet…" : news.isError ? "Innehållet kunde inte hämtas just nu." : area ? `Inga ${what} i det valda produktområdet just nu.` : `Inga publicerade ${what} just nu.`}
+    </p>
+  );
 
   // Bygg bara filter som har minst två olika värden bland publicerat innehåll.
   const filters = useMemo<FilterDef[]>(() => {
@@ -80,7 +137,7 @@ export default function Aktuellt() {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title="Aktuellt inom Dynamics 365 – analys av förändringar"
+        title="Aktuellt inom Dynamics 365 – nyheter, analyser och kundcase"
         description={INTRO}
         canonicalPath="/aktuellt/"
         breadcrumbs={[{ name: "Hem", url: "/" }, { name: "Aktuellt", url: "/aktuellt/" }]}
@@ -95,18 +152,120 @@ export default function Aktuellt() {
       <main className="pt-24 lg:pt-32">
         <section className="border-b border-border bg-secondary/40 py-12 sm:py-14">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.2em] text-accent">Köparguidens analys</span>
+            <span className="mb-3 block text-xs font-bold uppercase tracking-[0.2em] text-accent">Marknaden just nu</span>
             <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
               Aktuellt inom <span className="whitespace-nowrap">Dynamics 365</span>
             </h1>
             <p className="mt-4 max-w-3xl text-lg text-muted-foreground">
-              Förändringar i <span className="whitespace-nowrap">Dynamics 365</span> som kan påverka systemval, arbetssätt och befintliga lösningar. d365.se sammanfattar vad som har hänt, vem som berörs och om det finns anledning att agera.
+              {INTRO}
             </p>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Letar du efter nyheter från partners? Se <Link to="/partnernytt/" className="font-semibold text-primary hover:underline">Partnernytt</Link>.
-            </p>
+            <nav aria-label="Innehållstyp" className="mt-7 flex flex-wrap gap-2">
+              {HUB_TABS.map((t) => (
+                <Link
+                  key={t.key}
+                  to={hubTabPath(t.key, area)}
+                  replace
+                  aria-current={t.key === tab ? "page" : undefined}
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    t.key === tab ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+            {HUB_AREA_TABS.includes(tab) && areas.length >= 2 && (
+              <div role="group" aria-label="Produktområde" className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <span className="mr-1 font-medium text-muted-foreground">Produktområde:</span>
+                {[{ key: "", label: "Alla" }, ...areas].map((a) => {
+                  const active = (area ?? "") === a.key;
+                  return (
+                    <button
+                      key={a.key || "alla"}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setParam("omrade", a.key || "all")}
+                      className={`rounded-full border px-3 py-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        active ? "border-accent bg-accent text-white" : "border-border bg-background text-muted-foreground hover:border-accent hover:text-foreground"
+                      }`}
+                    >
+                      {a.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
+
+        {tab === "alla" && (
+          <>
+            <HubSection id="hub-analys" title="Nyheter och analyser" sender={SENDER.analys} more={{ tab: "analys", label: "Visa alla analyser" }}>
+              {latestArticles.length > 0 ? (
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {latestArticles.map((a) => <AktuelltCard key={a.id} item={a} clickSource="aktuellt_list" />)}
+                </div>
+              ) : (
+                <p role="status" className="py-8 text-muted-foreground">{isLoading ? "Hämtar senaste innehållet…" : area ? "Inga analyser i det valda produktområdet just nu." : "Inga publicerade analyser just nu."}</p>
+              )}
+            </HubSection>
+            <HubSection id="hub-partnernytt" title="Partnernytt" sender={SENDER.partnernytt} more={{ tab: "partnernytt", label: "Visa allt partnernytt", area }} tinted>
+              {partnerPosts.length > 0 ? newsGrid(partnerPosts.slice(0, OVERVIEW_COUNT)) : emptyNote("partnernyheter")}
+            </HubSection>
+            <HubSection id="hub-kundcase" title="Kundcase" sender={SENDER.kundcase} more={{ tab: "kundcase", label: "Visa alla kundcase", area }}>
+              {customerCases.length > 0 ? newsGrid(customerCases.slice(0, OVERVIEW_COUNT)) : emptyNote("kundcase")}
+            </HubSection>
+            {!area && (
+              <>
+                <HubSection id="hub-inside" title="d365.se INSIDE" sender={SENDER.inside} more={{ tab: "inside", label: "Visa alla intervjuer" }} tinted>
+                  <D365InsideSection headingLevel="h3" maxEarlier={2} />
+                </HubSection>
+                <PartnernyttEventsSection limit={OVERVIEW_COUNT} showPast={false} />
+              </>
+            )}
+            {area && (
+              <p className="container mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground sm:px-6">
+                Intervjuer och event är inte märkta per produktområde. Du hittar dem under <Link to={hubTabPath("inside")} className="font-semibold text-primary hover:underline">INSIDE</Link> och <Link to={hubTabPath("event")} className="font-semibold text-primary hover:underline">Event</Link>.
+              </p>
+            )}
+          </>
+        )}
+
+        {tab === "partnernytt" && (
+          <HubSection id="hub-partnernytt" title="Partnernytt" sender={SENDER.partnernytt}>
+            {partnerPosts.length > 0 ? newsGrid(partnerPosts) : emptyNote("partnernyheter")}
+            <p className="mt-6 text-sm text-muted-foreground">
+              Vill du filtrera på partner, bransch eller källa? Gå till <Link to="/partnernytt/" className="font-semibold text-primary hover:underline">Partnernytt</Link>.
+            </p>
+          </HubSection>
+        )}
+
+        {tab === "kundcase" && (
+          <HubSection id="hub-kundcase" title="Kundcase" sender={SENDER.kundcase}>
+            {customerCases.length > 0 ? newsGrid(customerCases) : emptyNote("kundcase")}
+          </HubSection>
+        )}
+
+        {tab === "inside" && (
+          <HubSection id="hub-inside" title="d365.se INSIDE" sender={SENDER.inside}>
+            <D365InsideSection headingLevel="h3" />
+          </HubSection>
+        )}
+
+        {tab === "event" && (
+          <>
+            <PartnernyttEventsSection />
+            <HubSection id="hub-event" title="Event och webbinarier från partners" sender="arrangören. Anmälan sker hos arrangören via originalkällan.">
+              {eventPosts.length > 0 ? newsGrid(eventPosts) : emptyNote("event")}
+              <p className="mt-6 text-sm text-muted-foreground">
+                Se även <Link to="/events/" className="font-semibold text-primary hover:underline">eventkalendern</Link> och <Link to="/webinar/" className="font-semibold text-primary hover:underline">d365.se:s egna webbinarier</Link>.
+              </p>
+            </HubSection>
+          </>
+        )}
+
+        {tab === "analys" && (
+          <>
 
         {(filters.length > 0 || items.length >= 3) && (
           <section className="border-b border-border bg-card/40 py-6">
@@ -130,7 +289,7 @@ export default function Aktuellt() {
                 </Select>
               </div>
               {hasFilters && (
-                <Button variant="ghost" size="sm" className="mt-3 text-xs" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                <Button variant="ghost" size="sm" className="mt-3 text-xs" onClick={() => setParams(new URLSearchParams({ typ: "analys" }), { replace: true })}>
                   <X className="mr-1 h-3.5 w-3.5" /> Rensa filter
                 </Button>
               )}
@@ -142,6 +301,7 @@ export default function Aktuellt() {
 
         <section className="py-12">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+            <p className="mb-6 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Avsändare:</span> {SENDER.analys}</p>
             <h2 className={community.length ? "mb-6 text-2xl font-bold text-foreground" : "sr-only"}>{community.length ? "Analyser från d365.se" : "Publicerade analyser"}</h2>
             {isLoading && <p className="text-center text-muted-foreground">Laddar analyser…</p>}
             {!isLoading && items.length === 0 && (
@@ -162,6 +322,8 @@ export default function Aktuellt() {
             )}
           </div>
         </section>
+          </>
+        )}
       </main>
       <ContinueEvaluation template="aktuellt" />
       <Footer />

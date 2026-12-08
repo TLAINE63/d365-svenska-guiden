@@ -97,7 +97,8 @@ function EventCard({ event, past }: { event: PartnerEvent; past?: boolean }) {
   );
 }
 
-export default function PartnernyttEventsSection() {
+/** `limit` och `showPast` används av marknadsöversikten på /aktuellt/, där bara de närmaste eventen visas. */
+export default function PartnernyttEventsSection({ limit, showPast = true }: { limit?: number; showPast?: boolean } = {}) {
   const [upcoming, setUpcoming] = useState<PartnerEvent[]>([]);
   const [past, setPast] = useState<PartnerEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,7 +130,7 @@ export default function PartnernyttEventsSection() {
     run();
   }, []);
 
-  if (loading || (upcoming.length === 0 && past.length === 0)) return null;
+  if (loading || (upcoming.length === 0 && (!showPast || past.length === 0))) return null;
 
   return (
     <>
@@ -150,7 +151,7 @@ export default function PartnernyttEventsSection() {
               </Button>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {upcoming.map((e) => (
+              {(limit ? upcoming.slice(0, limit) : upcoming).map((e) => (
                 <EventCard key={e.id} event={e} />
               ))}
             </div>
@@ -158,7 +159,7 @@ export default function PartnernyttEventsSection() {
         </section>
       )}
 
-      {past.length > 0 && (
+      {showPast && past.length > 0 && (
         <section className="py-12 border-t border-border bg-card/40">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Live-events som genomförts</h2>
