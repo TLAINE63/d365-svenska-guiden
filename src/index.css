@@ -896,3 +896,34 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 html, body {
   overflow-x: clip;
 }
+
+/* Homepage preview refinements stay scoped: shared navigation, advice and newsletter do not change. */
+.home-preview { --home-preview-ai-background: 214 70% 10%; }
+.home-preview-ai { background: hsl(var(--home-preview-ai-background)); }
+.home-preview-advisory aside { padding: 0.75rem; }
+.home-preview-advisory aside > div:first-child { margin-bottom: 0.375rem; }
+.home-preview-advisory aside > p { margin-bottom: 0.375rem; }
+.home-preview-advisory aside > p:last-child { margin-top: 0.25rem; margin-bottom: 0; }
+.home-preview-advisory aside > div:nth-last-child(2) > div { gap: 0.25rem; }
+.home-preview-advisory button {
+  background: transparent;
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsl(var(--primary-foreground) / 0.35);
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}
+.home-preview-advisory button:hover { background: hsl(var(--primary-foreground) / 0.1); }
+.home-preview-advisory aside a { min-height: 2rem; padding-block: 0.25rem; border: 0; font-size: 0.75rem; }
+.home-preview-tool:hover svg { color: hsl(var(--primary)); }
+.home-preview [data-newsletter-signup] { padding-block: 1.25rem; }
+.home-preview [data-newsletter-signup] h2 { margin-bottom: 0.25rem; }
+.home-preview [data-newsletter-signup] .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+@media (min-width: 1024px) {
+  .home-preview [data-newsletter-signup] > .container { display: grid; grid-template-columns: 1fr 2fr; column-gap: 2rem; }
+  .home-preview [data-newsletter-signup] h2 { grid-column: 1; grid-row: 1; }
+  .home-preview [data-newsletter-signup] > .container > p { grid-column: 1; grid-row: 2; margin-bottom: 0; }
+  .home-preview [data-newsletter-signup] form { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: end; }
+  .home-preview [data-newsletter-signup] form > .grid { grid-column: 1; }
+  .home-preview [data-newsletter-signup] form > button { grid-column: 2; margin-top: 0 !important; }
+  .home-preview [data-newsletter-signup] form > p { grid-column: 1 / -1; margin-top: 0 !important; font-size: 0.75rem; }
+}

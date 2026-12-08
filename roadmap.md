@@ -653,3 +653,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Aktuella säljtexter och nya PDF:er uppdaterade utan att ändra sparade avtal.
 - [x] Visade villkor kontrollerade på dator/mobil; avtals- och offert-PDF:er nedladdade och visuellt granskade. Beställningens nya villkor driftsatta; 68 tester godkända.
 - [x] Alla aktuella avgiftssidor och PDF-källor inventerade; fyra färdiga partnererbjudanden också uppdaterade med taket. Undertecknade avtal och individuella sparade villkor oförändrade.
+
+## Startsida 2027, visuella finjusteringar (2026-12-08)
+- [x] Kompakt inledning med personlig vägledning och fyra situationskort.
+- [x] Lugnare verktygskort, ny AI-illustration och förstärkt avsändarpresentation.
+- [x] Balanserade redaktionella moduler och kompakt befintligt nyhetsbrev, endast förhandsvisningen.
+- [x] Kontrollera dator/mobil, oförändrade menyer, testskydd och sidhöjd före/efter; leverera bilder och rapport.
+- [ ] Publicering inväntar Thomas slutliga godkännande.
