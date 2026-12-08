@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -39,6 +40,7 @@ async function verifyAdminJWT(token: string, secret: string) {
     const payload = JSON.parse(atob(b64u(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin";
   } catch { return false; }
 }

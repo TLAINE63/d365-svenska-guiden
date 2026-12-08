@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { publicPagePath } from "../_shared/publicPagePath.ts";
 import { countPartnerComparisonSessions } from "./comparisons.ts";
 import { countBuyerToolSessions, countD365Companies, sumGoogleImpressions } from "./reach.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 
 function isAllowedOrigin(origin: string): boolean {
@@ -64,6 +65,7 @@ async function verifyAdminJWT(token: string, secret: string): Promise<boolean> {
     if (!ok) return false;
     const payload = JSON.parse(b64ToBin(p));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin";
   } catch {
     return false;

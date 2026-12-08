@@ -1,10 +1,15 @@
+## Security & Data Integrity 2027 (2026-12-08)
+- [x] Del A till E åtgärdade, driftsatta och provade skarpt; rapport: docs/SECURITY-DATA-INTEGRITY-2027.md.
+- [ ] Väntar på Thomas: svar om preliminära produktuppgifter ska visas publikt (Del F), besked om exportnyckeln (för kort för att godtas av exporterna, ingen rotation gjord), och ny fördjupad säkerhetsgenomgång efter publiceringen.
+- [ ] Nästa projekt (Partner Design System) startas inte automatiskt.
+
 ## Min D365-plan 2027, Etapp 3 (2026-12-08)
 - [x] A till F: skydd mot överskrivning, gemensam modell, migrering och kontosynkning, Spara i Min plan, minsta gränssnitt, tester. Rapport: docs/MIN-D365-PLAN-2027-ETAPP-3.md.
 - [x] Thomas villkorade slutgodkännande 2026-12-08; kontosynkningen testad med ett testkonto i två webbläsarkontexter.
 - [x] Slutkontroll enligt villkorat slutgodkännande 2026-12-08: kontobyte i samma webbläsare, fullständig rensning, förslag skilda från svar, säkrare synkning och utskrift rättade och testade (docs/MIN-D365-PLAN-2027-ETAPP-3.md avsnitt 12).
 - [ ] Manuella tester som väntar på Thomas: Safari på Mac och iPhone, skärmläsare, utskrift från Safari och Firefox, två fysiska enheter med ett verkligt konto.
 - [x] Etapp 4A (2026-12-08): klickbar förhandsvisning på /forhandsvisning/min-d365-plan/, rapport i docs/MIN-D365-PLAN-2027-ETAPP-4A.md. Ordinarie /underlag/ oförändrad.
-- [ ] Etapp 4B (väntar på Thomas godkännande av förhandsvisningen): införande på /underlag/. Partner Design System är fortsatt ett separat, opublicerat projekt.
+- [x] Etapp 4B införd på /underlag/, publicerad och stängd 2026-12-08. Etapp 4C och 5 startas först på Thomas besked.
 
 ## ISV Presence 2027, personliga erbjudanden (2026-12-08)
 - [x] Erbjudandesida, erbjudandelänkar, kampanjvy i Redaktionen, kampanjbilder, mejlmall och CSV. Rapport: docs/ISV-PRESENCE-2027-KAMPANJ.md.

@@ -104,7 +104,7 @@ export function useEditorAuth(): EditorAuthState {
     safeSessionStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + data.expiresIn));
     setToken(data.token);
     setAccessError(null);
-    markInternalBrowser();
+    void markInternalBrowser(data.token);
   }, []);
 
   useEffect(() => {

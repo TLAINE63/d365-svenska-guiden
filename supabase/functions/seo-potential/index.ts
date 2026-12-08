@@ -7,6 +7,7 @@ import {
   getLovableAiGatewayRunId,
   getLovableAiGatewayResponseHeaders,
 } from "../_shared/run-id.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const ALLOWED = ["https://d365.se", "https://www.d365.se", "http://localhost:5173", "http://localhost:8080"];
 function cors(req: Request): Record<string, string> {
@@ -29,6 +30,7 @@ async function verifyAdmin(token: string, secret: string) {
     if (!(await crypto.subtle.verify("HMAC", key, sigBytes, enc.encode(`${h}.${p}`)))) return false;
     const pl = JSON.parse(atob(b64(p)));
     if (pl.exp && pl.exp < Date.now() / 1000) return false;
+    if (!(await sessionRoleIsCurrent(pl))) return false;
     return pl.role === "admin";
   } catch { return false; }
 }

@@ -1,6 +1,7 @@
 // Behörighet för Demand Engine-exporterna: x-export-key eller admininloggning.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { exportKeyOk } from "./demandExport.ts";
+import { sessionRoleIsCurrent } from "./sessionRole.ts";
 
 function b64urlBytes(s: string): Uint8Array {
   let b = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -19,7 +20,9 @@ async function adminTokenOk(token: string): Promise<boolean> {
     const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
     if (!(await crypto.subtle.verify("HMAC", key, b64urlBytes(sig) as unknown as BufferSource, enc.encode(`${h}.${p}`)))) return false;
     const payload = JSON.parse(new TextDecoder().decode(b64urlBytes(p)));
-    return payload.role === "admin" && typeof payload.exp === "number" && payload.exp > Date.now() / 1000;
+    if (payload.role !== "admin" || typeof payload.exp !== "number" || payload.exp <= Date.now() / 1000) return false;
+    // Rollen kontrolleras mot user_roles vid varje anrop, så en återkallad admin stoppas direkt.
+    return await sessionRoleIsCurrent(payload);
   } catch {
     return false;
   }

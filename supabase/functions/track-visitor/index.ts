@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { internalMarkerOk } from "../_shared/internalMarker.ts";
 
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return false;
@@ -221,7 +222,9 @@ Deno.serve(async (req) => {
 
     // Intern trafik (Del C): webbläsare som har varit inloggad som admin eller redaktör, eller en IP-adress på admins lista.
     // Sidvisningen sparas som vanligt och räknas i övrig statistik; markeringen utesluter den bara ur köparstatistiken.
-    const isInternal = body.internal === true || await isInternalIp(supabase, clientIp);
+    // Webbläsarens eget påstående räcker inte: markeringen måste vara det signerade beviset från en personalinloggning,
+    // IP-listan jämförs med den adress som plattformens sista led har satt (se clientIp ovan), inte med anroparens egna värden.
+    const isInternal = await internalMarkerOk(body.internal) || await isInternalIp(supabase, clientIp);
 
     // Insert visitor record (only on initial page load)
     const { data: inserted, error } = await supabase.from("visitor_analytics").insert({

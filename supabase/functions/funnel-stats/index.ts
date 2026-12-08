@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { aggregateBookingClicks, bookingMonths, type BookingClickRow } from "../_shared/bookingStats.ts";
 import { JOURNEY_TYPES, PLACEMENT_JOURNEY } from "../_shared/journeyExport.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -60,6 +61,7 @@ async function verifyJWT(token: string, secret: string, allowedRoles: string[] =
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired", payload: null };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired", payload: null };
     if (!allowedRoles.includes(payload.role)) return { valid: false, error: "Insufficient permissions", payload: null };
     return { valid: true, payload };
   } catch (e) {

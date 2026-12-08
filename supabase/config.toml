@@ -9,6 +9,9 @@ verify_jwt = false
 [functions.manage-isv-offers]
 verify_jwt = false
 
+[functions.internal-marker]
+verify_jwt = false
+
 [functions]
   [functions.admin-login]
     verify_jwt = false

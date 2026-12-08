@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import sanitizeHtml from "npm:sanitize-html@2.13.0";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { checkImageUpload, decodeBase64 } from "../_shared/imageUpload.ts";
 
 // Bilder i Word-artiklar läggs i den befintliga publika dokumentlagringen under en egen mapp.
 const ARTICLE_IMAGE_BUCKET = "partner-documents";
@@ -92,6 +94,7 @@ async function verifyJWT(token: string, secret: string) {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     if (payload.role !== "admin" && payload.role !== "editor") return false;
     return true;
   } catch { return false; }
@@ -141,19 +144,18 @@ serve(async (req) => {
 
     if (action === "upload-image" && req.method === "POST") {
       const { data_base64, content_type } = await req.json();
-      const ext = IMAGE_TYPES[String(content_type || "")];
-      if (!ext || typeof data_base64 !== "string") {
+      const bytes = decodeBase64(data_base64);
+      if (!bytes || !IMAGE_TYPES[String(content_type || "")]) {
         return json({ error: "Bara PNG, JPG, WebP och GIF stöds" }, 400, corsHeaders);
       }
-      const bytes = Uint8Array.from(atob(data_base64), (c) => c.charCodeAt(0));
-      if (bytes.length > 8 * 1024 * 1024) {
-        return json({ error: "Bilden är större än 8 MB" }, 400, corsHeaders);
-      }
+      const image = checkImageUpload(bytes, content_type, { allow: ["png", "jpg", "webp", "gif"], maxBytes: 8 * 1024 * 1024 });
+      if (!image.ok) return json({ error: image.error }, 400, corsHeaders);
+      const ext = image.kind;
       const month = new Date().toISOString().slice(0, 7);
       const path = `${ARTICLE_IMAGE_PREFIX}/${month}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from(ARTICLE_IMAGE_BUCKET)
-        .upload(path, bytes, { contentType: content_type, cacheControl: "31536000", upsert: false });
+        .upload(path, bytes, { contentType: image.contentType, cacheControl: "31536000", upsert: false });
       if (upErr) return json({ error: upErr.message }, 400, corsHeaders);
       const { data: pub } = supabase.storage.from(ARTICLE_IMAGE_BUCKET).getPublicUrl(path);
       return json({ url: pub.publicUrl }, 200, corsHeaders);

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 // Get allowed origins for CORS
 const ALLOWED_ORIGINS = [
@@ -55,6 +56,7 @@ async function verifyJWT(token: string, secret: string): Promise<{ valid: boolea
     if (payload.exp && payload.exp < now) {
       return { valid: false, error: "Token expired" };
     }
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
 
     if (payload.role !== "admin") {
       return { valid: false, error: "Insufficient permissions" };

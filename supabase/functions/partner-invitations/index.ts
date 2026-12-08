@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
 import { computeReview, applyPartnerResponse } from "../_shared/partner-review.ts";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -157,6 +158,7 @@ async function verifyJWT(token: string, secret: string): Promise<{ valid: boolea
     const payload = JSON.parse(atob(base64UrlToBase64(encodedPayload)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired" };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin" && payload.role !== "editor") return { valid: false, error: "Insufficient permissions" };
 
     return { valid: true, role: payload.role };

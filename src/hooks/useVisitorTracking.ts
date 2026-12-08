@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { isInternalBrowser } from "@/lib/internalTraffic";
+import { internalMarker } from "@/lib/internalTraffic";
 import { isPreviewTraffic } from "@/lib/previewTraffic";
 import { consumeActivityPush, isActivityPath } from "@/lib/buyerEvents";
 
@@ -94,7 +94,7 @@ export function useVisitorTracking() {
               session_id: getSessionId(),
               is_bounce: isFirstPage.current,
               // Intern trafik räknas i all statistik utom köparstatistiken (stadier och signaler).
-              internal: isInternalBrowser(),
+              internal: internalMarker() ?? false,
             }),
             // keepalive gör att pingen slutförs även om besökaren
             // navigerar bort direkt efter sidladdning.

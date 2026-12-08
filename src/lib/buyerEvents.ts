@@ -2,7 +2,7 @@
 // som bara nås via pushState. Regler och adresser delas med funktionen track-buyer-event.
 import { activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
 import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEvents";
-import { isInternalBrowser } from "@/lib/internalTraffic";
+import { internalMarker, isInternalBrowser } from "@/lib/internalTraffic";
 import { isPreviewTraffic } from "@/lib/previewTraffic";
 
 export { ACTIVITY_REDIRECTS, BUYER_ACTIVITIES, BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, STANDALONE_RESULT_PAGES, activityForPath, activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
@@ -33,7 +33,7 @@ export function recordBuyerEvent(type: BuyerEventType | BuyerMeasureType, tool: 
     void fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-buyer-event`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-      body: JSON.stringify({ event_type: type, tool, session_id: getVisitorSessionId(), internal, ...(step ? { step } : {}) }),
+      body: JSON.stringify({ event_type: type, tool, session_id: getVisitorSessionId(), internal: internal ? internalMarker() ?? false : false, ...(step ? { step } : {}) }),
       keepalive: true,
     }).catch(() => undefined);
     return true;
@@ -80,7 +80,7 @@ function trackActivityView(path: string): void {
   void fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-visitor`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
-    body: JSON.stringify({ page_path: path, referrer: null, utm_source: utm, session_id: getVisitorSessionId(), is_bounce: false, internal: isInternalBrowser() }),
+    body: JSON.stringify({ page_path: path, referrer: null, utm_source: utm, session_id: getVisitorSessionId(), is_bounce: false, internal: internalMarker() ?? false }),
     keepalive: true,
   }).catch(() => undefined);
 }

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { D365_MARKET_CONTEXT_SV } from "../_shared/market-context.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -51,6 +52,7 @@ async function verifyJWT(token: string, secret: string) {
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired" };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin") return { valid: false, error: "Insufficient permissions" };
     return { valid: true, payload };
   } catch (e) {

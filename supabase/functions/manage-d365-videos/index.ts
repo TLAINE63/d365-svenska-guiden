@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { PRODUCT_GROUPS, QUESTION_TYPES } from "../_shared/d365-video-taxonomy.ts";
 import { classify } from "../_shared/d365-video-classify.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 /** Plockar ut YouTube-id ur watch-, youtu.be-, shorts-, live- och embed-länkar. */
 function parseYouTubeId(input: string): string | null {
@@ -109,6 +110,7 @@ async function verifyJWT(token: string, secret: string): Promise<boolean> {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     // Videor är redaktionellt innehåll: både admin och redaktör (/redaktion) får hantera dem.
     return payload.role === "admin" || payload.role === "editor";
   } catch { return false; }

@@ -1,3 +1,4 @@
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
   const allowed = [
@@ -56,6 +57,7 @@ async function verifyJWT(token: string, secret: string) {
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired", payload: null };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired", payload: null };
     if (payload.role !== "admin" && payload.role !== "editor") {
       return { valid: false, error: "Insufficient permissions", payload: null };
     }

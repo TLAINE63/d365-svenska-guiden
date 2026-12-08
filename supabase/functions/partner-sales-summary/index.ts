@@ -1,5 +1,6 @@
 import { brandEmail } from "../_shared/email-branding.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 
@@ -62,6 +63,7 @@ async function verifyJWT(token: string, secret: string) {
     const payload = JSON.parse(atob(b64UrlToB64(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, payload: null };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, payload: null };
     if (payload.role !== "admin") return { valid: false, payload: null };
     return { valid: true, payload };
   } catch {

@@ -6,6 +6,7 @@ import { computePartnerMetrics } from "../_shared/partnerMonthlyMetrics.ts";
 import { companySignal, visitPath } from "../_shared/snitcherSignals.ts";
 import { loadSignalInputs } from "../_shared/signalInputs.ts";
 import { buildBasicTeaserStats, renderBasicTeaserHtml, DEFAULT_TEASER_BENEFITS, type BasicTeaserStats } from "./basicTeaser.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 // Test/preview mails may only go to the site's own mailboxes, never arbitrary recipients.
 const INTERNAL_TEST_DOMAINS = ["dynamicfactory.se", "d365.se", "moveahead.se"];
@@ -71,6 +72,7 @@ async function verifyJWT(token: string, secret: string, allowEditor = false): Pr
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin" || (allowEditor && payload.role === "editor");
   } catch { return false; }
 }

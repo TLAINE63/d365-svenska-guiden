@@ -2,7 +2,7 @@
 // Ändringar sparas i utkastet (page_stage_rule_drafts) och gäller först när utkastet aktiveras.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { adminAuthOk, exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
+import { adminAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { ASSIGNABLE_STAGES, diffStageRules, previewStageChange, type StageRuleRow } from "../_shared/pageStage.ts";
 import { normalizeTags, PAGE_TAGS, previewTagChange, type PageTagRule } from "../_shared/pageTags.ts";
 import { SIGNAL_POINT_KEYS } from "../_shared/pageSignals.ts";
@@ -59,7 +59,8 @@ Deno.serve(async (req) => {
   const headers = { ...exportCors(req), "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Cache-Control": "no-store" };
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...headers, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
-  if (!(await exportAuthOk(req))) return json({ error: "Inte behörig." }, 401);
+  // Hela vyn är administration: regler, poäng, interna adresser och adminstatistik. Exportnyckeln räcker aldrig här.
+  if (!(await adminAuthOk(req))) return json({ error: "Inte behörig." }, 401);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const loadRules = async () => {
     const [active, draft] = await Promise.all([
@@ -105,8 +106,6 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return json({ ok: true });
       }
-      // Guidens regler styr den publika Behovsguiden och får bara ändras av en inloggad admin, aldrig med exportnyckeln.
-      if ((body.action === "save-guide-rules" || body.action === "reset-guide-rules") && !(await adminAuthOk(req))) return json({ error: "Inte behörig." }, 403);
       if (body.action === "save-guide-rules") {
         const value = JSON.stringify(body.rules);
         if (value.length > 20000) return json({ error: "Reglerna är för stora." }, 400);

@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { checkImageUpload } from "../_shared/imageUpload.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -49,6 +51,7 @@ async function verifyJWT(token: string, secret: string): Promise<{ valid: boolea
     if (!ok) return { valid: false, error: "Invalid signature" };
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return { valid: false, error: "Token expired" };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin" && payload.role !== "editor") return { valid: false, error: "Insufficient permissions" };
     return { valid: true };
   } catch (e) {
@@ -472,6 +475,11 @@ serve(async (req) => {
         }
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        // Filens innehåll måste vara den bildtyp som anges; den uppgivna typen litas inte på.
+        const image = checkImageUpload(bytes, parsed.data.content_type, { allow: ["png", "jpg", "webp", "gif"], maxBytes: 5 * 1024 * 1024 });
+        if (!image.ok) {
+          return new Response(JSON.stringify({ error: "Ogiltig bild" }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+        }
         const ext = parsed.data.content_type === "image/jpeg" ? "jpg"
           : parsed.data.content_type === "image/png" ? "png"
           : parsed.data.content_type === "image/webp" ? "webp"

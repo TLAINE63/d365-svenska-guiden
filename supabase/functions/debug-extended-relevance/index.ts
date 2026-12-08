@@ -4,6 +4,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { scoreExtendedRelevance, tokenize, cleanSnippet } from '../_shared/extended-relevance.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 function base64UrlToBase64(str: string): string {
   let s = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -31,6 +32,7 @@ async function verifyAdminJWT(token: string, secret: string): Promise<boolean> {
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === 'admin';
   } catch {
     return false;

@@ -1,6 +1,7 @@
 // Edge function: weekly GSC-uppföljning för pelarsidorna /, /erp, /affarssystem, /businesscentral
 // Returnerar clicks, impressions, CTR och avg. position per vecka, per sida, för senaste 6 veckorna.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -43,6 +44,7 @@ async function verifyAdminJWT(token: string, secret: string) {
     if (!ok) return false;
     const payload = JSON.parse(b64ToBin(p));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin";
   } catch { return false; }
 }

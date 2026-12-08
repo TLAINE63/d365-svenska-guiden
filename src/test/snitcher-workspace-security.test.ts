@@ -24,6 +24,8 @@ async function runSync(workspaces: { uuid: string; url: string }[], workspaceUui
     serve: (callback: typeof handler) => { handler = callback; },
     createClient: () => ({ from: () => ({ upsert }) }),
     Deno: { env: { get: (name: string) => name === "SUPABASE_SERVICE_ROLE_KEY" ? secret : "test-only-value" } },
+    // Testets token saknar användar-id; den delade rollkontrollen släpper då igenom utan uppslag.
+    sessionRoleIsCurrent: async (p: { sub?: unknown }) => p.sub === undefined,
     crypto: webcrypto, TextEncoder, Uint8Array, atob, Request, Response, fetch,
     console: { error: vi.fn() },
   });

@@ -26,6 +26,7 @@ import {
 import { aktuelltPublishBlockers } from "../_shared/aktuellt-publish.ts";
 import { cleanLinkedInQuickText, linkedInQuickTitle, quickPostDescription } from "../_shared/aktuellt-quick-post.ts";
 import { cleanLinkedInSourceUrl, communitySourceName, followedLinkedInSource } from "../_shared/aktuellt-community.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const NOT_OWN_POST = "Det här inlägget kommer från ett konto som d365.se följer, inte från dig. Använd Importera från länk längre ned, så blir det en kort notis med länk till originalet.";
 
@@ -51,6 +52,7 @@ async function verifyEditor(token: string, secret: string): Promise<boolean> {
     if (!(await crypto.subtle.verify("HMAC", key, sigBytes, enc.encode(`${h}.${p}`)))) return false;
     const pl = JSON.parse(atob(b64(p)));
     if (pl.exp && pl.exp < Date.now() / 1000) return false;
+    if (!(await sessionRoleIsCurrent(pl))) return false;
     return pl.role === "admin" || pl.role === "editor";
   } catch { return false; }
 }

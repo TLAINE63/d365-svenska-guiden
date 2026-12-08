@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { GatewayError, streamResponse } from "npm:@lovable.dev/ai-gateway@0.1.21";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { cleanImportedTitle, reviewSuggestion } from "../_shared/editorialSuggestion.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -52,6 +53,7 @@ async function verifyJWT(token: string, secret: string): Promise<{ valid: boolea
     if (!ok) return { valid: false, error: "Invalid signature" };
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return { valid: false, error: "Token expired" };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin" && payload.role !== "editor") return { valid: false, error: "Insufficient permissions" };
     return { valid: true };
   } catch (e) {

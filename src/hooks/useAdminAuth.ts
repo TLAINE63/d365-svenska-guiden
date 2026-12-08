@@ -74,7 +74,7 @@ export function useAdminAuth(): AdminAuthState {
       if (!active) return;
       if (!error && data?.success === true) {
         setIsAuthenticated(true);
-        markInternalBrowser();
+        void markInternalBrowser(token);
       } else {
         safeSessionStorage.removeItem(TOKEN_STORAGE_KEY);
         safeSessionStorage.removeItem(TOKEN_EXPIRY_KEY);
@@ -121,7 +121,7 @@ export function useAdminAuth(): AdminAuthState {
 
         setToken(data.token);
         setIsAuthenticated(true);
-        markInternalBrowser();
+        void markInternalBrowser(data.token);
         return { success: true };
       }
 

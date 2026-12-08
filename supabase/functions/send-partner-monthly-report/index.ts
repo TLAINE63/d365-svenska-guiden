@@ -1,6 +1,7 @@
 import { brandEmail } from "../_shared/email-branding.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -35,6 +36,7 @@ async function verifyAdminJWT(token: string): Promise<boolean> {
     const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin";
   } catch { return false; }
 }

@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, json, cleanText, cleanList } from "../_shared/isvAuth.ts";
 import { presentationFields } from '../_shared/isvPresentation.ts';
+import { checkImageUpload, decodeBase64 } from "../_shared/imageUpload.ts";
 
 const DELIVERY = ["native_isv", "external_saas", "integration_layer", "industry_solution"];
 const GEO = ["Sverige", "Norden", "Europa", "Global"];
@@ -133,16 +134,16 @@ serve(async (req) => {
       // Bilduppladdning (logotyp eller säljarfoto): sparas i lagringen, länken följer med inskicket.
       if (body?.upload === "logo" || body?.upload === "photo") {
         if (!isVendor && body.upload !== "photo") return json({ error: "Logotyp laddas upp i leverantörsprofilen" }, 400, corsHeaders);
-        const TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg" };
-        const ext = TYPES[String(body?.content_type || "")];
-        if (!ext || (body.upload === "photo" && ext === "svg")) return json({ error: "Bilden måste vara PNG, JPG, WebP eller SVG (logotyp)" }, 400, corsHeaders);
         const b64 = String(body?.data || "");
         if (b64.length > 2_800_000) return json({ error: "Bilden får vara högst 2 MB" }, 400, corsHeaders);
-        let bytes: Uint8Array;
-        try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch { return json({ error: "Ogiltig bild" }, 400, corsHeaders); }
-        if (ext === "svg" && /<script|on\w+=|javascript:/i.test(new TextDecoder().decode(bytes))) return json({ error: "SVG-filen innehåller otillåtet innehåll" }, 400, corsHeaders);
+        const bytes = decodeBase64(b64);
+        if (!bytes) return json({ error: "Ogiltig bild" }, 400, corsHeaders);
+        // Innehållet kontrolleras, inte bara den uppgivna filtypen. SVG tillåts bara för logotyper och bara som ren vektorbild.
+        const image = checkImageUpload(bytes, body?.content_type, { allow: body.upload === "photo" ? ["png", "jpg", "webp"] : ["png", "jpg", "webp", "svg"], maxBytes: 2 * 1024 * 1024 });
+        if (!image.ok) return json({ error: body.upload === "photo" ? `Fotot måste vara PNG, JPG eller WebP. ${image.error}` : `Logotypen måste vara PNG, JPG, WebP eller SVG. ${image.error}` }, 400, corsHeaders);
+        const ext = image.kind;
         const path = `isv-profil/${invitation.vendor_slug || invitation.solution_id}/${body.upload}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("partner-documents").upload(path, bytes, { contentType: body.content_type, upsert: false });
+        const { error: upErr } = await supabase.storage.from("partner-documents").upload(path, bytes, { contentType: image.contentType, upsert: false });
         if (upErr) { console.error("isv-profile upload", upErr); return json({ error: "Kunde inte ladda upp bilden" }, 400, corsHeaders); }
         const { data: pub } = supabase.storage.from("partner-documents").getPublicUrl(path);
         return json({ url: pub.publicUrl }, 200, corsHeaders);

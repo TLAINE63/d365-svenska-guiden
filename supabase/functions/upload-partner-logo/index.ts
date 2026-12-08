@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { checkImageUpload } from "../_shared/imageUpload.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -54,6 +56,7 @@ async function verifyAdminJWT(token: string, secret: string): Promise<{ valid: b
     const payload = JSON.parse(atob(base64UrlToBase64(encodedPayload)));
     const now = Math.floor(Date.now() / 1000);
     if (payload.exp && payload.exp < now) return { valid: false, error: "Token expired" };
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
     if (payload.role !== "admin") return { valid: false, error: "Insufficient permissions" };
 
     return { valid: true };
@@ -268,6 +271,12 @@ serve(async (req: Request): Promise<Response> => {
           { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
+    }
+
+    // Gemensam innehållskontroll: hel bild av uppgiven typ, och SVG bara som ren vektorbild.
+    const imageCheck = checkImageUpload(new Uint8Array(arrayBuffer), file.type, { allow: ["png", "jpg", "webp", "svg"], maxBytes: 5 * 1024 * 1024 });
+    if (!imageCheck.ok) {
+      return new Response(JSON.stringify({ error: imageCheck.error }), { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
     // Generate filename - kind suffix prevents overwriting logo when uploading contact photo

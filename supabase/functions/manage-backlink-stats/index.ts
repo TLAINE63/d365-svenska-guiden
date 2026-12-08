@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -54,6 +55,7 @@ async function verifyStaffJWT(token: string, secret: string): Promise<boolean> {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin" || payload.role === "editor";
   } catch {
     return false;

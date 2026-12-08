@@ -6,6 +6,7 @@ import { BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, BUYER_MEASURE_TYPES, buyerEventPa
 import { activityStage } from "../_shared/pageSignals.ts";
 import { existingCustomerContextForPath, sortStageRules, type PageStageRule } from "../_shared/pageStage.ts";
 import { tagsForPath, type PageTagRule } from "../_shared/pageTags.ts";
+import { internalMarkerOk } from "../_shared/internalMarker.ts";
 
 function isAllowedOrigin(origin: string | null): boolean {
   if (!origin) return false;
@@ -21,7 +22,8 @@ const Body = z.object({
   step: z.string().regex(/^[A-Za-z0-9]{0,20}$/).optional(),
   tool: z.enum(Object.keys(BUYER_EVENT_TOOLS) as [string, ...string[]]),
   session_id: z.string().trim().min(8).max(100).regex(/^[A-Za-z0-9_-]+$/),
-  internal: z.boolean().optional(),
+  // Signerad markering från en personalinloggning. Ett vanligt true godtas men ger ingen intern märkning.
+  internal: z.union([z.boolean(), z.string().max(120)]).optional(),
 });
 
 Deno.serve(async (req) => {
@@ -50,11 +52,14 @@ Deno.serve(async (req) => {
     if (!path) return json({ error: { event_type: ["Händelsen stöds inte för verktyget."] } }, 400);
 
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "").toLowerCase();
+    // Adressen som plattformens sista led har satt jämförs med admins lista, samma ordning som i track-visitor.
+    const rawIp = (req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "").toLowerCase();
+    const ip = /^[0-9a-f:.]{3,45}$/.test(rawIp) ? rawIp : "";
+    const marked = await internalMarkerOk(internal);
     const [stageRules, tagRules, ips] = await Promise.all([
       db.from("page_stage_rules").select("pattern,stage,priority,active,existing_customer_context"),
       db.from("page_tag_rules").select("pattern,tags,active"),
-      ip ? db.from("internal_traffic_ips").select("ip").eq("ip", ip).limit(1) : Promise.resolve({ data: [], error: null }),
+      ip && !marked ? db.from("internal_traffic_ips").select("ip").eq("ip", ip).limit(1) : Promise.resolve({ data: [], error: null }),
     ]);
     if (stageRules.error || tagRules.error) throw stageRules.error || tagRules.error;
     const rules = sortStageRules((stageRules.data ?? []) as PageStageRule[]);
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
       stage: activityStage(rules, { path, base: BUYER_EVENT_TOOLS[tool].base }),
       product_tags: tagsForPath((tagRules.data ?? []) as PageTagRule[], path),
       existing_customer_context: existingCustomerContextForPath(rules, path) || existingCustomerContextForPath(rules, BUYER_EVENT_TOOLS[tool].base),
-      is_internal: internal === true || (ips.data ?? []).length > 0,
+      is_internal: marked || (ips.data ?? []).length > 0,
     }, { onConflict: "session_id,event_type,tool,step", ignoreDuplicates: true }).select("id");
     if (error) throw error;
     return json({ ok: true, recorded: (data ?? []).length > 0 });

@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { presentationFields } from '../_shared/isvPresentation.ts';
 import { isvStats, periodFromDays } from '../_shared/isvStats.ts';
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { checkImageUpload, decodeBase64 } from "../_shared/imageUpload.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -47,6 +49,7 @@ async function verifyJWT(token: string, secret: string) {
     if (!ok) return false;
     const payload = JSON.parse(atob(base64UrlToBase64(p)));
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return typeof payload.role === "string" ? payload.role : false;
   } catch { return false; }
 }
@@ -394,14 +397,20 @@ serve(async (req) => {
         if (error) return json({ error: error.message }, 400, corsHeaders);
         return json({ success: true, logo_url: null }, 200, corsHeaders);
       }
-      const types: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
-      const ext = types[String(body?.content_type || "")];
-      if (!ext || typeof body?.data !== "string") return json({ error: "Bara PNG, JPEG eller WebP" }, 400, corsHeaders);
-      const bytes = Uint8Array.from(atob(body.data), (c) => c.charCodeAt(0));
-      if (bytes.length > 1024 * 1024) return json({ error: "Logotypen får vara högst 1 MB" }, 400, corsHeaders);
+      // Innehållet kontrolleras, inte bara den uppgivna filtypen; lagrad typ kommer från innehållet.
+      const bytes = decodeBase64(body?.data);
+      if (!bytes) return json({ error: "Bara PNG, JPEG eller WebP" }, 400, corsHeaders);
+      const image = checkImageUpload(bytes, body?.content_type, { allow: ["png", "jpg", "webp"], maxBytes: 1024 * 1024 });
+      if (!image.ok) return json({ error: image.error }, 400, corsHeaders);
+      const ext = image.kind;
+      // Bara befintliga leverantörer och produkter kan få en logotyp.
+      const target = kind === "vendor"
+        ? await supabase.from("isv_vendors").select("slug").eq("slug", key).maybeSingle()
+        : await supabase.from("isv_solutions").select("solution_id").eq("solution_id", key).maybeSingle();
+      if (target.error || !target.data) return json({ error: "Leverantören eller produkten finns inte" }, 404, corsHeaders);
       const safe = key.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
       const path = `isv/${kind}/${safe}-${Date.now()}.${ext}`;
-      const up = await supabase.storage.from("partner-logos").upload(path, bytes, { contentType: body.content_type, upsert: true });
+      const up = await supabase.storage.from("partner-logos").upload(path, bytes, { contentType: image.contentType, upsert: true });
       if (up.error) return json({ error: up.error.message }, 400, corsHeaders);
       const logo_url = supabase.storage.from("partner-logos").getPublicUrl(path).data.publicUrl;
       const { error } = kind === "vendor"

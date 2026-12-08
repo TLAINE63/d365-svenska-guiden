@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 // Sanitize HTML to prevent XSS in emails
 function sanitizeHtml(input: string | null | undefined): string {
@@ -81,6 +82,7 @@ async function verifyJWT(token: string, secret: string): Promise<{ valid: boolea
     if (payload.exp && payload.exp < now) {
       return { valid: false, error: "Token expired" };
     }
+    if (!(await sessionRoleIsCurrent(payload))) return { valid: false, error: "Token expired" };
 
     // Check role (editors get read-only stats access, enforced per action below)
     if (payload.role !== "admin" && payload.role !== "editor") {

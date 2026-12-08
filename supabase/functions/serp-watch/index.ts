@@ -4,6 +4,7 @@
 // Actions (POST body.action): run, latest, compare, config, add_phrase, delete_phrase, add_domain, delete_domain
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const DAILY_LIMIT = 10;
 const ROW_LIMIT = 20000;
@@ -31,6 +32,7 @@ async function verifyAdmin(token: string, secret: string) {
     if (!(await crypto.subtle.verify("HMAC", key, bytes, enc.encode(`${h}.${p}`)))) return false;
     const payload = JSON.parse(atob(b64(p)));
     if (payload.exp && payload.exp < Date.now() / 1000) return false;
+    if (!(await sessionRoleIsCurrent(payload))) return false;
     return payload.role === "admin";
   } catch { return false; }
 }

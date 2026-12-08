@@ -1,3 +1,4 @@
+import { sessionRoleIsCurrent } from "./sessionRole.ts";
 function base64UrlToBase64(value: string): string {
   let out = value.replace(/-/g, "+").replace(/_/g, "/");
   while (out.length % 4) out += "=";
@@ -31,7 +32,8 @@ export async function verifyEditorToken(token: string, secret: string): Promise<
     if (!valid) return false;
     const parsed = JSON.parse(atob(base64UrlToBase64(payload)));
     if (parsed.exp && parsed.exp < Math.floor(Date.now() / 1000)) return false;
-    return parsed.role === "admin" || parsed.role === "editor";
+    if (parsed.role !== "admin" && parsed.role !== "editor") return false;
+    return await sessionRoleIsCurrent(parsed);
   } catch {
     return false;
   }

@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { Resend } from "../_shared/branded-resend.ts";
 import { inquiryCors } from "../_shared/inquiry-cors.ts";
+import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 const NOTIFY = ["thomas.laine@dynamicfactory.se"];
 const SITE: Record<string, string> = { "d365.se": "https://d365.se", "businesscentral.se": "https://businesscentral.se" };
@@ -25,7 +26,8 @@ async function isAdmin(token: string): Promise<boolean> {
     const sig = Uint8Array.from(atob(b64(s)), (c) => c.charCodeAt(0));
     if (!(await crypto.subtle.verify("HMAC", key, sig, new TextEncoder().encode(`${h}.${p}`)))) return false;
     const payload = JSON.parse(atob(b64(p)));
-    return payload.role === "admin" && (!payload.exp || payload.exp > Date.now() / 1000);
+    if (payload.role !== "admin" || (payload.exp && payload.exp <= Date.now() / 1000)) return false;
+    return await sessionRoleIsCurrent(payload);
   } catch { return false; }
 }
 
