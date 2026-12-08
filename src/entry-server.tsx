@@ -131,7 +131,7 @@ import { BC_CATEGORY_PAGES } from './data/bcIsvCategoryPages';
 import Partnernytt from './pages/Partnernytt';
 import PartnerNewsDetail from './pages/PartnerNewsDetail';
 import type { PartnerNewsItem } from './hooks/usePartnerNews';
-import Aktuellt from './pages/Aktuellt';
+import Aktuellt from './pages/Aktuellt2027';
 import AktuelltArticle from './pages/AktuelltArticle';
 import { AKTUELLT_PUBLIC_SELECT, type AktuelltArticle as AktuelltArticleData } from './lib/aktuellt';
 import { EDITOR_ARTICLE_PUBLIC_SELECT, type EditorArticleRow } from './lib/editorArticle';
@@ -570,6 +570,12 @@ export function render(url: string) {
       queries: { retry: false, enabled: false },
     },
   });
+
+  // Aktuellt-översikten: flödets två huvudkällor finns redan inlästa vid bygget och läggs in så korten ingår i levererad HTML.
+  if (/^\/aktuellt\/?(?:[?#]|$)/.test(url)) {
+    queryClient.setQueryData(["aktuellt-public", {}], Object.values(AKTUELLT_BY_SLUG));
+    queryClient.setQueryData(["partner-news-public", {}], Object.values(PARTNER_NEWS_BY_ID));
+  }
 
   const helmetContext: { helmet?: any } = {};
 

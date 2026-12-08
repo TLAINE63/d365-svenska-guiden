@@ -8,7 +8,9 @@ import { trackAktuelltOpen } from "@/utils/trackAktuelltEvent";
 import thomasPhoto from "@/assets/thomas-laine.jpeg";
 import { trackPartnerNewsClick } from "@/utils/trackPartnerNewsClick";
 
-type Variant = "standard" | "lead" | "row";
+type Variant = "standard" | "lead" | "row" | "event";
+
+const MONTHS = ["jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"];
 
 /** Avsändaren visas alltid, och partnerinnehåll skiljs synligt från redaktionens eget. */
 function Sender({ item }: { item: FeedItem }) {
@@ -65,6 +67,39 @@ export default function FeedCard({ item, variant = "standard" }: { item: FeedIte
     }
   };
   const row = variant === "row";
+  const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  if (variant === "event") {
+    const [, m, d] = (item.eventDate ?? "").split("-");
+    const content = (
+      <>
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-secondary/60 leading-none">
+          <span className="text-xl font-bold text-foreground">{d ? Number(d) : ""}</span>
+          <span className="mt-1 text-[11px] font-bold uppercase tracking-wide text-accent">{m ? MONTHS[Number(m) - 1] : ""}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-wider">
+            <span className="text-accent">{item.typeLabel}</span>
+            {item.eventDate && <time dateTime={item.eventDate} className="font-semibold normal-case tracking-normal text-foreground">{item.eventDate}</time>}
+            {item.eventState && <span className="rounded-sm bg-accent/15 px-1.5 py-px text-[10px] text-foreground">{EVENT_STATE_LABEL[item.eventState]}</span>}
+          </span>
+          <span className="mt-1 block text-base font-bold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(item.title)}</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground"><span className="font-semibold text-foreground">{item.sender}</span></span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-primary sm:inline-flex">
+          {item.external ? "Till arrangören" : "Läs mer"}
+          {item.external ? <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+        </span>
+      </>
+    );
+    const rowCls = `group flex h-full items-center gap-4 px-4 py-3.5 transition-colors hover:bg-secondary/40 ${focusRing} focus-visible:ring-inset focus-visible:ring-offset-0`;
+    return (
+      <article data-feed-kind={item.kind} data-feed-key={item.key} className="h-full">
+        {item.external
+          ? <a href={item.to} target="_blank" rel="noopener noreferrer" className={rowCls}>{content}<span className="sr-only"> (öppnas i ny flik)</span></a>
+          : <Link to={item.to} onClick={onOpen} className={rowCls}>{content}</Link>}
+      </article>
+    );
+  }
   const body = (
     <>
       <Media item={item} variant={variant} />

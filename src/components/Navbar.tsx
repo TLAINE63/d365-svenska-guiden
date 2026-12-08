@@ -223,9 +223,6 @@ export const AKTUELLT_MENU: { label: string; note?: string; path: string; strong
   { label: "Event och webbinarier", note: "Kommande aktiviteter", path: "/aktuellt/?typ=event" },
 ];
 
-/** Bara i förhandsvisningen av Aktuellt 2027: samma meny, men filterlägena leder till förhandsvisningen. */
-const AKTUELLT_PREVIEW = "/forhandsvisning/aktuellt/";
-const AKTUELLT_PREVIEW_MENU = AKTUELLT_MENU.map((m) => (m.path.startsWith("/aktuellt/") ? { ...m, path: m.path.replace("/aktuellt/", AKTUELLT_PREVIEW) } : m));
 
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
@@ -338,7 +335,7 @@ const mobileLink = "block py-1.5 text-base font-medium text-muted-foreground hov
 
 const Navbar = () => {
   const { pathname } = useLocation();
-  const aktuelltMenu = pathname.startsWith(AKTUELLT_PREVIEW.slice(0, -1)) ? AKTUELLT_PREVIEW_MENU : AKTUELLT_MENU;
+  const aktuelltMenu = AKTUELLT_MENU;
   return (
     <nav
       data-site-nav

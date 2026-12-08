@@ -1,4 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// Ingen förhandsvisning är aktiv just nu (Aktuellt 2027 är infört). Mekanismen testas med en påhittad adress.
+vi.mock("@/lib/previewPaths", () => {
+  const ISOLATED_PREVIEW_PATHS = ["/forhandsvisning/exempel/"];
+  return { ISOLATED_PREVIEW_PATHS, isIsolatedPreviewPath: (p: string) => ISOLATED_PREVIEW_PATHS.includes(p.endsWith("/") ? p : `${p}/`) };
+});
 import { isIsolatedPreviewPath, isPreviewTraffic, previewBoundaryCrossed, resetPreviewLoadState } from "@/lib/previewTraffic";
 
 const go = (path: string) => window.history.replaceState({}, "", path);
@@ -9,10 +15,17 @@ describe("förhandsvisningens mätspärr", () => {
   afterEach(() => { window.sessionStorage.clear(); load("/"); });
 
   it("gäller bara förhandsvisningens adress, inte den publicerade sidan", () => {
-    expect(isIsolatedPreviewPath("/forhandsvisning/aktuellt/")).toBe(true);
-    expect(isIsolatedPreviewPath("/forhandsvisning/aktuellt")).toBe(true);
+    expect(isIsolatedPreviewPath("/forhandsvisning/exempel/")).toBe(true);
+    expect(isIsolatedPreviewPath("/forhandsvisning/exempel")).toBe(true);
     expect(isIsolatedPreviewPath("/aktuellt/")).toBe(false);
     expect(isIsolatedPreviewPath("/partnernytt/")).toBe(false);
+  });
+
+  it("den införda sidan /aktuellt/ och den gamla förhandsvisningsadressen har ingen spärr", async () => {
+    const real = await vi.importActual<typeof import("@/lib/previewPaths")>("@/lib/previewPaths");
+    expect(real.ISOLATED_PREVIEW_PATHS).toEqual([]);
+    expect(real.isIsolatedPreviewPath("/aktuellt/")).toBe(false);
+    expect(real.isIsolatedPreviewPath("/forhandsvisning/aktuellt/")).toBe(false);
   });
 
   it("vanliga besök mäts som förut", () => {
@@ -22,20 +35,20 @@ describe("förhandsvisningens mätspärr", () => {
   });
 
   it("förhandsvisningen mäts inte", () => {
-    load("/forhandsvisning/aktuellt/?typ=kundcase");
+    load("/forhandsvisning/exempel/?typ=kundcase");
     expect(isPreviewTraffic()).toBe(true);
     expect(previewBoundaryCrossed()).toBe(false);
   });
 
   it("klick vidare från förhandsvisningen begär omladdning och är tyst tills den skett", () => {
-    load("/forhandsvisning/aktuellt/");
+    load("/forhandsvisning/exempel/");
     go("/partnernytt/");
     expect(previewBoundaryCrossed()).toBe(true);
     expect(isPreviewTraffic()).toBe(true);
   });
 
   it("efter omladdningen mäts den vanliga sidan igen, även om fliken tidigare visat förhandsvisningen", () => {
-    load("/forhandsvisning/aktuellt/");
+    load("/forhandsvisning/exempel/");
     window.sessionStorage.setItem("d365_preview_test", "1"); // markering från den äldre spärren
     load("/partnernytt/");
     expect(isPreviewTraffic()).toBe(false);
@@ -45,7 +58,7 @@ describe("förhandsvisningens mätspärr", () => {
 
   it("en vanlig sida som går till förhandsvisningen blir omätt direkt och begär omladdning", () => {
     load("/aktuellt/");
-    go("/forhandsvisning/aktuellt/");
+    go("/forhandsvisning/exempel/");
     expect(isPreviewTraffic()).toBe(true);
     expect(previewBoundaryCrossed()).toBe(true);
   });

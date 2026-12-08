@@ -410,8 +410,8 @@ const AppShell = () => {
             <Route key={b + r.from} path={b + r.from} element={<RedirectTo to={partnerSlugTarget(r)} />} />,
             <Route key={b + r.from + "*"} path={b + r.from + "/*"} element={<RedirectTo to={partnerSlugTarget(r)} />} />,
           ]))}
-          {/* Isolerad förhandsvisning (noindex, ej i sitemap eller förrendering). */}
-          <Route path="/forhandsvisning/aktuellt" element={<Aktuellt2027 preview />} />
+          {/* Aktuellt 2027 är infört på /aktuellt/; förhandsvisningens adress leder dit. */}
+          <Route path="/forhandsvisning/aktuellt" element={<RedirectTo to="/aktuellt/" />} />
           <Route path="/forhandsvisning/premiumprofil" element={<PremiumBrandPreview />} />
           <Route path="/forhandsvisning/premiumprofil/:slug" element={<PremiumBrandPreview />} />
           <Route path="/partner/:slug" element={<PartnerProfile />} />
@@ -551,7 +551,8 @@ const AppShell = () => {
           <Route path="/isv-profil/:token" element={<IsvProfile />} />
           <Route path="/partnernytt" element={<Partnernytt />} />
           <Route path="/partnernytt/artikel/:id" element={<PartnerNewsDetail />} />
-          <Route path="/aktuellt" element={<Aktuellt />} />
+          {/* Återställning: byt till <Aktuellt /> (Aktuellt.tsx, den tidigare översikten). */}
+          <Route path="/aktuellt" element={<Aktuellt2027 />} />
           {AKTUELLT_SLUG_RENAMES.map((r) => (
             <Route key={"aktuellt-" + r.from} path={"/aktuellt/" + r.from} element={<RedirectTo to={aktuelltSlugTarget(r)} />} />
           ))}

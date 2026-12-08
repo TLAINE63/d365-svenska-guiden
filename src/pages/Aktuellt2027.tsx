@@ -13,7 +13,6 @@ import { useAktuelltFeed } from "@/hooks/useAktuelltFeed";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { FEED_KINDS, feedFacets, feedPath, filterFeed, isFiltered, pickFocus, readFeedFilter, type FeedFilter } from "@/lib/aktuelltFeed";
 
-export const AKTUELLT_PREVIEW_PATH = "/forhandsvisning/aktuellt/";
 const INTRO = "Följ utvecklingen inom Microsofts affärsapplikationer. Ta del av analyser, partnernyheter, kundcase, intervjuer och kommande event.";
 /** Antal kort per laddning: färre på mobil, där korten ligger i en kolumn. */
 const PAGE_SIZE = 12;
@@ -24,12 +23,9 @@ const chip = (active: boolean) =>
     active ? "border-foreground bg-foreground text-background" : "border-border bg-background text-foreground hover:border-primary hover:text-primary"
   }`;
 
-/**
- * Aktuellt 2027: gemensam marknadsöversikt. `preview` visar den på förhandsvisningens adress
- * (noindex, omätt); utan `preview` är samma vy avsedd för /aktuellt/ efter godkännande.
- */
-export default function Aktuellt2027({ preview = false }: { preview?: boolean }) {
-  const base = preview ? AKTUELLT_PREVIEW_PATH : "/aktuellt/";
+/** Aktuellt 2027: den gemensamma marknadsöversikten på /aktuellt/. Återställning: låt rutten visa Aktuellt.tsx. */
+export default function Aktuellt2027() {
+  const base = "/aktuellt/";
   const [params, setParams] = useSearchParams();
   const filter = useMemo(() => readFeedFilter(params), [params]);
   const { feed, upcoming, isLoading, isError } = useAktuelltFeed();
@@ -73,39 +69,33 @@ export default function Aktuellt2027({ preview = false }: { preview?: boolean })
   ].filter(Boolean) as string[];
 
   const eventSection = events.length > 0 && (
-          <section aria-labelledby="aktuellt-event" className="border-b border-border bg-secondary/30 py-9">
+          <section aria-labelledby="aktuellt-event" className="border-b border-border bg-secondary/30 py-8">
             <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                 <div>
                   <h2 id="aktuellt-event" className="text-2xl font-bold">Kommande event och webbinarier</h2>
                   <p className="mt-1 text-sm text-muted-foreground">Närmast i tid först. Anmälan sker hos arrangören.</p>
                 </div>
                 <Link to="/events/" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Hela eventkalendern<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </div>
-              <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                {events.slice(0, 6).map((e) => <FeedCard key={e.key} item={e} />)}
-              </div>
+              {/* Kalenderrader: datumet först, en rad per event, så ett enstaka event inte fyller en hel kortyta. */}
+              <ul className={`grid overflow-hidden rounded-lg border border-border bg-background ${events.length > 3 ? "lg:grid-cols-2 lg:gap-x-px lg:bg-border" : ""}`}>
+                {events.slice(0, 6).map((e) => <li key={e.key} className="border-b border-border bg-background last:border-b-0"><FeedCard item={e} variant="event" /></li>)}
+              </ul>
             </div>
           </section>
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="compact-newsletter min-h-screen bg-background text-foreground">
       <SEOHead
-        title={preview ? "Aktuellt 2027, förhandsvisning" : "Aktuellt inom Dynamics 365 – nyheter, analyser och kundcase"}
+        title="Aktuellt inom Dynamics 365 – nyheter, analyser och kundcase"
         description={INTRO}
-        canonicalPath={preview ? AKTUELLT_PREVIEW_PATH : "/aktuellt/"}
-        noIndex={preview}
-        noIndexFollow={!preview && filtered}
-        webPageSchema={preview ? false : undefined}
+        canonicalPath="/aktuellt/"
+        noIndexFollow={filtered}
       />
       <Navbar />
       <main className="pt-24 lg:pt-32">
-        {preview && (
-          <p className="border-b border-border bg-secondary/60 px-4 py-2 text-center text-xs font-medium text-muted-foreground">
-            Förhandsvisning av Aktuellt 2027. Sidan är inte publicerad, mäts inte och skickar inga formulär.
-          </p>
-        )}
         <header className="border-b border-border bg-secondary/40 pb-5 pt-7 sm:pt-9">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Nyheter, insikter och erfarenheter</p>
