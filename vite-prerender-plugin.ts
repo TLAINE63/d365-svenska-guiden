@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react-swc';
 import { buildSeoTitle, truncateEncodedSeoTitle, encodeHtmlText } from './src/lib/seoTitle';
 import { fitMetaDescription } from './src/lib/metaDescription';
 import { ACTIVITY_REDIRECTS, activityRedirectHtml, isSignalPath, SIGNAL_PATHS, withSignalNoindex } from './src/lib/signalPaths';
+import { ISOLATED_PREVIEW_PATHS } from './src/lib/previewPaths';
 
 /**
  * Vite plugin that prerenders static HTML for all defined routes after the
@@ -462,6 +463,23 @@ export default function prerenderPlugin(): Plugin {
           }
         }
         console.log(`  ✅ ${SIGNAL_PATHS.length} signaladresser med noindex`);
+
+        // ── 8b2. Isolerade förhandsvisningar: noindex, nofollow i levererad HTML ──
+        // Renderas bara i webbläsaren. Ett eget skal av mallen gör att servern aldrig
+        // levererar indexerbar HTML för dem, även innan JavaScript har körts.
+        for (const pp of ISOLATED_PREVIEW_PATHS) {
+          try {
+            const rel = pp.replace(/^\/|\/$/g, '');
+            const dir = resolve(root, outDir, rel);
+            const html = withSignalNoindex(template).replace('content="noindex, follow"', 'content="noindex, nofollow"');
+            mkdirSync(dir, { recursive: true });
+            writeFileSync(join(dir, 'index.html'), html, 'utf-8');
+            writeFileSync(resolve(root, outDir, `${rel}.html`), html, 'utf-8');
+          } catch (err) {
+            console.warn(`  ⚠️  Could not write preview page ${pp}`, err);
+          }
+        }
+        console.log(`  ✅ ${ISOLATED_PREVIEW_PATHS.length} förhandsvisningar med noindex`);
 
         // ── 8c. Aktivitetsadresser (köpresan Del F) ──────────────────────
         // Påbörjad- och resultatadresser nås bara via pushState. Ett direkt anrop får en

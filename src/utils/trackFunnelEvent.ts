@@ -1,4 +1,5 @@
 import { forwardFunnelEvent } from "@/lib/siJourney";
+import { isPreviewTraffic } from "@/lib/previewTraffic";
 import { canonicalJourneyEvent } from "@/lib/journeyFunnels";
 /**
  * Fire-and-forget funnel event tracker.
@@ -15,7 +16,7 @@ import { canonicalJourneyEvent } from "@/lib/journeyFunnels";
  */
 function isTrackingAllowed(): boolean {
   // Beslut 2026-09-01: ingen exkludering – alla besökare räknas.
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || isPreviewTraffic()) return false;
   return true;
 }
 

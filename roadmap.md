@@ -664,3 +664,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Startsida 2027 införd (2026-12-08)
 - [x] Godkänd design införd som ordinarie startsida med befintlig titel, beskrivning och mätning; förhandsvisningens spärrar borttagna och gamla adressen leder till startsidan. Kontrollerad på dator och mobil.
 - [ ] Publicering: väntar på att Thomas trycker på Publicera.
+
+## Aktuellt 2027, förhandsvisning (2026-12-08)
+- [x] Förhandsvisning på /forhandsvisning/aktuellt/ med gemensamt flöde, filter, I fokus, kommande event och avsändarmärkning; omätt och noindex.
+- [x] Verifiering enligt version 2 och rapport i docs/AKTUELLT-2027-FORHANDSVISNING.md.
+- [ ] Produktionsinförande på /aktuellt/: väntar på Thomas godkännande.

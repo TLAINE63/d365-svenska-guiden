@@ -1,5 +1,5 @@
 import { track } from "@/lib/track";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 const companyLogo = "/d365-logo.svg";
 import { Menu, ChevronDown, Sparkles, ArrowRight } from "lucide-react";
 import RegionLanguageSwitcher from "./RegionLanguageSwitcher";
@@ -223,6 +223,10 @@ export const AKTUELLT_MENU: { label: string; note?: string; path: string; strong
   { label: "Event och webbinarier", note: "Kommande aktiviteter", path: "/aktuellt/?typ=event" },
 ];
 
+/** Bara i förhandsvisningen av Aktuellt 2027: samma meny, men filterlägena leder till förhandsvisningen. */
+const AKTUELLT_PREVIEW = "/forhandsvisning/aktuellt/";
+const AKTUELLT_PREVIEW_MENU = AKTUELLT_MENU.map((m) => (m.path.startsWith("/aktuellt/") ? { ...m, path: m.path.replace("/aktuellt/", AKTUELLT_PREVIEW) } : m));
+
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 type ItemLinkProps = ComponentPropsWithoutRef<"a"> & { item: NavLinkItem };
@@ -333,6 +337,8 @@ const utilityLink = "font-medium text-white/70 hover:text-[hsl(var(--signature))
 const mobileLink = "block py-1.5 text-base font-medium text-muted-foreground hover:text-[hsl(var(--signature))] transition-colors";
 
 const Navbar = () => {
+  const { pathname } = useLocation();
+  const aktuelltMenu = pathname.startsWith(AKTUELLT_PREVIEW.slice(0, -1)) ? AKTUELLT_PREVIEW_MENU : AKTUELLT_MENU;
   return (
     <nav
       data-site-nav
@@ -356,7 +362,7 @@ const Navbar = () => {
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="z-50 w-[300px] rounded-xl border border-border bg-background p-2 shadow-xl">
-                {AKTUELLT_MENU.map((item) => (
+                {aktuelltMenu.map((item) => (
                   <DropdownMenuItem key={item.path} asChild>
                     <Link
                       to={item.path}
@@ -440,7 +446,7 @@ const Navbar = () => {
                     <AccordionItem value="aktuellt" className="border-b-0">
                       <AccordionTrigger className="py-1.5 font-bm-body text-base font-medium text-muted-foreground hover:no-underline">Aktuellt</AccordionTrigger>
                       <AccordionContent className="pb-1 pl-3">
-                        {AKTUELLT_MENU.map((item) => (
+                        {aktuelltMenu.map((item) => (
                           <SheetClose asChild key={item.path}>
                             <Link to={item.path} className={`${mobileLink} ${item.strong ? "!text-primary font-semibold" : ""}`}>{item.label}</Link>
                           </SheetClose>

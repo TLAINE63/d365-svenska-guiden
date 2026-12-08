@@ -2,6 +2,8 @@ import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import "./index.css";
+import { isolatePreviewScripts } from "./lib/previewTraffic";
+isolatePreviewScripts();
 import { initAccountSync } from "./lib/accountSync";
 initAccountSync();
 import { initNumberInputUx } from "./lib/numberInputUx";

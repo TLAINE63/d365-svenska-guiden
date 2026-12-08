@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import ChunkErrorBoundary from "@/components/ChunkErrorBoundary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
@@ -29,6 +29,7 @@ const CookieBanner = lazy(() => import("@/components/CookieBanner"));
 const ExitIntentOffer = lazy(() => import("@/components/ExitIntentOffer"));
 import SnitcherTracking from "@/components/SnitcherTracking";
 import SessionPagesRecorder from "@/components/SessionPagesRecorder";
+import { isPreviewTraffic } from "@/lib/previewTraffic";
 const PostHogTracking = lazy(() => import("@/components/PostHogTracking"));
 // Besöksmätningen laddas eagerly (mycket liten) – som lazy chunk tappades
 // sidvisningar från besökare som lämnade innan chunken hunnit laddas.
@@ -97,6 +98,7 @@ const D365HumanResources = lazy(() => import("./pages/D365HumanResources"));
 const PartnerProfile = lazy(() => import("./pages/PartnerProfile"));
 const PartnerBasicProfile = lazy(() => import("./pages/PartnerBasicProfile"));
 const PremiumBrandPreview = lazy(() => import("./pages/PremiumBrandPreview"));
+const Aktuellt2027 = lazy(() => import("./pages/Aktuellt2027"));
 const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminExporter = lazy(() => import("./pages/AdminExporter"));
@@ -197,12 +199,24 @@ const PageLoader = () => (
 const AppShell = () => {
   const deferredReady = useDeferredLoad(4000);
   useLocation();
+  // Förhandsvisningar: fliken mäts inte och inga formulär skickas (prenumeration, förfrågan m.m.).
+  const previewTraffic = isPreviewTraffic();
+  useEffect(() => {
+    if (!previewTraffic) return;
+    const preventSend = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.alert("Förhandsvisning: inget skickas och ingen prenumeration skapas.");
+    };
+    document.addEventListener("submit", preventSend, true);
+    return () => document.removeEventListener("submit", preventSend, true);
+  }, [previewTraffic]);
 
   return (
     <>
       <ScrollToTop />
       <CleanAddress />
-      <SessionPagesRecorder />
+      {!previewTraffic && <SessionPagesRecorder />}
       <CopyAttribution />
       <PageStageMeta />
       <TrailingSlashRedirect />
@@ -392,6 +406,7 @@ const AppShell = () => {
             <Route key={b + r.from + "*"} path={b + r.from + "/*"} element={<RedirectTo to={partnerSlugTarget(r)} />} />,
           ]))}
           {/* Isolerad förhandsvisning (noindex, ej i sitemap eller förrendering). */}
+          <Route path="/forhandsvisning/aktuellt" element={<Aktuellt2027 preview />} />
           <Route path="/forhandsvisning/premiumprofil" element={<PremiumBrandPreview />} />
           <Route path="/forhandsvisning/premiumprofil/:slug" element={<PremiumBrandPreview />} />
           <Route path="/partner/:slug" element={<PartnerProfile />} />
@@ -543,7 +558,7 @@ const AppShell = () => {
       </ChunkErrorBoundary>
       
       {/* Deferred non-critical components – loaded after page is idle */}
-      {deferredReady && (
+      {deferredReady && !previewTraffic && (
         <ChunkErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <CookieBanner />
