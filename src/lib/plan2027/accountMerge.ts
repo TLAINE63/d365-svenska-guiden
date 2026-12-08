@@ -16,6 +16,17 @@ export const SHORTLIST_KEY = "d365-shortlist";
 /** Nycklar utan egna tider (kalkylutkast, guidens överlämning): kontots värde gäller, utom efter en rensning. */
 export const PLAIN_KEYS = ["d365-kalkylator-utkast-v1", "d365_systemval_context_v1"] as const;
 
+/**
+ * Vems webbläsarens kopia av planen är. owner = kontot kopian senast speglades till (null = anonym plan), user = den som är inloggad nu.
+ *  - adopt: en anonym plan följer med in i kontot som besökaren själv loggar in på
+ *  - wipe: kopian tillhör ett annat konto, eller kontot har lämnats; den tas bort ur webbläsaren och ligger kvar på sitt konto
+ *  - keep: inget att göra
+ */
+export function localOwnerAction(owner: string | null, user: string | null): "adopt" | "wipe" | "keep" {
+  if (owner) return owner === user ? "keep" : "wipe";
+  return user ? "adopt" : "keep";
+}
+
 export interface AccountSide { keys: Record<string, string | undefined>; plan: PlanState }
 export interface AccountMerge { keys: Record<string, string | null>; plan: PlanState }
 

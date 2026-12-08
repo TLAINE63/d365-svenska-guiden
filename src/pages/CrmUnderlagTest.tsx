@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import UnderlagQuestionnaire from "@/components/underlag/UnderlagQuestionnaire";
 import { CRM_TEST_QUESTIONS } from "@/data/underlagQuestions";
-import { addScopeApps, setAnswer, useBuyerProfile } from "@/lib/buyerProfile";
+import { setAnswer, suggestScopeApps, useBuyerProfile } from "@/lib/buyerProfile";
 import { CRM_APP_LABEL, deriveCompareFilters, filtersToSearch, relevantCrmApps } from "@/lib/underlag";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
 
@@ -32,7 +32,7 @@ export default function CrmUnderlagTest() {
     const prev = JSON.stringify(profile.assessment?.crm_apps || []);
     if (prev !== JSON.stringify(apps)) {
       setAnswer("assessment", "crm_apps", apps.length ? apps : null);
-      if (apps.length) addScopeApps(apps);
+      if (apps.length) suggestScopeApps(apps);
       trackUnderlagEvent("test_completed", { track: "crm", apps });
     }
   }, [done, apps, profile.assessment?.crm_apps]);

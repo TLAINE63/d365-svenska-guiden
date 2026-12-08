@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useShortlist } from "@/contexts/ShortlistContext";
 import UnderlagQuestionnaire from "@/components/underlag/UnderlagQuestionnaire";
 import SendUnderlagForm from "@/components/underlag/SendUnderlagForm";
-import { hasAnyAnswer, useBuyerProfile, type BuyerProfile } from "@/lib/buyerProfile";
+import { hasAnyAnswer, useBuyerProfile, viewApps, type BuyerProfile } from "@/lib/buyerProfile";
 import { answerLabel, questionsFor, UNDERLAG_QUESTIONS, type UQuestion } from "@/data/underlagQuestions";
 import {
   BC_TEST_URL, CRM_APP_LABEL, deriveCompareFilters, filtersToSearch, FSCM_LEVEL_TEXT, questionsToTakeForward,
@@ -109,7 +109,7 @@ export default function Underlag() {
     return [buildText(profile, items.map((i) => i.name)), ...(meta.needs.length ? ["", "ANGIVNA MÅL", ...meta.needs.map((n) => `- ${n}`)] : []), ...(priorities.length ? ["", "EGNA PRIORITERINGAR (INTE EN PRODUKTBEDÖMNING)", ...priorities] : [])].join("\n");
   }, [profile, items, meta]);
   const compared = profile.assessment?.compared === true;
-  const apps = (profile.scope?.apps as string[]) || [];
+  const apps = viewApps(profile);
   const hasPackage = !!profile.company?.industry && apps.length > 0 && (!!lvl || crmApps.length > 0);
 
   const parts = PARTS.map((pt) => ({ ...pt, ...partStatus(profile, pt.questions) }));

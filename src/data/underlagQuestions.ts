@@ -1,4 +1,4 @@
-import type { BuyerProfile, SectionKey } from "@/lib/buyerProfile";
+import { viewApps, type BuyerProfile, type SectionKey } from "@/lib/buyerProfile";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 
 export interface UQOption { value: string; label: string }
@@ -33,7 +33,8 @@ export const APP_OPTIONS: UQOption[] = [
   { value: "contact_center", label: "Contact\u00A0Center" },
 ];
 
-const apps = (p: BuyerProfile) => (p.scope.apps as string[]) || [];
+// Vilka följdfrågor som visas styrs av egna val och testens förslag; bara egna val visas som svar.
+const apps = (p: BuyerProfile) => viewApps(p);
 const hasFscm = (p: BuyerProfile) => apps(p).some((a) => a === "finance" || a === "scm");
 const hasCrm = (p: BuyerProfile) => apps(p).some((a) => ["sales", "customer_service", "field_service", "customer_insights", "contact_center"].includes(a));
 const hasCc = (p: BuyerProfile) => apps(p).includes("contact_center");

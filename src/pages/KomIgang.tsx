@@ -230,6 +230,7 @@ const KomIgang = () => {
   // Bransch ställs bara om den inte redan är känd (URL-param eller sparad kontext).
   // Steget får inte försvinna när det besvaras – då hoppar listan.
   const [hasPrefilledIndustry] = useState(!!initialIndustry);
+  const [linkValues] = useState(() => ({ industry: normalizeIndustryParam(searchParams.get("industry") || null), size: searchParams.get("size") }));
 
   // Dynamisk steglista – triage med 5–7 frågor, anpassade efter tidigare svar
   const steps = useMemo<StepId[]>(() => {
@@ -261,13 +262,16 @@ const KomIgang = () => {
   const stepNum = Math.min(stepIdx, steps.length - 1) + 1;
 
   // Kom ihåg besökarens val under sessionen så resten av sajten kan anpassa sig
+  // Bara det besökaren själv svarat sparas. Ett värde som kom med länken är ett förslag för den här vyn, även när inget är sparat sedan tidigare.
+  const ownIndustry = answers.industry && answers.industry !== linkValues.industry ? answers.industry : undefined;
+  const ownSize = answers.size && answers.size !== linkValues.size ? answers.size : undefined;
   useEffect(() => {
-    fillBuyerContext({ industry: answers.industry || undefined, size: answers.size || undefined });
-  }, [answers.industry, answers.size]);
+    fillBuyerContext({ industry: ownIndustry, size: ownSize });
+  }, [ownIndustry, ownSize]);
   useEffect(() => {
-    const industry = STANDARD_INDUSTRIES.find((i) => i.name === answers.industry)?.slug;
-    if (industry || answers.size) fillProfile({ company: { ...(industry ? { industry } : {}), ...(answers.size ? { employees: answers.size } : {}) } });
-  }, [answers.industry, answers.size]);
+    const industry = STANDARD_INDUSTRIES.find((i) => i.name === ownIndustry)?.slug;
+    if (industry || ownSize) fillProfile({ company: { ...(industry ? { industry } : {}), ...(ownSize ? { employees: ownSize } : {}) } });
+  }, [ownIndustry, ownSize]);
 
   const [showResults, setShowResults] = useState(false);
   useToolResultSignal({ base: "/kom-igang/snabbguide", hasResult: showResults && !!result, object: "snabbguide" });

@@ -159,7 +159,19 @@ export function hasAnyAnswer(p: BuyerProfile): boolean {
   return SECTIONS.some((s) => Object.keys(p[s] || {}).length > 0);
 }
 
-/** Lägger till applikationer i scope utan att ta bort befintliga. */
+/**
+ * Områden som ett test eller en bedömning föreslagit. Ett förslag är inte besökarens svar: det sparas bland bedömningarna
+ * och aldrig som svar på frågan om vilka områden som ska utvärderas, även när den frågan är obesvarad.
+ */
+export function suggestScopeApps(apps: string[]) {
+  const cur = (getBuyerProfile().assessment.suggested_apps as string[]) || [];
+  const next = Array.from(new Set([...cur, ...apps]));
+  if (next.length !== cur.length) setAnswer("assessment", "suggested_apps", next);
+}
+/** Områden för visning och förifyllnad: besökarens egna val tillsammans med testens förslag. Används aldrig för att spara. */
+export const viewApps = (p: BuyerProfile): string[] => Array.from(new Set([...((p.scope?.apps as string[]) || []), ...((p.assessment?.suggested_apps as string[]) || [])]));
+
+/** Lägger till områden som besökaren själv har angett, utan att ta bort befintliga. */
 export function addScopeApps(apps: string[]) {
   const cur = (getBuyerProfile().scope.apps as string[]) || [];
   const next = Array.from(new Set([...cur, ...apps]));

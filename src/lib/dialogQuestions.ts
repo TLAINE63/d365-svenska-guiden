@@ -3,14 +3,14 @@
  * köparens egna svar (underlag + beslutsmognad). Ingen partnerbedömning,
  * ingen ranking – bara konkreta frågor kunden kan ställa.
  */
-import type { BuyerProfile } from "@/lib/buyerProfile";
+import { viewApps, type BuyerProfile } from "@/lib/buyerProfile";
 
 export interface DialogQuestion { id: string; reason: string; question: string }
 
 const CRM = ["sales", "customer_service", "field_service", "customer_insights", "contact_center"];
 
 export function dialogQuestions(p: BuyerProfile): DialogQuestion[] {
-  const apps = (p.scope?.apps as string[]) || [];
+  const apps = viewApps(p);
   const fscm = apps.some((a) => a === "finance" || a === "scm");
   const crm = apps.some((a) => CRM.includes(a));
   const integrations = (p.integrations?.critical as string[]) || [];

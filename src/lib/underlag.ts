@@ -3,7 +3,7 @@
  * partnerdata (dokumenterat / ej verifierat / saknas), CRM-relevans och
  * frågor att ta vidare. Ingen ranking och ingen poäng.
  */
-import type { BuyerProfile } from "@/lib/buyerProfile";
+import { viewApps, type BuyerProfile } from "@/lib/buyerProfile";
 import { findIndustryBySlug, STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 
 export type ProductKey = "fscm" | "sales" | "customer_service" | "field_service" | "customer_insights" | "contact_center";
@@ -46,7 +46,7 @@ const GEO_BY_COUNTRIES: Record<string, string[]> = {
 };
 
 export function deriveCompareFilters(p: BuyerProfile): CompareFilters {
-  const apps = (p.scope?.apps as string[]) || [];
+  const apps = viewApps(p);
   const product = Array.from(new Set(apps.map((a) => APP_TO_PRODUCT[a]).filter(Boolean))) as ProductKey[];
   const industry = typeof p.company?.industry === "string" && findIndustryBySlug(p.company.industry) ? (p.company.industry as string) : undefined;
   const size = typeof p.company?.employees === "string" ? (p.company.employees as string) : undefined;
@@ -212,7 +212,7 @@ export function relevantCrmApps(p: BuyerProfile): string[] {
 // ---------- Frågor att ta vidare ----------
 
 export function questionsToTakeForward(p: BuyerProfile): string[] {
-  const apps = (p.scope?.apps as string[]) || [];
+  const apps = viewApps(p);
   const fscm = apps.some((a) => a === "finance" || a === "scm");
   const crm = apps.some((a) => ["sales", "customer_service", "field_service", "customer_insights", "contact_center"].includes(a));
   const q: string[] = [];

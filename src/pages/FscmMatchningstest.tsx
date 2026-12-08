@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { BLOCKS, QUESTIONS, visibleQuestions, type Answers, type Question } from "@/data/fscmMatchningstest";
 import { calculateScore, topProfiles, type ProfileKey, type ScoreResult } from "@/lib/fscmScoring";
 import { supabase } from "@/integrations/supabase/client";
-import { addScopeApps, getBuyerProfile, saveProfile, setAnswer } from "@/lib/buyerProfile";
+import { getBuyerProfile, saveProfile, setAnswer, suggestScopeApps } from "@/lib/buyerProfile";
 import { BC_TEST_URL, deriveCompareFilters, filtersToSearch, FSCM_LEVEL_TEXT, type FscmLevel } from "@/lib/underlag";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
@@ -181,7 +181,7 @@ const FscmMatchningstest = () => {
  if (!showResult || submitted || !score) return;
  setSubmitted(true);
  saveProfile({ assessment: { fscm_level: LEVEL_MAP[score.level], fscm_completed_at: new Date().toISOString().slice(0, 10) } });
- addScopeApps(["finance", "scm"]);
+ suggestScopeApps(["finance", "scm"]);
  trackUnderlagEvent("test_completed", { track: "fscm", level: LEVEL_MAP[score.level] });
  void supabase.from("assessments").insert([
  {

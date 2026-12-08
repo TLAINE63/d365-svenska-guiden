@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: () => Promise.resolve({ data: null, error: null }) } } }));
 import {
   type PlanState, artifactId, clearAll, copyItem, createInitiative, deleteInitiative, emptyPlan, itemId, mergeFields, mergePlans, migrateLegacy, moveItem, parsePlanState,
   removeItem, removeRef, saveArtifact, saveItem, shortlistedPartners, stamp, updateInitiative, updateItem, upsertSystem,
 } from "../model";
-import { CONTEXT_KEY, PLAN_V1_KEY, PROFILE_KEY, SHORTLIST_KEY, mergeAccountState } from "../accountMerge";
+import { CONTEXT_KEY, PLAN_V1_KEY, PROFILE_KEY, SHORTLIST_KEY, localOwnerAction, mergeAccountState } from "../accountMerge";
 
 const T = (n: number) => `2026-12-08T10:${String(n).padStart(2, "0")}:00.000Z`;
 const bc = { kind: "ms_app" as const, ref: "business-central", label: "Business Central", url: "/businesscentral/" };
@@ -235,5 +237,48 @@ describe("Skydd mot överskrivning: verktyg fyller bara luckor", () => {
     // En inkommande länk gäller bara besöket och ändrar inget sparat.
     setVisitContext({ product: "Business Central" });
     expect(getBuyerContext().product).toBeUndefined();
+  });
+});
+
+describe("Slutkontroll Etapp 3: kontobyte, rensning och förslag", () => {
+  it("A: en plan som tillhör ett konto följer aldrig med till ett annat konto eller ligger kvar efter utloggning", () => {
+    expect(localOwnerAction("konto-a", "konto-b")).toBe("wipe");
+    expect(localOwnerAction("konto-a", null)).toBe("wipe");
+    expect(localOwnerAction("konto-a", "konto-a")).toBe("keep");
+  });
+
+  it("A: en anonym plan följer med in i kontot som besökaren själv loggar in på", () => {
+    expect(localOwnerAction(null, "konto-b")).toBe("adopt");
+    expect(localOwnerAction(null, null)).toBe("keep");
+  });
+
+  it("B: en rensning lämnar bara tidpunkten kvar, inga märken som namnger det som var sparat", () => {
+    const legacy = { shortlist: [{ slug: "nab-solutions", name: "NAB Solutions", url: "/partner/nab-solutions/", addedAt: Date.parse(T(0)) }], product: "Business Central" };
+    let p = migrateLegacy(emptyPlan(), legacy, T(1));
+    p = removeItem(saveItem(createInitiative(p, "a", "Hemligt initiativ", undefined, T(2)), exflow, "a", T(3)), itemId("isv", "exflow-bc", "a"), T(4));
+    const cleared = clearAll(p, T(9));
+    expect(cleared).toEqual({ ...emptyPlan(), clearedAt: T(9) });
+    expect(JSON.stringify(cleared)).not.toMatch(/nab-solutions|Hemligt|exflow|Business Central/);
+  });
+
+  it("B: kontots äldre kopia för inte tillbaka märken eller innehåll efter en rensning, och upprepad migrering återställer inget", () => {
+    const legacy = { shortlist: [{ slug: "nab-solutions", name: "NAB Solutions", url: "/partner/nab-solutions/", addedAt: Date.parse(T(0)) }], calculations: [{ id: "bc-roi", product: "Business Central", url: "/roi/", savedAt: "2026-11-01", rows: [{ label: "Användare", value: "50" }] }], product: "Business Central" };
+    const before = saveItem(migrateLegacy(emptyPlan(), legacy, T(1)), sales, null, T(2));
+    const merged = mergePlans(clearAll(before, T(9)), before);
+    expect(merged).toEqual({ ...emptyPlan(), clearedAt: T(9) });
+    expect(migrateLegacy(migrateLegacy(merged, legacy, T(10)), legacy, T(11)).items).toEqual([]);
+    expect(migrateLegacy(merged, legacy, T(10)).artifacts).toEqual([]);
+  });
+
+  it("C: ett tests förslag sparas som bedömning och aldrig som besökarens svar, även när svaret är tomt", async () => {
+    const { clearProfile, getBuyerProfile, setAnswer, suggestScopeApps, viewApps } = await import("@/lib/buyerProfile");
+    clearProfile();
+    suggestScopeApps(["finance", "scm"]);
+    expect(getBuyerProfile().scope.apps).toBeUndefined();
+    expect(viewApps(getBuyerProfile())).toEqual(["finance", "scm"]);
+    setAnswer("scope", "apps", ["sales"]);
+    suggestScopeApps(["customer_service"]);
+    expect(getBuyerProfile().scope.apps).toEqual(["sales"]);
+    expect(viewApps(getBuyerProfile())).toEqual(["sales", "finance", "scm", "customer_service"]);
   });
 });

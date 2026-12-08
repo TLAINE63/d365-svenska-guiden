@@ -84,6 +84,7 @@ export default function Konto() {
               <Button asChild><Link to="/underlag/">Till Min D365-plan</Link></Button>
               <Button variant="outline" onClick={logout}>Logga ut</Button>
             </div>
+            <p className="text-xs text-muted-foreground">När du loggar ut tas planen bort från den här webbläsaren. Den finns kvar på ditt konto och visas igen när du loggar in.</p>
             <div className="border-t border-border pt-4 space-y-2">
               <p className="text-sm text-muted-foreground">Vill du börja om? Plan, kortlista, sparade kalkyler och svar i guider och tester rensas både här i webbläsaren och på kontot.</p>
               <Button variant="outline" onClick={reset} disabled={busy}>Nollställ underlag och börja om</Button>

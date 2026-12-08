@@ -324,7 +324,8 @@ export function dismissConflict(state: PlanState, id: string, now: string): Plan
   return { ...state, conflicts: state.conflicts.filter((c) => c.id !== id), tombstones: { ...state.tombstones, [`c:${id}`]: now } };
 }
 /** Rensar hela planen. Tidpunkten sparas så att äldre uppgifter från andra enheter eller säkerhetskopior inte kommer tillbaka. */
-export function clearAll(state: PlanState, now: string): PlanState { return { ...emptyPlan(), imported: state.imported, clearedAt: now }; }
+/** Rensar allt innehåll. Kvar blir bara tidpunkten, som hindrar äldre kopior från att komma tillbaka; inga märken som namnger det som var sparat. */
+export function clearAll(_state: PlanState, now: string): PlanState { return { ...emptyPlan(), clearedAt: now }; }
 export const isEmptyPlan = (p: PlanState) => !p.items.length && !p.initiatives.length && !p.artifacts.length && !p.systems.length;
 
 // ── Sammanslagning mellan enheter ─────────────────────────────────────────────────────────────
@@ -365,7 +366,8 @@ export function mergePlans(local: PlanState, remote: PlanState): PlanState {
     artifacts: mergeById(local.artifacts, remote.artifacts, tombstones, clearedAt).map((a) => ({ ...a, initiativeIds: a.initiativeIds.filter((x) => alive.has(x)) })),
     systems: mergeById(local.systems, remote.systems, tombstones, clearedAt),
     tombstones,
-    imported: { ...remote.imported, ...local.imported },
+    // Efter en rensning gäller bara märkena från sidan som rensade; den andra sidans märken hör till det som togs bort.
+    imported: (local.clearedAt || "") === (remote.clearedAt || "") ? { ...remote.imported, ...local.imported } : newer(local.clearedAt, remote.clearedAt) ? local.imported : remote.imported,
     stamps,
     conflicts: [...allConflicts.values()].slice(-20),
     ...(clearedAt ? { clearedAt } : {}),

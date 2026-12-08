@@ -80,5 +80,11 @@ export function removePlanSystem(id: string) { set(removeSystem(snapshot(), id, 
 export function dismissPlanConflict(id: string) { set(dismissConflict(snapshot(), id, now())); }
 /** Noterar när besökaren själv ändrade en uppgift, så att enheter kan slås ihop utan att en nyare ändring går förlorad. */
 export function stampFields(fields: string[]) { if (typeof window !== "undefined" && fields.length) set(stamp(snapshot(), fields, now())); }
+/** Glömmer webbläsarens kopia utan raderingsmärken eller rensningstid, t.ex. när kontot lämnas. Kontots plan påverkas inte. */
+export function forgetPlan2027() {
+  state = emptyPlan(); loaded = true;
+  try { localStorage.removeItem(PLAN_2027_KEY); localStorage.removeItem(LEGACY_SHORTLIST); } catch { /* ignore */ }
+  listeners.forEach((l) => l());
+}
 /** Rensar hela den nya planen och minns när, så att inget äldre kommer tillbaka. */
 export function clearPlan2027() { set(clearAll(snapshot(), now())); }

@@ -3,9 +3,9 @@
 // Den nya planen (plan2027) ligger i kolumnen plan_v2. Äldre versioner av sajten skriver bara kolumnen data
 // och kan därför aldrig skriva över den nya planen. Sammanslagningen sker i plan2027/accountMerge.
 import { supabase } from "@/integrations/supabase/client";
-import { clearPlan2027, getPlan2027, replacePlan2027 } from "@/lib/plan2027/store";
+import { clearPlan2027, forgetPlan2027, getPlan2027, replacePlan2027 } from "@/lib/plan2027/store";
 import { type PlanState, mergePlans, parsePlanState } from "@/lib/plan2027/model";
-import { mergeAccountState } from "@/lib/plan2027/accountMerge";
+import { localOwnerAction, mergeAccountState } from "@/lib/plan2027/accountMerge";
 import { clearD365Plan } from "@/lib/d365Plan";
 
 export const SYNCED_KEYS = [
@@ -84,8 +84,33 @@ async function pullAndMerge(userId: string) {
   }
 }
 
+/** Kontot som webbläsarens kopia av planen tillhör. Saknas uppgiften är planen anonym. */
+const OWNER_KEY = "d365_account_owner";
+const getOwner = () => { try { return localStorage.getItem(OWNER_KEY); } catch { return null; } };
+function setOwner(id: string | null) { try { if (id) localStorage.setItem(OWNER_KEY, id); else localStorage.removeItem(OWNER_KEY); } catch { /* ignore */ } }
+
+/**
+ * Tar bort webbläsarens kopia av ett kontos plan när kontot lämnas eller byts, så att nästa person i samma webbläsare
+ * varken ser den eller får den sparad på sitt konto. Kontots egen plan rörs inte: inga raderingsmärken, ingen rensningstid.
+ * Det anonyma profil-id:t tas också bort, så att nästa person inte delar den tidigare personens serverkopia.
+ */
+function dropLocalCopy() {
+  forgetPlan2027();
+  for (const k of [...SYNCED_KEYS, ...LOCAL_RESET_KEYS, "d365_buyer_id", "d365_buyer_owner_token"]) {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+  }
+  for (const k of [...SESSION_RESET_KEYS, "buyer_context", "partner-compare-selection", "partner-compare-filters", "d365_inquiry_partners"]) {
+    try { sessionStorage.removeItem(k); } catch { /* ignore */ }
+  }
+}
+
 function start(userId: string) {
   if (currentUser === userId) return;
+  if (localOwnerAction(getOwner(), userId) === "wipe") {
+    // Kopian tillhör ett annat konto. Ta bort den och läs in sidan på nytt, så att inget av den finns kvar i minnet.
+    dropLocalCopy(); setOwner(userId); window.location.reload(); return;
+  }
+  setOwner(userId);
   currentUser = userId;
   lastPushed = "";
   void pullAndMerge(userId);
@@ -97,6 +122,8 @@ function stop() {
   currentUser = null;
   if (timer) window.clearInterval(timer);
   timer = null;
+  // Utloggad: kontots plan finns kvar på kontot men ska inte ligga kvar i en webbläsare som andra kan använda.
+  if (localOwnerAction(getOwner(), null) === "wipe") { dropLocalCopy(); setOwner(null); window.location.reload(); }
 }
 
 let initialized = false;
@@ -129,6 +156,10 @@ export const LOCAL_RESET_KEYS = [
   "d365_contactcenter_matchningstest_v1",
   "d365_lead_profile_v1",
   "beslutsmognadsindex_draft",
+  "d365_behovsguide_v2",
+  "fscm_matchningstest_answers_v1",
+  "partner-compare-selection",
+  "partner-compare-filters",
 ] as const;
 
 const SESSION_RESET_KEYS = [
