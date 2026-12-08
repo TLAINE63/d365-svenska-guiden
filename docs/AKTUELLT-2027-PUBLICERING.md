@@ -50,7 +50,7 @@ Mätanropen i kontrollen fångades upp i webbläsaren innan de nådde statistike
 | Status | `/aktuellt/`, `/partnernytt/`, `/d365-inside/`, `/events/`, en partnernyhet och en analys: 200 |
 | Indexering | `/aktuellt/` har ingen robots-spärr. Filterlägen får `noindex, follow` när sidan körs i webbläsaren |
 | Canonical | `https://d365.se/aktuellt/`, även i filterlägen |
-| Metadata | Titel "Aktuellt inom Dynamics 365 – d365.se", beskrivning enligt ingressen, delningstitel och delningsadress rätt, granskningsdatum 2026-12-08 |
+| Metadata | Titel "Aktuellt inom Dynamics 365 | d365.se", beskrivning enligt ingressen, delningstitel och delningsadress rätt, granskningsdatum 2026-12-08 |
 | Sitemap | `/aktuellt/` finns en gång. Inga förhandsvisningsadresser och inga filteradresser i någon delsitemap |
 | Dynamiskt innehåll | 16 kort i första vyn, I fokus visas, 15 kort finns redan i levererad sida |
 | Filter | Nyheter och analyser 22, Partnernytt 55, Kundcase 10, d365.se INSIDE 2, Event 21. Varje filter visar bara sin typ. Business Central 43, Business Central plus Columbus 1, sökning "Copilot" 10. I fokus döljs för INSIDE och Event |
@@ -67,7 +67,7 @@ Mätanropen i kontrollen fångades upp i webbläsaren innan de nådde statistike
 ## 6. Avvikelser
 
 1. `/forhandsvisning/aktuellt/` svarar med status 200 och skickar besökaren vidare i webbläsaren, inte med en serveromdirigering. Adressen finns inte i någon sitemap och har ingen länk.
-2. Titeln i webbläsarfliken kortas av sajtens gemensamma titelregel till "Aktuellt inom Dynamics 365 – d365.se", som på den tidigare versionen.
+2. Titeln i webbläsarfliken kortas av sajtens gemensamma titelregel till "Aktuellt inom Dynamics 365 | d365.se", som på den tidigare versionen.
 3. Kalenderradernas länktext "Till arrangören" döljs på mobil för att spara plats. Hela raden är klickbar.
 
 ## 7. Kvarvarande risker
