@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Calculator, Users, UserSearch, Sparkles, Puzzle, ArrowLeftRight, FolderCheck } from "lucide-react";
+import { ArrowRight, Calculator, Users, UserSearch, Sparkles, Puzzle, ArrowLeftRight, FolderCheck, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -26,6 +26,8 @@ const tools = [
   { icon: ArrowLeftRight, title: "Jämför partners", text: "Jämför partners sida vid sida.", to: "/jamfor-partners/" },
 ];
 
+const trust = ["Köparens perspektiv", "Kostnadsfri vägledning", "Ni väljer själva nästa steg"];
+
 export default function HomePreview() {
   const root = useRef<HTMLDivElement>(null);
   const [navHeight, setNavHeight] = useState(112);
@@ -47,10 +49,11 @@ export default function HomePreview() {
           <h1 id="preview-home-title" className="mb-4 text-[20px] font-bold leading-tight sm:text-[32px] lg:text-[40px]">Rätt <span className="whitespace-nowrap">Microsoft&nbsp;Dynamics&nbsp;365-beslut</span> börjar här.</h1>
           <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_350px] lg:gap-8">
             <div>
-              <p className="max-w-2xl text-base leading-relaxed text-primary-foreground/85">Ska ni välja ett nytt CRM- eller affärssystem (ERP) eller utveckla er befintliga <span className="whitespace-nowrap">Dynamics&nbsp;365-lösning</span>?</p>
+              <p className="max-w-2xl text-base leading-relaxed text-primary-foreground/85">Ska ni välja ett nytt CRM- eller affärssystem (ERP), hitta rätt partner eller utveckla er befintliga <span className="whitespace-nowrap">Dynamics&nbsp;365-lösning</span>?</p>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-primary-foreground/75">Förstå alternativen, jämför lösningar och hitta rätt kompetens, även inom AI och agenter.</p>
               <Button asChild size="lg" className="mt-5 w-full sm:w-auto"><Link to="/kom-igang/" onClick={() => track("home_primary_cta_click", { to: "/kom-igang/" })}>Starta behovsguiden<ArrowRight className="h-4 w-4" /></Link></Button>
               <p className="mt-2 text-xs text-primary-foreground/65">Cirka 3 minuter. Ingen e-post krävs.</p>
+              <ul aria-label="Så arbetar d365.se" className="mt-5 hidden flex-wrap gap-x-5 gap-y-2 border-t border-primary-foreground/15 pt-4 text-xs font-semibold text-primary-foreground/85 sm:flex">{trust.map(t => <li key={t} className="flex items-center gap-1.5 whitespace-nowrap"><Check className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--accent-dark-zone))]" />{t}</li>)}</ul>
             </div>
             <AdvisoryOffer className="home-preview-advisory" variant="card" placement="home" pageType="startsida" heading="Osäker på nästa steg?" text="Bolla er situation med mig, även utan ett färdigt projekt." cta="Ställ en fråga till Thomas" />
           </div>
@@ -65,10 +68,10 @@ export default function HomePreview() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tools.map(t => <Button asChild key={t.to} variant="outline" className="home-preview-tool h-auto min-h-24 whitespace-normal border-border bg-card p-4 text-left text-foreground hover:border-primary hover:bg-card hover:text-foreground"><Link to={t.to} className="flex justify-start gap-3"><t.icon className="h-5 w-5 shrink-0 text-accent" /><span className="min-w-0 flex-1"><span className="block text-sm font-bold">{t.title}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{t.text}</span></span><ArrowRight className="h-4 w-4 shrink-0 text-accent" /></Link></Button>)}</div>
         </div>
       </section>
-      <section aria-labelledby="preview-ai" className="home-preview-ai overflow-hidden py-8 text-primary-foreground sm:py-10">
+      <section aria-labelledby="preview-ai" className="home-preview-ai overflow-hidden py-6 text-primary-foreground sm:py-7">
         <div className="container mx-auto grid max-w-6xl items-center gap-6 px-4 sm:px-6 md:grid-cols-2">
           <div><p className="mb-2 text-xs font-bold uppercase text-[hsl(var(--accent-dark-zone))]">Framtidens affärsprocesser</p><h2 id="preview-ai" className="text-2xl font-bold sm:text-3xl">AI, Copilot och agenter</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/80">Vad innebär AI och autonoma agenter för era affärsprocesser, befintliga system och framtida investeringar?</p><Button asChild variant="ghost" className="mt-5 border border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link to="/ai/">Utforska AI och agenter<ArrowRight className="h-4 w-4" /></Link></Button></div>
-          <img src={aiImage.url} alt="AI-agenter kopplar samman fakturahantering, lager, kundservice och analys" loading="lazy" width={1792} height={1008} className="aspect-video w-full object-contain" />
+          <img src={aiImage.url} alt="AI-agenter kopplar samman fakturahantering, lager, kundservice och analys" loading="lazy" width={1792} height={1008} className="aspect-video w-full object-contain md:w-[82%] md:justify-self-end" />
         </div>
       </section>
       <section aria-labelledby="preview-products" className="border-b border-border py-9">
@@ -79,7 +82,6 @@ export default function HomePreview() {
       <section aria-labelledby="preview-about" className="border-b border-border py-8"><div className="container mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
         <div><p className="mb-2 text-xs font-bold uppercase text-accent">Utifrån era behov</p><h2 id="preview-about" className="text-2xl font-bold">En köpguide på era villkor</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">d365.se hjälper er att förstå alternativen, utvärdera lösningar och fatta välgrundade beslut inom Microsofts affärsapplikationer. Era behov är utgångspunkten, inte en enskild leverantörs erbjudande.</p><Button asChild variant="link" className="mt-3 h-auto justify-start px-0"><Link to="/om-oss/">Möt personerna bakom d365.se<ArrowRight className="h-4 w-4" /></Link></Button></div>
         <div className="grid gap-5 sm:grid-cols-2">{ORGANIZATION.advisors.map((advisor, i) => <div key={advisor.name} className="flex items-start gap-3"><img src={i === 0 ? thomasPhoto.url : michaelPhoto} alt={advisor.name} loading="lazy" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover object-top" /><div className="min-w-0"><h3 className="text-base font-bold">{advisor.name}</h3><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{nowrapBrand(siteText(i === 0 ? "founder.thomas.role" : "founder.michael.role"))}</p></div></div>)}</div>
-        <p className="text-xs text-muted-foreground lg:col-span-2">Förhandsvisning granskad 2026-12-08</p>
       </div></section>
     </main>
     <Footer />

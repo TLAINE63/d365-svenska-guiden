@@ -137,7 +137,7 @@ export default function AdvisoryOffer({ variant, placement, cta, pageType, headi
           {heading && <h2 className="mb-1.5 text-[17px] font-bold leading-snug text-primary-foreground">{nowrapBrand(heading)}</h2>}
           <p className="mb-2 text-[14px] leading-snug text-primary-foreground/85">{nowrapBrand(text)}</p>
           <p className="mb-2 text-[12.5px] leading-snug text-primary-foreground/65">Över 30 år i branschen, 13 år på Microsoft.</p>
-          <AdvisorContactButtons stacked questionLabel="Ställ en fråga" />
+          <AdvisorContactButtons stacked questionLabel={cta || "Ställ en fråga"} />
           <p className="mt-2 text-[12.5px] leading-snug text-primary-foreground/65">Kostnadsfritt och utan förbindelser.</p>
         </aside>
       ) : variant === "hero" ? (
