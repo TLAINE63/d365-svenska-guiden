@@ -68,7 +68,7 @@ export default function Index() {
     />
     <Navbar />
     <main>
-      <section aria-labelledby="preview-home-title" className="relative border-b border-border bg-[hsl(var(--hero-dark))] pb-5 text-primary-foreground" style={{ paddingTop: navHeight + 16 }}>
+      <section aria-labelledby="preview-home-title" className="relative border-b border-border bg-[hsl(var(--hero-dark))] pb-5 text-primary-foreground" style={{ paddingTop: navHeight + 32 }}>
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <p className="mb-2 text-xs font-bold uppercase text-[hsl(var(--accent-dark-zone))]">Köpguiden till Microsofts affärsapplikationer</p>
           <h1 id="preview-home-title" className="mb-4 text-[20px] font-bold leading-tight sm:text-[32px] lg:text-[40px]">Rätt <span className="whitespace-nowrap">Microsoft&nbsp;Dynamics&nbsp;365-beslut</span> börjar här.</h1>
