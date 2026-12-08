@@ -4,7 +4,7 @@ const companyLogo = "/d365-logo.svg";
 import { Menu, ChevronDown, Sparkles, ArrowRight } from "lucide-react";
 import RegionLanguageSwitcher from "./RegionLanguageSwitcher";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -434,6 +434,7 @@ const Navbar = () => {
               </Button>
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">
+              <SheetTitle className="sr-only">Meny</SheetTitle>
               <div className="flex flex-col gap-3 mt-8 pb-8">
                 <SheetClose asChild>
                   <Link

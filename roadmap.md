@@ -724,3 +724,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## ISV Produktkort 2027 (2026-12-08)
 - [x] Gemensamt produktkort i två format på katalog, bransch-, applikations-, partner- och ISV-profilsidor samt i det personliga erbjudandet. Rapport: docs/ISV-PRODUKTKORT-2027.md.
 - [ ] Datagap, ingen utveckling beställd: försäljnings- och implementationsväg per produkt saknas i registret (0 av 221), logotyper saknas för alla leverantörer utom 4PS, registrerade produktpartners finns för 4 produkter.
+
+## Min D365-plan 2027, Etapp 4B (2026-12-08)
+- [x] Arbetsytan från 4A införd på /underlag/ med verkliga uppgifter, behovsfält per initiativ, versionerade underlag, räknare i menyn och komplett utskrift. Rapport: docs/MIN-D365-PLAN-2027-ETAPP-4B.md.
+- [ ] Inte kontrollerat: Safari, fysisk mobil, skärmläsare. Etapp 5 startas först på Thomas besked.
