@@ -680,6 +680,34 @@ All colors MUST be HSL.
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
+/* Min D365-plan 2027 (Etapp 4A, förhandsvisning): Executive Navy-huvud över ljus arbetsyta.
+   Samma navy som premiumkorten, så att planen hör ihop med partner- och produktkorten. */
+.plan2027 {
+  --background: 210 33% 97%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --muted: 214 32% 93%;
+  --muted-foreground: 215 19% 35%;
+  --border: 214 28% 85%;
+  --input: 214 28% 78%;
+  --accent: 170 100% 22%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.plan2027 .plan2027-header {
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+  --muted-foreground: 215 20% 72%;
+  --border: 217 25% 27%;
+  --accent: 168 53% 60%;
+  --primary: 14 82% 52%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+@media print {
+  .plan2027, .plan2027 .plan2027-header { --background: 0 0% 100%; --foreground: 222 47% 11%; --muted-foreground: 215 19% 35%; }
+}
 .isv-product-premium { font-family: 'Manrope', sans-serif; letter-spacing: 0; }
 .isv-product-premium h1, .isv-product-premium h2, .isv-product-premium h3 { font-family: 'Sora', sans-serif; letter-spacing: 0; }
 .isv-product-standard #oversikt h1 { font-size: 2rem; line-height: 1.2; }

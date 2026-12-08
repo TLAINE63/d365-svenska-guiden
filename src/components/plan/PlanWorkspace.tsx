@@ -19,7 +19,7 @@ const KIND_LABEL: Record<PlanItem["kind"], string> = { ms_app: "Dynamics 365-pro
 const LEGACY_LABEL: Record<PlanItem["kind"], string> = { ms_app: "Tidigare sparad produkt", isv: "Tidigare sparad tilläggsprodukt", partner: "Sparad partner" };
 const CATEGORY: { value: SystemCategory; label: string }[] = [{ value: "erp", label: "Affärssystem" }, { value: "crm", label: "CRM" }, { value: "other", label: "Annat system" }];
 /** Fast lista i stället för fritext, så att inga namn eller andra uppgifter skrivs in av misstag. */
-const SYSTEM_NAMES = ["Business Central", "Finance & Supply Chain Management", "Dynamics 365 Sales", "Dynamics 365 Customer Service", "Dynamics 365 Field Service", "Dynamics 365 Customer Insights", "Dynamics 365 Contact Center", "Dynamics 365 Project Operations", "Dynamics NAV", "Dynamics AX", "Dynamics CRM (äldre)", "SAP", "Visma", "Fortnox", "Monitor", "Jeeves", "IFS", "Oracle NetSuite", "Salesforce", "HubSpot", "Excel", "Annat system"];
+export const SYSTEM_NAMES = ["Business Central", "Finance & Supply Chain Management", "Dynamics 365 Sales", "Dynamics 365 Customer Service", "Dynamics 365 Field Service", "Dynamics 365 Customer Insights", "Dynamics 365 Contact Center", "Dynamics 365 Project Operations", "Dynamics NAV", "Dynamics AX", "Dynamics CRM (äldre)", "SAP", "Visma", "Fortnox", "Monitor", "Jeeves", "IFS", "Oracle NetSuite", "Salesforce", "HubSpot", "Excel", "Annat system"];
 const sel = "min-h-10 max-w-full rounded-md border border-input bg-card px-2 py-1.5 text-base text-foreground sm:text-sm";
 const h3 = "text-lg font-semibold text-foreground";
 const linkBtn = "text-xs text-muted-foreground underline-offset-4 hover:underline";

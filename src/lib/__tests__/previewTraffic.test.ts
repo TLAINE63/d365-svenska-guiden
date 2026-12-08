@@ -23,8 +23,9 @@ describe("förhandsvisningens mätspärr", () => {
 
   it("den införda sidan /aktuellt/ och den gamla förhandsvisningsadressen har ingen spärr", async () => {
     const real = await vi.importActual<typeof import("@/lib/previewPaths")>("@/lib/previewPaths");
-    // Branschsidor 2027 är publicerade: inga förhandsvisningar är aktiva och de gamla adresserna leder till de publicerade sidorna, som mäts som vanligt.
-    expect(real.ISOLATED_PREVIEW_PATHS).toHaveLength(0);
+    // Branschsidor 2027 är publicerade och de gamla adresserna leder till de publicerade sidorna, som mäts som vanligt. Enda aktiva förhandsvisningen är Min D365-plan (Etapp 4A).
+    expect(real.ISOLATED_PREVIEW_PATHS).toEqual(["/forhandsvisning/min-d365-plan/"]);
+    expect(real.isIsolatedPreviewPath("/underlag/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/forhandsvisning/branscher/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch/tillverkning")).toBe(false);
     expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch-livsmedel/")).toBe(false);

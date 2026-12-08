@@ -37,6 +37,8 @@ interface Props {
   heading?: "h3" | "h4" | "p";
   /** Fyller rutnätscellens höjd (standard). Stäng av när kortet står fritt i en textkolumn. */
   fill?: boolean;
+  /** Ersätter sparknappen, t.ex. i en förhandsvisning som inte får skriva till besökarens plan (null döljer den). */
+  saveSlot?: ReactNode;
   className?: string;
 }
 
@@ -45,7 +47,7 @@ interface Props {
  * produktutvecklaren sekundär avsändare. ISV Presence ger Executive Navy och fylld huvudknapp, annars
  * ljus standard; märkning, logotyp och kontaktvägar följer de befintliga reglerna oberoende av betalning.
  */
-export default function IsvSolutionCard({ solution: s, variant = "full", vendor, onOpen, example, heading = "h3", fill = true, className = "" }: Props) {
+export default function IsvSolutionCard({ solution: s, variant = "full", vendor, onOpen, example, heading = "h3", fill = true, saveSlot, className = "" }: Props) {
   const tier = isvCardTier(s, !!example);
   const presence = tier === "presence";
   const full = variant === "full";
@@ -79,7 +81,7 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
   };
 
   // Spara i Min plan: samma knapp i alla placeringar. Visas inte i exempelvyn, där knappar är inaktiva.
-  const save = !example && <SaveToPlanButton variant="icon" kind="isv" refId={s.id} label={s.name} url={isvProductPath(s.id)} />;
+  const save = saveSlot !== undefined ? saveSlot : !example && <SaveToPlanButton variant="icon" kind="isv" refId={s.id} label={s.name} url={isvProductPath(s.id)} />;
   const shell = `isv-solution-card group relative flex ${fill ? "h-full" : ""} flex-col overflow-hidden rounded-lg border border-border bg-background text-left text-foreground transition-transform duration-300 ${example ? "" : "hover:-translate-y-1 focus-within:ring-2 focus-within:ring-ring"} ${className}`;
   const status = <InformationStatusBadge kind="isv" isvProduct className="max-w-full !whitespace-normal text-left" partner={{ information_status: s.informationStatus, information_verified_at: s.lastVerifiedDate }} />;
   const appPills = shownApps.length > 0 && (

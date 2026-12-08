@@ -3,7 +3,8 @@
 - [x] Thomas villkorade slutgodkännande 2026-12-08; kontosynkningen testad med ett testkonto i två webbläsarkontexter.
 - [x] Slutkontroll enligt villkorat slutgodkännande 2026-12-08: kontobyte i samma webbläsare, fullständig rensning, förslag skilda från svar, säkrare synkning och utskrift rättade och testade (docs/MIN-D365-PLAN-2027-ETAPP-3.md avsnitt 12).
 - [ ] Manuella tester som väntar på Thomas: Safari på Mac och iPhone, skärmläsare, utskrift från Safari och Firefox, två fysiska enheter med ett verkligt konto.
-- [ ] Etapp 4 (väntar på Thomas besked, påbörjas inte automatiskt): personlig arbetsyta som växer med det besökaren sparat. Partner Design System är fortsatt ett separat, opublicerat projekt.
+- [x] Etapp 4A (2026-12-08): klickbar förhandsvisning på /forhandsvisning/min-d365-plan/, rapport i docs/MIN-D365-PLAN-2027-ETAPP-4A.md. Ordinarie /underlag/ oförändrad.
+- [ ] Etapp 4B (väntar på Thomas godkännande av förhandsvisningen): införande på /underlag/. Partner Design System är fortsatt ett separat, opublicerat projekt.
 
 ## ISV Presence 2027, personliga erbjudanden (2026-12-08)
 - [x] Erbjudandesida, erbjudandelänkar, kampanjvy i Redaktionen, kampanjbilder, mejlmall och CSV. Rapport: docs/ISV-PRESENCE-2027-KAMPANJ.md.
