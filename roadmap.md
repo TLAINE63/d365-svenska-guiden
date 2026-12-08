@@ -728,7 +728,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Min D365-plan 2027, Etapp 4B (2026-12-08)
 - [x] Arbetsytan från 4A införd på /underlag/ med verkliga uppgifter, behovsfält per initiativ, versionerade underlag, räknare i menyn och komplett utskrift. Rapport: docs/MIN-D365-PLAN-2027-ETAPP-4B.md.
 - [x] Slutkontroll 2026-12-08: åtkomst till kontosparade planer, återinloggning, borttagning, utgående anrop, produktion på dator och mobil, Firefox och Safaris motor.
-- [ ] Fördjupad säkerhetsgenomgång startad 2026-12-08, resultatet förs in i rapporten när den är klar.
+- [x] Fördjupad säkerhetsgenomgång klar 2026-12-08: ingen kritisk anmärkning, ingen i Min plan. Etapp 4B stängd.
+- [ ] Säkerhet, separat prioritering: 5 nya och 9 tidigare kända varningar (filinnehåll vid logotypuppladdning, intern-märkning i mätningen, borttagen administratörsroll, exportnyckeln). Lista i docs/MIN-D365-PLAN-2027-ETAPP-4B.md.
 - [ ] Thomas provar själv: Safari på Mac, fysisk iPhone, skärmläsare, verklig utskrift i Safari och Firefox.
 - [ ] Etapp 4C (inte beställd): formgiven PDF av hela planen eller ett initiativ, och förbättrad delning.
 - [ ] Etapp 5 startas först på Thomas besked. Nästa utvecklingsområde är Partner Design System och gemensam partneridentitet.

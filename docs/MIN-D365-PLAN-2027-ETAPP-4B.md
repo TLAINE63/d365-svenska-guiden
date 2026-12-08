@@ -34,7 +34,14 @@ Sätt PLAN_WORKSPACE_2027_LIVE till false i src/lib/plan2027/rollout.ts. Då vis
 Etapp 4B är funktionellt godkänd av Thomas, genomförd och publicerad på d365.se (/underlag/).
 
 ### A. Säkerhet
-Snabbkontrollen av databasen: inga anmärkningar. Den fördjupade kodgenomgången startades 2026-12-08 efter publiceringen; resultatet förs in nedan när den är klar.
+Snabbkontrollen av databasen: inga anmärkningar. Den fördjupade kodgenomgången är klar (2026-12-08, på den publicerade versionen): 14 varningar, ingen kritisk, ingen i Min plan, kontosynkningen, de sparade underlagen eller rådgivningsformuläret. Etapp 4B stängs därmed.
+
+Nya varningar i den här genomgången (5, ingen rör Min plan, dokumenteras för separat prioritering):
+1. En redaktör kan ladda upp en fil som inte är en bild som ISV-logotyp; bara den angivna filtypen kontrolleras, inte innehållet.
+2. Den som har en profileringslänk kan på samma sätt ladda upp en fil som inte är en bild som logotyp eller foto.
+3. Besöksmätningen: vem som helst kan märka ett besök som internt, vilket kan snedvrida statistiken.
+4. Köparhändelserna: samma sak, en händelse kan märkas som intern utifrån.
+5. En administratör som fått sin roll borttagen kan ändra partnerpositionering tills den gamla inloggningen gått ut.
 
 Egen granskning av ändringarna från Etapp 3 och 4B:
 - Åtkomst till kontosparade planer: tabellen har åtkomstregler för läsning, skrivning, ändring och radering som alla kräver att raden tillhör den inloggade. Provat mot databasen: ett inloggat konto får bara tillbaka sin egen rad, en oinloggad får ingen rad, och försök att skriva en rad åt ett annat konto avvisas (403 inloggad, 401 oinloggad).
