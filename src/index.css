@@ -586,7 +586,7 @@ All colors MUST be HSL.
 
 /* Premiumkort i partnerlistor: Executive Navy (Thomas 2026-12-04). Kortets
    barn läser samma semantiska tokens, så färgerna gäller bara inom kortet. */
-.premium-partner-card {
+.premium-partner-card, .isv-solution-card[data-tier="presence"] {
   --background: 222 47% 11%;
   --foreground: 210 40% 98%;
   --card: 217 33% 17%;
@@ -601,6 +601,7 @@ All colors MUST be HSL.
   --premium-logo-dark: 222 47% 6%;
   box-shadow: 0 1px 2px hsl(var(--background) / 0.2), 0 24px 48px -28px hsl(var(--background) / 0.55);
 }
+.isv-solution-card[data-tier="presence"] [data-partner-logo-tile] { background: hsl(var(--premium-logo-light)); color: hsl(var(--premium-logo-dark)); }
 .premium-partner-card [data-partner-logo-tile="light"] { background: hsl(var(--premium-logo-light)); }
 .premium-partner-card [data-partner-logo-tile="dark"] { background: hsl(var(--premium-logo-dark)); }
 .premium-partner-card [data-partner-logo-tile="light"] { color: hsl(var(--premium-logo-dark)); }

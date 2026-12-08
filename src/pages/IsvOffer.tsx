@@ -9,6 +9,9 @@ import IsvProductPresentation from '@/components/isv/IsvProductPresentation';
 import IsvVendorPresentation from '@/components/isv/IsvVendorPresentation';
 import IsvOrderDialog from '@/components/IsvOrderDialog';
 import IsvOfferReach from '@/components/isv/IsvOfferReach';
+import IsvSolutionCard from '@/components/isv/IsvSolutionCard';
+import { isvProductContexts } from '@/lib/isvSolutionCard';
+import partnerData from '@/data/partnerData.json';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsvSolutions } from '@/hooks/useIsvSolutions';
 import { isvProductPath } from '@/lib/isvPresentation';
@@ -138,6 +141,37 @@ export default function IsvOffer() {
             </div>
           </section>
         )}
+
+        {selected && (() => {
+          const ctx = isvProductContexts(selected, partnerData);
+          return (
+            <section aria-label="Exempel på ert produktkort" className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-4" data-offer-card-example>
+              <h2 className="text-2xl sm:text-3xl font-bold">Så möter köparen {selected.name} i listor och på sidor</h2>
+              <p className="mt-2 text-muted-foreground max-w-3xl">Produktkortet är ofta första mötet med er lösning. Med ISV Presence visas kortet i den mörkblå utformningen, i samma ordning som i dag.</p>
+              <div className="mt-6 rounded-lg border border-border overflow-hidden">
+                <p className="bg-muted text-sm font-semibold px-5 py-3 border-b border-border">Exempel på ert produktkort med ISV Presence. Ingen publik Premiumvisning är aktiverad.</p>
+                <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+                  <div>
+                    <h3 className="text-sm font-semibold mb-3">I tilläggskatalogen</h3>
+                    <IsvSolutionCard solution={selected} vendor={vendor} example={{ logoUrl: vendor.logo_url }} heading="p" fill={false} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold mb-3">På bransch-, applikations- och partnersidor</h3>
+                    <div className="max-w-md"><IsvSolutionCard solution={selected} variant="compact" vendor={vendor} example={{ logoUrl: vendor.logo_url }} heading="p" fill={false} /></div>
+                    <h3 className="text-sm font-semibold mt-8 mb-3">Här kan {selected.name} visas enligt dagens uppgifter</h3>
+                    <ul className="space-y-2 text-sm">
+                      <li className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>{nowrapBrand(`Tilläggskatalogen, under ${(selected.products?.length ? selected.products : ['Business Central']).join(', ')}.`)}</span></li>
+                      {ctx.industries.length > 0 && <li className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>Branschsidorna för {ctx.industries.map((i) => i.name).join(', ')}.</span></li>}
+                      {ctx.partners.length > 0 && <li className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>Partnerprofilerna för era registrerade produktpartners: {ctx.partners.map((p) => p.name).join(', ')}.</span></li>}
+                      <li className="flex items-start gap-2"><Check className="w-4 h-4 mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>Er egen företagsprofil.</span></li>
+                    </ul>
+                    <p className="mt-4 text-sm text-muted-foreground">{nowrapBrand('På sidorna om respektive Dynamics 365-applikation väljer redaktionen några exempel per område. Urvalet och ordningen påverkas inte av ISV Presence.')}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         {products.length > 0 && (
           <section aria-label="Exempel på er företagsprofil" className="max-w-[76rem] mx-auto px-2 sm:px-4 pt-10 pb-4" data-offer-vendor-example>

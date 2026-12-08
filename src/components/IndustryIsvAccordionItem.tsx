@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Puzzle } from "lucide-react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useIsvSolutions } from "@/hooks/useIsvSolutions";
+import { useIsvSolutions, useIsvVendors } from "@/hooks/useIsvSolutions";
+import IsvSolutionCard from "@/components/isv/IsvSolutionCard";
 import { isvSolutionsForIndustry } from "@/lib/industryIsvSolutions";
 
 /** Fyra produktgrupper som filterknappar. */
@@ -14,11 +15,10 @@ const GROUPS: { key: string; label: string; products: string[] }[] = [
 ];
 const productsOf = (s: { products?: string[] }) => (s.products?.length ? s.products : ["Business Central"]);
 
-const nb = (t: string) => t.replace(/Dynamics 365/g, "Dynamics\u00a0365");
-
 /** Utfällbar sektion på branschsidor: tillägg som leverantören taggat för branschen. */
 export default function IndustryIsvAccordionItem({ industrySlug, industryName }: { industrySlug: string; industryName: string }) {
   const all = useIsvSolutions();
+  const vendors = useIsvVendors();
   const list = useMemo(() => isvSolutionsForIndustry(all, industrySlug), [all, industrySlug]);
   const [group, setGroup] = useState<string | null>(null);
   const counts = useMemo(
@@ -51,14 +51,8 @@ export default function IndustryIsvAccordionItem({ industrySlug, industryName }:
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 pb-4">
-          {shown.map((s) => (
-            <Link key={s.id} to={`/isv/produkt/${encodeURIComponent(s.id)}/`} className="rounded-lg border border-border bg-background p-4 hover:border-primary transition-colors">
-              <h3 className="font-semibold text-foreground">{s.name}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{s.vendor} · {nb(productsOf(s).join(", "))}</p>
-              {s.shortDescription && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{s.shortDescription}</p>}
-            </Link>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 pb-4">
+          {shown.map((s) => <IsvSolutionCard key={s.id} solution={s} variant="compact" vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} />)}
         </div>
         <Link to="/kunskapscenter/dynamics-365-tillagg/" className="inline-block text-sm font-semibold text-primary pb-4">Se hela tilläggskatalogen</Link>
       </AccordionContent>

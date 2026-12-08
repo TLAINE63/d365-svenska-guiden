@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Puzzle, ArrowRight, HelpCircle } from "lucide-react";
-import { useIsvSolutions } from "@/hooks/useIsvSolutions";
+import { useIsvSolutions, useIsvVendors } from "@/hooks/useIsvSolutions";
+import IsvSolutionCard from "@/components/isv/IsvSolutionCard";
 import type { IsvSolution } from "@/data/bcIsvSolutions";
 import { selectFscmIsvs } from "@/lib/fscmIsvSelection";
 import { needForCategory, type IsvBuyerNeed } from "@/lib/isvBuyerNeeds";
@@ -52,6 +53,7 @@ const ProductIsvSection = ({
   reviewedFscmSelection = false,
 }: ProductIsvSectionProps) => {
   const all = useIsvSolutions();
+  const vendors = useIsvVendors();
 
   const areas = useMemo<Area[]>(() => {
     const solutions = all.filter((s) => solutionProducts(s).includes(product));
@@ -128,15 +130,10 @@ const ProductIsvSection = ({
               <h3 className="text-base font-bold text-foreground">{a.need.label}</h3>
               <p className="text-xs text-muted-foreground mt-1">{a.count} {a.count === 1 ? "lösning" : "lösningar"} i katalogen</p>
               <div className="mt-4 border-t border-border pt-3 flex-1">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Exempel · {a.example.vendor}</div>
-                <p className="text-sm font-semibold text-foreground mt-1">
-                  <Link to={solutionUrl(a.example)} className="hover:text-primary underline-offset-4 hover:underline">{a.example.name}</Link>
-                </p>
-                {a.example.shortDescription && (
-                  <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{nb(a.example.shortDescription)}</p>
-                )}
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Exempel</p>
+                <IsvSolutionCard solution={a.example} variant="compact" heading="h4" vendor={a.example.vendorSlug ? vendors[a.example.vendorSlug] : undefined} fill={false} />
                 {a.example.considerations && (
-                  <p className="text-xs text-muted-foreground mt-2"><span className="font-medium text-foreground">Kontrollera: </span>{nb(a.example.considerations)}</p>
+                  <p className="text-xs text-muted-foreground mt-3"><span className="font-medium text-foreground">Kontrollera: </span>{nb(a.example.considerations)}</p>
                 )}
                 {a.more.length > 0 && (
                   <p className="text-xs text-muted-foreground mt-3">

@@ -712,3 +712,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Partner Design System (2026-12-08)
 - [x] Designstandard, gemensam varumärkesmodell, kort, jämförelse och månadsbrevsblock, förhandsvisning och överföringspaket. Standard: docs/PARTNER-DESIGN-SYSTEM.md.
 - [ ] Väntar på Thomas godkännande: publicera varumärkesdata för de andra sajterna, ta de nya delarna i bruk på publicerade sidor, partnerblock i månadsbrevet (kräver JPG/PNG-bilder), införande i businesscentral.se och d365guide.com.
+
+## ISV Produktkort 2027 (2026-12-08)
+- [x] Gemensamt produktkort i två format på katalog, bransch-, applikations-, partner- och ISV-profilsidor samt i det personliga erbjudandet. Rapport: docs/ISV-PRODUKTKORT-2027.md.
+- [ ] Datagap, ingen utveckling beställd: försäljnings- och implementationsväg per produkt saknas i registret (0 av 221), logotyper saknas för alla leverantörer utom 4PS, registrerade produktpartners finns för 4 produkter.

@@ -6,7 +6,7 @@ import { isvProductPath } from '@/lib/isvPresentation';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { X, ArrowRight, Search, Check, Building2, Globe, Users } from "lucide-react";
+import { X, ArrowRight, Search } from "lucide-react";
 import {
   CATEGORIES,
   DELIVERY_MODELS,
@@ -45,6 +45,7 @@ import {
 } from "@/lib/isvInformationStatus";
 import partnerData from "@/data/partnerData.json";
 import IsvProductExtras from "@/components/isv/IsvProductExtras";
+import IsvSolutionCard from "@/components/isv/IsvSolutionCard";
 import { matchVerifiedPartner, isVendorVerified, productExposure, type FeaturedPartnerLite } from "@/lib/isvVisibility";
 
 const FEATURED_PARTNERS = (partnerData as FeaturedPartnerLite[]).filter((p) => p.is_featured);
@@ -184,98 +185,6 @@ function FilterRow<T extends string>({
   );
 }
 
-const SolutionCard = ({ s, onOpen, vendor }: { s: IsvSolution; onOpen: () => void; vendor?: IsvVendorPublic }) => {
-  const { logo } = vendorInfo(s, vendor);
-  const products = solutionProducts(s);
-  const industries = solutionIndustries(s).map((i) => i.name);
-  const partnerCount = (s.partnerSlugs?.length || 0) || s.partnersSE?.length || 0;
-  const useCases = (s.useCases || []).slice(0, 3);
-  const initials = s.vendor.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <Button variant="ghost" onClick={onOpen} className="text-left group relative bg-card border border-border rounded-lg hover:border-primary/40 transition-colors flex flex-col overflow-hidden h-auto p-0 whitespace-normal items-stretch font-normal">
-      <div className={`${s.hasPresence ? 'isv-product-opening bg-background text-foreground' : 'bg-muted/40'} px-6 pt-6 pb-5 border-b border-border`}>
-        <div className="flex items-start gap-4">
-          {logo ? <div className="w-12 h-12 shrink-0 rounded border border-border bg-card flex items-center justify-center p-2"><img src={logo} alt={`${s.vendor} logotyp`} loading="lazy" className="max-w-full max-h-full object-contain" /></div> : <div className="w-12 h-12 shrink-0 rounded border border-border bg-muted flex items-center justify-center font-semibold text-foreground">{initials}</div>}
-          <div className="min-w-0"><p className="text-xs text-muted-foreground mb-2">{s.vendor}</p><h3 className="text-xl font-semibold text-foreground leading-tight break-words">{s.name}</h3></div>
-        </div>
-        <div className="flex flex-wrap gap-2 mt-4 text-xs text-foreground">
-          <span className="border border-border rounded px-2 py-1">{deliveryText(s)}</span>
-          <span className="border border-border rounded px-2 py-1">{ISV_SOLUTION_KIND_LABEL[solutionKindOf(s)]}</span>
-        </div>
-      </div>
-
-      <div className="px-7 py-5 flex flex-col flex-1 gap-4">
-        <InformationStatusBadge kind="isv" isvProduct partner={{ information_status: s.informationStatus, information_verified_at: s.lastVerifiedDate }} className="self-start" />
-        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">{s.shortDescription}</p>
-
-        {useCases.length > 0 && (
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-1.5">Används till</p>
-            <ul className="space-y-1">
-              {useCases.map((u) => (
-                <li key={u} className="flex gap-2 text-xs text-foreground leading-snug">
-                  <Check className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent" />
-                  <span className="line-clamp-2">{u}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {s.bestFor && (
-          <div className="rounded-lg bg-muted/40 border border-border/60 px-3 py-2.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-0.5">Passar bäst för</p>
-            <p className="text-xs text-foreground leading-snug line-clamp-2">{s.bestFor}</p>
-          </div>
-        )}
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-          <div className="col-span-2 flex flex-wrap gap-1">
-            {[...products, ...ceApps(s).map((a) => CE_APP_LABEL[a])]
-              .filter((v, i, arr) => arr.indexOf(v) === i)
-              .slice(0, 4)
-              .map((p) => (
-                <span key={p} className="px-2 py-0.5 text-[11px] font-medium bg-[hsl(var(--accent-light))] text-accent border border-accent/30 rounded whitespace-nowrap">
-                  {p}
-                </span>
-              ))}
-          </div>
-          {industries.length > 0 && (
-            <div className="flex items-start gap-1.5 col-span-2 text-muted-foreground">
-              <Building2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              <span className="line-clamp-1">{industries.slice(0, 3).join(", ")}</span>
-            </div>
-          )}
-          {s.geo?.length > 0 && (
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Globe className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{s.geo.join(", ")}</span>
-            </div>
-          )}
-          {partnerCount > 0 && (
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Users className="w-3.5 h-3.5 shrink-0" />
-              <span>{partnerCount} {partnerCount === 1 ? "partner" : "partners"} i Sverige</span>
-            </div>
-          )}
-        </dl>
-
-        <div className="mt-auto pt-4 border-t border-border/60 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
-            Visa lösningen
-            <ArrowRight className="ml-1.5 w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-          </span>
-          {(s.vendorUpdatedAt || s.verifiedAt) && (
-            <span className="text-[10px] text-muted-foreground">
-              Uppdaterad {(s.vendorUpdatedAt || s.verifiedAt || "").slice(0, 10)}
-            </span>
-          )}
-        </div>
-      </div>
-    </Button>
-  );
-};
-
 /** Återförsäljare/partners som ISV:n själv angett (slugs mot partnerdatabasen). */
 export const IsvResellers = ({ slugs, products }: { slugs: string[]; products?: string[] }) => {
   const destination = isvPartnerDestination(products);
@@ -284,9 +193,9 @@ export const IsvResellers = ({ slugs, products }: { slugs: string[]; products?: 
   if (!slugs.length) {
     return (
       <section>
-        <h4 className="font-semibold text-foreground mb-1">Återförsäljare / partners</h4>
+        <h4 className="font-semibold text-foreground mb-1">Registrerade produktpartners</h4>
         <p className="text-sm text-muted-foreground">
-          Leverantören har inte angett några partners ännu. Söker ni en partner som kan hjälpa er att införa tillägget?{" "}
+          Inga produktpartners är registrerade hos d365.se för den här produkten. Det betyder inte att produkten saknar återförsäljare. Söker ni en partner som kan hjälpa er att införa tillägget?{" "}
           <Link to={destination.to} className="text-primary underline underline-offset-2">
             {destination.label} →
           </Link>
@@ -297,7 +206,7 @@ export const IsvResellers = ({ slugs, products }: { slugs: string[]; products?: 
   const names = slugs.map((slug) => partners.find((p) => p.slug === slug) || { slug, name: slug, is_featured: false });
   return (
     <section>
-      <h4 className="font-semibold text-foreground mb-1">Återförsäljare / partners</h4>
+      <h4 className="font-semibold text-foreground mb-1">Registrerade produktpartners</h4>
       <div className="flex flex-wrap gap-1.5">
         {names.map((p) => {
           const basicPartner = basicPartners.find((partner) => partner.slug === p.slug);
@@ -1214,7 +1123,7 @@ const BcIsvCatalog = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {list.map((s) => (
-                  <SolutionCard key={s.id} s={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
+                  <IsvSolutionCard key={s.id} solution={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
                 ))}
               </div>
             </section>
@@ -1232,7 +1141,7 @@ const BcIsvCatalog = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {singles.map((s) => (
-                  <SolutionCard key={s.id} s={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
+                  <IsvSolutionCard key={s.id} solution={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
                 ))}
               </div>
             </section>
@@ -1241,7 +1150,7 @@ const BcIsvCatalog = ({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((s) => (
-            <SolutionCard key={s.id} s={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
+            <IsvSolutionCard key={s.id} solution={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
           ))}
         </div>
       )}

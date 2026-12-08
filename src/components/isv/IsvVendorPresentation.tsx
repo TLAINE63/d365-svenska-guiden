@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ArrowRight, ExternalLink, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import InformationStatusBadge from '@/components/partner/InformationStatusBadge';
+import IsvSolutionCard from '@/components/isv/IsvSolutionCard';
 import ProtectedContact from '@/components/partner/ProtectedContact';
 import { useVerifiedIsvContacts, type IsvVendorPublic } from '@/hooks/useIsvSolutions';
 import { presentationFor, isvProductPath, productPartnerPath, httpsUrl } from '@/lib/isvPresentation';
@@ -92,15 +93,7 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
         <p className="text-sm text-accent font-semibold mb-3">Produktportfölj</p>
         <Sub className="text-3xl font-semibold mb-8">Lösningar från {vendor.name}</Sub>
         <ul className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" {...inert}>
-          {products.map((p) => (
-            <li key={p.id} className="bg-card border border-border rounded-lg p-6 flex flex-col">
-              <p className="text-sm text-muted-foreground mb-2">{categoryLabelSv(p.category)}</p>
-              <p className="text-xl font-semibold leading-snug" data-heading>{p.name}</p>
-              {p.shortDescription && <p className="mt-3 text-muted-foreground leading-relaxed">{nowrapBrand(p.shortDescription)}</p>}
-              <div className="flex flex-wrap gap-2 mt-4">{(p.products?.length ? p.products : ['Business Central']).map((a) => <span key={a} className="border border-border px-2 py-1 rounded text-xs">{nowrapBrand(a)}</span>)}</div>
-              <Link to={isvProductPath(p.id)} className="mt-5 pt-4 border-t border-border text-primary font-semibold inline-flex items-center gap-2">Läs mer om {p.name}<ArrowRight className="w-4 h-4" /></Link>
-            </li>
-          ))}
+          {products.map((p) => <li key={p.id}><IsvSolutionCard solution={p} variant="compact" vendor={vendor} example={example ? { logoUrl: vendor.logo_url } : undefined} /></li>)}
         </ul>
       </section>
 
