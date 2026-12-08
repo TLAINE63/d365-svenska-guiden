@@ -720,7 +720,17 @@ All colors MUST be HSL.
     background: none;
     border-bottom: 1px solid hsl(0 0% 80%);
   }
-  .plan-premium .plan-card { border: none; padding: 0; }
+  .plan-premium .plan-card { border: none; padding: 0; box-shadow: none; background: none; }
+  .plan-premium { background: #fff; }
+  .plan-premium h1 { font-size: 24pt; }
+  /* Planens stora avsnitt är längre än en sida och får brytas; rader, kort och rubrik med första rad hålls ihop. */
+  .plan-premium section,
+  .plan-premium .plan-card { break-inside: auto; page-break-inside: auto; }
+  .plan-premium li,
+  .plan-premium dl > div { break-inside: avoid; page-break-inside: avoid; }
+  /* Ett initiativ med egna rader får brytas mellan raderna, och en överrubrik hamnar aldrig ensam sist på en sida. */
+  .plan-premium li:has(li) { break-inside: auto; page-break-inside: auto; }
+  .plan-premium .plan-eyebrow { break-after: avoid; page-break-after: avoid; }
 }
 .partner-profile-premium .partner-opening-logo {
   background: hsl(var(--profile-logo-surface));

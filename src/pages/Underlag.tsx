@@ -152,7 +152,7 @@ export default function Underlag() {
       <div className="print:hidden"><Navbar /></div>
       <main className="plan-premium flex-1">
         <section className="plan-opening">
-          <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-28 sm:pt-36 pb-12 sm:pb-16">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-28 sm:pt-36 pb-12 sm:pb-16 print:pt-0 print:pb-4">
             <p className="plan-eyebrow mb-3 print:hidden">{signedIn ? "Inloggad på ditt konto" : "Anonymt, ingen inloggning"}</p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight [hyphens:manual]">Min D365-plan</h1>
             <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
@@ -171,7 +171,7 @@ export default function Underlag() {
           </div>
         </section>
 
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14 space-y-8 print:py-4">
           <PlanSummary onEdit={edit} viewArea={viewArea} />
           <PlanWorkspace />
 
@@ -298,7 +298,7 @@ export default function Underlag() {
           )}
 
           {(shownArea === "erp" || shownArea === "crm" || (any && shownArea === "partner")) && (
-            <FitModel framed className={card} model={shownArea as FitModelKey} heading="Vilka behov avgör ert val?" />
+            <FitModel framed className={`${card} print:hidden`} model={shownArea as FitModelKey} heading="Vilka behov avgör ert val?" />
           )}
         </div>
       </main>

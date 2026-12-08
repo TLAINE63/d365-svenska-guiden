@@ -36,13 +36,13 @@ const out = (v: Record<string, unknown>) => (Object.keys(v).length ? JSON.string
 const newer = (a?: string, b?: string) => (a || "") > (b || "");
 const FIELD_LABEL: Record<string, string> = { "ctx.industry": "Bransch", "ctx.size": "Företagsstorlek", "ctx.product": "Produkt i fokus", "plan.area": "Område som utreds", "profile.company.industry": "Bransch", "profile.company.employees": "Antal anställda", "profile.current_erp.erp": "Nuvarande affärssystem", "profile.current_erp.crm": "Nuvarande CRM" };
 
-export function mergeAccountState(local: AccountSide, server: AccountSide, now: string): AccountMerge {
-  let plan = mergePlans(local.plan, server.plan);
+export function mergeAccountState(local: AccountSide, server: AccountSide, now: string, since?: string): AccountMerge {
+  let plan = mergePlans(local.plan, server.plan, since);
   const clearedAt = plan.clearedAt;
   const ls = local.plan.stamps, ss = server.plan.stamps;
   const conflicts: Conflict[] = [];
   const fields = (l: Record<string, unknown>, s: Record<string, unknown>, prefix: string) => {
-    const r = mergeFields(l, s, prefix, ls, ss, clearedAt, (k) => FIELD_LABEL[prefix + k] ?? "Sparad uppgift");
+    const r = mergeFields(l, s, prefix, ls, ss, clearedAt, (k) => FIELD_LABEL[prefix + k] ?? "Sparad uppgift", since);
     conflicts.push(...r.conflicts);
     return r.merged;
   };

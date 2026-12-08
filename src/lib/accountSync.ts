@@ -32,15 +32,22 @@ function readLocal(): Record<string, string> {
   return out;
 }
 
+/** När den här webbläsaren senast synkade med kontot. Skiljer en äldre kopia från en uppgift som ändrats på två enheter. */
+const SYNCED_AT_KEY = "d365_account_synced_at";
+const getSyncedAt = () => { try { return localStorage.getItem(SYNCED_AT_KEY) || ""; } catch { return ""; } };
+function markSynced(at: string) { try { localStorage.setItem(SYNCED_AT_KEY, at); } catch { /* ignore */ } }
+/** Kontoradens ändringstid som den här fliken senast läste eller skrev den. undefined = inte läst ännu. */
+let serverStamp: number | undefined;
+
 let timer: number | null = null;
 let lastPushed = "";
 let currentUser: string | null = null;
 let busy = false;
 
-async function fetchRow(userId: string): Promise<{ data: Record<string, string>; plan: PlanState } | null> {
-  const { data: row, error } = await table().select("data, plan_v2").eq("user_id", userId).maybeSingle();
+async function fetchRow(userId: string): Promise<{ data: Record<string, string>; plan: PlanState; stamp: number } | null> {
+  const { data: row, error } = await table().select("data, plan_v2, updated_at").eq("user_id", userId).maybeSingle();
   if (error) { console.error("Kunde inte läsa kontodata", error.message); return null; }
-  return { data: (row?.data ?? {}) as Record<string, string>, plan: parsePlanState(row?.plan_v2 ?? null) };
+  return { data: (row?.data ?? {}) as Record<string, string>, plan: parsePlanState(row?.plan_v2 ?? null), stamp: Date.parse(row?.updated_at ?? "") || 0 };
 }
 
 async function push() {
@@ -51,13 +58,16 @@ async function push() {
   try {
     const row = await fetchRow(currentUser);
     if (!row) return;
-    // En rensning på en annan enhet gäller även här: hämta och slå ihop allt i stället för att skriva över den.
-    if ((row.plan.clearedAt || "") > (getPlan2027().clearedAt || "")) { busy = false; await pullAndMerge(currentUser); return; }
-    const merged = mergePlans(getPlan2027(), row.plan);
+    // Kontot har ändrats av en annan enhet, en äldre version eller en rensning sedan den här fliken senast synkade:
+    // slå ihop allt, även bransch och övriga svar, i stället för att skriva över kontot med den här enhetens kopia.
+    if (row.stamp !== serverStamp || (row.plan.clearedAt || "") > (getPlan2027().clearedAt || "")) { busy = false; await pullAndMerge(currentUser); return; }
+    const merged = mergePlans(getPlan2027(), row.plan, getSyncedAt());
     if (JSON.stringify(merged) !== JSON.stringify(getPlan2027())) replacePlan2027(merged);
     const data = readLocal();
-    const { error } = await table().upsert({ user_id: currentUser, data, plan_v2: merged, updated_at: new Date().toISOString() });
-    if (!error) lastPushed = JSON.stringify({ data, plan: getPlan2027() });
+    const sentAt = new Date().toISOString();
+    const { data: saved, error } = await table().upsert({ user_id: currentUser, data, plan_v2: merged, updated_at: sentAt }).select("updated_at").maybeSingle();
+    // Det som faktiskt skickades. Något som sparades medan anropet pågick skiljer sig då och går med i nästa omgång.
+    if (!error) { lastPushed = JSON.stringify({ data, plan: merged }); serverStamp = Date.parse(saved?.updated_at ?? "") || 0; markSynced(sentAt); }
     else console.error("Kunde inte spara kontodata", error.message);
   } finally { busy = false; }
 }
@@ -65,8 +75,9 @@ async function push() {
 async function pullAndMerge(userId: string) {
   const row = await fetchRow(userId);
   if (!row) return;
+  serverStamp = row.stamp;
   const local = readLocal();
-  const result = mergeAccountState({ keys: local, plan: getPlan2027() }, { keys: row.data, plan: row.plan }, new Date().toISOString());
+  const result = mergeAccountState({ keys: local, plan: getPlan2027() }, { keys: row.data, plan: row.plan }, new Date().toISOString(), getSyncedAt());
   let changed = false;
   for (const [k, v] of Object.entries(result.keys)) {
     if ((v ?? undefined) === local[k]) continue;
@@ -74,14 +85,15 @@ async function pullAndMerge(userId: string) {
   }
   replacePlan2027(result.plan);
   await push();
-  // Lokala moduler läser vid start – ladda om en gång per inloggning när data hämtats.
+  // Lokala moduler läser vid start: ladda om när kontots uppgifter ändrade den här enhetens. Högst tre gånger per flik
+  // och aldrig tätare än var femtonde sekund, så att sidan aldrig kan fastna i omladdningar.
+  if (!changed) return;
   const flag = `${PULLED_FLAG}:${userId}`;
-  if (changed && !sessionStorage.getItem(flag)) {
-    sessionStorage.setItem(flag, "1");
-    window.location.reload();
-  } else {
-    sessionStorage.setItem(flag, "1");
-  }
+  let seen = { n: 0, at: 0 };
+  try { seen = { ...seen, ...JSON.parse(sessionStorage.getItem(flag) || "{}") }; } catch { /* ignore */ }
+  if (seen.n >= 3 || Date.now() - seen.at < 15000) return;
+  try { sessionStorage.setItem(flag, JSON.stringify({ n: seen.n + 1, at: Date.now() })); } catch { return; }
+  window.location.reload();
 }
 
 /** Kontot som webbläsarens kopia av planen tillhör. Saknas uppgiften är planen anonym. */
@@ -96,7 +108,7 @@ function setOwner(id: string | null) { try { if (id) localStorage.setItem(OWNER_
  */
 function dropLocalCopy() {
   forgetPlan2027();
-  for (const k of [...SYNCED_KEYS, ...LOCAL_RESET_KEYS, "d365_buyer_id", "d365_buyer_owner_token"]) {
+  for (const k of [...SYNCED_KEYS, ...LOCAL_RESET_KEYS, SYNCED_AT_KEY, "d365_buyer_id", "d365_buyer_owner_token"]) {
     try { localStorage.removeItem(k); } catch { /* ignore */ }
   }
   for (const k of [...SESSION_RESET_KEYS, "buyer_context", "partner-compare-selection", "partner-compare-filters", "d365_inquiry_partners"]) {
@@ -112,6 +124,7 @@ function start(userId: string) {
   }
   setOwner(userId);
   currentUser = userId;
+  serverStamp = undefined;
   lastPushed = "";
   void pullAndMerge(userId);
   if (timer) window.clearInterval(timer);
@@ -120,6 +133,7 @@ function start(userId: string) {
 
 function stop() {
   currentUser = null;
+  serverStamp = undefined;
   if (timer) window.clearInterval(timer);
   timer = null;
   // Utloggad: kontots plan finns kvar på kontot men ska inte ligga kvar i en webbläsare som andra kan använda.

@@ -1,7 +1,9 @@
 ## Min D365-plan 2027, Etapp 3 (2026-12-08)
 - [x] A till F: skydd mot överskrivning, gemensam modell, migrering och kontosynkning, Spara i Min plan, minsta gränssnitt, tester. Rapport: docs/MIN-D365-PLAN-2027-ETAPP-3.md.
 - [ ] Väntar på Thomas: godkännande av testerna före publicering (inget är publicerat), och test av kontosynkning med två riktiga inloggade enheter.
-- [ ] Etapp 4 enligt Thomas: ny användarupplevelse för Min plan. Partner Design System är fortsatt ett separat, opublicerat projekt.
+- [x] Slutkontroll enligt villkorat slutgodkännande 2026-12-08: kontobyte i samma webbläsare, fullständig rensning, förslag skilda från svar, säkrare synkning och utskrift rättade och testade (docs/MIN-D365-PLAN-2027-ETAPP-3.md avsnitt 12).
+- [ ] Manuella tester som väntar på Thomas: Safari på Mac och iPhone, skärmläsare, utskrift från Safari och Firefox, två fysiska enheter med ett verkligt konto.
+- [ ] Etapp 4 (väntar på Thomas besked, påbörjas inte automatiskt): personlig arbetsyta som växer med det besökaren sparat. Partner Design System är fortsatt ett separat, opublicerat projekt.
 
 ## ISV Presence 2027, personliga erbjudanden (2026-12-08)
 - [x] Erbjudandesida, erbjudandelänkar, kampanjvy i Redaktionen, kampanjbilder, mejlmall och CSV. Rapport: docs/ISV-PRESENCE-2027-KAMPANJ.md.

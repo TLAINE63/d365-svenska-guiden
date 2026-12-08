@@ -54,7 +54,8 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
         <span>Ni kom hit från en sida om {areas[viewArea]}. {meta.area ? `Det sparade området i er plan, ${areas[meta.area]}, har inte ändrats.` : "Inget område är sparat i planen ännu."}</span>
         <Button size="sm" variant="outline" onClick={() => updatePlan({ area: viewArea })}>Spara {areas[viewArea]} som område</Button>
       </p>}
-      <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      {/* Valen är knappar och syns inte i utskrift; samma uppgifter står i statuslistan nedanför. */}
+      <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4 print:hidden">
         {/* Alla fyra delarna går att ändra direkt; valen sparas bara lokalt i webbläsaren. */}
         <div className="rounded-xl bg-muted/70 p-4"><dt className="mb-1.5 text-xs uppercase tracking-wider text-muted-foreground">Område som utreds</dt><dd>
           <Select value={meta.area || "unset"} onValueChange={(v) => updatePlan({ area: v === "unset" ? undefined : (v as keyof typeof areas) })}>
@@ -164,7 +165,7 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
           </>}
         </>;
       })()}
-      <section aria-labelledby="plan-contact-title" className="mt-8 rounded-xl bg-muted/70 p-5 sm:p-6">
+      <section aria-labelledby="plan-contact-title" className={`mt-8 rounded-xl bg-muted/70 p-5 sm:p-6 ${(meta.contacts || []).length ? "" : "print:hidden"}`}>
         <h3 id="plan-contact-title" className="text-lg font-semibold">Ta nästa steg när ni är redo</h3>
         <p className="mt-1 text-sm text-muted-foreground">Ni bestämmer själva vilka som får ert underlag. Inget skickas till någon partner utan ert godkännande, och planen behöver inte vara komplett.</p>
         {(meta.contacts || []).length > 0 && <ul aria-label="Kontaktstatus" className="mt-3 space-y-1 text-sm">

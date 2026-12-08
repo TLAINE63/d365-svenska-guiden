@@ -281,4 +281,21 @@ describe("Slutkontroll Etapp 3: kontobyte, rensning och förslag", () => {
     expect(getBuyerProfile().scope.apps).toEqual(["sales"]);
     expect(viewApps(getBuyerProfile())).toEqual(["sales", "finance", "scm", "customer_service"]);
   });
+
+  it("D: bara en uppgift som ändrats på båda enheterna sedan senaste synkning är en avvikelse, en äldre kopia är det inte", () => {
+    const base = createInitiative(emptyPlan(), "a", "Nytt CRM", undefined, T(1));
+    const renamed = updateInitiative(base, "a", { title: "Nytt CRM 2027" }, T(5));
+    // Enheten synkade T(3), har inte ändrat något sedan dess och får den andra enhetens nya namn.
+    expect(mergePlans(base, renamed, T(3))).toMatchObject({ initiatives: [{ title: "Nytt CRM 2027" }], conflicts: [] });
+    // Enheten bytte själv namn och kontot har kvar det gamla: också bara en äldre kopia.
+    expect(mergePlans(renamed, base, T(3)).conflicts).toEqual([]);
+    // Båda bytte namn efter T(3): senaste gäller och det andra visas.
+    const other = updateInitiative(base, "a", { title: "Säljstöd" }, T(6));
+    expect(mergePlans(renamed, other, T(3)).conflicts).toMatchObject([{ kept: "Säljstöd", other: "Nytt CRM 2027" }]);
+
+    const field = (ls: string, ss: string) => mergeFields({ industry: "Grossist" }, { industry: "Tillverkning" }, "ctx.", { "ctx.industry": ls }, { "ctx.industry": ss }, undefined, () => "Bransch", T(3));
+    expect(field(T(1), T(5))).toMatchObject({ merged: { industry: "Tillverkning" }, conflicts: [] });
+    expect(field(T(5), T(1))).toMatchObject({ merged: { industry: "Grossist" }, conflicts: [] });
+    expect(field(T(4), T(5))).toMatchObject({ merged: { industry: "Tillverkning" }, conflicts: [{ kept: "Tillverkning", other: "Grossist" }] });
+  });
 });

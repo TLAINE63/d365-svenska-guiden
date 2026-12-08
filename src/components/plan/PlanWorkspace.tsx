@@ -43,6 +43,8 @@ function ItemRow({ item, initiatives, kortlistaFull }: { item: PlanItem; initiat
       <div className="min-w-0 flex-1 basis-48">
         <p className="font-medium text-foreground">{item.url ? <Link to={item.url} className="hover:underline">{nowrapBrand(item.label)}</Link> : nowrapBrand(item.label)}</p>
         <p className="text-xs text-muted-foreground">{KIND_LABEL[item.kind]}{item.kind === "partner" ? (item.verified ? ", verifierad partner" : ", grundprofil") : ""}</p>
+        {/* Valen nedan är reglage och syns inte i utskrift, så samma uppgift skrivs ut som text. */}
+        <p className="hidden text-xs font-medium text-foreground print:block">{relations.find((r) => r.value === item.relation)?.label}{item.kind === "partner" && item.shortlisted ? ", i kortlistan" : ""}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">Vad gäller?
@@ -76,7 +78,10 @@ function ArtifactRow({ a, initiatives }: { a: Artifact; initiatives: { id: strin
           <button type="button" className={linkBtn} onClick={() => removePlanCalculation(a.id)} aria-label={`Ta bort ${a.title}, sparad ${a.savedAt}`}>Ta bort</button>
         </span>
       </div>
-      <details className="mt-1">
+      <dl className="mt-2 hidden gap-x-6 gap-y-1 print:grid print:grid-cols-2">
+        {a.rows.map((r, i) => <div key={i} className="flex justify-between gap-3 border-b border-border/50 py-0.5"><dt className="text-muted-foreground">{r.label}</dt><dd className="text-right font-medium text-foreground">{r.value}</dd></div>)}
+      </dl>
+      <details className="mt-1 print:hidden">
         <summary className="cursor-pointer text-xs text-muted-foreground">Visa siffrorna</summary>
         <dl className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
           {a.rows.map((r, i) => <div key={i} className="flex justify-between gap-3 border-b border-border/50 py-0.5"><dt className="text-muted-foreground">{r.label}</dt><dd className="text-right font-medium text-foreground">{r.value}</dd></div>)}
@@ -140,7 +145,7 @@ export default function PlanWorkspace() {
     <section id="sparat" aria-labelledby="plan-workspace-title" className="plan-card scroll-mt-32">
       <p className="plan-eyebrow mb-2">Er arbetsyta</p>
       <h2 id="plan-workspace-title" className="text-2xl font-semibold text-foreground sm:text-3xl">Nuläge, initiativ och sparade alternativ</h2>
-      <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Allt här sparas i den här webbläsaren och är frivilligt. Att spara något kontaktar ingen och delar inga uppgifter.</p>
+      <p className="mt-2 max-w-3xl text-sm text-muted-foreground print:hidden">Allt här sparas i den här webbläsaren och är frivilligt. Att spara något kontaktar ingen och delar inga uppgifter.</p>
 
       {plan.conflicts.length > 0 && <div role="status" className="mt-6 rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-sm">
         <p className="font-semibold">Uppgifter som skilde sig mellan era enheter</p>
@@ -189,7 +194,13 @@ export default function PlanWorkspace() {
             <p className="font-medium text-foreground">{CATEGORY.find((c) => c.value === entry.category)?.label}: {nowrapBrand(name)}</p>
             {fromAnswer ? <span className="text-xs text-muted-foreground">Ert svar i frågorna nedan</span> : <button type="button" className={`${linkBtn} print:hidden`} onClick={() => removePlanSystem(entry.id)} aria-label={`Ta bort ${name}`}>Ta bort</button>}
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="mt-1 hidden text-sm text-muted-foreground print:block">{[
+            entry.satisfaction && `Nöjdhet med systemet: ${SATISFACTION.find((x) => x.value === entry.satisfaction)?.label}`,
+            entry.intention && `Avsikt: ${INTENTIONS.find((x) => x.value === entry.intention)?.label}`,
+            entry.partnerSlug && `Befintlig partner: ${entry.partnerSlug === "other" ? "Annan leverantör" : entry.partnerName ?? entry.partnerSlug}`,
+            entry.partnerSlug && entry.partnerSatisfaction && `Nöjdhet med partnern: ${SATISFACTION.find((x) => x.value === entry.partnerSatisfaction)?.label}`,
+          ].filter(Boolean).join(" · ") || "Nöjdhet och avsikt är inte angivna."}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
             <Pick<Satisfaction> label="Nöjdhet med systemet" value={entry.satisfaction} options={SATISFACTION} empty="Inte angivet" onChange={(v) => patchSystem(entry, { satisfaction: v })} />
             <Pick<Intention> label="Vad vill ni göra?" value={entry.intention} options={INTENTIONS} empty="Inte angivet" onChange={(v) => patchSystem(entry, { intention: v })} />
             <Pick<string> label="Befintlig partner" value={entry.partnerSlug} options={[...savedPartners.map(([value, label]) => ({ value, label })), { value: "other", label: "Annan leverantör" }]} empty="Inte angiven"
@@ -234,7 +245,8 @@ export default function PlanWorkspace() {
               <Pick<Phase> label="Var är ni just nu?" value={init.phase} options={PHASES} empty="Inte angivet" onChange={(v) => updatePlanInitiative(init.id, { phase: v })} />
             </div>
             <p className="mt-2 hidden text-sm text-muted-foreground print:block">{[INITIATIVE_TYPES.find((t) => t.value === init.type)?.label, PHASES.find((p) => p.value === init.phase)?.label].filter(Boolean).join(" · ")}</p>
-            <fieldset className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <p className="mt-1 hidden text-sm text-muted-foreground print:block">{init.activities.length ? `Pågår just nu: ${ACTIVITIES.filter((a) => init.activities.includes(a.value)).map((a) => a.label).join(", ")}` : ""}</p>
+            <fieldset className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm print:hidden">
               <legend className="mb-1 text-xs text-muted-foreground">Pågår just nu (flera kan gälla samtidigt)</legend>
               {ACTIVITIES.map((a) => <label key={a.value} className="flex items-center gap-2">
                 <input type="checkbox" className="h-4 w-4" checked={init.activities.includes(a.value)} onChange={(e) => updatePlanInitiative(init.id, { activities: (e.target.checked ? [...init.activities, a.value] : init.activities.filter((x) => x !== a.value)) as Activity[] })} />

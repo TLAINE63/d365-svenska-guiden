@@ -346,17 +346,22 @@ function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[], 
  * borttaget förblir borttaget och en rensning gäller allt som är äldre än rensningen.
  * Skiljer sig namnet på samma initiativ behålls det senaste och det andra visas som en avvikelse.
  */
-export function mergePlans(local: PlanState, remote: PlanState): PlanState {
+/**
+ * since = när den här enheten senast synkade med kontot. Anges den räknas en skillnad som avvikelse bara när båda sidor
+ * har ändrat uppgiften efter den tidpunkten; har bara en sida ändrat den är den andra sidans värde en äldre kopia, ingen avvikelse.
+ */
+export function mergePlans(local: PlanState, remote: PlanState, since?: string): PlanState {
   const clearedAt = newer(local.clearedAt, remote.clearedAt) ? local.clearedAt : remote.clearedAt;
   const tombstones: Record<string, string> = {};
   for (const src of [local.tombstones, remote.tombstones]) for (const [k, t] of Object.entries(src)) if (!(clearedAt && t <= clearedAt) && newer(t, tombstones[k])) tombstones[k] = t;
   const conflicts: Conflict[] = [];
   const initiatives = mergeById(local.initiatives, remote.initiatives, tombstones, clearedAt, (kept, other) => {
-    if (kept.title !== other.title) conflicts.push({ id: `init:${kept.id}:${hash(other.title)}`, field: `initiative:${kept.id}`, label: "Namn på initiativ", kept: kept.title, other: other.title, at: kept.updatedAt });
+    if (kept.title !== other.title && (since === undefined || (newer(kept.updatedAt, since) && newer(other.updatedAt, since)))) conflicts.push({ id: `init:${kept.id}:${hash(other.title)}`, field: `initiative:${kept.id}`, label: "Namn på initiativ", kept: kept.title, other: other.title, at: kept.updatedAt });
   });
   const alive = new Set(initiatives.map((i) => i.id));
   const stamps: Record<string, string> = {};
-  for (const src of [local.stamps, remote.stamps]) for (const [k, t] of Object.entries(src)) if (newer(t, stamps[k])) stamps[k] = t;
+  // Tider från före en rensning behövs inte: rensningstiden gäller för allt äldre.
+  for (const src of [local.stamps, remote.stamps]) for (const [k, t] of Object.entries(src)) if (!(clearedAt && t <= clearedAt) && newer(t, stamps[k])) stamps[k] = t;
   const allConflicts = new Map<string, Conflict>();
   for (const c of [...local.conflicts, ...remote.conflicts, ...conflicts]) if (!tombstones[`c:${c.id}`] && !(clearedAt && c.at <= clearedAt)) allConflicts.set(c.id, c);
   return {
@@ -383,7 +388,7 @@ const show = (v: unknown) => (Array.isArray(v) ? v.join(", ") : typeof v === "ob
  *  - Finns ingen tid på någon sida gäller kontots värde (samma regel som tidigare).
  *  - Skiljer sig två ifyllda värden behålls det ena och det andra sparas som en avvikelse i stället för att försvinna.
  */
-export function mergeFields(local: Record<string, unknown>, server: Record<string, unknown>, prefix: string, localStamps: Record<string, string>, serverStamps: Record<string, string>, clearedAt: string | undefined, labels: (key: string) => string = (k) => k): FieldMerge {
+export function mergeFields(local: Record<string, unknown>, server: Record<string, unknown>, prefix: string, localStamps: Record<string, string>, serverStamps: Record<string, string>, clearedAt: string | undefined, labels: (key: string) => string = (k) => k, since?: string): FieldMerge {
   const merged: Record<string, unknown> = {};
   const conflicts: Conflict[] = [];
   const has = (v: unknown) => v !== undefined && v !== null;
@@ -395,7 +400,9 @@ export function mergeFields(local: Record<string, unknown>, server: Record<strin
     if (ls || ss) { const localWins = newer(ls, ss); value = localWins ? lv : sv; other = localWins ? sv : lv; }
     else { value = has(sv) ? sv : lv; other = has(sv) ? lv : undefined; }
     if (has(value)) merged[key] = value;
-    if (has(value) && has(other) && JSON.stringify(value) !== JSON.stringify(other)) {
+    // Med since: uppgifter utan tid behandlas som förut, annars krävs att båda sidor ändrat uppgiften sedan enheten senast synkade.
+    const bothChanged = since === undefined || !(ls || ss) || (newer(ls, since) && newer(ss, since));
+    if (bothChanged && has(value) && has(other) && JSON.stringify(value) !== JSON.stringify(other)) {
       conflicts.push({ id: `${prefix}${key}:${hash(JSON.stringify(other))}`, field: prefix + key, label: labels(key), kept: show(value), other: show(other), at: (newer(ls, ss) ? ls : ss) || "" });
     }
   }

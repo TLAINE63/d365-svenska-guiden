@@ -1,6 +1,6 @@
 # Min D365-plan 2027, Etapp 3: teknisk grund och första användbara version
 
-Datum: 2026-12-08. Status: byggt och testat i förhandsvisningen. Inget är publicerat.
+Datum: 2026-12-08. Status: villkorat slutgodkänd av Thomas 2026-12-08, slutkontrollerad (avsnitt 12) och publicerad samma dag.
 
 ## 1. Rättelse av Etapp 1-rapporten
 Etapp 1 beskrev att CRM-sidor och produktsidor skrev över "vald produkt" vid vanlig sidvisning. Kodgranskningen i Etapp 3 visade att överskrivningen i stället kom från sju andra ställen (se avsnitt 3). Vanliga produktsidor skrev aldrig till planen.
@@ -88,3 +88,34 @@ Partner Design System ingår inte och är fortsatt opublicerat.
 
 ## 11. Förslag till Etapp 4
 Ny sammanhängande utformning av Min plan, versionerade underlag från Behovsguiden och kravspecifikationerna, nästa steg per initiativ, partner kopplad till produkt, val mellan värden vid avvikelse.
+
+
+## 12. Slutkontroll före publicering (2026-12-08)
+Avgränsade kontroller enligt Thomas villkorade slutgodkännande. Fyra fel hittades och rättades innan publicering.
+
+### Rättat
+1. Kontobyte i samma webbläsare. Tidigare låg ett kontos plan kvar i webbläsaren efter utloggning och slogs ihop med nästa kontos plan vid inloggning. Nu hör webbläsarens kopia till ett konto: den tas bort vid utloggning och när ett annat konto loggar in, utan att kontots egen plan påverkas. En anonym plan följer med in i det konto besökaren loggar in på.
+2. Rensa planen. Tidigare låg märken kvar som namngav tidigare sparade partners och kalkyler, samt guidesvar från Behovsguiden och F&SCM-testet. Nu återstår bara tidpunkten för rensningen, lokalt och på kontot.
+3. Förslag sparades som svar. Tre tester lade in sina föreslagna områden som besökarens svar på "Vilka områden vill ni utvärdera?", och den äldre snabbguiden sparade bransch och storlek som kom med en länk. Nu sparas förslag bland bedömningarna och används bara för visning och förifyllnad.
+4. Synkning. En sparning som gjordes medan en synkning pågick nådde inte kontot förrän nästa ändring. En enhet med äldre uppgifter kunde skriva över en annan enhets nyare bransch eller storlek. Ett vanligt namnbyte visades som "uppgifter som skilde sig mellan era enheter". Nu slås allt ihop före varje sparning, och en avvikelse visas bara när båda enheterna ändrat samma uppgift sedan senaste synkning.
+5. Utskrift. Valen i översikten, vad som gäller för varje alternativ, nöjdhet och avsikt samt kalkylernas siffror saknades i utskriften, och avsnitten gav halvtomma sidor. Nu skrivs uppgifterna ut som text och exemplet ryms på fem sidor.
+
+### Godkända tester i webbläsaren (två testkonton, borttagna efteråt, ingen mätning)
+- Samma konto i två webbläsarkontexter: kontots plan på ny enhet, olika produkter från två enheter, parallella initiativ, samtidig ändring av initiativnamn och av bransch (senaste gäller, det andra värdet visas), radering av produkt och initiativ som inte återuppstår.
+- En äldre version som sparar till kontot lämnar den nya planen orörd (återgång förlorar inget som skapats i den nya versionen).
+- Rensa planen: webbläsare och konto innehåller därefter bara rensningstiden; en enhet med kvarvarande kopia och en äldre versions data återställer inget.
+- Kontobyte: efter utloggning finns inget av planen kvar; nästa konto ser inget och får inget sparat; direkt kontobyte utan utloggning; återinloggning ger tillbaka den egna planen; anonym plan följer med in i kontot.
+- PDF-exempel via utskrift med två initiativ, sex produkter och partners, tre kalkyler varav två för samma produkt: fem sidor, granskade sida för sida.
+
+### Automatiska tester
+32 tester för planen (sex nya för kontobyte, rensning, förslag och avvikelser). Hela sviten: 2 470 av 2 472, samma två kända fel som tidigare.
+
+### Kvar att göra för hand
+Safari på Mac och iPhone, skärmläsare (VoiceOver, NVDA), utskrift från Safari och Firefox, två fysiska enheter med ett verkligt konto.
+
+### Kända begränsningar
+- En annan enhets ändring syns när sidan laddas om eller när enheten själv sparar något, inte i realtid.
+- Uppgifter som tidigare tester redan lagt in som valda områden går inte att skilja från egna svar och ligger kvar tills besökaren ändrar dem.
+- En anonym plan i en delad webbläsare följer med in i det konto som loggar in; den går inte att skilja från personens egen.
+- Besöksmätningens egna nycklar (besöks-id, sedda partnerprofiler) hör till webbläsaren och tas inte bort vid kontobyte.
+- Utloggning tar bort planen ur webbläsaren. Ändringar från de sista sekunderna före en avbruten session kan saknas på kontot.
