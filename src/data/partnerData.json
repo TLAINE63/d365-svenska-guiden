@@ -1051,10 +1051,45 @@
     ],
     "product_filters": {
       "bc": {
+        "ranking": 999,
+        "revenue": [
+          "100-499 MSEK",
+          "500-999 MSEK",
+          "1.000-4.999 MSEK"
+        ],
+        "geography": [
+          "Sverige"
+        ],
         "industries": [
           "Bygg, Entreprenad & Installation",
           "Konsulttjänster"
-        ]
+        ],
+        "companySize": [
+          "100-249",
+          "250-999",
+          "1.000-4.999"
+        ],
+        "contactName": "",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [],
+        "aiOtherPartner": "",
+        "aiProjectCount": "",
+        "hasBuiltAgents": false,
+        "youtubeVideoId": "",
+        "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
+        "deliveryProfile": {
+          "supportLevel": "project_focus"
+        },
+        "aiBusinessImpact": "",
+        "customerExamples": [],
+        "aiCaseDescription": "",
+        "customerCaseLinks": [],
+        "productDescription": "",
+        "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
+        "aiSegmentationDetails": []
       }
     },
     "industry_apps": [],
@@ -1064,7 +1099,7 @@
     "map_url": null,
     "youtube_video_id": null,
     "created_at": "2026-10-15T20:51:41.773716+00:00",
-    "updated_at": "2026-12-07T09:11:20.749406+00:00",
+    "updated_at": "2026-12-08T14:37:37.238813+00:00",
     "industry_pitches": [],
     "agreement_signed": false,
     "related_party": false,
@@ -1103,10 +1138,10 @@
     "description": "Cepheo är en av Nordens största och mest respekterade leverantörer av Microsoft Dynamics 365-lösningar. Vi levererar heltäckande molnlösningar som kombinerar ERP, CRM, AI, BI & analytics och low-code-funktioner som bygger på Microsoft Business Applications ekosystem. Vi hjälper kunder att effektivisera verksamheten, fatta bättre beslut och samarbeta mer effektivt. För mer information besök cepheo.se.",
     "logo_url": "https://vnvphfrrmoaskiwlspeo.supabase.co/storage/v1/object/public/partner-logos/cepheo.png",
     "logo_dark_bg": false,
-    "website": "https://cepheo.com",
+    "website": "https://cepheo.se",
     "email": null,
     "contact_person": "Caroline Berg",
-    "contact_photo_url": null,
+    "contact_photo_url": "https://vnvphfrrmoaskiwlspeo.supabase.co/storage/v1/object/public/partner-logos/cepheo-contact-main.jpg?t=1796738374481",
     "phone": null,
     "applications": [
       "Business Central",
@@ -1118,9 +1153,18 @@
     ],
     "industries": [],
     "secondary_industries": [],
-    "geography": [],
+    "geography": [
+      "Sverige",
+      "Norden",
+      "Europa"
+    ],
     "product_filters": {
       "bc": {
+        "ranking": 999,
+        "revenue": [
+          "100-499 MSEK",
+          "500-999 MSEK"
+        ],
         "geography": [
           "Sverige",
           "Norden"
@@ -1132,14 +1176,21 @@
           "Retail & E-handel",
           "Livsmedel & Processindustri"
         ],
+        "companySize": [
+          "100-249",
+          "250-999"
+        ],
         "contactName": "Caroline Berg",
         "swedenCities": [],
         "swedenRegions": [],
         "aiCapabilities": [],
         "aiOtherPartner": "",
         "aiProjectCount": "",
-        "hasBuiltAgents": null,
+        "hasBuiltAgents": false,
+        "landingPageUrl": "https://cepheo.se/vad-vi-goer/loesningar/business-central/",
+        "youtubeVideoId": "",
         "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
         "deliveryProfile": {
           "aiAutomation": "Inom Business Central tillämpas inbyggda AI-funktioner och automation för att effektivisera återkommande rutiner. Det kan omfatta automatiserad fakturahantering, prognoser för kassaflöde och lagerbehov samt användning av Power Automate för godkännandeflöden och dataöverföringar mellan verksamhetens system.",
           "deliveryModel": "Leveransen genomförs i strukturerade faser från analys och lösningsdesign till konfigurering, tester och driftstart. Arbetet sker i team med verksamhetskonsulter, lösningsarkitekter och utvecklare. Cepheo kombinerar lokal projektledning och närvaro på plats i Sverige med etablerade metoder för att minimera risker och säkra tidsplaner.",
@@ -1150,17 +1201,27 @@
         },
         "aiBusinessImpact": "",
         "customerExamples": [
-          "ProMeisterSolutions"
+          "ProMeisterSolutions",
+          "Carspect"
         ],
         "aiCaseDescription": "",
-        "customerCaseLinks": [],
+        "customerCaseLinks": [
+          "https://cepheo.se/vaara-kunder/"
+        ],
         "productDescription": "Cepheo erbjuder implementering och optimering av Dynamics 365 Business Central för att effektivisera affärsprocesser och underlätta tillväxt för organisationer. Deras expertis omfattar att konfigurera lösningen för att hantera ekonomi, lager, projekt och försäljning, anpassat till specifika verksamhetsbehov. Partnern bistår företag med att integrera Business Central med andra Dynamics 365-applikationer som Finance, Supply Chain Management, Sales, Customer Insights (Marketing) och Human Resources för att skapa en enhetlig plattform. De stöder kunder genom hela implementeringsprocessen samt erbjuder löpande support från sina kontor i Malmö, Stockholm och Göteborg. Cepheo är verksamma inom flera branscher och anpassar lösningen för att möta diversifierade krav.",
         "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
         "aiSegmentationDetails": [],
         "productDescriptionAiGenerated": true,
         "productDescriptionGeneratedAt": "2026-06-16 08:35:11.148498+00"
       },
       "fsc": {
+        "ranking": 999,
+        "revenue": [
+          ">5.000 MSEK",
+          "1.000-4.999 MSEK",
+          "500-999 MSEK"
+        ],
         "geography": [
           "Sverige",
           "Norden"
@@ -1172,14 +1233,21 @@
           "Retail & E-handel",
           "Livsmedel & Processindustri"
         ],
+        "companySize": [
+          ">5.000",
+          "1.000-4.999",
+          "250-999"
+        ],
         "contactName": "Caroline Berg",
         "swedenCities": [],
         "swedenRegions": [],
         "aiCapabilities": [],
         "aiOtherPartner": "",
         "aiProjectCount": "3–5",
-        "hasBuiltAgents": null,
+        "hasBuiltAgents": false,
+        "youtubeVideoId": "",
         "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
         "deliveryProfile": {
           "aiAutomation": "Inom Dynamics 365 Finance & Supply Chain Management implementeras automatisering för efterfrågeprognoser, lageroptimering och fakturahantering. Genom att koppla samman inbyggda maskininlärningsmodeller med Power Automate kan repetitiva uppgifter automatiseras och eventuella avvikelser i produktions- och logistikflöden identifieras tidigt.",
           "deliveryModel": "Leveransmodellen bygger på standardiserade faser: förstudie, detaljdesign, konfiguration, verifiering och driftsättning. Teamen sätts samman utifrån verksamhetskrav och omfattar arkitekter, tekniska specialister och verksamhetskonsulter. Arbetssättet säkerställer kontroll över tid, budget och kvalitet i komplexa projektmiljöer.",
@@ -1203,6 +1271,7 @@
         ],
         "productDescription": "Cepheo erbjuder expertis inom Microsoft Dynamics 365 Finance & Supply Chain Management för att hjälpa organisationer optimera sina processer. Deras arbete omfattar implementering och anpassning för att effektivisera finansiell styrning, produktionsplanering och logistikflöden. De stöttar kunder i att utnyttja plattformens funktionalitet för att förbättra beslutsfattande och operativa prestanda. Typiska användningsområden inkluderar komplexa finansiella rapporteringsbehov, avancerad lagerhantering och optimering av globala leveranskedjor. Cepheo arbetar med företag som strävar efter att integrera och automatisera sina affärssystem för ökad effektivitet. Deras team finns representerat i Malmö, Stockholm och Göteborg.",
         "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
         "aiSegmentationDetails": [],
         "productDescriptionAiGenerated": true,
         "productDescriptionGeneratedAt": "2026-06-16 08:35:11.148498+00"
@@ -1303,7 +1372,7 @@
     "map_url": null,
     "youtube_video_id": null,
     "created_at": "2026-01-27T22:40:23.207254+00:00",
-    "updated_at": "2026-12-07T09:55:19.455498+00:00",
+    "updated_at": "2026-12-08T14:40:42.88611+00:00",
     "industry_pitches": [
       {
         "text": "Cepheo levererar Microsoft Dynamics 365-lösningar till företag inom livsmedels- och processindustrin. De arbetar med applikationer som Business Central, Finance och Supply Chain Management, vilka kan stödja processer från produktion till distribution. Cepheo har erfarenhet av att implementera system som hanterar komplexa värdekedjor, vilket är relevant för branschens krav på spårbarhet och effektivitet. Deras tjänster inkluderar även CRM-verktyg som Sales och Customer Insights, samt Human Resources, vilka kan användas för att förbättra kundrelationer och personalhantering inom industrin. Genom att integrera AI, BI och analytics syftar Cepheo till att ge företag bättre beslutsunderlag och möjlighet att optimera sin verksamhet i en konkurrensutsatt marknad.",
@@ -1342,7 +1411,7 @@
     "not_a_fit": [],
     "implementations_per_app": {},
     "ai_summary": "Cepheo fokuserar på implementering av Microsoft Dynamics 365-lösningar, inklusive Business Central, Finance, Supply Chain Management, Sales, Customer Insights och Human Resources. De har kontor i Malmö, Stockholm och Göteborg. Företaget erbjuder sin expertis primärt till kunder i Norden.",
-    "ai_summary_generated_at": "2026-12-07T09:55:19.322+00:00",
+    "ai_summary_generated_at": "2026-12-08T14:40:42.223+00:00",
     "ai_profile": {
       "use_cases": [],
       "description": null,
@@ -1357,7 +1426,7 @@
       "project_count_range": null
     },
     "extended_content": "Cepheo är en ledande nordisk Microsoft Dynamics 365-partner med danskt ursprung, grundad som sammanslagning av flera etablerade Dynamics-bolag. Bolaget ägs av Polaris Private Equity och har genomgått stark tillväxt genom organisk utveckling och förvärv i Norden. Cepheo har omkring 400-500 anställda med kontor i Danmark, Sverige, Norge och Finland.\n\nAktiva produktområden: Fullständigt Dynamics 365-erbjudande med stark kompetens inom både ERP (Business Central, Finance & Operations) och CRM (Sales, Customer Service, Field Service). Power Platform, Azure och Microsoft 365. Cepheo positionerar sig som specialist på både kundnära processer (CRM) och verksamhetskritiska affärsprocesser (ERP).\n\nTydliga styrkor: Nordisk specialisering med lokal närvaro i alla nordiska länder. Stark track record inom både BC och F&O-implementationer. PE-backing (Polaris) ger finansiell stabilitet och investeringskapacitet. Kombinerar ERP- och CRM-kompetens vilket möjliggör helhetsleveranser.\n\nRäckvidd och segment: Norden med kontor i Stockholm samt övriga nordiska huvudstäder. Segment: mellanstora till större företag. Branschbredd med styrkor inom tillverkning, distribution, retail och service.\n\nPassar bäst: Nordiska företag som söker en partner med djup Dynamics 365-kompetens inom både ERP och CRM, och som värdesätter lokal nordisk närvaro kombinerat med regional skalbarhet. Kunder med behov av integrerade affärs- och kundprocesser. Mindre lämplig för mycket små företag eller rent globala enterprise-uppdrag.\n\nSammanfattning: En nordisk Dynamics 365-specialist med bred produktkompetens och stark regional närvaro. Jämförbar med andra nordiska midmarket-fokuserade Dynamics-partners som Fellowmind, Columbus och HSO.",
-    "extended_content_updated_at": "2026-12-07T09:55:19.322+00:00",
+    "extended_content_updated_at": "2026-12-08T14:40:42.223+00:00",
     "partner_size_tier": 2,
     "partner_size_tier_needs_review": false,
     "ai_summary_full": null,
@@ -1410,7 +1479,7 @@
     ],
     "public_profile_updated_at": "2026-09-16T15:40:33.102+00:00",
     "information_status": "verified",
-    "information_verified_at": "2026-12-04"
+    "information_verified_at": "2026-12-08"
   },
   {
     "id": "5035dec0-6992-4fc7-931c-0254b8c6b003",
@@ -4566,294 +4635,6 @@
     "information_verified_at": "2026-11-27"
   },
   {
-    "id": "5faf2ae1-e0a4-4481-a209-6e75e82c7efa",
-    "slug": "point-taken",
-    "name": "Point Taken",
-    "description": "Point Taken arbetar med Dynamics 365 Customer Engagement med tyngdpunkt på Sales och Customer Service, kompletterat av Customer Insights, Field Service och Contact Center. Fokus ligger på CRM- och kundserviceprojekt snarare än ERP. Enligt uppgifterna på d365.se är konsult- och tjänsteföretag samt medelstora organisationer (cirka 50–249 anställda) den tydligaste målgruppen.",
-    "logo_url": "https://vnvphfrrmoaskiwlspeo.supabase.co/storage/v1/object/public/partner-logos/point-taken.png",
-    "logo_dark_bg": false,
-    "website": "https://pointtaken.se",
-    "email": null,
-    "contact_person": "Totte Pärlefalkt",
-    "contact_photo_url": null,
-    "phone": null,
-    "applications": [
-      "Sales",
-      "Customer Insights (Marketing)",
-      "Customer Service",
-      "Field Service",
-      "Contact Center"
-    ],
-    "industries": [
-      "Konsulttjänster"
-    ],
-    "secondary_industries": [],
-    "geography": [
-      "Sverige"
-    ],
-    "product_filters": {
-      "sales": {
-        "ranking": 999,
-        "revenue": [
-          "25-99 MSEK",
-          "100-499 MSEK"
-        ],
-        "geography": [
-          "Sverige"
-        ],
-        "industries": [
-          "Konsulttjänster"
-        ],
-        "companySize": [
-          "50-99",
-          "100-249"
-        ],
-        "contactName": "Totte Pärlefalk",
-        "swedenCities": [],
-        "swedenRegions": [],
-        "aiCapabilities": [],
-        "aiOtherPartner": "",
-        "aiProjectCount": "",
-        "hasBuiltAgents": false,
-        "youtubeVideoId": "",
-        "aiOtherAdvanced": "",
-        "contactPhotoUrl": "",
-        "deliveryProfile": {
-          "suggestions": {
-            "generatedAt": "2026-08-21T10:18:13.548Z",
-            "aiAutomation": "Point Taken har ett uttalat fokus på AI och automation, särskilt kopplat till Copilot och AI-agenter i Microsoft-miljön. De har utvecklat ett Copilot Readiness Kit och en M Agent Governance Platform för att hjälpa organisationer att förbereda sig för och styra AI-agenter. Deras expertis ligger i att hantera data, behörigheter och säkerhet som en grund för AI-implementering. De adresserar kundernas behov av att införa Microsoft 365 Copilot eller AI-agenter, med kontroll över data och governance. ",
-            "deliveryModel": "Point Taken har en nordisk leveransmodell med kontor i Oslo samt svensk närvaro i Stockholm och Malmö efter sammanslagningen med Infunnel. De betonar en integrerad approach där Dynamics 365 ses som en del av en bredare Microsoft-plattform, inklusive Microsoft 365 och Power Platform. Exakta detaljer om teamsammansättning och metodik utöver detta är inte specificerade i underlaget.",
-            "managedServices": "Point Taken erbjuder långsiktig förvaltning, säkerhet och Power Platform-governance, särskilt för offentliga och större organisationer. Deras tjänster omfattar löpande förvaltning av Dynamics 365 CE/CRM, Power Platform och Microsoft 365-miljöer. Detaljer kring specifika avtalsformer, supportnivåer och releasehantering utöver detta är inte explicit beskrivna i underlaget.",
-            "typicalProjects": "Point Taken driver projekt inom CRM-modernisering där Dynamics 365 Sales och Customer Insights implementeras eller vidareutvecklas. Projekten fokuserar på att integrera CRM som en del av kundens befintliga Microsoft 365-miljö, snarare än som ett isolerat system. De hanterar uppdrag för kunder som vill börja med CRM stegvis och sedan växa mot fler Customer Engagement-processer, automation och AI.",
-            "typicalCustomers": "Point Taken vänder sig till organisationer som söker en skalbar CRM-lösning och som har Microsoft 365 som central arbetsplattform. De passar kunder som vill implementera eller vidareutveckla Dynamics 365 Sales och Customer Insights. Fokus ligger på kunder som vill koppla kundprocesser, dokument och automation inom en större Microsoft-miljö, inklusive Teams och SharePoint. Typiska kunder inkluderar offentlig sektor, fastighetsbolag, samt företag inom bostad/bygg/fastighetsutveckling.",
-            "furtherDevelopment": "Point Taken stöder vidareutveckling genom fokus på att kunder ska kunna växa från hanterbara CRM-steg mot fler Customer Engagement-processer, automation och AI. De arbetar med att stärka kopplingen mellan Dynamics 365, Microsoft 365 och Power Platform. Typiska insatser inkluderar att bygga ut funktionalitet inom säljstyrning, kundinsikter och marknadsautomation."
-          },
-          "aiAutomation": "Point Taken har ett uttalat fokus på AI och automation, särskilt kopplat till Copilot och AI-agenter i Microsoft-miljön. De har utvecklat ett Copilot Readiness Kit och en M Agent Governance Platform för att hjälpa organisationer att förbereda sig för och styra AI-agenter. Deras expertis ligger i att hantera data, behörigheter och säkerhet som en grund för AI-implementering. De adresserar kundernas behov av att införa Microsoft 365 Copilot eller AI-agenter, med kontroll över data och governance.",
-          "supportLevel": "lifecycle_partner",
-          "deliveryModel": "Point Taken har en nordisk leveransmodell med kontor i Oslo samt svensk närvaro i Stockholm och Malmö efter sammanslagningen med Infunnel. De betonar en integrerad approach där Dynamics 365 ses som en del av en bredare Microsoft-plattform, inklusive Microsoft 365 och Power Platform. Exakta detaljer om teamsammansättning och metodik utöver detta är inte specificerade i underlaget.",
-          "managedServices": "Point Taken erbjuder långsiktig förvaltning, säkerhet och Power Platform-governance, särskilt för offentliga och större organisationer. Deras tjänster omfattar löpande förvaltning av Dynamics 365 CE/CRM, Power Platform och Microsoft 365-miljöer. Detaljer kring specifika avtalsformer, supportnivåer och releasehantering utöver detta är inte explicit beskrivna i underlaget.",
-          "typicalProjects": "Point Taken driver projekt inom CRM-modernisering där Dynamics 365 Sales och Customer Insights implementeras eller vidareutvecklas. Projekten fokuserar på att integrera CRM som en del av kundens befintliga Microsoft 365-miljö, snarare än som ett isolerat system. De hanterar uppdrag för kunder som vill börja med CRM stegvis och sedan växa mot fler Customer Engagement-processer, automation och AI.",
-          "typicalCustomers": "Point Taken vänder sig till organisationer som söker en skalbar CRM-lösning och som har Microsoft 365 som central arbetsplattform. De passar kunder som vill implementera eller vidareutveckla Dynamics 365 Sales och Customer Insights. Fokus ligger på kunder som vill koppla kundprocesser, dokument och automation inom en större Microsoft-miljö, inklusive Teams och SharePoint. Typiska kunder inkluderar offentlig sektor, fastighetsbolag, samt företag inom bostad/bygg/fastighetsutveckling.",
-          "furtherDevelopment": "Point Taken stöder vidareutveckling genom fokus på att kunder ska kunna växa från hanterbara CRM-steg mot fler Customer Engagement-processer, automation och AI. De arbetar med att stärka kopplingen mellan Dynamics 365, Microsoft 365 och Power Platform. Typiska insatser inkluderar att bygga ut funktionalitet inom säljstyrning, kundinsikter och marknadsautomation."
-        },
-        "aiBusinessImpact": "",
-        "customerExamples": [],
-        "aiCaseDescription": "",
-        "customerCaseLinks": [],
-        "productDescription": "",
-        "aiPredictiveDetails": [],
-        "secondaryIndustries": [],
-        "aiSegmentationDetails": []
-      },
-      "service": {
-        "ranking": 999,
-        "revenue": [
-          "25-99 MSEK",
-          "100-499 MSEK"
-        ],
-        "geography": [
-          "Sverige"
-        ],
-        "industries": [
-          "Konsulttjänster"
-        ],
-        "companySize": [
-          "50-99",
-          "100-249"
-        ],
-        "contactName": "Totte Pärlefalk",
-        "swedenCities": [],
-        "swedenRegions": [],
-        "aiCapabilities": [],
-        "aiOtherPartner": "",
-        "aiProjectCount": "",
-        "hasBuiltAgents": false,
-        "youtubeVideoId": "",
-        "aiOtherAdvanced": "",
-        "contactPhotoUrl": "",
-        "deliveryProfile": {
-          "suggestions": {
-            "generatedAt": "2026-08-21T10:18:19.421Z",
-            "aiAutomation": "Point Taken visar dokumenterad erfarenhet inom AI och automation, särskilt kopplat till Copilot och AI-agenter. De kommunicerar tydligt kring 'Copilot Readiness Kit' och 'M Agent Governance Platform' för styrning av AI-agenter. Deras AI-mognad är hög, men publika kundcase för AI-agenter kan behöva verifieras. AI-kompetensen kopplas primärt till CRM, Microsoft 365, Power Platform, dokument/processer och governance, med fokus på data, behörigheter och säkerhet.",
-            "deliveryModel": "Point Taken har en nordisk bas med svensk närvaro i Stockholm och Malmö. Leveransen bygger på att positionera Dynamics 365 som en del av en större Microsoft-miljö, som inkluderar Teams, SharePoint, Microsoft 365, Power Platform och Azure. Metodiken fokuserar på att leverera lösningar som förbättrar informationsflöden och automatiserar processer, ofta med en stegvis approach som möjliggör tillväxt mot fler CE-processer, AI och automation.",
-            "managedServices": "Efter go-live erbjuder Point Taken långsiktig förvaltning, säkerhet, molnstyrning och Power Platform-governance. De passar organisationer, särskilt offentliga eller större, som behöver kontinuerlig hantering av sin Microsoft-plattform. Förvaltningstjänsterna säkerställer att lösningarna förblir säkra, uppdaterade och välstyrda, vilket är viktigt för att hantera bland annat datakvalitet och behörigheter i AI-sammanhang.",
-            "typicalProjects": "Typiska projekt innefattar implementering eller vidareutveckling av Dynamics 365 Customer Service och Field Service, inklusive automatisering och förbättrad ärendehantering. Projekten fokuserar på att digitalisera kundprocesser, som fältserviceplanering och kundkommunikation, där Dynamics 365 CE, Power Platform och Microsoft 365 ska samverka. Detta omfattar även modernisering av CRM i en Microsoft-miljö för att göra det till en integrerad del av användarnas dagliga arbetsflöde.",
-            "typicalCustomers": "Point Taken riktar sig till organisationer som söker Dynamics 365 Customer Service eller Field Service och har en stark koppling till Microsoft 365 och Power Platform. Segmentet omfattar SMB, midmarket och större organisationer, inklusive offentlig sektor/fastighet samt bostad/bygg/fastighetsutveckling. De passar kunder som vill integrera CRM tätt med sin befintliga Microsoft-miljö och som har behov av AI- och Copilot-readiness.",
-            "furtherDevelopment": "Vidareutveckling fokuserar på att expandera befintliga CE-processer samt integrera automation och AI. Partnern lämpar sig för kunder som vill börja med CRM i hanterbara steg men har ambition att växa. Detta inkluderar att vidareutveckla befintliga D365 Sales, Customer Insights, Customer Service eller Field Service med stark Microsoft 365-/Power Platform-koppling samt att implementera Copilot och AI-agenter."
-          },
-          "aiAutomation": "Point Taken visar dokumenterad erfarenhet inom AI och automation, särskilt kopplat till Copilot och AI-agenter. De kommunicerar tydligt kring 'Copilot Readiness Kit' och 'M Agent Governance Platform' för styrning av AI-agenter. Deras AI-mognad är hög, men publika kundcase för AI-agenter kan behöva verifieras. AI-kompetensen kopplas primärt till CRM, Microsoft 365, Power Platform, dokument/processer och governance, med fokus på data, behörigheter och säkerhet.",
-          "supportLevel": "lifecycle_partner",
-          "deliveryModel": "Point Taken har en nordisk bas med svensk närvaro i Stockholm och Malmö. Leveransen bygger på att positionera Dynamics 365 som en del av en större Microsoft-miljö, som inkluderar Teams, SharePoint, Microsoft 365, Power Platform och Azure. Metodiken fokuserar på att leverera lösningar som förbättrar informationsflöden och automatiserar processer, ofta med en stegvis approach som möjliggör tillväxt mot fler CE-processer, AI och automation.",
-          "managedServices": "Efter go-live erbjuder Point Taken långsiktig förvaltning, säkerhet, molnstyrning och Power Platform-governance. De passar organisationer, särskilt offentliga eller större, som behöver kontinuerlig hantering av sin Microsoft-plattform. Förvaltningstjänsterna säkerställer att lösningarna förblir säkra, uppdaterade och välstyrda, vilket är viktigt för att hantera bland annat datakvalitet och behörigheter i AI-sammanhang.",
-          "typicalProjects": "Typiska projekt innefattar implementering eller vidareutveckling av Dynamics 365 Customer Service och Field Service, inklusive automatisering och förbättrad ärendehantering. Projekten fokuserar på att digitalisera kundprocesser, som fältserviceplanering och kundkommunikation, där Dynamics 365 CE, Power Platform och Microsoft 365 ska samverka. Detta omfattar även modernisering av CRM i en Microsoft-miljö för att göra det till en integrerad del av användarnas dagliga arbetsflöde.",
-          "typicalCustomers": "Point Taken riktar sig till organisationer som söker Dynamics 365 Customer Service eller Field Service och har en stark koppling till Microsoft 365 och Power Platform. Segmentet omfattar SMB, midmarket och större organisationer, inklusive offentlig sektor/fastighet samt bostad/bygg/fastighetsutveckling. De passar kunder som vill integrera CRM tätt med sin befintliga Microsoft-miljö och som har behov av AI- och Copilot-readiness.",
-          "furtherDevelopment": "Vidareutveckling fokuserar på att expandera befintliga CE-processer samt integrera automation och AI. Partnern lämpar sig för kunder som vill börja med CRM i hanterbara steg men har ambition att växa. Detta inkluderar att vidareutveckla befintliga D365 Sales, Customer Insights, Customer Service eller Field Service med stark Microsoft 365-/Power Platform-koppling samt att implementera Copilot och AI-agenter."
-        },
-        "aiBusinessImpact": "",
-        "customerExamples": [],
-        "aiCaseDescription": "",
-        "customerCaseLinks": [],
-        "productDescription": "",
-        "aiPredictiveDetails": [],
-        "secondaryIndustries": [],
-        "aiSegmentationDetails": []
-      }
-    },
-    "industry_apps": [],
-    "is_featured": true,
-    "customer_examples": [],
-    "office_cities": [
-      "Stockholm"
-    ],
-    "map_url": "https://www.google.com/maps/search/?api=1&query=Point+Taken+Stockholm",
-    "youtube_video_id": null,
-    "created_at": "2026-01-27T22:40:23.207254+00:00",
-    "updated_at": "2026-11-27T11:58:21.606832+00:00",
-    "industry_pitches": [
-      {
-        "text": "Point Taken hjälper konsultföretag att effektivisera sin verksamhet med Microsoft Dynamics 365, särskilt genom fokus på projekt- och resurshantering. De adresserar problem som ineffektiva resursallokeringar och bristande överblick över projektlönsamhet. Point Taken implementerar lösningar som samlar kundrelationer, projektplanering och ekonomiska flöden för att skapa en enhetlig plattform.\n\nDe arbetar med att automatisera tidrapportering och fakturering, vilket reducerar administrativ börda och förbättrar kassaflödet. Genom att optimera användningen av Dynamics 365 for Project Operations och Sales, kan Point Taken underlätta för konsultbolag att fatta datadrivna beslut. Detta förbättrar i sin tur resursutnyttjande och bidrar till ökad lönsamhet per projekt.",
-        "product": null,
-        "industry": "Konsulttjänster",
-        "edited_by": "admin",
-        "updated_at": "2026-07-03T14:02:16.067Z",
-        "generated_at": "2026-07-03T14:02:16.067Z"
-      }
-    ],
-    "agreement_signed": true,
-    "related_party": false,
-    "positioning_statement": "Passar särskilt konsult- och tjänsteföretag som söker en skalbar CRM-lösning med smarta AI-verktyg.",
-    "delivery_profile": {},
-    "team_size_sweden": "1–10",
-    "implementations_done": null,
-    "not_a_fit": [
-      "Business Central och Finance & SCM som huvudprojekt",
-      "Tillverknings- och logistikprojekt där ERP-processerna är centrala",
-      "Globala utrullningar där egen internationell leveransorganisation är ett krav",
-      "AI-projekt där avancerad AI eller Fabric är huvuduppdraget"
-    ],
-    "implementations_per_app": {},
-    "ai_summary": "Point Taken är inriktat på Dynamics 365 Customer Engagement med tyngdpunkt på Sales och Customer Service samt kompetens inom Customer Insights, Field Service och Contact Center. d365.se visar konsulttjänsteföretag och medelstora organisationer som tydligaste målgrupp.",
-    "ai_summary_generated_at": null,
-    "ai_profile": {
-      "draft": true,
-      "use_cases": [
-        "readiness",
-        "data-quality",
-        "copilot-studio-agent",
-        "sales-automation",
-        "service-ai",
-        "governance",
-        "training"
-      ],
-      "description": "Point Taken arbetar med AI och automation i Microsoft-miljön, med tyngdpunkt på Copilot och AI-agenter kopplade till Dynamics 365 Customer Engagement, Power Platform och Microsoft 365. Erbjudandet omfattar bland annat ett Copilot Readiness Kit och en plattform för styrning av AI-agenter, där data, behörigheter och säkerhet utgör grunden. Arbetet sker ofta stegvis: först readiness och governance, därefter automation av kund- och serviceprocesser samt adoption hos användarna.",
-      "migrated_at": "2026-08-25T19:27:10.069108+00:00",
-      "capabilities": [
-        "standard-copilot",
-        "copilot-studio",
-        "power-platform",
-        "ai-readiness",
-        "ai-governance",
-        "ai-adoption"
-      ],
-      "draft_source": "d365.se-utkast baserat på leveransprofil och publika uppgifter",
-      "delivery_model": "product-teams",
-      "evidence_level": [
-        "self-declared",
-        "packaged"
-      ],
-      "relevant_areas": [
-        "Dynamics 365 Sales",
-        "Dynamics 365 Customer Service",
-        "Dynamics 365 Field Service",
-        "Dynamics 365 Customer Insights",
-        "Power Platform",
-        "Microsoft 365 Copilot",
-        "CRM-processer",
-        "Kundserviceprocesser"
-      ],
-      "experience_level": "packaged",
-      "project_count_range": "3-5",
-      "ai_experience_summary": "Partnern arbetar med Copilot och AI-agenter i Microsoft-miljön, med fokus på readiness, datakvalitet, behörigheter och governance som grund för automation i CRM- och kundserviceprocesser. Passar organisationer som vill införa Copilot eller agenter stegvis med tydlig styrning av data och säkerhet.",
-      "ai_experience_summary_generated_at": "2026-08-25T19:27:10.069108+00:00"
-    },
-    "extended_content": "Point Taken är en nordisk Microsoft-partner med tyngdpunkt på Dynamics 365 CRM/Customer Engagement, Power Platform, Microsoft 365, Copilot/AI, Azure och säkerhet, snarare än ERP/Business Central. Norsk bas med svensk expansion efter sammanslagningen med Infunnel 2026. Till skillnad från de fyra tidigare analyserade partnerna (Fellowmind, Bisqo, BE-terna, Vivicta) är Point Taken den renodlade CE/CRM- och modern work-specialisten i gruppen: inte en ERP-spelare alls.\n\nAktiva produktområden: Sales, Customer Insights, Customer Service, Field Service och Contact Center (det sistnämnda med scope som bör verifieras). Starka kompletterande områden: Power Platform, Microsoft 365, Copilot/AI-agenter och Azure. Viktig avgränsning: Business Central och Finance & Supply Chain Management är inte aktiva och ska inte visas som partnerns områden.\n\nTydliga styrkor: CE/CRM, kunddata, säljprocess och marknadsautomation, serviceprocesser, Power Platform, Microsoft 365-adoption, AI-agenter och Copilot-readiness (bland annat via en egen Copilot Readiness Kit och M Agent Governance Platform), samt säkerhet/governance och löpande förvaltning. Ingen smal branschvertikal som kärna, men starkast signal inom offentlig sektor/fastighet samt bostad/bygg/fastighetsutveckling.\n\nRäckvidd och segment: Huvudkontor i Oslo, med svensk närvaro i Stockholm/Malmö efter Infunnel-sammanslagningen. Cirka 81 anställda enligt bolagsdata, men efter sammanslagningen kommuniceras cirka 90 medarbetare i Sverige och Norge. Omsättning: Point Taken AS 146,5 MNOK driftsintäkter 2025. Ingår i NOVA Consulting Group. Segment: SMB, midmarket och större organisationer.\n\nPassar bäst: Organisationer som söker Sales, Customer Insights, Customer Service eller Field Service med stark Microsoft 365-/Power Platform-koppling, kunder som vill börja med CRM stegvis men växa mot fler CE-processer, AI och automation, samt offentliga eller större organisationer som behöver förvaltning, säkerhet och Power Platform-governance. Mindre lämplig för kunder vars huvudbehov är Business Central eller F&SCM, större ERP-transformationer, eller projekt där en specifik ISV-auktorisation krävs som Point Taken saknar verifierad relation till.\n\nTre saker jag skulle flagga innan publik användning:\n\nFörst den juridiska strukturen: Point Taken AS (Oslo, org.nr 912 721 825) är den verifierade norska enheten, medan svensk närvaro via Point Taken AB efter Infunnel-sammanslagningen bör verifieras separat innan svensk publicering.\n\nSedan kontaktvägen: Tomas Holseth anges för Dynamics 365 Sales/Power Platform, men svensk kontaktväg efter sammanslagningen bör bekräftas.\n\nSlutligen ISV- och produktscope: Contact Center-omfattningen bör verifieras, och ISV-relationer (till exempel Nintex, som är ett publikt partnersignal men inte D365-specifikt) ska inte visas under ISV-filter utan bekräftelse.\n\nKort sagt: en nordisk CE/CRM-, Power Platform- och AI/Copilot-specialist med stark Microsoft 365-koppling, tydligt avgränsad från ERP. Rätt jämförelsegrupp är B3 Elevate, CRM-Konsulterna, Releye, Sirocco, Sundet CRM och Accigo, med BC-specialister och F&SCM-enterprisepartners som lägre relevans i jämförelsen.",
-    "extended_content_updated_at": "2026-08-18T18:05:38.247+00:00",
-    "partner_size_tier": 2,
-    "partner_size_tier_needs_review": false,
-    "ai_summary_full": "Point Taken är främst relevant för CRM- och kundserviceprojekt, inte ERP. Profilen omfattar Dynamics 365 Sales, Customer Service, Customer Insights, Field Service och Contact Center och d365.se anger 50–249 anställda som huvudsakligt segment.\nKonsulttjänster är den tydligast dokumenterade branschen, där CRM kan kombineras med projekt- och resursrelaterade processer. AI nämns i profilen, men det publika underlaget är för tunt för en stark klassificering av avancerad AI-kompetens.",
-    "best_fit_for": [
-      "Medelstora CRM-projekt",
-      "Konsult- och tjänsteföretag",
-      "Dynamics 365 Sales",
-      "Customer Service, Customer Insights och Field Service",
-      "Organisationer med svensk leverans som huvudbehov"
-    ],
-    "ai_tags": [
-      "Dynamics 365 Sales",
-      "Customer Service",
-      "Customer Insights",
-      "Field Service",
-      "Contact Center",
-      "CRM",
-      "Konsulttjänster",
-      "Customer Engagement",
-      "Projektorienterad verksamhet",
-      "CRM-automation"
-    ],
-    "extended_competencies": {
-      "copilot_ai": null,
-      "power_platform": null,
-      "copilot_studio_agents": null
-    },
-    "team_size_per_app": {},
-    "key_differentiators": [
-      "Renodlat Customer Engagement med tyngdpunkt på Sales och Customer Service",
-      "Kompetens även inom Customer Insights, Field Service och Contact Center",
-      "Tydligast målgrupp är konsulttjänsteföretag och medelstora organisationer",
-      "Mindre team i Stockholm, 1–10 personer"
-    ],
-    "key_differentiators_source": "d365",
-    "public_profile_summary": "Analys av publika källor visar att Point Taken positionerar sig som en nordisk specialist inom Microsoft Dynamics 365 Customer Engagement (CRM), Power Platform, Microsoft 365, AI, Copilot och Azure. Företaget fokuserar på sälj- och kundserviceprojekt, samt kundinsikter och fältservice, och avgränsar sig tydligt från ERP-system som Business Central och Finance & Supply Chain Management.\n\nInnehållet indikerar att företaget arbetar med medelstora och större organisationer, samt offentlig sektor, med en stark betoning på digitalt samarbete, datasäkerhet och molntjänster. Genom sammanslagningen med Infunnel 2026 har företaget en utökad närvaro i Sverige utöver sin norska bas, och ingår i NOVA Consulting Group.\n\nMaterialet visar en aktivitet inom att bygga upp processfunktionalitet i Microsoft 365, integrationslösningar, säkerhetstjänster för molnmiljöer samt stöd för Copilot-implementering. Power BI, Power Apps, Microsoft Teams, SharePoint och Azure behandlas i webinarier som indikerar en bredd inom \"modern work\" och molnadoption.",
-    "public_focus_tags": [
-      "Dynamics 365 Customer Engagement",
-      "Power Platform",
-      "Microsoft 365",
-      "AI",
-      "Copilot",
-      "Molntjänster",
-      "Azure",
-      "Datasäkerhet",
-      "Digitalt samarbete",
-      "CRM"
-    ],
-    "public_topics_12m": [],
-    "public_profile_sources": [
-      "https://pointtaken.se",
-      "https://pointtaken.se/on-demand-webinar/skap-verdi-av-dine-data-med-power-bi",
-      "https://pointtaken.se/on-demand-webinar/laer-om-mulighetene-i-microsoft-power-platform",
-      "https://pointtaken.se/on-demand-webinar/bruk-av-apper-i-microsoft-teams",
-      "https://pointtaken.se/on-demand-webinar/teams-som-prosjektverktoy",
-      "https://pointtaken.se/on-demand-webinar/hvordan-samarbeide-effektivt-i-microsoft-teams",
-      "https://pointtaken.se/on-demand-webinar/webinar-ta-datasikkerhet-pa-alvor-na",
-      "https://pointtaken.se/on-demand-webinar/hvordan-bruke-azure-og-skylosninger-pa-en-strukturert-og-sikker-mate",
-      "https://pointtaken.se/on-demand-webinar/ai-og-copilot-i-microsoft-losninger",
-      "https://pointtaken.se/on-demand-webinar/bli-copilot-ready",
-      "https://pointtaken.se/on-demand-webinar/hvordan-bruke-microsoft-viva-til-a-fremme-produktivitet-og-trivsel-internt",
-      "https://pointtaken.se/webinars/hvordan-bruke-cloud-adoption-framework-til-a-lykkes-med-azure",
-      "https://pointtaken.se/webinars/workinar-hvordan-jobbe-sikkert-og-smart-i-azure",
-      "https://pointtaken.se/webinars/webinar-what-is-microsoft-viva-and-why-should-you-get-it",
-      "https://pointtaken.se/webinars/seminar-laer-om-rammeverk-for-a-ta-i-bruk-skytjenester",
-      "https://pointtaken.se/webinars/webinar-automatiser-jobbprosesser-med-nintex-promapp",
-      "https://pointtaken.se/webinars/webinar-hvordan-holde-engasjerende-moter-i-teams",
-      "https://pointtaken.se/webinars/laer-om-mulighetene-i-microsoft-power-bi",
-      "https://pointtaken.se/webinars/laer-om-mulighetene-i-microsoft-powerapps",
-      "https://pointtaken.se/webinars/bli-kjent-med-azure-landing-zones-og-hvordan-sikre-microsoft-sin-beste-praksis-for-struktur-i-azure"
-    ],
-    "public_profile_updated_at": "2026-09-16T16:09:02.524+00:00",
-    "information_status": "verified",
-    "information_verified_at": "2026-11-27"
-  },
-  {
     "id": "14adea7a-3dcb-403e-8d8e-0d8481e0fec4",
     "slug": "sirocco-group",
     "name": "Sirocco Group",
@@ -5167,13 +4948,50 @@
     ],
     "secondary_industries": [],
     "geography": [
-      "Sverige"
+      "Sverige",
+      "Norden"
     ],
     "product_filters": {
       "fsc": {
+        "ranking": 999,
+        "revenue": [
+          ">5.000 MSEK",
+          "1.000-4.999 MSEK",
+          "500-999 MSEK"
+        ],
+        "geography": [
+          "Sverige",
+          "Norden"
+        ],
         "industries": [
           "Tillverkningsindustri"
-        ]
+        ],
+        "companySize": [
+          ">5.000",
+          "1.000-4.999",
+          "250-999"
+        ],
+        "contactName": "",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [],
+        "aiOtherPartner": "",
+        "aiProjectCount": "",
+        "hasBuiltAgents": false,
+        "youtubeVideoId": "",
+        "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
+        "deliveryProfile": {
+          "supportLevel": "managed_offering"
+        },
+        "aiBusinessImpact": "",
+        "customerExamples": [],
+        "aiCaseDescription": "",
+        "customerCaseLinks": [],
+        "productDescription": "",
+        "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
+        "aiSegmentationDetails": []
       }
     },
     "industry_apps": [],
@@ -5185,7 +5003,7 @@
     "map_url": null,
     "youtube_video_id": null,
     "created_at": "2026-02-10T15:41:51.661062+00:00",
-    "updated_at": "2026-12-07T21:42:35.85837+00:00",
+    "updated_at": "2026-12-08T14:32:05.569236+00:00",
     "industry_pitches": [],
     "agreement_signed": false,
     "related_party": false,
@@ -5197,9 +5015,21 @@
     "implementations_per_app": {},
     "ai_summary": null,
     "ai_summary_generated_at": null,
-    "ai_profile": {},
+    "ai_profile": {
+      "use_cases": [
+        "scm-ai"
+      ],
+      "capabilities": [],
+      "evidence_level": [],
+      "relevant_areas": [
+        "Dynamics 365 Finance",
+        "Dynamics 365 Supply Chain Management",
+        "Supply chain-processer",
+        "ERP-processer"
+      ]
+    },
     "extended_content": "Texus (Texus AB) är ett konsultbolag baserat i Malmö med specialisering på affärssystem för tillverkande industri. Bolaget arbetar med två huvudplattformar: Infor M3 och Microsoft Dynamics 365 Finance & Supply Chain Management. Med 350 års samlad erfarenhet i teamet och samarbete med över 30 industrikoncerner i mer än 10 länder har Texus byggt upp en stark position som branschspecialist för tillverkningsindustrin.\n\nAktiva produktområden: Microsoft Dynamics 365 Finance & Supply Chain Management för medelstora till större tillverkande företag. Infor M3 utgör det andra benet i erbjudandet. Bolaget söker aktivt konsulter inom D365 F&SCM vilket indikerar tillväxtambitioner inom Microsoft-spåret. Business Central, Customer Engagement (Sales, Customer Service, Field Service) och Power Platform är inte verifierade som erbjudanden – fokus ligger på ERP/affärssystem snarare än CRM.\n\nTydliga styrkor: Djup branschspecialisering inom tillverkande industri med förståelse för produktionsprocesser, logistik och supply chain, lång samlad erfarenhet (350 år i teamet), internationell leveranskapacitet (10+ länder), kombination av Infor M3 och Microsoft D365 ger flexibilitet vid plattformsval, samt stark kundrelation med över 30 industrikoncerner.\n\nRäckvidd och segment: Huvudkontor i Malmö (Kalendegatan 26). Bolaget följer sina kunder ut i världen och verkar i mer än 10 länder, vilket ger internationell leveranskapacitet trots svensk bas. Passar medelstora till större tillverkande företag (100–4 999 anställda) inom tillverkningsindustri, grossist & distribution samt livsmedels- och processindustri. \"Människan i mitten\" är ett kärnvärde – fokus på mötet mellan människor snarare än enbart teknik.\n\nPassar bäst: Tillverkande företag som behöver D365 Finance & Supply Chain Management med branschspecifik förståelse, industrikoncerner med internationell verksamhet som behöver en partner som kan följa med ut, organisationer som överväger både Infor M3 och Microsoft D365 och vill ha en partner som kan rådge om plattformsval, samt företag som värdesätter långsiktiga relationer och djup branschkunskap. Mindre lämplig för tjänsteföretag utan tillverknings­processer, organisationer som primärt söker CRM/CE-lösningar, små företag under 100 anställda, eller kunder som enbart vill ha Business Central.\n\nJämförelsegrupp: Andra F&SCM-partners med tillverkningsfokus som Sherpas Group, Fellowmind, Knowit och Implema, samt ERP-generalister med Manufacturing-kompetens som Columbus och COSMO CONSULT.",
-    "extended_content_updated_at": "2026-07-07T17:46:56.361216+00:00",
+    "extended_content_updated_at": "2026-12-08T14:32:05.283+00:00",
     "partner_size_tier": 4,
     "partner_size_tier_needs_review": false,
     "ai_summary_full": null,
@@ -5258,9 +5088,42 @@
     ],
     "product_filters": {
       "fsc": {
+        "ranking": 999,
+        "revenue": [
+          "500-999 MSEK",
+          "1.000-4.999 MSEK",
+          ">5.000 MSEK"
+        ],
+        "geography": [
+          "Sverige",
+          "Norden"
+        ],
         "industries": [
           "Retail & E-handel"
-        ]
+        ],
+        "companySize": [
+          "250-999",
+          "1.000-4.999",
+          ">5.000"
+        ],
+        "contactName": "",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [],
+        "aiOtherPartner": "",
+        "aiProjectCount": "",
+        "hasBuiltAgents": false,
+        "youtubeVideoId": "",
+        "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
+        "aiBusinessImpact": "",
+        "customerExamples": [],
+        "aiCaseDescription": "",
+        "customerCaseLinks": [],
+        "productDescription": "",
+        "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
+        "aiSegmentationDetails": []
       }
     },
     "industry_apps": [],
@@ -5273,7 +5136,7 @@
     "map_url": null,
     "youtube_video_id": null,
     "created_at": "2026-03-27T12:08:02.700464+00:00",
-    "updated_at": "2026-12-07T21:42:35.85837+00:00",
+    "updated_at": "2026-12-08T14:32:39.418896+00:00",
     "industry_pitches": [],
     "agreement_signed": false,
     "related_party": false,
@@ -5287,7 +5150,7 @@
     "ai_summary_generated_at": null,
     "ai_profile": {},
     "extended_content": "United Hours AB är ett svenskt D365-konsultbolag grundat 2020, specialiserat på Microsoft Dynamics 365 Finance & Supply Chain Management, Business Central och Commerce. Bolaget fokuserar på retail och e-handel med kontor i Stockholm och Göteborg.\n\nAktiva produktområden: Microsoft Dynamics 365 Finance & Supply Chain Management. Dynamics 365 Business Central. Dynamics 365 Commerce för retail och e-handel. Integrationer och systemarkitektur. Implementation och förvaltning.\n\nTydliga styrkor: Specialisering på Commerce-modulen – sällsynt i Sverige. Erfarenhet av retail-specifika processer från POS till huvudbok. Seniora konsulter med bakgrund från större D365-partners. Fokus på end-to-end retail-lösningar med ERP och Commerce integrerat.\n\nRäckvidd och segment: Stockholm och Göteborg. Segment: retail- och e-handelsföretag som behöver D365 Finance/BC tillsammans med Commerce.\n\nPassar bäst: Retailföretag som behöver integrerad Commerce-lösning. E-handelsbolag som växer och behöver ERP-stöd. Organisationer som söker specialister på D365 Commerce. Mindre lämplig för kunder utan retail/e-handel-behov eller som enbart söker CRM.\n\nSammanfattning: En nischad D365-partner med fokus på retail och Commerce. Med specialisering på en modul som få svenska partners behärskar fyller United Hours en tydlig lucka. Jämförbar med andra retail-fokuserade ERP-partners.",
-    "extended_content_updated_at": "2026-07-07T17:46:56.361216+00:00",
+    "extended_content_updated_at": "2026-12-08T14:32:39.317+00:00",
     "partner_size_tier": 4,
     "partner_size_tier_needs_review": false,
     "ai_summary_full": null,
@@ -5335,7 +5198,9 @@
     ],
     "industries": [],
     "secondary_industries": [],
-    "geography": [],
+    "geography": [
+      "Sverige"
+    ],
     "product_filters": {
       "bc": {
         "ranking": 999,
@@ -5367,6 +5232,7 @@
         "contactPhotoUrl": "",
         "deliveryProfile": {
           "aiAutomation": "Underlaget beskriver inte något särskilt erbjudande för AI eller automation inom Business Central. Det framgår därför inte vilka inbyggda AI-funktioner, automatiserade arbetsflöden eller kompletterande verktyg som Update implementerar. Om detta ingår i ett projekt behöver omfattning, teknik och förvaltningsansvar fastställas med partnern.",
+          "supportLevel": "project_focus",
           "deliveryModel": "Leveranserna genomförs med lokal förankring i Göteborgsområdet och riktar sig främst till små och medelstora verksamheter i Västsverige. Update använder beprövade arbetssätt för migrering från NAV till Business Central och kan samordna affärssystem, integrationer och IT-infrastruktur. Närmare uppgifter om teamstruktur och projektmetodik framgår inte av underlaget.",
           "managedServices": "Efter driftsättning erbjuder Update löpande förvaltning och support för Business Central. Uppdraget kan även omfatta driftrelaterade tjänster kring servrar, nätverk och övrig IT-infrastruktur. Det ger kunden möjlighet att samla hantering av affärssystem och teknisk miljö hos samma leverantör över tid.",
           "typicalProjects": "Vanliga projekt omfattar nyimplementation av Business Central, uppgradering av befintliga lösningar och migrering från Dynamics NAV. Projekten kan även innehålla integrationer mot andra system, anpassning till verksamhetens processer samt samordning med servrar, nätverk och övrig IT-infrastruktur.",
@@ -5392,7 +5258,7 @@
     "map_url": null,
     "youtube_video_id": null,
     "created_at": "2026-01-27T22:40:23.207254+00:00",
-    "updated_at": "2026-12-07T21:42:35.85837+00:00",
+    "updated_at": "2026-12-08T14:35:57.331797+00:00",
     "industry_pitches": [
       {
         "text": "Update Affärssystem stöttar grossister och distributörer med att optimera verksamhetskritiska processer genom Microsoft Dynamics 365. Partnern fokuserar på att förena inköp, orderhantering och lagerstyrning i en sammanhållen lösning för att hantera utmaningar kring marginalpress och krav på korta ledtider.\n\nGenom anpassning av Dynamics 365 hjälper Update Affärssystem företag att uppnå full spårbarhet och tillförlitlig realtidsdata över lager och leveranskedjor. Arbetet omfattar automatisering av inköpsförslag, hantering av komplexa pris- och rabattstrukturer samt effektivisering av plock- och packprocesser på lagret. Partnern bistår även med nödvändiga integrationer mot EDI, e-handelslösningar och transportadministrativa system (TA). Detta skapar ett sammanhållet informationsflöde som minskar manuell administration, minimerar plockfel och bidrar till lägre kapitalbindning i lagerhållningen.",
@@ -5443,7 +5309,7 @@
       "project_count_range": "1-2"
     },
     "extended_content": "Update Affärssystem AB är en etablerad Microsoft Dynamics-partner med över 30 års erfarenhet av NAV/Business Central. Bolaget är baserat i Askim (Göteborg) och kombinerar affärssystem med IT-infrastrukturtjänster.\n\nAktiva produktområden: Microsoft Dynamics 365 Business Central – implementation och uppgradering. NAV till BC-migrering för befintliga kunder. IT-infrastruktur – servrar, nätverk och support. Managed Services och löpande förvaltning. Integration och anpassning.\n\nTydliga styrkor: Över 30 års erfarenhet av Dynamics NAV/Business Central. Helhetsleverantör med både affärssystem och IT-infrastruktur. Lokal närvaro i Göteborgsområdet. Beprövade metoder för NAV-till-BC-migrering. Långsiktiga kundrelationer.\n\nRäckvidd och segment: Göteborg/Askim och Västsverige. Segment: små och medelstora företag i Västsverige som söker en lokal partner för BC och IT.\n\nPassar bäst: Västsvenska företag som behöver BC-implementation eller NAV-uppgradering. Organisationer som vill ha samma partner för affärssystem och IT-infrastruktur. Kunder som värderar lokal närvaro och personlig service. Mindre lämplig för nationella utrullningar eller enterprise-segment.\n\nSammanfattning: En erfaren regional BC-partner med kompletterande IT-infrastrukturkompetens. Med över 30 års NAV/BC-erfarenhet och lokal förankring i Västsverige fyller Update en roll som pålitlig lokal partner. Jämförbar med andra regionala BC-generalister.",
-    "extended_content_updated_at": "2026-12-07T10:12:34.447+00:00",
+    "extended_content_updated_at": "2026-12-08T14:35:15.591+00:00",
     "partner_size_tier": 4,
     "partner_size_tier_needs_review": true,
     "ai_summary_full": null,
@@ -5497,7 +5363,7 @@
     ],
     "public_profile_updated_at": "2026-09-16T16:17:26.503+00:00",
     "information_status": "verified",
-    "information_verified_at": "2026-11-27"
+    "information_verified_at": "2026-12-08"
   },
   {
     "id": "cfe135f8-b2bf-4740-9f26-389bca040715",

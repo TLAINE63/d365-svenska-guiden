@@ -23,12 +23,11 @@ describe("förhandsvisningens mätspärr", () => {
 
   it("den införda sidan /aktuellt/ och den gamla förhandsvisningsadressen har ingen spärr", async () => {
     const real = await vi.importActual<typeof import("@/lib/previewPaths")>("@/lib/previewPaths");
-    // Aktiva förhandsvisningar är branschmallen (översikt, piloten och en adress per standardbransch); publicerade branschsidor mäts som vanligt.
-    expect(real.ISOLATED_PREVIEW_PATHS).toHaveLength(23);
-    expect(real.isIsolatedPreviewPath("/forhandsvisning/branscher/")).toBe(true);
-    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch/tillverkning")).toBe(true);
-    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch/finns-inte/")).toBe(false);
-    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch-livsmedel/")).toBe(true);
+    // Branschsidor 2027 är publicerade: inga förhandsvisningar är aktiva och de gamla adresserna leder till de publicerade sidorna, som mäts som vanligt.
+    expect(real.ISOLATED_PREVIEW_PATHS).toHaveLength(0);
+    expect(real.isIsolatedPreviewPath("/forhandsvisning/branscher/")).toBe(false);
+    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch/tillverkning")).toBe(false);
+    expect(real.isIsolatedPreviewPath("/forhandsvisning/bransch-livsmedel/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/branscher/livsmedel-processindustri/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/branscher/")).toBe(false);
     expect(real.isIsolatedPreviewPath("/aktuellt/")).toBe(false);

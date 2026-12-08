@@ -144,8 +144,7 @@ const VideoIndex = lazy(() => import("./pages/VideoIndex"));
 const D365Inside = lazy(() => import("./pages/D365Inside"));
 const Branscher = lazy(() => import("./pages/Branscher"));
 const IndustryPage = lazy(() => import("./pages/IndustryPage"));
-const IndustryPreviewIndex = lazy(() => import("./pages/IndustryPreviewIndex"));
-const IndustryPreviewRoute = lazy(() => import("./pages/IndustryPreviewIndex").then((m) => ({ default: m.IndustryPreviewRoute })));
+const IndustryPreviewRedirect = lazy(() => import("./pages/IndustryPreviewIndex"));
 const DeepDiveArticle = lazy(() => import("./pages/DeepDiveArticle"));
 const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 const KomIgang = lazy(() => import("./pages/KomIgang"));
@@ -385,9 +384,9 @@ const AppShell = () => {
           <Route path="/branschlosningar/*" element={<RedirectTo to="/branscher" />} />
           <Route path="/branscher" element={<Branscher />} />
           <Route path="/branscher/:slug" element={<IndustryPage />} />
-          <Route path="/forhandsvisning/bransch-livsmedel" element={<IndustryPage previewSlug="livsmedel-processindustri" />} />
-          <Route path="/forhandsvisning/branscher" element={<IndustryPreviewIndex />} />
-          <Route path="/forhandsvisning/bransch/:slug" element={<IndustryPreviewRoute />} />
+          <Route path="/forhandsvisning/bransch-livsmedel" element={<RedirectTo to="/branscher/livsmedel-processindustri/" />} />
+          <Route path="/forhandsvisning/branscher" element={<RedirectTo to="/branscher/" />} />
+          <Route path="/forhandsvisning/bransch/:slug" element={<IndustryPreviewRedirect />} />
           <Route path="/d365sales" element={<D365Sales />} />
           <Route path="/d365-sales" element={<RedirectTo to="/d365sales" />} />
           <Route path="/d365marketing" element={<D365Marketing />} />

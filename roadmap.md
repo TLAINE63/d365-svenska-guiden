@@ -1,3 +1,9 @@
+## Branschsidor 2027, version 7 (2026-12-08)
+- [x] Partnerknappen räknar verifierade partnerprofiler och grundprofiler tillsammans, med fördelningen under knappen.
+- [x] Nya mallen på ordinarie adresser för alla 21 branscher; förhandsvisningsadresserna leder dit. Rapport: docs/BRANSCHSIDOR-2027-VERSION-7.md.
+- [x] Point Taken: avsiktligt avpublicerad av Thomas, ingen åtgärd.
+- [ ] Väntar på Thomas: uttryckligt publiceringsgodkännande. Därefter produktionskontroll på d365.se, sedan är projektet avslutat.
+
 ## Branschsidor 2027, version 2 (2026-12-08)
 - [x] Etapp A: piloten uppdaterad (ingen produktrekommendation, vägval, processer som fördjupning, ni-tilltal, bildmärkning).
 - [x] Etapp B: inventering av Min plan, produktvisa partneruppgifter, mall och bilder. Rapport: docs/BRANSCHSIDOR-2027-VERSION-2.md.

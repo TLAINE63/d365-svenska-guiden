@@ -9,9 +9,9 @@ import type { IndustryTheme } from "@/data/industryThemePrototype";
 interface Props {
   theme: IndustryTheme;
   industryName: string;
-  /** Antal verifierade partners som matchar branschen just nu (samma tal som på den publicerade sidan). */
+  /** Antal verifierade partnerprofiler i partnerlistan just nu. */
   partnerCount: number;
-  /** Antal partners med grundprofil i samma lista; används i knappen när branschen saknar verifierade partners. */
+  /** Antal partners med grundprofil i samma lista; knappen räknar båda tillsammans. */
   basicCount: number;
   /** Partneruppgifterna hämtas efter sidladdning; tills de är klara lovar knappen varken ett antal eller en tom lista. */
   basicLoading?: boolean;
@@ -56,21 +56,24 @@ export default function IndustryHero2027({ theme, industryName, partnerCount, ba
           <h1 className="text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{theme.title ?? industryName}</h1>
           <p className="mt-4 max-w-xl leading-relaxed text-[color:var(--ih-soft)]">{nowrapBrand(theme.lead)}</p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-{cta.kind === "help" ? (
-              <button type="button" data-industry-cta="help" onClick={onHelp} className={CTA}>
-                <Building2 className="h-4 w-4" aria-hidden />
-                {cta.label}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
-            ) : (
-              <a href="#partners" data-industry-cta="partners" className={CTA}>
-                <Building2 className="h-4 w-4" aria-hidden />
-                {cta.label}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-            )}
-            <a href="#processer" className="text-sm font-semibold text-white underline underline-offset-4 hover:text-[color:var(--ih-a)]">Branschens affärsprocesser</a>
+          <div className="mt-6 flex flex-wrap items-start gap-x-5 gap-y-4">
+            <div>
+              {cta.kind === "help" ? (
+                <button type="button" data-industry-cta="help" onClick={onHelp} className={CTA}>
+                  <Building2 className="h-4 w-4" aria-hidden />
+                  {cta.label}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              ) : (
+                <a href="#partners" data-industry-cta="partners" className={CTA}>
+                  <Building2 className="h-4 w-4" aria-hidden />
+                  {cta.label}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </a>
+              )}
+              {cta.detail && <p data-industry-cta-detail className="mt-2 text-xs text-[color:var(--ih-soft)]">{cta.detail}</p>}
+            </div>
+            <a href="#processer" className="py-3 text-sm font-semibold text-white underline underline-offset-4 hover:text-[color:var(--ih-a)]">Branschens affärsprocesser</a>
           </div>
 
           {processes.length > 0 && (

@@ -5,8 +5,8 @@
   "url": "https://d365.se/partner-data.json",
   "license": "https://d365.se/friskrivning",
   "citation": "d365.se – Verifierade Microsoft Dynamics 365-partners i Sverige, https://d365.se/valjdynamics365partner",
-  "updated": "2026-12-07",
-  "count": 22,
+  "updated": "2026-12-08",
+  "count": 21,
   "partners": [
     {
       "name": "4PS Construction Software AB",
@@ -108,7 +108,7 @@
       "name": "Cepheo",
       "slug": "cepheo",
       "url": "https://d365.se/partner/cepheo/",
-      "website": "https://cepheo.com",
+      "website": "https://cepheo.se",
       "description": "Cepheo är en av Nordens största och mest respekterade leverantörer av Microsoft Dynamics 365-lösningar. Vi levererar heltäckande molnlösningar som kombinerar ERP, CRM, AI, BI & analytics och low-code-funktioner som bygger på Microsoft Business Applications ekosystem. Vi hjälper kunder att effektivisera verksamheten, fatta bättre beslut och samarbeta mer effektivt. För mer information besök cepheo.se.",
       "products": [
         "Business Central",
@@ -121,7 +121,11 @@
       "industries": [],
       "offices": null,
       "company_size": null,
-      "geography": [],
+      "geography": [
+        "Sverige",
+        "Norden",
+        "Europa"
+      ],
       "related_party": false
     },
     {
@@ -340,29 +344,6 @@
       "related_party": false
     },
     {
-      "name": "Point Taken",
-      "slug": "point-taken",
-      "url": "https://d365.se/partner/point-taken/",
-      "website": "https://pointtaken.se",
-      "description": "Point Taken arbetar med Dynamics 365 Customer Engagement med tyngdpunkt på Sales och Customer Service, kompletterat av Customer Insights, Field Service och Contact Center. Fokus ligger på CRM- och kundserviceprojekt snarare än ERP. Enligt uppgifterna på d365.se är konsult- och tjänsteföretag samt medelstora organisationer (cirka 50–249 anställda) den tydligaste målgruppen.",
-      "products": [
-        "Sales",
-        "Customer Insights (Marketing)",
-        "Customer Service",
-        "Field Service",
-        "Contact Center"
-      ],
-      "industries": [
-        "Konsulttjänster"
-      ],
-      "offices": null,
-      "company_size": null,
-      "geography": [
-        "Sverige"
-      ],
-      "related_party": false
-    },
-    {
       "name": "Sirocco Group",
       "slug": "sirocco-group",
       "url": "https://d365.se/partner/sirocco-group/",
@@ -406,7 +387,8 @@
       "offices": null,
       "company_size": null,
       "geography": [
-        "Sverige"
+        "Sverige",
+        "Norden"
       ],
       "related_party": false
     },
@@ -443,7 +425,9 @@
       "industries": [],
       "offices": null,
       "company_size": null,
-      "geography": [],
+      "geography": [
+        "Sverige"
+      ],
       "related_party": false
     },
     {

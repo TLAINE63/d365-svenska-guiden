@@ -1,11 +1,14 @@
 /**
- * Branschsidor 2027 (endast förhandsvisning): bild, accentfärg och redaktionell ingress per bransch.
+ * Branschsidor 2027: bild, accentfärg och redaktionell ingress per bransch.
  * Sidans fakta (processer, utmaningar, applikationer, frågor, partners) hämtas från befintliga källor;
  * här ligger bara presentationen. Färger anges som HSL-kanaler och används via CSS-variabler.
  * Ingresserna är godkända av Thomas (2026-12-08) och kontrollerade mot branschens registrerade processer, utmaningar och roller;
  * de pekar aldrig ut en produkt utifrån bransch.
  */
 import type { IndustryImageOrigin } from "@/data/industryImages";
+
+/** Den nya presentationen visas på /branscher/<bransch>/ (publicering godkänd av Thomas 2026-12-08). Sätt till false för att återgå till den tidigare sidan. */
+export const INDUSTRY_PAGES_2027_LIVE = true;
 
 export interface IndustryTheme {
   /** Mörk bakgrund för inledningen, i branschens ton. */

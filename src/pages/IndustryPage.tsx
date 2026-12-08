@@ -88,7 +88,7 @@ import offentligSektorImg from "@/assets/industries/offentlig-sektor.webp";
 import uthyrningImg from "@/assets/industries/uthyrning.webp";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
 import { INDUSTRY_IMAGE_ORIGIN, INDUSTRY_IMAGE_ORIGIN_LABEL } from "@/data/industryImages";
-import { INDUSTRY_THEME_PREVIEW } from "@/data/industryThemePrototype";
+import { INDUSTRY_PAGES_2027_LIVE, INDUSTRY_THEME_PREVIEW } from "@/data/industryThemePrototype";
 import IndustryHero2027 from "@/components/industry/IndustryHero2027";
 import IndustrySections2027 from "@/components/industry/IndustrySections2027";
 
@@ -168,13 +168,10 @@ const hashString = (s: string): number => {
 
 interface IndustryPageProps {
  initialPartners?: any[] | null;
- /** Branschsidor 2027 (endast förhandsvisning): visar branschen med den nya presentationen på en egen, oindexerad adress. */
- previewSlug?: string;
 }
 
-const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) => {
- const params = useParams<{ slug: string }>();
- const slug = previewSlug ?? params.slug;
+const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
+ const { slug } = useParams<{ slug: string }>();
  const meta = slug ? findIndustryBySlug(slug) : undefined;
  const { page, loading } = useIndustryPage(slug);
  const { data: partnersLive } = usePartners();
@@ -183,8 +180,11 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  const [helpOpen, setHelpOpen] = useState(false);
  // Prefer live data after hydration; fall back to SSR-injected partners
  const partners = partnersLive ?? initialPartners ?? undefined;
- // Tills båda partnerkällorna är hämtade lovar sidan varken ett antal eller en tom lista.
- const partnersLoading = partners === undefined || basicLoading;
+ // Tills båda partnerkällorna är hämtade i webbläsaren lovar sidan varken ett antal eller en tom lista.
+ // Den förrenderade sidan har bara ett förenklat urval av verifierade partners och inga grundprofiler, så den räknar aldrig.
+ const [hydrated, setHydrated] = useState(false);
+ useEffect(() => setHydrated(true), []);
+ const partnersLoading = !hydrated || partnersLive === undefined || basicLoading;
  const [selected, setSelected] = useState<FilterKey[]>([]);
  const [selectedGeography, setSelectedGeography] = useState<string | null>(null);
  const [selectedCompanySize, setSelectedCompanySize] = useState<string | null>(null);
@@ -210,8 +210,8 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  const heroImage = slug ? INDUSTRY_IMAGES[slug] : undefined;
  const seoDefaults = getIndustrySEO(slug);
  const sharpening = slug ? INDUSTRY_SHARPENING[slug] : undefined;
- // Ny presentation visas bara i förhandsvisningen och bara för branscher med ett förberett tema.
- const theme2027 = previewSlug ? INDUSTRY_THEME_PREVIEW[previewSlug] : undefined;
+ // Branschsidor 2027: den nya presentationen gäller branscher med ett tema, så länge utrullningen är påslagen.
+ const theme2027 = INDUSTRY_PAGES_2027_LIVE && slug ? INDUSTRY_THEME_PREVIEW[slug] : undefined;
  const is2027 = Boolean(theme2027 && page);
 
  const matchingPartners = useMemo(() => {
@@ -341,8 +341,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  seoDefaults?.description ||
  `Microsoft Dynamics 365 för ${industryName.toLowerCase()}: affärsprocesser, utmaningar, roller och partners.`
  }
- canonicalPath={previewSlug ? (params.slug ? `/forhandsvisning/bransch/${previewSlug}/` : `/forhandsvisning/bransch-livsmedel/`) : `/branscher/${slug}`}
- noIndex={Boolean(previewSlug)}
+ canonicalPath={`/branscher/${slug}`}
  ogImage={heroImage}
  ogImageAlt={`${industryName} – Microsoft Dynamics 365`}
  ogType="article"
@@ -351,14 +350,14 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  articleAuthor="Thomas Laine"
  articleSection={industryName}
  />
- {!previewSlug && <BreadcrumbSchema
+ {<BreadcrumbSchema
  items={[
  { name: "Hem", url: "https://d365.se/" },
  { name: "Branscher", url: "https://d365.se/branscher" },
  { name: industryName, url: `https://d365.se/branscher/${slug}` },
  ]}
  />}
- {!previewSlug && <ArticleSchema
+ {<ArticleSchema
  headline={(page as any)?.h1 || `${industryName} – Microsoft Dynamics 365`}
  description={
  page?.meta_description ||
@@ -370,7 +369,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  dateModified={(page as any)?.updated_at || "2024-01-01T00:00:00+01:00"}
  section={industryName}
  />}
- {!previewSlug && page?.faq && page.faq.length > 0 && (
+ {page?.faq && page.faq.length > 0 && (
  <FAQSchema faqs={page.faq.map((f) => ({ question: f.q, answer: f.a }))} />
  )}
 
