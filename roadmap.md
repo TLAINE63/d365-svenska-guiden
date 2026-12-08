@@ -1,3 +1,8 @@
+## Branschsidor 2027, version 2 (2026-12-08)
+- [x] Etapp A: piloten uppdaterad (ingen produktrekommendation, vägval, processer som fördjupning, ni-tilltal, bildmärkning).
+- [x] Etapp B: inventering av Min plan, produktvisa partneruppgifter, mall och bilder. Rapport: docs/BRANSCHSIDOR-2027-VERSION-2.md.
+- [ ] Väntar på Thomas: godkännande av piloten; om märkningen i branschöversikten får följa med nästa publicering; arkitektur för Min plan (vald/utvärderas/används); etapp C och D.
+
 ## Aktuellt 2027 (2026-12-08)
 - [x] Slutliga justeringar, slutkontroll, publicering på /aktuellt/ och produktionskontroll. Rapport: docs/AKTUELLT-2027-PUBLICERING.md.
 - [ ] Väntar på Thomas, separata godkännanden: produkttaggar för d365.se INSIDE, 13 eventinlägg utan eventdatum, betydelsen av Utvald, kvalitet på innehållstyper, rubriker och artikelbilder.

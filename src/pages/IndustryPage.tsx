@@ -473,9 +473,9 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  <p className="whitespace-pre-line">{page.intro}</p>
  {sharpening?.lead && <p>{nowrapBrand(sharpening.lead)}</p>}
  <p>
- Välj applikation och partner utifrån branschens processer, inte bara efter produktnamn. Läs vår guide om{" "}
+ Utgå från branschens processer och era behov, inte bara från produktnamn. Läs vår guide om{" "}
  <Link to="/affarssystem/" className="text-primary hover:underline font-medium">affärssystem (ERP): pris, funktioner och implementationstid</Link>{" "}
- innan du jämför partners nedan.
+ om ni vill fördjupa er innan ni jämför partners nedan.
  </p>
  </div>
  </AccordionContent>
@@ -546,15 +546,16 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
               </AccordionItem>
             )}
 
- {!is2027 && page?.applications && page.applications.length > 0 && (
+ {page?.applications && page.applications.length > 0 && (
  <AccordionItem value="applications" className="border border-border rounded-lg bg-card px-5">
  <AccordionTrigger headingLevel="h2" className="hover:no-underline py-4">
  <span className="flex items-center gap-2 text-lg md:text-xl font-bold">
  <Layers className="w-5 h-5 text-primary" />
- Jämförelse av applikationer för branschen
+ {is2027 ? nowrapBrand("Så används Dynamics 365-applikationer i branschen") : "Jämförelse av applikationer för branschen"}
  </span>
  </AccordionTrigger>
  <AccordionContent>
+ {is2027 && <p className="max-w-4xl pt-1 text-sm leading-relaxed text-muted-foreground">Exempel på hur applikationerna används i branschen. Vilka som är relevanta för er beror på era behov, inte på branschen i sig.</p>}
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 pb-4">
  {page.applications.map((a, i) => (
  <div key={i} className="rounded-lg border border-border bg-background p-5">

@@ -1,82 +1,85 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
-import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import type { IndustryTheme } from "@/data/industryThemePrototype";
 import type { IndustryPage } from "@/hooks/useIndustryPage";
 
 const WRAP = "container mx-auto max-w-6xl px-4";
 const EYEBROW = "text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--ia)]";
+const STEP = "group flex flex-col rounded-lg border border-border bg-background p-6 transition hover:border-[color:var(--ia)] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ia)]";
+const STEP_LINK = "mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary";
 
-/** Ikon för en applikation, bara när namnet finns i sajtens gemensamma produktregister. */
-function appIcon(app: string): string | undefined {
-  return (D365_PRODUCT_BRANDING[app] ?? D365_PRODUCT_BRANDING[app === "Finance & Supply Chain" ? "Finance & SCM" : app])?.icon;
-}
-
-/** Branschsidor 2027: de avsnitt som lyfts fram ur branschsidans befintliga innehåll. Avsnitt utan innehåll visas inte. */
+/**
+ * Branschsidor 2027: branschens förutsättningar och vägen vidare, ur branschsidans befintliga innehåll.
+ * Sidan pekar inte ut produkter utifrån bransch; besökaren väljer själv behovsguiden eller partnerlistan.
+ */
 export default function IndustrySections2027({ page, theme }: { page: IndustryPage; theme: IndustryTheme }) {
   const vars = { "--ia": `hsl(${theme.accent})` } as CSSProperties;
   const lead = page.challenges.slice(0, 3);
+  const processes = useRef<HTMLDetailsElement>(null);
+  // Länken från inledningen ska visa processerna direkt, inte bara hoppa till en stängd rubrik.
+  useEffect(() => {
+    const open = () => { if (window.location.hash === "#processer" && processes.current) processes.current.open = true; };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   return (
     <div style={vars}>
-      {lead.length > 0 && (
-        <section aria-labelledby="avgor-valet" className="border-b border-border bg-card py-10 sm:py-12">
+      {(lead.length > 0 || page.processes.length > 0) && (
+        <section aria-labelledby="forutsattningar" className="border-b border-border bg-card py-10 sm:py-12">
           <div className={WRAP}>
             <p className={EYEBROW}>Branschens förutsättningar</p>
-            <h2 id="avgor-valet" className="mt-2 text-2xl font-bold sm:text-3xl">Vad avgör valet av lösning?</h2>
-            <ol className="mt-6 grid gap-4 md:grid-cols-3">
-              {lead.map((c, i) => (
-                <li key={c.title} className="rounded-lg border border-border bg-background p-5">
-                  <span aria-hidden className="text-sm font-semibold tabular-nums text-[color:var(--ia)]">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-1 text-lg font-semibold leading-snug">{c.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(c.description)}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      )}
-
-      {page.processes.length > 0 && (
-        <section id="processer" aria-labelledby="processer-rubrik" className="scroll-mt-28 border-b border-border py-10 sm:py-12">
-          <div className={`${WRAP} split-row`}>
-            <h2 id="processer-rubrik" className="mb-5 text-2xl font-bold sm:text-3xl">
-              <span className={`${EYEBROW} mb-2 block font-sans`}>Affärsprocesser</span>
-              Det här behöver lösningen klara
-            </h2>
-            <ul className="grid gap-x-8 sm:grid-cols-2">
-              {page.processes.map((p) => (
-                <li key={p.title} className="border-t border-border py-4">
-                  <h3 className="flex items-baseline gap-2 font-semibold"><span aria-hidden className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-[var(--ia)]" />{p.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(p.description)}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      {page.applications.length > 0 && (
-        <section aria-labelledby="losningar-rubrik" className="border-b border-border bg-card py-10 sm:py-12">
-          <div className={WRAP}>
-            <p className={EYEBROW}>Produktalternativ</p>
-            <h2 id="losningar-rubrik" className="mt-2 text-2xl font-bold sm:text-3xl">{nowrapBrand("Vilka Dynamics 365-lösningar passar?")}</h2>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {page.applications.map((a) => {
-                const icon = appIcon(a.app);
-                return (
-                  <li key={a.app} className="flex flex-col rounded-lg border border-border bg-background p-5">
-                    <div className="flex items-center gap-2.5">
-                      {icon && <img src={icon} alt="" aria-hidden className="h-7 w-7" />}
-                      <h3 className="font-semibold leading-tight">{nowrapBrand(a.app)}</h3>
-                    </div>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(a.relevance)}</p>
+            <h2 id="forutsattningar" className="mt-2 text-2xl font-bold sm:text-3xl">Vad behöver er verksamhet kunna hantera?</h2>
+            {lead.length > 0 && (
+              <ul className="mt-6 grid gap-4 md:grid-cols-3">
+                {lead.map((c) => (
+                  <li key={c.title} className="rounded-lg border border-border bg-background p-5">
+                    <span aria-hidden className="block h-0.5 w-8 bg-[var(--ia)]" />
+                    <h3 className="mt-3 text-lg font-semibold leading-snug">{c.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(c.description)}</p>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
+            {page.processes.length > 0 && (
+              <details ref={processes} id="processer" className="group/d mt-6 scroll-mt-28 rounded-lg border border-border bg-background">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                  <span>Fördjupning i branschens affärsprocesser <span className="font-normal text-muted-foreground">({page.processes.length})</span></span>
+                  <ChevronDown aria-hidden className="h-4 w-4 shrink-0 transition-transform group-open/d:rotate-180" />
+                </summary>
+                <ul className="grid gap-x-8 px-5 pb-2 sm:grid-cols-2">
+                  {page.processes.map((p) => (
+                    <li key={p.title} className="border-t border-border py-4">
+                      <h3 className="font-semibold">{p.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(p.description)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         </section>
       )}
+
+      <section aria-labelledby="nasta-steg-rubrik" className="border-b border-border py-10 sm:py-12">
+        <div className={WRAP}>
+          <h2 id="nasta-steg-rubrik" className="text-2xl font-bold sm:text-3xl">Vilket är ert nästa steg?</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <Link to="/kom-igang/" className={STEP}>
+              <h3 className="text-lg font-semibold">Utforska möjliga lösningar</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Utgå från era verksamhetsbehov och se vilka applikationer och lösningar som kan vara relevanta. Branschen är redan ifylld.</p>
+              <span className={STEP_LINK}>Starta behovsguiden <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+            </Link>
+            <a href="#partners" className={STEP}>
+              <h3 className="text-lg font-semibold">Hitta rätt partner</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Ni vet redan vilken produkt eller kompetens ni söker. Förfina urvalet inom branschen med produkt, företagsstorlek, omsättning och geografi.</p>
+              <span className={STEP_LINK}>Utforska partners <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

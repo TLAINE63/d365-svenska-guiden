@@ -15,7 +15,6 @@ export interface IndustryTheme {
   accentOnDark: string;
   image: { url: string; alt: string; position?: string; origin: IndustryImageOrigin };
   title: string;
-  question: string;
   lead: string;
 }
 
@@ -31,7 +30,6 @@ export const INDUSTRY_THEME_PREVIEW: Record<string, IndustryTheme> = {
       origin: "ai",
     },
     title: "Livsmedel & processindustri",
-    question: "Vilken Dynamics 365-lösning och partner passar er verksamhet?",
-    lead: "Från råvaruinköp och produktion till spårbarhet, kvalitet, lager och lönsamhet. Förstå vilka krav er bransch ställer på CRM\u2011 och affärssystem (ERP) och på er implementationspartner.",
+    lead: "Förstå branschens krav på spårbarhet, kvalitet, produktion, lager och lönsamhet, och vad de betyder för er verksamhet.",
   },
 };

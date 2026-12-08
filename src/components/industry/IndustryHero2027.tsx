@@ -43,16 +43,13 @@ export default function IndustryHero2027({ theme, industryName, partnerCount, pr
             <span className="text-white">{industryName}</span>
           </nav>
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--ih-a)]">{nowrapBrand("Dynamics 365 · Branschguide")}</p>
-          <h1 className="text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">
-            {theme.title}
-            <span className="mt-3 block font-sans text-lg font-semibold leading-snug tracking-normal text-white sm:text-xl">{nowrapBrand(theme.question)}</span>
-          </h1>
+          <h1 className="text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{theme.title}</h1>
           <p className="mt-4 max-w-xl leading-relaxed text-[color:var(--ih-soft)]">{nowrapBrand(theme.lead)}</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href="#partners" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Building2 className="h-4 w-4" aria-hidden />
-              Se {partnerCount === 1 ? "en partner" : partnerCount > 0 ? `${partnerCount} partners` : "partners"} inom branschen
+              Hitta {partnerCount === 1 ? "en partner" : partnerCount > 0 ? `${partnerCount} partners` : "partners"} inom branschen
               <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
             <a href="#processer" className="text-sm font-semibold text-white underline underline-offset-4 hover:text-[color:var(--ih-a)]">Branschens affärsprocesser</a>

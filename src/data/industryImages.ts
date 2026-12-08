@@ -102,7 +102,7 @@ export const INDUSTRY_IMAGE_ORIGIN: Record<string, IndustryImageOrigin> = Object
   Object.keys(INDUSTRY_IMAGES).map((slug) => [slug, "ai" as const]),
 );
 export const INDUSTRY_IMAGE_ORIGIN_LABEL: Record<IndustryImageOrigin, string> = {
-  ai: "AI-genererad illustration",
+  ai: "AI-genererad illustrationsbild",
   foto: "Fotografi",
   kund: "Bild från kund",
 };
