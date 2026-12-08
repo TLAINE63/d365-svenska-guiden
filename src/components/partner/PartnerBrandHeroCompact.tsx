@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bookmark, BookmarkCheck, GitCompareArrows, MessageCircle, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { optimizedLogo } from "@/lib/optimizedLogo";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { PARTNER_PROFILE_CTA } from "@/lib/conversionCtas";
 import type { PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
+import { partnerBrandVars } from "@/components/partner-brand/brandVars";
 
 /**
  * Kompakt varumärkesanpassad inledning (designjustering version 2, prototyp).
@@ -42,12 +43,8 @@ interface Props {
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 
 export default function PartnerBrandHeroCompact({ theme, name, nameSuffix, slug, logoUrl, logoOnDark, logoPlain, headline, intro, differentiators, differentiatorsLabel, apps, image, badge, saved, onToggleSave, onContact, contactLabel = PARTNER_PROFILE_CTA.primary, onVideo }: Props) {
-  const fg = theme.tone === "dark" ? "#ffffff" : "#1f2a33";
-  const vars = {
-    "--bh-bg": theme.background, "--bh-fg": fg, "--bh-a": theme.primary, "--bh-b": theme.secondary,
-    "--bh-soft": `color-mix(in srgb, ${fg} 80%, ${theme.background})`,
-    "--bh-line": `color-mix(in srgb, ${fg} 26%, ${theme.background})`,
-  } as CSSProperties;
+  // Färgvariablerna delas med resten av Partner Design System (kort, jämförelse, månadsbrev).
+  const vars = partnerBrandVars(theme);
 
   return (
     <>
