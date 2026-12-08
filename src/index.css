@@ -707,6 +707,11 @@ All colors MUST be HSL.
 }
 @media print {
   .plan2027, .plan2027 .plan2027-header { --background: 0 0% 100%; --foreground: 222 47% 11%; --muted-foreground: 215 19% 35%; }
+  .plan2027 h1 { font-size: 22pt; }
+  /* Planens avsnitt är längre än en sida och får brytas; rader och rubrik med första rad hålls ihop. */
+  .plan2027 section, .plan2027 article { break-inside: auto; page-break-inside: auto; }
+  .plan2027 li, .plan2027 dl > div { break-inside: avoid; page-break-inside: avoid; }
+  .plan2027 li:has(li) { break-inside: auto; page-break-inside: auto; }
 }
 .isv-product-premium { font-family: 'Manrope', sans-serif; letter-spacing: 0; }
 .isv-product-premium h1, .isv-product-premium h2, .isv-product-premium h3 { font-family: 'Sora', sans-serif; letter-spacing: 0; }

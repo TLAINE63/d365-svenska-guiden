@@ -55,13 +55,13 @@ function ItemFace({ item }: { item: PlanItem }) {
   );
 }
 
-interface Props { item: PlanItem; initiatives: Initiative[]; actions: PlanActions; shortlistFull: boolean; /** Dölj valet av initiativ, t.ex. inne i ett initiativ där flytten görs med en egen länk. */ compact?: boolean }
+interface Props { item: PlanItem; initiatives: Initiative[]; actions: PlanActions; shortlistFull: boolean; /** Dölj valet av initiativ, t.ex. inne i ett initiativ där flytten görs med en egen länk. */ compact?: boolean; className?: string }
 
-export default function PlanItemCard({ item, initiatives, actions, shortlistFull, compact }: Props) {
+export default function PlanItemCard({ item, initiatives, actions, shortlistFull, compact, className = "" }: Props) {
   const relations = item.kind === "partner" ? PARTNER_RELATIONS : PRODUCT_RELATIONS;
   return (
-    <li className="flex min-w-0 flex-col gap-2" data-plan-item={item.id}>
-      <div className="flex-1"><ItemFace item={item} /></div>
+    <li className={`flex min-w-0 flex-col gap-2 print:gap-0 ${className}`} data-plan-item={item.id}>
+      <div className="flex-1 print:hidden"><ItemFace item={item} /></div>
       <div className="grid gap-2 rounded-lg bg-muted/60 p-3 print:hidden">
         <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">Vad gäller?
           <select className={sel} value={item.relation} aria-label={`Vad gäller för ${item.label}`} onChange={(e) => actions.updateItem(item.id, { relation: e.target.value as Relation })}>
@@ -88,7 +88,8 @@ export default function PlanItemCard({ item, initiatives, actions, shortlistFull
           </span>
         </div>
       </div>
-      <p className="hidden text-xs text-foreground print:block">{relationLabel(item.kind, item.relation)}{item.kind === "partner" && item.shortlisted ? ", i kortlistan" : ""}</p>
+      {/* I utskrift ersätts kortet av en rad med samma uppgifter. */}
+      <p className="hidden text-sm text-foreground print:block"><strong className="font-semibold">{nowrapBrand(item.label)}</strong> · {item.kind === "partner" ? (item.verified ? "Partner, verifierad" : "Partner, grundprofil") : KIND_LABEL[item.kind]} · {relationLabel(item.kind, item.relation)}{item.kind === "partner" && item.shortlisted ? ", i kortlistan" : ""}</p>
     </li>
   );
 }

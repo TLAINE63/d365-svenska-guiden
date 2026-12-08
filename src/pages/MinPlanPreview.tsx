@@ -49,7 +49,7 @@ export default function MinPlanPreview() {
       removeItem: (itemId) => apply((p) => removeItem(p, itemId, now())),
       updateItem: (itemId, patch) => apply((p) => updateItem(p, itemId, patch, now())),
       moveItem: (itemId, initiativeId) => apply((p) => moveItem(p, itemId, initiativeId, now())),
-      createInitiative: (title, type) => { const newId = `init-nytt-${++seq}`; apply((p) => createInitiative(p, newId, title, type, now())); return newId; },
+      createInitiative: (title, type, need) => { const newId = `init-nytt-${++seq}`; apply((p) => createInitiative(p, newId, title, type, now(), need)); return newId; },
       updateInitiative: (initiativeId, patch) => apply((p) => updateInitiative(p, initiativeId, patch, now())),
       deleteInitiative: (initiativeId) => apply((p) => deleteInitiative(p, initiativeId, now())),
       removeArtifact: (artifactId) => apply((p) => removeArtifact(p, artifactId, now())),

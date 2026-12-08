@@ -22,6 +22,7 @@ interface Props { tool: string; product?: string; className?: string; entry?: Om
 export default function ToolResultNextStep({ tool, product, className = "", entry, pdf: pdfOptions, onDownloaded }: Props) {
   const { pathname } = useLocation();
   const [saved, setSaved] = useState(false);
+  const [inPlan, setInPlan] = useState(false);
   const [missing, setMissing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -53,6 +54,15 @@ export default function ToolResultNextStep({ tool, product, className = "", entr
     } finally {
       setSaving(false);
     }
+  };
+
+  // Sparar underlaget i Min plan utan nedladdning. Varje sparning med nya uppgifter blir en egen version.
+  const savePlanOnly = () => {
+    const t = resolve();
+    if (!t) { setMissing(true); return; }
+    setMissing(false);
+    savePlanCalculation({ id: tool, product: t.label, url: pathname, rows: Object.entries(t.values).map(([label, value]) => ({ label, value })) });
+    setInPlan(true);
   };
 
   const buildMail = async () => {
@@ -92,6 +102,12 @@ export default function ToolResultNextStep({ tool, product, className = "", entr
             <Button onClick={save} disabled={saving} variant="outline" className="h-11 bg-background">{saved ? <Check className="h-4 w-4" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}{saving ? "Skapar PDF…" : saved ? "Nedladdat och sparat" : "Ladda ner PDF"}</Button>
           </div>
           {failed && <p role="alert" className="text-sm text-destructive">PDF-filen kunde inte skapas. Försök igen.</p>}
+          <div className="border-t border-border pt-4" data-tool-save-plan>
+            {inPlan || saved
+              ? <p role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold"><span className="inline-flex items-center gap-1.5 text-accent"><Check className="h-4 w-4" aria-hidden />Sparad i Min plan</span><Link to="/underlag/?vy=underlag" className="inline-flex items-center gap-1 underline underline-offset-4">Öppna Min plan <ArrowRight className="h-4 w-4" aria-hidden /></Link></p>
+              : <Button type="button" onClick={savePlanOnly} variant="outline" className="h-11 bg-background">Spara i Min plan</Button>}
+            <p className="mt-2 text-xs text-muted-foreground">Utan nedladdning och utan uppgifter om er. Ändrar ni något senare kan ni spara en ny version.</p>
+          </div>
           <div className="mt-auto border-t border-border pt-5">
             <Link to={href()} onClick={(e) => { (e.currentTarget as HTMLAnchorElement).href = href(); trackLeadStep("nasta_steg_klick", tool); }} className="inline-flex items-start gap-1.5 text-sm font-medium leading-relaxed text-primary underline-offset-4 hover:underline">
               Få förslag på partners utifrån underlaget <ArrowRight className="mt-1 h-4 w-4 shrink-0" aria-hidden />

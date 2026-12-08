@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Pencil, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, Pencil, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import BookingOffer from "@/components/advisory/BookingOffer";
 import EmailResultSummary from "@/components/EmailResultSummary";
 import { PRODUCT_LABEL } from "@/lib/behovsguide/config";
 import { STRENGTH_LABEL, summaryLines, type GuideResult as Result, type Link as GuideLink } from "@/lib/behovsguide/engine";
+import { artifactId } from "@/lib/plan2027/model";
+import { savePlanArtifact, usePlan2027 } from "@/lib/plan2027/store";
 
 export interface AnswerRow { screen: number; label: string; value: string }
 interface Props {
@@ -23,6 +25,37 @@ const GuideA = ({ link }: { link: GuideLink }) =>
   link.href ? <Link to={link.href} className="font-medium text-primary hover:underline">{nowrapBrand(link.label)}</Link> : <>{nowrapBrand(link.label)}</>;
 
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-xl font-semibold text-foreground">{children}</h2>;
+
+/** Underlagets rader: guidens bedömning först, därefter besökarens egna svar. Rekommendationen sparas som underlag, aldrig som vald produkt. */
+export function guideArtifactRows(r: Result, answers: AnswerRow[]) {
+  const list = (label: string, values: string[]) => (values.length ? [{ label, value: values.join(", ") }] : []);
+  return [
+    { label: "Guidens förslag", value: r.title },
+    { label: "Bedömningens styrka", value: STRENGTH_LABEL[r.strength] },
+    ...list("Produkter i förslaget", r.mainProducts.map((p) => PRODUCT_LABEL[p])),
+    ...list("Kompletteringar att undersöka", r.complements.map((c) => c.label)),
+    ...list("Alternativ att utvärdera", r.alternatives.map((a) => a.label)),
+    ...list("Att undersöka vidare", r.openQuestions.slice(0, 4)),
+    ...answers.filter((a) => a.value).map((a) => ({ label: `Ert svar: ${a.label}`, value: a.value })),
+  ].map((row) => ({ label: row.label.slice(0, 80), value: row.value.slice(0, 300) })).slice(0, 30);
+}
+
+/** Sparar resultatet som ett eget beslutsunderlag i Min plan. Ett nytt resultat blir en ny version och ersätter inget tidigare. */
+function SaveGuideResult({ result, answers, onOpen }: { result: Result; answers: AnswerRow[]; onOpen: () => void }) {
+  const plan = usePlan2027();
+  const rows = guideArtifactRows(result, answers);
+  const saved = plan.artifacts.some((a) => a.id === artifactId("behovsguide", rows));
+  const earlier = !saved && plan.artifacts.some((a) => a.toolId === "behovsguide");
+  return (
+    <div className="rounded-lg border border-border bg-card p-5" data-guide-save>
+      <h3 className="text-lg font-bold text-foreground">Spara resultatet i Min plan</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{earlier ? "Ni har ett tidigare resultat sparat. Det här sparas som en ny version och det tidigare ligger kvar." : "Resultatet sparas som ett beslutsunderlag i den här webbläsaren. Guidens förslag blir inte ett valt alternativ och ingen kontaktas."}</p>
+      {saved
+        ? <p role="status" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-foreground"><span className="inline-flex items-center gap-1.5 text-accent"><Check className="h-4 w-4" aria-hidden />Sparad i Min plan</span><Link to="/underlag/?vy=underlag" onClick={onOpen} className="inline-flex items-center gap-1 underline underline-offset-4">Öppna Min plan <ArrowRight className="h-4 w-4" aria-hidden /></Link></p>
+        : <Button type="button" variant="outline" className="mt-3" onClick={() => savePlanArtifact({ toolId: "behovsguide", title: `Behovsguiden: ${result.title}`.slice(0, 160), url: "/kom-igang/", rows })}>Spara resultatet i Min plan</Button>}
+    </div>
+  );
+}
 
 /** Resultatet (instruktion 2.3 Del 4): huvudspår och styrka i ord, skälen, alternativ, handlingsplan och nästa steg. */
 export default function GuideResult({ result: r, answers, partnerUrl, canDeepen, onDeepen, onEdit, onRestart, onNext }: Props) {
@@ -92,11 +125,7 @@ export default function GuideResult({ result: r, answers, partnerUrl, canDeepen,
           <p className="mt-1 text-sm text-muted-foreground">Vi föreslår partners som passar ert underlag. Formuläret är förifyllt med det ni redan har svarat.</p>
           <Button asChild className="mt-3"><Link to={partnerUrl} onClick={() => onNext("partner")}>Få partnerförslag <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
         </div>
-        <div className="rounded-lg border border-border bg-card p-5">
-          <h3 className="text-lg font-bold text-foreground">Spara i Min plan</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Bransch, storlek, nuläge och rekommendation finns i Min plan, så att andra verktyg inte behöver fråga igen.</p>
-          <Button asChild variant="outline" className="mt-3"><Link to="/underlag/" onClick={() => onNext("plan")}>Öppna Min plan <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
-        </div>
+        <SaveGuideResult result={r} answers={answers} onOpen={() => onNext("plan")} />
       </div>
       <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a[href*='bookings'],button")) onNext("bokning"); }}>
         <BookingOffer

@@ -1,31 +1,32 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SYSTEM_NAMES } from "@/components/plan/PlanWorkspace";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import {
-  INITIATIVE_TYPES, INTENTIONS, KORTLISTA_MAX, PHASES, SATISFACTION, isEmptyPlan, shortlistedPartners,
+  ARTIFACT_KINDS, INITIATIVE_TYPES, INTENTIONS, KORTLISTA_MAX, NEED_MAX, PHASES, SATISFACTION, artifactKindLabel, isEmptyPlan, shortlistedPartners,
   type Artifact, type Initiative, type InitiativeType, type Intention, type Phase, type PlanItem, type Satisfaction, type SystemCategory, type SystemEntry,
 } from "@/lib/plan2027/model";
 import { planNextSteps } from "@/lib/plan2027/planNextSteps";
 import PlanItemCard, { KIND_LABEL } from "./PlanItemCard";
-import { PLAN_VIEWS, type PlanView, type PlanWorkspaceProps } from "./types";
+import { PLAN_VIEWS, type PlanActions, type PlanSystemView, type PlanView, type PlanWorkspaceProps } from "./types";
 
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const sel = "min-h-10 w-full max-w-full rounded-md border border-input bg-card px-2 py-1.5 text-base text-foreground sm:text-sm";
 const quiet = "text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";
-const panel = "rounded-xl border border-border bg-card p-5 sm:p-6";
+const panel = "rounded-xl border border-border bg-card p-5 sm:p-6 print:border-0 print:p-0";
 const h2 = "text-xl font-semibold text-foreground sm:text-2xl";
 const eyebrow = "text-[11px] font-bold uppercase tracking-[0.18em] text-accent";
-const cardGrid = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
+const cardGrid = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 print:block print:space-y-1";
+const fieldLabel = "flex min-w-0 flex-col gap-1 text-xs text-muted-foreground";
 const CATEGORY: { value: SystemCategory; label: string }[] = [{ value: "erp", label: "Affärssystem" }, { value: "crm", label: "CRM" }, { value: "other", label: "Annat system" }];
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const label = <T extends string>(list: { value: T; label: string }[], v?: T) => list.find((x) => x.value === v)?.label;
 
 function Pick<T extends string>({ title, value, options, empty, onChange }: { title: string; value: T | undefined; options: { value: T; label: string }[]; empty: string; onChange: (v: T | undefined) => void }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">{title}
+    <label className={fieldLabel}>{title}
       <select className={sel} value={value ?? ""} onChange={(e) => onChange((e.target.value || undefined) as T | undefined)}>
         <option value="">{empty}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -34,54 +35,106 @@ function Pick<T extends string>({ title, value, options, empty, onChange }: { ti
   );
 }
 
-/** Skapar ett initiativ. Utan <form>, eftersom förhandsvisningar stoppar alla formulär på sidan. */
-function NewInitiative({ onCreate, cta = "Skapa initiativ" }: { onCreate: (title: string, type?: InitiativeType) => void; cta?: string }) {
+/** Skapar ett initiativ. Bara namnet behövs. Utan <form>, eftersom förhandsvisningar stoppar alla formulär på sidan. */
+function NewInitiative({ onCreate, cta = "Skapa initiativ" }: { onCreate: (title: string, type?: InitiativeType, need?: string) => void; cta?: string }) {
   const [title, setTitle] = useState("");
   const [type, setType] = useState<InitiativeType | undefined>();
-  const create = () => { if (!title.trim()) return; onCreate(title, type); setTitle(""); setType(undefined); };
+  const [need, setNeed] = useState("");
+  const create = () => { if (!title.trim()) return; onCreate(title, type, need); setTitle(""); setType(undefined); setNeed(""); };
   return (
-    <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-end print:hidden">
-      <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">Vad gäller det?
-        <input className={sel} value={title} maxLength={80} placeholder="Till exempel Nytt CRM" onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
+    <div className="grid gap-3 print:hidden" data-plan-new-initiative>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <label className={fieldLabel}>Vad vill ni utveckla?
+          <input className={sel} value={title} maxLength={80} placeholder="Till exempel Modernare budget och prognos" onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
+        </label>
+        <Pick<InitiativeType> title="Område (frivilligt)" value={type} options={INITIATIVE_TYPES} empty="Inte angivet" onChange={setType} />
+      </div>
+      <label className={fieldLabel}>Vilket behov vill ni lösa? (frivilligt)
+        <textarea className={`${sel} min-h-20`} value={need} maxLength={NEED_MAX} rows={2} placeholder="Beskriv med egna ord vad ni vill förändra" onChange={(e) => setNeed(e.target.value)} />
       </label>
-      <Pick<InitiativeType> title="Typ (frivilligt)" value={type} options={INITIATIVE_TYPES} empty="Inte angiven" onChange={setType} />
-      <Button type="button" variant="outline" disabled={!title.trim()} onClick={create}><Plus className="h-4 w-4" aria-hidden="true" />{cta}</Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button type="button" variant="outline" disabled={!title.trim()} onClick={create}><Plus className="h-4 w-4" aria-hidden="true" />{cta}</Button>
+        <span className="text-xs text-muted-foreground">Ni kan komplettera uppgifterna senare.</span>
+      </div>
     </div>
   );
 }
 
-function ArtifactRow({ artifact: a, initiatives, onLink, onRemove }: { artifact: Artifact; initiatives: Initiative[]; onLink?: (ids: string[]) => void; onRemove?: () => void }) {
+/** Namn och behov för ett öppet initiativ. Sparas när besökaren lämnar fältet. */
+function InitiativeFields({ initiative: i, actions }: { initiative: Initiative; actions: PlanActions }) {
+  const [title, setTitle] = useState(i.title);
+  const [need, setNeed] = useState(i.need ?? "");
+  useEffect(() => { setTitle(i.title); setNeed(i.need ?? ""); }, [i.title, i.need]);
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 p-4" data-plan-artifact={a.id}>
+    <div className="mt-4 grid max-w-3xl gap-3 print:hidden">
+      <label className={fieldLabel}>Vilket behov vill ni lösa? (frivilligt)
+        <textarea className={`${sel} min-h-24`} value={need} maxLength={NEED_MAX} rows={3} placeholder="Beskriv med egna ord vad ni vill förändra" data-plan-need
+          onChange={(e) => setNeed(e.target.value)} onBlur={() => need.trim() !== (i.need ?? "") && actions.updateInitiative(i.id, { need })} />
+        <span>Texten stannar i er plan. Den delas bara om ni själva väljer det när ni ber om rådgivning.</span>
+      </label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className={fieldLabel}>Namn på initiativet
+          <input className={sel} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+            onBlur={() => { if (title.trim() && title.trim() !== i.title) actions.updateInitiative(i.id, { title }); else setTitle(i.title); }} />
+        </label>
+        <Pick<InitiativeType> title="Område (frivilligt)" value={i.type} options={INITIATIVE_TYPES} empty="Inte angivet" onChange={(v) => actions.updateInitiative(i.id, { type: v })} />
+        <Pick<Phase> title="Var är ni just nu? (frivilligt)" value={i.phase} options={PHASES} empty="Inte angivet" onChange={(v) => actions.updateInitiative(i.id, { phase: v })} />
+      </div>
+    </div>
+  );
+}
+
+function ArtifactRow({ artifact: a, initiatives, onLink, onRemove, className = "" }: { artifact: Artifact; initiatives: Initiative[]; onLink?: (ids: string[]) => void; onRemove?: () => void; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const more = a.rows.length > 3;
+  const rows = (list: Artifact["rows"]) => list.map((r, n) => <div key={n} className="flex gap-1.5"><dt className="text-muted-foreground">{r.label}:</dt><dd className="font-medium text-foreground">{nowrapBrand(r.value)}</dd></div>);
+  return (
+    <li className={`flex flex-wrap items-start justify-between gap-x-6 gap-y-3 p-4 print:px-0 ${className}`} data-plan-artifact={a.id}>
       <div className="min-w-0 flex-1 basis-64">
-        <p className="font-semibold text-foreground">{nowrapBrand(a.title)}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{artifactKindLabel(a.kind)}</p>
+        <p className="mt-0.5 font-semibold text-foreground">{nowrapBrand(a.title)}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Sparad {a.savedAt}{a.origin === "legacy" ? ", från tidigare version av Min plan" : ""}</p>
-        <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {a.rows.slice(0, 3).map((r) => <div key={r.label} className="flex gap-1.5"><dt className="text-muted-foreground">{r.label}:</dt><dd className="font-medium text-foreground">{r.value}</dd></div>)}
-        </dl>
+        <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm print:hidden">{rows(open ? a.rows : a.rows.slice(0, 3))}</dl>
+        {/* Utskriften visar alltid alla uppgifter, även när raden är hopfälld på skärmen. */}
+        <dl className="mt-2 hidden gap-x-6 gap-y-0.5 text-sm print:grid print:grid-cols-2">{rows(a.rows)}</dl>
+        {more && <button type="button" className={`${quiet} mt-2`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? "Visa färre uppgifter" : `Visa alla ${a.rows.length} uppgifter`}</button>}
       </div>
       <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto print:hidden">
-        {onLink && initiatives.length > 0 && <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground sm:w-56 sm:flex-none">Hör till initiativ
+        {onLink && initiatives.length > 0 && <label className={`${fieldLabel} flex-1 sm:w-56 sm:flex-none`}>Hör till initiativ
           <select className={sel} value={a.initiativeIds[0] ?? ""} aria-label={`Initiativ för ${a.title}`} onChange={(e) => onLink(e.target.value ? [e.target.value] : [])}>
             <option value="">Inte kopplat</option>
             {initiatives.map((i) => <option key={i.id} value={i.id}>{i.title}</option>)}
           </select>
         </label>}
         {a.url && <Link to={a.url} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-foreground hover:text-primary">Öppna verktyget<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
-        {onRemove && <button type="button" className={`${quiet} min-h-10`} onClick={onRemove} aria-label={`Ta bort ${a.title}`}>Ta bort</button>}
+        {onRemove && <button type="button" className={`${quiet} min-h-10`} onClick={onRemove} aria-label={`Ta bort ${a.title}, sparad ${a.savedAt}`}>Ta bort</button>}
       </div>
     </li>
   );
 }
 
-export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, questionsSlot }: PlanWorkspaceProps) {
+const EXPLORE = [
+  { to: "/affarssystem/", title: "Affärssystem (ERP)", text: "Business Central och Finance & Supply Chain Management." },
+  { to: "/crm/", title: "CRM-lösningar", text: "Säljstöd, marknadsföring och kundservice." },
+  { to: "/kunskapscenter/dynamics-365-tillagg/", title: "Tilläggslösningar", text: "Katalogen över kompletterande produkter." },
+  { to: "/valjdynamics365partner/", title: "Partners", text: "Sök efter produkt, bransch och storlek." },
+];
+
+export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, questionsSlot, businessSlot, businessStarted, systems, overviewSlot, partnersSlot, accountSlot, onPrint }: PlanWorkspaceProps) {
   const [params] = useSearchParams();
   const [sys, setSys] = useState<{ category: SystemCategory; name: string }>({ category: "erp", name: "" });
   const [confirmClear, setConfirmClear] = useState(false);
-  const empty = isEmptyPlan(plan) && !facts.industry && !facts.size;
+  const [today, setToday] = useState("");
+  useEffect(() => { setToday(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })); }, []);
+  const print = onPrint ?? (() => window.print());
+  const hasFacts = Boolean(facts.industry || facts.size);
+  const systemList: PlanSystemView[] = systems ?? plan.systems.map((entry) => ({ entry, name: entry.name || "System" }));
+  const started = !isEmptyPlan(plan) || hasFacts || Boolean(businessStarted) || systemList.length > 0;
   const openInitiative = plan.initiatives.find((i) => i.id === params.get("initiativ"));
   const requested = PLAN_VIEWS.find((v) => v.value === params.get("vy"))?.value;
   const view: PlanView = openInitiative ? "initiativ" : requested ?? "oversikt";
+  // En tom plan visar inledningen, utom när besökaren själv har öppnat en del där något går att lägga till.
+  const intro = !started && view !== "verksamhet" && view !== "initiativ";
   const href = (v: PlanView, initiativeId?: string) => {
     const next = new URLSearchParams(params);
     if (v === "oversikt") next.delete("vy"); else next.set("vy", v);
@@ -90,7 +143,6 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     return { search: q ? `?${q}` : "" };
   };
 
-  const hasFacts = Boolean(facts.industry || facts.size);
   const legacyItems = plan.items.filter((i) => i.origin === "legacy");
   const legacyArtifacts = plan.artifacts.filter((a) => a.origin === "legacy");
   const items = plan.items.filter((i) => i.origin !== "legacy");
@@ -98,20 +150,22 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
   const unsorted = items.filter((i) => !i.initiativeId);
   const shortlistFull = shortlistedPartners(plan).length >= KORTLISTA_MAX;
   const savedPartners = [...new Map(plan.items.filter((i) => i.kind === "partner").map((p) => [p.ref, p.label])).entries()];
-  const card = (item: PlanItem, compact?: boolean) => <PlanItemCard key={item.id} item={item} initiatives={plan.initiatives} actions={actions} shortlistFull={shortlistFull} compact={compact} />;
+  const card = (item: PlanItem, compact?: boolean, className?: string) => <PlanItemCard key={item.id} item={item} initiatives={plan.initiatives} actions={actions} shortlistFull={shortlistFull} compact={compact} className={className} />;
+  const uniqueOptions = new Set(plan.items.map((i) => `${i.kind}:${i.ref}`)).size;
 
   // En ingång syns först när den har innehåll, så att den som sparat en enda sak inte möter tomma avsnitt.
+  // Översikten ger alltid en väg in till de delar som ännu är tomma, och en öppnad del visar sin flik.
   const visible: Record<PlanView, boolean> = {
     oversikt: true,
-    verksamhet: hasFacts || plan.systems.length > 0,
+    verksamhet: hasFacts || Boolean(businessStarted) || systemList.length > 0,
     initiativ: plan.initiatives.length > 0,
     sparat: plan.items.length > 0,
     underlag: plan.artifacts.length > 0,
   };
   const tabs = PLAN_VIEWS.filter((v) => visible[v.value] || v.value === view);
   const counts = [
-    plan.initiatives.length > 0 && { n: plan.initiatives.length, text: plan.initiatives.length === 1 ? "initiativ" : "initiativ", to: href("initiativ") },
-    plan.items.length > 0 && { n: plan.items.length, text: plan.items.length === 1 ? "sparat alternativ" : "sparade alternativ", to: href("sparat") },
+    plan.initiatives.length > 0 && { n: plan.initiatives.length, text: "initiativ", to: href("initiativ") },
+    uniqueOptions > 0 && { n: uniqueOptions, text: uniqueOptions === 1 ? "sparat alternativ" : "sparade alternativ", to: href("sparat") },
     plan.artifacts.length > 0 && { n: plan.artifacts.length, text: "underlag", to: href("underlag") },
   ].filter(Boolean) as { n: number; text: string; to: { search: string } }[];
 
@@ -119,6 +173,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     s.satisfaction && `Nöjdhet: ${label(SATISFACTION, s.satisfaction)?.toLowerCase()}`,
     s.intention && `Avsikt: ${label(INTENTIONS, s.intention)?.toLowerCase()}`,
     s.partnerSlug && `Partner: ${s.partnerSlug === "other" ? "annan leverantör" : s.partnerName ?? s.partnerSlug}`,
+    s.partnerSlug && s.partnerSatisfaction && `Nöjdhet med partnern: ${label(SATISFACTION, s.partnerSatisfaction)?.toLowerCase()}`,
   ].filter(Boolean).join(" · ");
   const patchSystem = (entry: SystemEntry, patch: Partial<SystemEntry>) => { const { updatedAt: _t, ...rest } = { ...entry, ...patch }; actions.upsertSystem(rest); };
 
@@ -133,6 +188,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
           {i.type && <p className={eyebrow}>{label(INITIATIVE_TYPES, i.type)}</p>}
           <h3 className="mt-1.5 text-lg font-bold leading-snug text-foreground group-hover:text-primary">{nowrapBrand(i.title)}</h3>
           {i.phase && <p className="mt-1 text-sm text-muted-foreground">{label(PHASES, i.phase)}</p>}
+          {i.need && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{i.need}</p>}
           <p className="mt-3 text-sm text-foreground">{summary || "Inga alternativ sparade än"}</p>
           <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-foreground">Öppna initiativet<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
         </Link>
@@ -140,19 +196,19 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     );
   };
 
-  const legacyBox = (legacyItems.length > 0 || legacyArtifacts.length > 0) && (
-    <section aria-labelledby="plan-legacy" className="rounded-xl bg-muted/70 p-5 sm:p-6">
-      <h2 id="plan-legacy" className="text-lg font-semibold text-foreground">Tidigare sparat i Min plan</h2>
+  const legacyBox = (key: string) => (legacyItems.length > 0 || legacyArtifacts.length > 0) && (
+    <section aria-labelledby={`plan-legacy-${key}`} className="rounded-xl bg-muted/70 p-5 sm:p-6 print:bg-transparent print:p-0">
+      <h2 id={`plan-legacy-${key}`} className="text-lg font-semibold text-foreground">Tidigare sparat i Min plan</h2>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Ni har tidigare sparat följande. Behåll det som sparade alternativ eller koppla det till ett initiativ. Vi har inte tolkat det som val eller beslut.</p>
-      <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
-        {legacyItems.map((i) => <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+      <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card print:border-0">
+        {legacyItems.map((i) => <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm print:px-0">
           <div className="min-w-0"><p className="font-semibold text-foreground">{i.url ? <Link to={i.url} className="hover:underline">{nowrapBrand(i.label)}</Link> : nowrapBrand(i.label)}</p><p className="text-xs text-muted-foreground">Tidigare sparad: {KIND_LABEL[i.kind].toLowerCase()}</p></div>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <Button type="button" size="sm" variant="outline" onClick={() => actions.updateItem(i.id, { origin: "explicit" })}>Behåll som sparat alternativ</Button>
             <button type="button" className={quiet} onClick={() => actions.removeItem(i.id)} aria-label={`Ta bort ${i.label}`}>Ta bort</button>
           </div>
         </li>)}
-        {legacyArtifacts.map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+        {legacyArtifacts.map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm print:px-0">
           <div className="min-w-0"><p className="font-semibold text-foreground">{nowrapBrand(a.title)}</p><p className="text-xs text-muted-foreground">Tidigare underlag, sparat {a.savedAt}</p></div>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <Button type="button" size="sm" variant="outline" onClick={() => actions.linkArtifact(a.id, [])}>Behåll som underlag</Button>
@@ -163,86 +219,118 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     </section>
   );
 
-  const businessSummary = (hasFacts || plan.systems.length > 0) && (
+  const conflicts = plan.conflicts.length > 0 && actions.dismissConflict && (
+    <div role="status" className="rounded-xl border-l-4 border-primary bg-card p-4 text-sm print:hidden">
+      <p className="font-semibold text-foreground">Uppgifter som skilde sig mellan era enheter</p>
+      <ul className="mt-2 space-y-2">
+        {plan.conflicts.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
+          <span>{c.label}: vi behöll <strong>{c.kept}</strong>. På en annan enhet stod <strong>{c.other}</strong>. Ändra uppgiften i planen om det andra värdet är rätt.</span>
+          <button type="button" className={quiet} onClick={() => actions.dismissConflict?.(c.id)}>Stämmer, dölj</button>
+        </li>)}
+      </ul>
+    </div>
+  );
+
+  const businessSummary = visible.verksamhet && (
     <section aria-labelledby="plan-business-summary" className={panel}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="plan-business-summary" className="text-lg font-semibold text-foreground">Er verksamhet</h2>
         <Link to={href("verksamhet")} className={quiet}>Visa och komplettera</Link>
       </div>
       {hasFacts && <p className="mt-2 text-sm text-foreground">{[facts.industry, facts.size].filter(Boolean).join(" · ")}</p>}
-      {plan.systems.length > 0 && <ul className="mt-3 space-y-2">
-        {plan.systems.map((s) => <li key={s.id} className="text-sm">
-          <span className="font-semibold text-foreground">{nowrapBrand(s.name || "System")}</span>
+      {systemList.length > 0 && <ul className="mt-3 space-y-2">
+        {systemList.map(({ entry: s, name }) => <li key={s.id} className="text-sm">
+          <span className="font-semibold text-foreground">{nowrapBrand(name)}</span>
           <span className="text-muted-foreground"> · {label(CATEGORY, s.category)}, används idag{systemLine(s) ? ` · ${systemLine(s)}` : ""}</span>
         </li>)}
       </ul>}
+      {!hasFacts && systemList.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Ni har svarat på frågor om verksamheten.</p>}
     </section>
   );
 
-  let body: ReactNode;
-  if (empty) {
-    body = (
-      <section aria-labelledby="plan-empty" data-plan-view="tom" className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-        <div className={panel}>
-          <h2 id="plan-empty" className={h2}>Så använder ni planen</h2>
-          <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">När ni hittar en produkt, tilläggslösning eller partner som verkar intressant trycker ni på <strong className="font-semibold text-foreground">Spara i Min plan</strong>. Då samlas det här, så att ni kan fortsätta när det passar er.</p>
-          <ul className="mt-4 space-y-1.5 text-sm text-foreground">
-            <li>Ni behöver inget konto och inga företagsuppgifter.</li>
-            <li>Att spara något kontaktar ingen.</li>
-            <li>Ni bestämmer själva vad som ska finnas här och kan ta bort det när som helst.</li>
-          </ul>
-          <Button asChild className="mt-6"><Link to="/kom-igang/">Börja med Behovsguiden<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
-        </div>
-        <ul className="grid gap-3">
-          {[
-            { to: "/affarssystem/", title: "Affärssystem (ERP)", text: "Business Central och Finance & Supply Chain Management." },
-            { to: "/crm/", title: "CRM-lösningar", text: "Säljstöd, marknadsföring och kundservice." },
-            { to: "/kunskapscenter/dynamics-365-tillagg/", title: "Tilläggslösningar", text: "Katalogen över kompletterande produkter." },
-            { to: "/valjdynamics365partner/", title: "Partners", text: "Sök efter produkt, bransch och storlek." },
-          ].map((e) => <li key={e.to}>
-            <Link to={e.to} className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/40">
-              <span><span className="block font-semibold text-foreground">{nowrapBrand(e.title)}</span><span className="block text-sm text-muted-foreground">{nowrapBrand(e.text)}</span></span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-          </li>)}
+  // Vägar in till de delar som ännu är tomma, så att en dold flik aldrig blir en återvändsgränd.
+  const missing = [
+    !visible.verksamhet && { key: "verksamhet", to: href("verksamhet"), title: "Er verksamhet och era system", text: "Ange bransch, storlek och vad ni använder idag." },
+    !visible.initiativ && items.length === 0 && { key: "initiativ", to: href("initiativ"), title: "Skapa ett initiativ", text: "Samla allt som hör till en och samma fråga." },
+    !visible.sparat && { key: "sparat", to: "/kunskapscenter/dynamics-365-tillagg/", title: "Spara produkter och partners", text: "Tryck på Spara i Min plan på en produkt- eller partnersida." },
+    !visible.underlag && { key: "underlag", to: "/kom-igang/", title: "Spara ett beslutsunderlag", text: "Resultat från Behovsguiden, en kalkyl eller en kravspecifikation." },
+  ].filter(Boolean) as { key: string; to: string | { search: string }; title: string; text: string }[];
+  const addMore = missing.length > 0 && (
+    <section aria-labelledby="ov-add" className="print:hidden" data-plan-add>
+      <h2 id="ov-add" className="text-lg font-semibold text-foreground">Komplettera när ni vill</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Inget av detta behövs för att använda planen.</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {missing.map((m) => <li key={m.key}>
+          <Link to={m.to} data-plan-add-link={m.key} className="group flex h-full flex-col rounded-lg border border-dashed border-border p-4 transition-colors hover:border-foreground/40">
+            <span className="font-semibold text-foreground">{m.title}</span>
+            <span className="mt-1 text-sm text-muted-foreground">{m.text}</span>
+            <ArrowRight className="mt-3 h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </section>
+  );
+
+  const introView = (
+    <section aria-labelledby="plan-empty" data-plan-view="tom" className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+      <div className={panel}>
+        <h2 id="plan-empty" className={h2}>Så använder ni planen</h2>
+        <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">När ni hittar en produkt, tilläggslösning eller partner som verkar intressant trycker ni på <strong className="font-semibold text-foreground">Spara i Min plan</strong>. Då samlas det här, så att ni kan fortsätta när det passar er.</p>
+        <ul className="mt-4 space-y-1.5 text-sm text-foreground">
+          <li>Ni behöver inget konto och inga företagsuppgifter.</li>
+          <li>Att spara något kontaktar ingen.</li>
+          <li>Ni bestämmer själva vad som ska finnas här och kan ta bort det när som helst.</li>
         </ul>
-      </section>
-    );
-  } else if (openInitiative) {
-    const i = openInitiative;
+        <Button asChild className="mt-6"><Link to="/kom-igang/">Börja med Behovsguiden<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-sm">
+          <span className="text-muted-foreground">Eller börja här:</span>
+          <Link to={href("verksamhet")} data-plan-add-link="verksamhet" className="font-semibold text-foreground underline underline-offset-4">Ange vad ni använder idag</Link>
+          <Link to={href("initiativ")} data-plan-add-link="initiativ" className="font-semibold text-foreground underline underline-offset-4">Skapa ett initiativ</Link>
+        </p>
+      </div>
+      <ul className="grid gap-3">
+        {EXPLORE.map((e) => <li key={e.to}>
+          <Link to={e.to} className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/40">
+            <span><span className="block font-semibold text-foreground">{nowrapBrand(e.title)}</span><span className="block text-sm text-muted-foreground">{nowrapBrand(e.text)}</span></span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        </li>)}
+      </ul>
+    </section>
+  );
+
+  const initiativeView = (i: Initiative) => {
     const own = items.filter((x) => x.initiativeId === i.id);
     const products = own.filter((x) => x.kind !== "partner"), partners = own.filter((x) => x.kind === "partner");
     const docs = artifacts.filter((a) => a.initiativeIds.includes(i.id));
     const steps = planNextSteps(i, plan.items, plan.artifacts);
-    body = (
-      <article data-plan-view="initiativ-oppet" className="space-y-8">
+    return (
+      <article data-plan-view="initiativ-oppet" data-plan-open={i.id} className="space-y-8 print:space-y-4">
         <div>
           <Link to={href("initiativ")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground print:hidden"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Alla initiativ</Link>
           <p className={`${eyebrow} mt-4`}>Initiativ</p>
           <h2 className="mt-1.5 text-2xl font-semibold text-foreground sm:text-3xl">{nowrapBrand(i.title)}</h2>
-          <div className="mt-4 grid max-w-2xl gap-3 sm:grid-cols-2 print:hidden">
-            <Pick<InitiativeType> title="Typ av initiativ (frivilligt)" value={i.type} options={INITIATIVE_TYPES} empty="Inte angiven" onChange={(v) => actions.updateInitiative(i.id, { type: v })} />
-            <Pick<Phase> title="Var är ni just nu? (frivilligt)" value={i.phase} options={PHASES} empty="Inte angivet" onChange={(v) => actions.updateInitiative(i.id, { phase: v })} />
-          </div>
+          <InitiativeFields initiative={i} actions={actions} />
           <p className="mt-2 hidden text-sm text-muted-foreground print:block">{[label(INITIATIVE_TYPES, i.type), label(PHASES, i.phase)].filter(Boolean).join(" · ")}</p>
+          {i.need && <p className="mt-2 hidden max-w-3xl text-sm text-foreground print:block"><strong className="font-semibold">Behov:</strong> {i.need}</p>}
         </div>
 
-        {products.length > 0 && <section aria-labelledby="init-products">
-          <h3 id="init-products" className="text-lg font-semibold text-foreground">Produkter i initiativet</h3>
+        {products.length > 0 && <section aria-label={`Produkter i ${i.title}`}>
+          <h3 className="text-lg font-semibold text-foreground">Produkter i initiativet</h3>
           <ul className={`${cardGrid} mt-4`}>{products.map((x) => card(x, true))}</ul>
         </section>}
-        {partners.length > 0 && <section aria-labelledby="init-partners">
-          <h3 id="init-partners" className="text-lg font-semibold text-foreground">Era sparade partneralternativ</h3>
+        {partners.length > 0 && <section aria-label={`Partners i ${i.title}`}>
+          <h3 className="text-lg font-semibold text-foreground">Era sparade partneralternativ</h3>
           <ul className={`${cardGrid} mt-4`}>{partners.map((x) => card(x, true))}</ul>
         </section>}
-        {own.length === 0 && <p className={`${panel} text-sm text-muted-foreground`}>Inga alternativ är kopplade till initiativet än. Under <Link to={href("sparat")} className="font-semibold text-foreground underline underline-offset-4">Sparat</Link> väljer ni vilka som hör hit. Nya alternativ sparar ni från produkt- och partnersidorna.</p>}
-        {docs.length > 0 && <section aria-labelledby="init-docs">
-          <h3 id="init-docs" className="text-lg font-semibold text-foreground">Era beslutsunderlag</h3>
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">{docs.map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} onLink={(ids) => actions.linkArtifact(a.id, ids)} />)}</ul>
+        {own.length === 0 && <p className={`${panel} text-sm text-muted-foreground print:hidden`}>Inga alternativ är kopplade till initiativet än. {plan.items.length > 0 ? <>Under <Link to={href("sparat")} className="font-semibold text-foreground underline underline-offset-4">Sparat</Link> väljer ni vilka som hör hit. </> : null}Nya alternativ sparar ni från <Link to="/kunskapscenter/dynamics-365-tillagg/" className="font-semibold text-foreground underline underline-offset-4">produktsidorna</Link> och <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partnersidorna</Link>.</p>}
+        {docs.length > 0 && <section aria-label={`Underlag i ${i.title}`}>
+          <h3 className="text-lg font-semibold text-foreground">Era beslutsunderlag</h3>
+          <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card print:border-0">{docs.map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} onLink={(ids) => actions.linkArtifact(a.id, ids)} />)}</ul>
         </section>}
 
-        {(steps.length > 0 || adviceSlot) && <section aria-labelledby="init-next" className={`${panel} print:hidden`}>
-          <h3 id="init-next" className="text-lg font-semibold text-foreground">Gå vidare när ni är redo</h3>
+        {(steps.length > 0 || adviceSlot) && <section aria-label="Gå vidare" className={`${panel} print:hidden`}>
+          <h3 className="text-lg font-semibold text-foreground">Gå vidare när ni är redo</h3>
           {steps.length > 0 && <>
             <p className="mt-1 text-sm text-muted-foreground">Möjliga nästa steg med verktyg som finns på d365.se. De är förslag, inte rekommendationer.</p>
             <ul className="mt-4 grid gap-3 md:grid-cols-3">
@@ -260,146 +348,175 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
         <p className="print:hidden"><button type="button" className={quiet} onClick={() => actions.deleteInitiative(i.id)}>Ta bort initiativet. Det som ligger i det blir kvar som sparade alternativ.</button></p>
       </article>
     );
-  } else if (view === "verksamhet") {
-    body = (
-      <div data-plan-view="verksamhet" className="space-y-6">
-        <section aria-labelledby="plan-facts" className={panel}>
-          <h2 id="plan-facts" className={h2}>Min verksamhet</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Allt här är frivilligt. Uppgifterna används för att visa relevant innehåll för er och delas inte med någon.</p>
-          {hasFacts
-            ? <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                {facts.industry && <div className="rounded-lg bg-muted/60 p-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">Bransch</dt><dd className="mt-1 font-semibold text-foreground">{facts.industry}</dd></div>}
-                {facts.size && <div className="rounded-lg bg-muted/60 p-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">Storlek</dt><dd className="mt-1 font-semibold text-foreground">{facts.size}</dd></div>}
-              </dl>
-            : <p className="mt-4 text-sm text-foreground">Ni har inte angett bransch eller storlek. Det behövs inte för att använda planen.</p>}
-          {questionsSlot && <div className="mt-4">{questionsSlot}</div>}
-        </section>
+  };
 
-        <section aria-labelledby="plan-systems" className={panel}>
-          <h2 id="plan-systems" className="text-lg font-semibold text-foreground">Nuvarande systemmiljö</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Vad ni använder idag. Nöjdhet med systemet, nöjdhet med partnern och vad ni vill göra är skilda frågor som ni kan lämna tomma.</p>
-          {plan.systems.length > 0 && <ul className="mt-4 space-y-3">
-            {plan.systems.map((entry) => <li key={entry.id} className="rounded-lg border border-border p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-semibold text-foreground">{label(CATEGORY, entry.category)}: {nowrapBrand(entry.name || "System")}</h3>
-                <button type="button" className={`${quiet} print:hidden`} onClick={() => actions.removeSystem(entry.id)} aria-label={`Ta bort ${entry.name}`}>Ta bort</button>
-              </div>
-              <p className="mt-1 hidden text-sm text-muted-foreground print:block">{systemLine(entry) || "Nöjdhet och avsikt är inte angivna."}</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
-                <Pick<Satisfaction> title="Nöjdhet med systemet" value={entry.satisfaction} options={SATISFACTION} empty="Inte angivet" onChange={(v) => patchSystem(entry, { satisfaction: v })} />
-                <Pick<Intention> title="Vad vill ni göra?" value={entry.intention} options={INTENTIONS} empty="Inte angivet" onChange={(v) => patchSystem(entry, { intention: v })} />
-                <Pick<string> title="Befintlig partner" value={entry.partnerSlug} options={[...savedPartners.map(([value, l]) => ({ value, label: l })), { value: "other", label: "Annan leverantör" }]} empty="Inte angiven"
-                  onChange={(v) => patchSystem(entry, { partnerSlug: v, partnerName: v && v !== "other" ? savedPartners.find(([slug]) => slug === v)?.[1] : undefined, ...(v ? {} : { partnerSatisfaction: undefined }) })} />
-                {entry.partnerSlug && <Pick<Satisfaction> title="Nöjdhet med partnern" value={entry.partnerSatisfaction} options={SATISFACTION} empty="Inte angivet" onChange={(v) => patchSystem(entry, { partnerSatisfaction: v })} />}
-              </div>
-            </li>)}
-          </ul>}
-          <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end print:hidden">
-            <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">Typ av system
-              <select className={sel} value={sys.category} onChange={(e) => setSys({ ...sys, category: e.target.value as SystemCategory })}>{CATEGORY.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
-            </label>
-            <label className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">System
-              <select className={sel} value={sys.name} onChange={(e) => setSys({ ...sys, name: e.target.value })}><option value="">Välj system</option>{SYSTEM_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select>
-            </label>
-            <Button type="button" variant="outline" disabled={!sys.name} onClick={() => { actions.upsertSystem({ category: sys.category, name: sys.name }); setSys({ category: sys.category, name: "" }); }}>Lägg till system</Button>
-          </div>
-        </section>
-      </div>
-    );
-  } else if (view === "initiativ") {
-    body = (
-      <section data-plan-view="initiativ" aria-labelledby="plan-initiatives">
-        <h2 id="plan-initiatives" className={h2}>Era initiativ</h2>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Har ni flera frågor på gång samtidigt? Ge varje fråga ett eget initiativ, så blandas alternativen inte ihop.</p>
-        {plan.initiatives.length > 0 && <ul className={`${cardGrid} mt-5`}>{plan.initiatives.map(initiativeCard)}</ul>}
-        <div className={`${panel} mt-6`}><h3 className="mb-3 font-semibold text-foreground">Nytt initiativ</h3><NewInitiative onCreate={actions.createInitiative} /></div>
+  const businessView = (
+    <div data-plan-view="verksamhet" className="space-y-6">
+      <section aria-labelledby="plan-facts" className={panel}>
+        <h2 id="plan-facts" className={h2}>Min verksamhet</h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground print:hidden">Allt här är frivilligt. Uppgifterna används för att visa relevant innehåll för er och delas inte utan att ni själva väljer det.</p>
+        {businessSlot
+          ? <div className="mt-5">{businessSlot}</div>
+          : <>
+            {hasFacts
+              ? <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {facts.industry && <div className="rounded-lg bg-muted/60 p-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">Bransch</dt><dd className="mt-1 font-semibold text-foreground">{facts.industry}</dd></div>}
+                  {facts.size && <div className="rounded-lg bg-muted/60 p-4"><dt className="text-xs uppercase tracking-wider text-muted-foreground">Storlek</dt><dd className="mt-1 font-semibold text-foreground">{facts.size}</dd></div>}
+                </dl>
+              : <p className="mt-4 text-sm text-foreground">Ni har inte angett bransch eller storlek. Det behövs inte för att använda planen.</p>}
+            {questionsSlot && <div className="mt-4">{questionsSlot}</div>}
+          </>}
       </section>
-    );
-  } else if (view === "sparat") {
-    const groups: { kind: PlanItem["kind"]; title: string }[] = [{ kind: "ms_app", title: "Dynamics\u00A0365-produkter" }, { kind: "isv", title: "Tilläggsprodukter" }, { kind: "partner", title: "Partners" }];
-    body = (
-      <div data-plan-view="sparat" className="space-y-8">
-        <div>
-          <h2 className={h2}>Sparade alternativ</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Ett sparat alternativ är varken ett val eller en förfrågan. Kortlistan för jämförelse och förfrågan rymmer {KORTLISTA_MAX} partners, men ni kan spara fler.</p>
-        </div>
-        {legacyBox}
-        {groups.map((g) => {
-          const list = items.filter((i) => i.kind === g.kind);
-          return list.length > 0 && <section key={g.kind} aria-label={g.title}>
-            <h3 className="text-lg font-semibold text-foreground">{g.title} <span className="font-normal text-muted-foreground">({list.length})</span></h3>
-            <ul className={`${cardGrid} mt-4`}>{list.map((x) => card(x))}</ul>
-          </section>;
-        })}
-        {items.length === 0 && !legacyBox && <p className={`${panel} text-sm text-muted-foreground`}>Inget är sparat än.</p>}
-      </div>
-    );
-  } else if (view === "underlag") {
-    body = (
-      <section data-plan-view="underlag" aria-labelledby="plan-docs" className="space-y-5">
-        <div>
-          <h2 id="plan-docs" className={h2}>Beslutsunderlag</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Varje sparat underlag är en egen version. En ny kalkyl ersätter aldrig en tidigare sparad.</p>
-        </div>
-        {legacyBox}
-        {artifacts.length > 0 && <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-          {artifacts.map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} onLink={(ids) => actions.linkArtifact(a.id, ids)} onRemove={() => actions.removeArtifact(a.id)} />)}
+
+      <section aria-labelledby="plan-systems" className={`${panel} ${systemList.length === 0 ? "print:hidden" : ""}`}>
+        <h2 id="plan-systems" className="text-lg font-semibold text-foreground">Nuvarande systemmiljö</h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground print:hidden">Vad ni använder idag. Nöjdhet med systemet, nöjdhet med partnern och vad ni vill göra är skilda frågor som ni kan lämna tomma.</p>
+        {systemList.length > 0 && <ul className="mt-4 space-y-3 print:space-y-1">
+          {systemList.map(({ entry, name, fromAnswer }) => <li key={entry.id} className="rounded-lg border border-border p-4 print:border-0 print:p-0" data-plan-system={entry.id}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-semibold text-foreground">{label(CATEGORY, entry.category)}: {nowrapBrand(name)}</h3>
+              {fromAnswer
+                ? <span className="text-xs text-muted-foreground print:hidden">Från era svar om verksamheten</span>
+                : <button type="button" className={`${quiet} print:hidden`} onClick={() => actions.removeSystem(entry.id)} aria-label={`Ta bort ${name}`}>Ta bort</button>}
+            </div>
+            <p className="mt-1 hidden text-sm text-muted-foreground print:block">{systemLine(entry) || "Nöjdhet och avsikt är inte angivna."}</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+              <Pick<Satisfaction> title="Nöjdhet med systemet" value={entry.satisfaction} options={SATISFACTION} empty="Inte angivet" onChange={(v) => patchSystem(entry, { satisfaction: v })} />
+              <Pick<Intention> title="Vad vill ni göra?" value={entry.intention} options={INTENTIONS} empty="Inte angivet" onChange={(v) => patchSystem(entry, { intention: v })} />
+              <Pick<string> title="Befintlig partner" value={entry.partnerSlug} options={[...savedPartners.map(([value, l]) => ({ value, label: l })), { value: "other", label: "Annan leverantör" }]} empty="Inte angiven"
+                onChange={(v) => patchSystem(entry, { partnerSlug: v, partnerName: v && v !== "other" ? savedPartners.find(([slug]) => slug === v)?.[1] : undefined, ...(v ? {} : { partnerSatisfaction: undefined }) })} />
+              {entry.partnerSlug && <Pick<Satisfaction> title="Nöjdhet med partnern" value={entry.partnerSatisfaction} options={SATISFACTION} empty="Inte angivet" onChange={(v) => patchSystem(entry, { partnerSatisfaction: v })} />}
+            </div>
+          </li>)}
         </ul>}
-        {artifacts.length === 0 && !legacyBox && <p className={`${panel} text-sm text-muted-foreground`}>Inga underlag är sparade än.</p>}
-        <p className="max-w-3xl text-sm text-muted-foreground">Verktygens egna PDF-rapporter laddar ni ned i respektive verktyg. Vill ni ha hela planen på papper använder ni <button type="button" className="font-semibold text-foreground underline underline-offset-4" onClick={() => window.print()}>Skriv ut eller spara som PDF</button>.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end print:hidden" data-plan-new-system>
+          <label className={fieldLabel}>Typ av system
+            <select className={sel} value={sys.category} onChange={(e) => setSys({ ...sys, category: e.target.value as SystemCategory })}>{CATEGORY.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
+          </label>
+          <label className={fieldLabel}>System
+            <select className={sel} value={sys.name} onChange={(e) => setSys({ ...sys, name: e.target.value })}><option value="">Välj system</option>{SYSTEM_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select>
+          </label>
+          <Button type="button" variant="outline" disabled={!sys.name} onClick={() => { actions.upsertSystem({ category: sys.category, name: sys.name }); setSys({ category: sys.category, name: "" }); }}>Lägg till system</Button>
+        </div>
       </section>
-    );
-  } else {
-    const latest = [...items].sort((a, b) => (a.addedAt < b.addedAt ? 1 : -1));
-    const shown = plan.initiatives.length === 0 ? items : unsorted;
-    body = (
-      <div data-plan-view="oversikt" className="space-y-8">
-        {legacyBox}
-        {businessSummary}
-        {plan.initiatives.length > 0 && <section aria-labelledby="ov-initiatives">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="ov-initiatives" className={h2}>Era initiativ</h2>
-            <Link to={href("initiativ")} className="inline-flex items-center gap-1 text-sm font-semibold text-foreground hover:text-primary print:hidden"><Plus className="h-4 w-4" aria-hidden="true" />Nytt initiativ</Link>
-          </div>
-          <ul className={`${cardGrid} mt-4`}>{plan.initiatives.map(initiativeCard)}</ul>
-        </section>}
-        {shown.length > 0 && <section aria-labelledby="ov-saved">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="ov-saved" className={h2}>{plan.initiatives.length === 0 ? (shown.length === 1 ? "Ert sparade alternativ" : "Era sparade alternativ") : "Sparat utan initiativ"}</h2>
-            {latest.length > shown.length && <Link to={href("sparat")} className={quiet}>Visa allt sparat ({items.length})</Link>}
-          </div>
-          <ul className={`${cardGrid} mt-4`}>{shown.slice(0, 6).map((x) => card(x))}</ul>
-        </section>}
-        {plan.initiatives.length === 0 && items.length > 0 && <section aria-labelledby="ov-structure" className={`${panel} print:hidden`}>
-          <h2 id="ov-structure" className="text-lg font-semibold text-foreground">Vill ni samla alternativen kring ett behov?</h2>
-          <p className="mb-4 mt-1 max-w-3xl text-sm text-muted-foreground">Det är frivilligt. Ett initiativ, till exempel Nytt CRM, håller ihop de produkter, partners och underlag som hör till samma fråga.</p>
-          <NewInitiative onCreate={actions.createInitiative} />
-        </section>}
-        {artifacts.length > 0 && <section aria-labelledby="ov-docs">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="ov-docs" className={h2}>Senaste underlag</h2>
-            {artifacts.length > 2 && <Link to={href("underlag")} className={quiet}>Visa alla underlag ({artifacts.length})</Link>}
-          </div>
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">{artifacts.slice(0, 2).map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} />)}</ul>
-        </section>}
+    </div>
+  );
+
+  const initiativesView = (
+    <section data-plan-view="initiativ" aria-labelledby="plan-initiatives">
+      <h2 id="plan-initiatives" className={h2}>Era initiativ</h2>
+      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Har ni flera frågor på gång samtidigt? Ge varje fråga ett eget initiativ, så blandas alternativen inte ihop.</p>
+      {plan.initiatives.length > 0 && <ul className={`${cardGrid} mt-5`}>{plan.initiatives.map(initiativeCard)}</ul>}
+      <div className={`${panel} mt-6`}><h3 className="mb-3 font-semibold text-foreground">Nytt initiativ</h3><NewInitiative onCreate={actions.createInitiative} /></div>
+    </section>
+  );
+
+  const groups: { kind: PlanItem["kind"]; title: string }[] = [{ kind: "ms_app", title: "Dynamics\u00A0365-produkter" }, { kind: "isv", title: "Tilläggsprodukter" }, { kind: "partner", title: "Partners" }];
+  const savedView = (
+    <div data-plan-view="sparat" className={`space-y-8 print:space-y-4 ${unsorted.length === 0 && legacyItems.length === 0 ? "print:hidden" : ""}`}>
+      <div>
+        <h2 className={h2}><span className="print:hidden">Sparade alternativ</span><span className="hidden print:inline">Sparade alternativ utan initiativ</span></h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Ett sparat alternativ är varken ett val eller en förfrågan. <span className="print:hidden">Kortlistan för jämförelse och förfrågan rymmer {KORTLISTA_MAX} partners, men ni kan spara fler.</span></p>
       </div>
-    );
-  }
+      {legacyBox("sparat")}
+      {groups.map((g) => {
+        const list = items.filter((i) => i.kind === g.kind);
+        // I utskrift står det som hör till ett initiativ under initiativet, inte en gång till här.
+        return list.length > 0 && <section key={g.kind} aria-label={g.title} className={list.some((i) => !i.initiativeId) ? "" : "print:hidden"}>
+          <h3 className="text-lg font-semibold text-foreground">{g.title} <span className="font-normal text-muted-foreground print:hidden">({list.length})</span></h3>
+          <ul className={`${cardGrid} mt-4`}>{list.map((x) => card(x, false, x.initiativeId ? "print:hidden" : ""))}</ul>
+          {g.kind === "partner" && partnersSlot && <div className="mt-4 print:hidden">{partnersSlot}</div>}
+        </section>;
+      })}
+      {items.length === 0 && legacyItems.length === 0 && <p className={`${panel} text-sm text-muted-foreground`}>Inget är sparat än. Använd knappen Spara i Min plan på en <Link to="/affarssystem/" className="font-semibold text-foreground underline underline-offset-4">produkt</Link>, en <Link to="/kunskapscenter/dynamics-365-tillagg/" className="font-semibold text-foreground underline underline-offset-4">tilläggsprodukt</Link> eller en <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partner</Link>.</p>}
+    </div>
+  );
+
+  const unlinkedDocs = artifacts.filter((a) => a.initiativeIds.length === 0);
+  const docsView = (
+    <section data-plan-view="underlag" aria-labelledby="plan-docs" className={`space-y-5 ${unlinkedDocs.length === 0 && legacyArtifacts.length === 0 ? "print:hidden" : ""}`}>
+      <div>
+        <h2 id="plan-docs" className={h2}><span className="print:hidden">Beslutsunderlag</span><span className="hidden print:inline">Beslutsunderlag utan initiativ</span></h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground print:hidden">Varje sparat underlag är en egen version. Ett nytt resultat ersätter aldrig ett tidigare sparat.</p>
+      </div>
+      {legacyBox("underlag")}
+      {ARTIFACT_KINDS.map((k) => {
+        const list = artifacts.filter((a) => a.kind === k.value);
+        return list.length > 0 && <div key={k.value} className={list.some((a) => a.initiativeIds.length === 0) ? "" : "print:hidden"} data-plan-artifact-kind={k.value}>
+          <h3 className="text-lg font-semibold text-foreground">{k.plural} <span className="font-normal text-muted-foreground print:hidden">({list.length})</span></h3>
+          <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-card print:border-0">
+            {list.map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} className={a.initiativeIds.length ? "print:hidden" : ""} onLink={(ids) => actions.linkArtifact(a.id, ids)} onRemove={() => actions.removeArtifact(a.id)} />)}
+          </ul>
+        </div>;
+      })}
+      {artifacts.length === 0 && legacyArtifacts.length === 0 && <p className={`${panel} text-sm text-muted-foreground`}>Inga underlag är sparade än.</p>}
+      <div className={`${panel} print:hidden`}>
+        <h3 className="font-semibold text-foreground">Spara fler underlag</h3>
+        <p className="mt-1 text-sm text-muted-foreground">I verktygen finns knappen Spara i Min plan vid resultatet. Verktygens egna PDF-rapporter laddar ni ned i respektive verktyg.</p>
+        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {[{ to: "/kom-igang/", t: "Behovsguiden" }, { to: "/kravspecifikation/", t: "Kravspecifikation" }, { to: "/kostnad/", t: "Kostnadskalkyl" }].map((l) => <li key={l.to}><Link to={l.to} className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-primary">{l.t}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></li>)}
+        </ul>
+      </div>
+    </section>
+  );
+
+  const shown = plan.initiatives.length === 0 ? items : unsorted;
+  const overviewView = (
+    <div data-plan-view="oversikt" className="space-y-8">
+      {legacyBox("oversikt")}
+      {businessSummary}
+      {plan.initiatives.length > 0 && <section aria-labelledby="ov-initiatives">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="ov-initiatives" className={h2}>Era initiativ</h2>
+          <Link to={href("initiativ")} className="inline-flex items-center gap-1 text-sm font-semibold text-foreground hover:text-primary"><Plus className="h-4 w-4" aria-hidden="true" />Nytt initiativ</Link>
+        </div>
+        <ul className={`${cardGrid} mt-4`}>{plan.initiatives.map(initiativeCard)}</ul>
+      </section>}
+      {shown.length > 0 && <section aria-labelledby="ov-saved">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="ov-saved" className={h2}>{plan.initiatives.length === 0 ? (shown.length === 1 ? "Ert sparade alternativ" : "Era sparade alternativ") : "Sparat utan initiativ"}</h2>
+          {items.length > Math.min(shown.length, 6) && <Link to={href("sparat")} className={quiet}>Visa allt sparat ({items.length})</Link>}
+        </div>
+        <ul className={`${cardGrid} mt-4`}>{shown.slice(0, 6).map((x) => card(x))}</ul>
+      </section>}
+      {plan.initiatives.length === 0 && items.length > 0 && <section aria-labelledby="ov-structure" className={panel}>
+        <h2 id="ov-structure" className="text-lg font-semibold text-foreground">Vill ni samla alternativen kring ett behov?</h2>
+        <p className="mb-4 mt-1 max-w-3xl text-sm text-muted-foreground">Det är frivilligt. Ett initiativ, till exempel Nytt CRM, håller ihop de produkter, partners och underlag som hör till samma fråga.</p>
+        <NewInitiative onCreate={actions.createInitiative} />
+      </section>}
+      {artifacts.length > 0 && <section aria-labelledby="ov-docs">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="ov-docs" className={h2}>Senaste underlag</h2>
+          {artifacts.length > 2 && <Link to={href("underlag")} className={quiet}>Visa alla underlag ({artifacts.length})</Link>}
+        </div>
+        <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">{artifacts.slice(0, 2).map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} />)}</ul>
+      </section>}
+      {addMore}
+      {overviewSlot}
+    </div>
+  );
+
+  // Alla delar finns i sidan samtidigt. Skärmen visar den valda, utskriften visar hela planen oavsett vald flik:
+  // verksamhet, varje initiativ med sitt innehåll, och sist det som inte hör till något initiativ.
+  const part = (key: string, active: boolean, printed: boolean, node: ReactNode) => (
+    <div key={key} data-plan-part={key} className={`${active ? "" : "hidden"} ${printed ? "print:block print:mb-8" : "print:hidden"}`}>{node}</div>
+  );
 
   return (
     <div className="plan2027" data-plan-workspace>
-      <header className="plan2027-header">
-        <div className={`${WRAP} flex flex-wrap items-end justify-between gap-x-10 gap-y-5 py-8 sm:py-10`}>
+      <div className="plan2027-header">
+        <div className={`${WRAP} flex flex-wrap items-end justify-between gap-x-10 gap-y-5 py-8 sm:py-10 print:py-0 print:pb-4`}>
           <div className="min-w-0">
-            <p className={eyebrow}>Er personliga arbetsyta</p>
+            <p className={`${eyebrow} print:hidden`}>Er personliga arbetsyta</p>
             <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">Min D365-plan</h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">Samla era behov, alternativ och beslutsunderlag. Fortsätt när det passar er.</p>
+            <p className="mt-2 max-w-xl text-muted-foreground print:hidden">Samla era behov, alternativ och beslutsunderlag. Fortsätt när det passar er.</p>
+            <p className="mt-1 hidden text-sm text-muted-foreground print:block">Utskriven från d365.se {today}. Planen innehåller det ni själva har sparat och svarat.</p>
           </div>
-          {counts.length > 1 && <dl className="flex gap-6 sm:gap-8" aria-label="Planens innehåll">
+          {counts.length > 1 && <dl className="flex gap-6 sm:gap-8 print:hidden" aria-label="Planens innehåll">
             {counts.map((c) => <div key={c.text}><dd className="text-3xl font-semibold leading-none">{c.n}</dd><dt className="mt-1.5 text-xs text-muted-foreground"><Link to={c.to} className="underline-offset-4 hover:underline">{c.text}</Link></dt></div>)}
           </dl>}
         </div>
-        {!empty && tabs.length > 1 && <nav aria-label="Planens delar" className={`${WRAP} print:hidden`}>
+        {!intro && tabs.length > 1 && <nav aria-label="Planens delar" className={`${WRAP} print:hidden`}>
           <ul className="-mx-1 flex gap-1 overflow-x-auto">
             {tabs.map((t) => <li key={t.value} className="shrink-0">
               <Link to={href(t.value)} aria-current={view === t.value ? "page" : undefined} data-plan-tab={t.value}
@@ -407,16 +524,24 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
             </li>)}
           </ul>
         </nav>}
-      </header>
+      </div>
 
-      <div className={`${WRAP} py-8 sm:py-10`}>
-        {body}
-        {!empty && <footer className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border pt-6 text-sm print:hidden">
-          <p className="max-w-xl text-muted-foreground">Planen sparas i den här webbläsaren. Vill ni fortsätta på en annan enhet kan ni <Link to="/konto/" className="font-semibold text-foreground underline underline-offset-4">skapa ett konto</Link>. Det är frivilligt.</p>
+      <div className={`${WRAP} py-8 sm:py-10 print:py-0`}>
+        {conflicts && <div className="mb-6">{conflicts}</div>}
+        {intro ? introView : <>
+          {part("oversikt", view === "oversikt", false, overviewView)}
+          {part("verksamhet", view === "verksamhet", visible.verksamhet, businessView)}
+          {part("initiativ", view === "initiativ" && !openInitiative, false, initiativesView)}
+          {plan.initiatives.map((i) => part(`initiativ:${i.id}`, openInitiative?.id === i.id, true, initiativeView(i)))}
+          {part("sparat", view === "sparat", true, savedView)}
+          {part("underlag", view === "underlag", true, docsView)}
+        </>}
+        {started && <footer className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-border pt-6 text-sm print:hidden">
+          <div className="max-w-xl text-muted-foreground">{accountSlot ?? <p>Planen sparas i den här webbläsaren. Vill ni fortsätta på en annan enhet kan ni <Link to="/konto/" className="font-semibold text-foreground underline underline-offset-4">skapa ett konto</Link>. Det är frivilligt.</p>}</div>
           <div className="flex flex-wrap items-center gap-4">
-            <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>Skriv ut eller spara som PDF</Button>
+            <Button type="button" variant="outline" size="sm" onClick={print}>Skriv ut eller spara som PDF</Button>
             {confirmClear
-              ? <span className="flex items-center gap-3"><span className="text-foreground">Ta bort allt i planen?</span><Button type="button" size="sm" variant="destructive" onClick={() => { actions.clear(); setConfirmClear(false); }}>Ja, rensa</Button><button type="button" className={quiet} onClick={() => setConfirmClear(false)}>Avbryt</button></span>
+              ? <span className="flex flex-wrap items-center gap-3"><span className="text-foreground">Ta bort allt i planen? Det går inte att ångra.</span><Button type="button" size="sm" variant="destructive" onClick={() => { actions.clear(); setConfirmClear(false); }}>Ja, rensa</Button><button type="button" className={quiet} onClick={() => setConfirmClear(false)}>Avbryt</button></span>
               : <button type="button" className={quiet} onClick={() => setConfirmClear(true)}>Rensa planen</button>}
           </div>
         </footer>}

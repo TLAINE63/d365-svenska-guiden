@@ -21,15 +21,20 @@ export interface PlanActions {
   removeItem: (id: string) => void;
   updateItem: (id: string, patch: Partial<Pick<PlanItem, "relation" | "shortlisted" | "origin">>) => void;
   moveItem: (id: string, initiativeId: string | null) => void;
-  createInitiative: (title: string, type?: InitiativeType) => string;
-  updateInitiative: (id: string, patch: { title?: string; type?: InitiativeType; phase?: Phase }) => void;
+  createInitiative: (title: string, type?: InitiativeType, need?: string) => string;
+  updateInitiative: (id: string, patch: { title?: string; type?: InitiativeType; phase?: Phase; need?: string }) => void;
   deleteInitiative: (id: string) => void;
   removeArtifact: (id: string) => void;
   linkArtifact: (id: string, initiativeIds: string[]) => void;
   upsertSystem: (entry: Omit<SystemEntry, "updatedAt" | "id"> & { id?: string }) => void;
   removeSystem: (id: string) => void;
   clear: () => void;
+  /** Döljer en notering om uppgifter som skilde sig mellan två enheter. */
+  dismissConflict?: (id: string) => void;
 }
+
+/** Ett system i nuläget. Huvudsystemen kommer ur besökarens svar på frågorna om verksamheten och kan inte tas bort här. */
+export interface PlanSystemView { entry: SystemEntry; name: string; fromAnswer?: boolean }
 
 export interface PlanWorkspaceProps {
   plan: PlanState;
@@ -39,4 +44,18 @@ export interface PlanWorkspaceProps {
   adviceSlot?: (initiative: Initiative) => ReactNode;
   /** Ingången till de befintliga frågorna om verksamheten. */
   questionsSlot?: ReactNode;
+  /** Verksamhetens uppgifter och frågor från sajtens befintliga källa. Ersätter rutan med bransch och storlek. */
+  businessSlot?: ReactNode;
+  /** Sant när besökaren har svarat på något om verksamheten utöver bransch och storlek. */
+  businessStarted?: boolean;
+  /** Nuvarande system, när sidan slår ihop dem med svaren om verksamheten. Annars visas planens egna. */
+  systems?: PlanSystemView[];
+  /** Visas sist i översikten, t.ex. hjälp och kontakt. */
+  overviewSlot?: ReactNode;
+  /** Visas under sparade partners, t.ex. jämförelse och kortlista. */
+  partnersSlot?: ReactNode;
+  /** Rad om konto och synkning i arbetsytans fot. */
+  accountSlot?: ReactNode;
+  /** Utskrift, när sidan vill mäta eller förbereda den. Annars webbläsarens utskrift. */
+  onPrint?: () => void;
 }

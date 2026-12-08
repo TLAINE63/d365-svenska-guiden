@@ -24,7 +24,7 @@ export default function SaveToPlanButton({ kind, refId, label, url, variant = "b
   const here = plan.items.some((i) => i.id === unsorted);
   const elsewhere = !here && plan.items.some((i) => i.kind === kind && i.ref === refId);
   const saved = here || elsewhere;
-  const open = { label: "Öppna Min plan", onClick: () => { window.location.href = "/underlag/#sparat"; } };
+  const open = { label: "Öppna Min plan", onClick: () => { window.location.href = "/underlag/?vy=sparat"; } };
   const click = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();

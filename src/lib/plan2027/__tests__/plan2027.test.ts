@@ -299,3 +299,66 @@ describe("Slutkontroll Etapp 3: kontobyte, rensning och förslag", () => {
     expect(field(T(4), T(5))).toMatchObject({ merged: { industry: "Tillverkning" }, conflicts: [{ kept: "Tillverkning", other: "Grossist" }] });
   });
 });
+
+describe("Etapp 4B: verksamhetsbehov, underlagstyper och sparräknare", () => {
+  const T1 = "2026-12-08T10:00:00.000Z", T2 = "2026-12-08T11:00:00.000Z";
+  it("ett initiativ kan skapas utan behov och få ett behov senare, som också kan tas bort", async () => {
+    const m = await import("../model");
+    let st = m.createInitiative(m.emptyPlan(), "i1", "Modernare budget och prognos", undefined, T1);
+    expect(st.initiatives[0].need).toBeUndefined();
+    st = m.updateInitiative(st, "i1", { need: "  Vi arbetar med många Excel-filer.  " }, T2);
+    expect(st.initiatives[0].need).toBe("Vi arbetar med många Excel-filer.");
+    expect(m.parsePlanState(JSON.stringify(st)).initiatives[0].need).toBe("Vi arbetar med många Excel-filer.");
+    st = m.updateInitiative(st, "i1", { phase: "frame" }, T2);
+    expect(st.initiatives[0].need).toBe("Vi arbetar med många Excel-filer.");
+    st = m.updateInitiative(st, "i1", { need: "" }, T2);
+    expect("need" in st.initiatives[0]).toBe(false);
+    const withNeed = m.createInitiative(m.emptyPlan(), "i2", "Nytt CRM", "new_solution", T1, "x".repeat(900));
+    expect(withNeed.initiatives[0].need).toHaveLength(m.NEED_MAX);
+  });
+  it("behovet följer med vid sammanslagning mellan enheter", async () => {
+    const m = await import("../model");
+    const base = m.createInitiative(m.emptyPlan(), "i1", "Nytt CRM", undefined, T1);
+    const other = m.updateInitiative(base, "i1", { need: "Säljarna saknar överblick." }, T2);
+    expect(m.mergePlans(base, other).initiatives[0].need).toBe("Säljarna saknar överblick.");
+  });
+  it("underlagets typ följer verktyget: Behovsguiden, kravspecifikation, analys och kalkyl", async () => {
+    const m = await import("../model");
+    expect(m.artifactKind("behovsguide")).toBe("guide");
+    expect(m.artifactKind("krav_sales")).toBe("requirements");
+    expect(m.artifactKind("match_bc")).toBe("analysis");
+    expect(m.artifactKind("roi_bc")).toBe("calculation");
+    expect(m.artifactKind("kostnad")).toBe("calculation");
+    // Ett underlag sparat före Etapp 4B, då alla hette kalkyl, får rätt typ när det läses.
+    const old = { artifacts: [{ id: "a:krav_erp:1", kind: "calculation", toolId: "krav_erp", title: "Kravspecifikation", url: "/kravspecifikation", rows: [], savedAt: "2026-12-01" }] };
+    expect(m.parsePlanState(JSON.stringify(old)).artifacts[0].kind).toBe("requirements");
+  });
+  it("ett nytt resultat från Behovsguiden blir en ny version och aldrig ett valt alternativ", async () => {
+    const m = await import("../model");
+    const first = { toolId: "behovsguide", title: "Behovsguiden: Business Central", url: "/kom-igang/", rows: [{ label: "Guidens förslag", value: "Business Central" }] };
+    let st = m.saveArtifact(m.emptyPlan(), first, T1);
+    st = m.saveArtifact(st, first, T2);
+    expect(st.artifacts).toHaveLength(1);
+    st = m.saveArtifact(st, { ...first, rows: [{ label: "Guidens förslag", value: "Finance & Supply Chain Management" }] }, T2);
+    expect(st.artifacts.map((a) => a.kind)).toEqual(["guide", "guide"]);
+    expect(st.artifacts.map((a) => a.rows[0].value)).toContain("Business Central");
+    expect(st.items).toHaveLength(0);
+    expect(st.systems).toHaveLength(0);
+    st = m.removeArtifact(st, st.artifacts[0].id, T2);
+    expect(st.artifacts).toHaveLength(1);
+  });
+  it("räknaren visar unika sparade alternativ: samma produkt i två initiativ räknas en gång, underlag och initiativ räknas inte", async () => {
+    const m = await import("../model");
+    expect(m.savedOptionCount(m.emptyPlan())).toBe(0);
+    const sales = { kind: "ms_app" as const, ref: "sales", label: "Dynamics 365 Sales", url: "/d365sales/" };
+    let st = m.createInitiative(m.createInitiative(m.emptyPlan(), "i1", "Nytt CRM", undefined, T1), "i2", "Kundservice", undefined, T1);
+    st = m.saveItem(st, sales, "i1", T1);
+    st = m.saveItem(st, sales, "i2", T1);
+    st = m.saveItem(st, { kind: "partner", ref: "nab", label: "NAB Solutions", url: "/partner/nab/" }, null, T1);
+    st = m.saveArtifact(st, { toolId: "roi_sales", title: "Kalkyl", url: "/x", rows: [{ label: "a", value: "1" }] }, T1);
+    expect(st.items).toHaveLength(3);
+    expect(m.savedOptionCount(st)).toBe(2);
+    expect(m.savedOptionCount(m.removeRef(st, "ms_app", "sales", T2))).toBe(1);
+    expect(m.savedOptionCount(m.clearAll(st, T2))).toBe(0);
+  });
+});

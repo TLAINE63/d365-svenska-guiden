@@ -18,7 +18,7 @@ import { productNextSteps } from "@/data/productNextSteps";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 
-export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; /** Område från länken hit. Visas som förslag och sparas bara om besökaren väljer det. */ viewArea?: PlanArea }) {
+export default function PlanSummary({ onEdit, viewArea, embedded }: { onEdit: () => void; /** Område från länken hit. Visas som förslag och sparas bara om besökaren väljer det. */ viewArea?: PlanArea; /** Inne i arbetsytan 2027 (Min verksamhet): bara verksamhetens uppgifter, guidens lösningsbild, behov och frågor. Checklista, kortlista, kontakt och knappar ligger då i arbetsytan. */ embedded?: boolean }) {
   const buyer = useBuyerContext();
   const profile = useBuyerProfile();
   const meta = usePlanMeta();
@@ -40,8 +40,8 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
     } catch { /* ignore */ }
   }, [next.to]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section aria-labelledby="plan-summary-title" className="plan-card">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <section aria-labelledby={embedded ? undefined : "plan-summary-title"} aria-label={embedded ? "Verksamhetens uppgifter" : undefined} className={embedded ? "" : "plan-card"}>
+      {!embedded && <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="plan-eyebrow mb-2">Översikt</p>
           <h2 id="plan-summary-title" className="text-2xl font-semibold text-foreground sm:text-3xl">Er plan just nu</h2>
@@ -49,7 +49,7 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
       <div className="flex flex-wrap gap-2" aria-label="Område att utreda">
         {(["erp", "crm", "migration"] as const).map((area) => <Button key={area} size="sm" variant={meta.area === area ? "default" : "outline"} aria-pressed={meta.area === area} onClick={() => updatePlan({ area })}>{areas[area]}</Button>)}
       </div>
-      </div>
+      </div>}
       {viewArea && viewArea !== meta.area && <p className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-muted/70 p-3 text-sm print:hidden">
         <span>Ni kom hit från en sida om {areas[viewArea]}. {meta.area ? `Det sparade området i er plan, ${areas[meta.area]}, har inte ändrats.` : "Inget område är sparat i planen ännu."}</span>
         <Button size="sm" variant="outline" onClick={() => updatePlan({ area: viewArea })}>Spara {areas[viewArea]} som område</Button>
@@ -95,7 +95,8 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
           </Select>
         </dd></div>
       </dl>
-      <ul aria-label="Planens status" className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      {embedded && <p className="hidden text-sm print:block">{[meta.area && `Område: ${areas[meta.area]}`, buyer.industry && `Bransch: ${buyer.industry}`, buyer.size && `Storlek: ${sizeLabel(buyer.size)}`, buyer.product && `Produkt i fokus: ${buyer.product}`].filter(Boolean).join(" · ")}</p>}
+      {!embedded && <><ul aria-label="Planens status" className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {([
           [Boolean(meta.area), meta.area ? areas[meta.area] : "Område ej valt"],
           [Boolean(buyer.industry), buyer.industry || "Bransch ej angiven"],
@@ -105,7 +106,7 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
           [items.length > 0, items.length ? `${items.length} partner i kortlistan` : "Ingen partner i kortlistan"],
         ] as [boolean, string][]).map(([done, label]) => <li key={label} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${done ? "border-accent/40 bg-accent/5 text-foreground" : "border-border text-muted-foreground"}`}>{done ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" /> : <Circle aria-hidden="true" className="h-4 w-4 shrink-0 opacity-50" />}<span className="min-w-0">{nowrapBrand(label)}</span><span className="sr-only">{done ? " (klart)" : " (återstår)"}</span></li>)}
       </ul>
-      <p className="mt-5 flex items-start gap-3 rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-sm"><Compass aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span><span className="font-semibold">Rekommenderat nästa steg:</span> {next.label}</span></p>
+      <p className="mt-5 flex items-start gap-3 rounded-xl border-l-4 border-primary bg-primary/5 p-4 text-sm"><Compass aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span><span className="font-semibold">Rekommenderat nästa steg:</span> {next.label}</span></p></>}
       {meta.solution && (() => { const sol = meta.solution; return <div className="mt-8 border-t border-border pt-6">
         <h3 className="text-lg font-semibold">Lösningsbild från behovsguiden <span className="text-xs font-normal text-muted-foreground">sparad {sol.savedAt}</span></h3>
         <p className="mt-1 text-sm text-muted-foreground">{sol.existingCustomer ? "Ni är redan Dynamics-kund och undersöker vidareutveckling." : sol.knownProduct ? `Ni har valt ${sol.knownProduct} och undersöker hur lösningen bör kompletteras.` : `Ni utforskar ${sol.areaLabel}.`}</p>
@@ -125,8 +126,8 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
         <p className="mt-3 text-sm print:hidden"><Link to="/kom-igang/?source=min-d365-plan" className="text-primary hover:underline">Gör om behovsguiden</Link></p>
       </div>; })()}
       {(meta.completedSteps || []).length > 0 && <p className="mt-4 text-sm"><span className="font-semibold">Genomfört:</span> {(meta.completedSteps || []).map((c) => c === "behovsguide" ? "✓ Behovsguiden" : `✓ ${c}`).join(", ")}</p>}
-      <h3 className="mt-8 border-t border-border pt-6 text-lg font-semibold">Behov och prioriteringar</h3>
-      {needs.length || meta.needs.length || priorities.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
+      {!(embedded && !needs.length && !meta.needs.length && !priorities.length) && <h3 className="mt-8 border-t border-border pt-6 text-lg font-semibold">Behov och prioriteringar</h3>}
+      {embedded && !needs.length && !meta.needs.length && !priorities.length ? null : needs.length || meta.needs.length || priorities.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground">
         {Array.from(new Set([...meta.needs, ...needs])).map((need) => <li key={need}>{nowrapBrand(need)}</li>)}
         {priorities.map(([key, value]) => <li key={key}>{key.slice(key.indexOf(":") + 1)}: {value === "important" ? "Prioriterat behov" : "Behöver utredas"}</li>)}
       </ul> : <p className="mt-2 text-sm text-muted-foreground">Inga behov har angetts ännu.</p>}
@@ -145,7 +146,7 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
             {[...general, ...(cfg ? cfg.questions : [])].map((q) => <li key={q}>{nowrapBrand(q)}</li>)}
           </ol>
           {!cfg && <p className="mt-2 text-xs text-muted-foreground print:hidden">Välj en produkt ovan för att få produktspecifika frågor.</p>}
-          <h3 className="mt-8 border-t border-border pt-6 text-lg font-semibold">Kortlista för jämförelse och förfrågan</h3>
+          {!embedded && <><h3 className="mt-8 border-t border-border pt-6 text-lg font-semibold">Kortlista för jämförelse och förfrågan</h3>
           <p className="mt-1 text-sm text-muted-foreground">De partners ni vill jämföra eller kontakta (högst tre). Fler partners kan sparas under Sparade alternativ. Att spara en partner kontaktar ingen och delar inga uppgifter.</p>
           {items.length === 0 ? <p className="mt-2 text-sm print:hidden">Inga partners sparade ännu. <Link to={planPartnerListUrl(buyer, meta)} className="text-primary hover:underline">Hitta relevanta partners →</Link></p> : <>
             <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
@@ -162,10 +163,10 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
               {items.length < 3 && <Link to={planPartnerListUrl(buyer, meta)} className="text-primary hover:underline">Lägg till fler alternativ →</Link>}
               <Link to="/kortlista/" className="text-muted-foreground hover:underline">Öppna kortlistan</Link>
             </div>
-          </>}
+          </>}</>}
         </>;
       })()}
-      <section aria-labelledby="plan-contact-title" className={`mt-8 rounded-xl bg-muted/70 p-5 sm:p-6 ${(meta.contacts || []).length ? "" : "print:hidden"}`}>
+      {!embedded && <><section aria-labelledby="plan-contact-title" className={`mt-8 rounded-xl bg-muted/70 p-5 sm:p-6 ${(meta.contacts || []).length ? "" : "print:hidden"}`}>
         <h3 id="plan-contact-title" className="text-lg font-semibold">Ta nästa steg när ni är redo</h3>
         <p className="mt-1 text-sm text-muted-foreground">Ni bestämmer själva vilka som får ert underlag. Inget skickas till någon partner utan ert godkännande, och planen behöver inte vara komplett.</p>
         {(meta.contacts || []).length > 0 && <ul aria-label="Kontaktstatus" className="mt-3 space-y-1 text-sm">
@@ -183,7 +184,7 @@ export default function PlanSummary({ onEdit, viewArea }: { onEdit: () => void; 
         {next.to === "#plan-fragor" ? <Button data-nba onClick={() => document.getElementById("plan-fragor")?.scrollIntoView({ behavior: "smooth" })}>{next.label}<ArrowRight className="h-4 w-4" /></Button> : next.to.startsWith("#") ? <Button data-nba onClick={onEdit}>{next.label}<ArrowRight className="h-4 w-4" /></Button> : <Button asChild className="h-auto min-h-10 whitespace-normal"><Link data-nba to={next.to}>{next.label}<ArrowRight className="h-4 w-4 shrink-0" /></Link></Button>}
         <Button variant="outline" onClick={onEdit}>Ändra eller komplettera svar</Button>
         <Button variant="ghost" onClick={() => { if (window.confirm("Rensa hela planen? Svar, prioriteringar, initiativ, sparade alternativ, underlag och kortlistan tas bort, även på ert konto om ni är inloggade. Det går inte att ångra.")) void resetBuyerState().then(() => window.location.reload()); }}><RotateCcw className="h-4 w-4" />Rensa planen</Button>
-      </div>
+      </div></>}
     </section>
   );
 }

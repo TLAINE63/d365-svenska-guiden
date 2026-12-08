@@ -16,7 +16,7 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { hasPlanStarted, usePlanMeta } from "@/lib/d365Plan";
 import { usePlan2027 } from "@/lib/plan2027/store";
-import { isEmptyPlan } from "@/lib/plan2027/model";
+import { isEmptyPlan, savedOptionCount } from "@/lib/plan2027/model";
 import { SYSTEMKOLLEN_PUBLISHED } from "@/lib/systemkollen";
 
 type NavLinkItem = { label: string; path?: string; href?: string; strong?: boolean; /** Produktnamn som visas under behovet (behov först, produkt sedan). */ product?: string };
@@ -252,6 +252,17 @@ const ItemLink = forwardRef<HTMLAnchorElement, ItemLinkProps>(({ item, ...props 
 );
 ItemLink.displayName = "ItemLink";
 
+/** Siffran vid Min plan: antal unika sparade produkter och partners. Ingen nolla vid tom plan. */
+const PlanCount = () => {
+  const n = savedOptionCount(usePlan2027());
+  if (!n) return null;
+  return (
+    <span data-plan-count className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--accent))] px-1.5 align-middle text-[11px] font-semibold leading-none text-white">
+      <span aria-hidden="true">{n}</span><span className="sr-only">, {n === 1 ? "1 sparat alternativ" : `${n} sparade alternativ`}</span>
+    </span>
+  );
+};
+
 /** Diskret markering vid "Min D365-plan" när besökaren har en påbörjad plan sparad lokalt. */
 const PlanStartedBadge = () => {
   const meta = usePlanMeta();
@@ -378,7 +389,7 @@ const Navbar = () => {
               </DropdownMenuContent>
             </DropdownMenu>
             <Link to="/kontakt/" className={utilityLink}>Kontakt</Link>
-            <Link to="/underlag/" className={utilityLink}>Min plan</Link>
+            <Link to="/underlag/" className={utilityLink}>Min plan<PlanCount /></Link>
             <RegionLanguageSwitcher />
           </div>
         </div>
@@ -455,7 +466,7 @@ const Navbar = () => {
                     </AccordionItem>
                   </Accordion>
                   <SheetClose asChild><Link to="/kontakt/" className={mobileLink}>Kontakt</Link></SheetClose>
-                  <SheetClose asChild><Link to="/underlag/" className={mobileLink}>Min plan</Link></SheetClose>
+                  <SheetClose asChild><Link to="/underlag/" className={mobileLink}>Min plan<PlanCount /></Link></SheetClose>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-border">
                   <span className="text-sm font-medium text-muted-foreground">Välj land / språk</span>

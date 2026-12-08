@@ -94,14 +94,28 @@ export interface Initiative {
   type?: InitiativeType;
   phase?: Phase;
   activities: Activity[];
+  /** Besökarens egen beskrivning av behovet (frivillig fritext). Stannar i planen: lämnar webbläsaren bara vid frivillig kontosynkning eller när besökaren själv väljer att dela den. */
+  need?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface ArtifactRow { label: string; value: string }
+/** Typ av beslutsunderlag. Härleds alltid ur verktygets id, så att äldre sparade underlag och äldre versioner av sajten ger samma svar. */
+export type ArtifactKind = "calculation" | "guide" | "requirements" | "analysis";
+export const ARTIFACT_KINDS: { value: ArtifactKind; label: string; plural: string }[] = [
+  { value: "guide", label: "Behovsguidens resultat", plural: "Behovsguidens resultat" },
+  { value: "requirements", label: "Kravspecifikation", plural: "Kravspecifikationer" },
+  { value: "calculation", label: "Kalkyl", plural: "Kalkyler" },
+  { value: "analysis", label: "Analys", plural: "Analyser och tester" },
+];
+export const artifactKind = (toolId: string): ArtifactKind =>
+  /^krav/.test(toolId) ? "requirements" : /^behovsguide/.test(toolId) ? "guide" : /^(behov_|match_|copilot_|optimize_|support_|d365_vs|what_is)/.test(toolId) ? "analysis" : "calculation";
+export const artifactKindLabel = (kind: ArtifactKind) => ARTIFACT_KINDS.find((k) => k.value === kind)?.label ?? "Underlag";
+export const NEED_MAX = 600;
 export interface Artifact {
   id: string;
-  kind: "calculation";
+  kind: ArtifactKind;
   toolId: string;
   title: string;
   url: string;
@@ -188,10 +202,10 @@ export function parsePlanState(raw: string | null | undefined | object): PlanSta
     }),
     initiatives: arr(v.initiatives).filter((i) => i && s(i.id) && s(i.title)).map((i): Initiative => ({
       id: s(i.id), title: s(i.title, 80), type: pick(INITIATIVE_TYPES, i.type), phase: pick(PHASES, i.phase),
-      activities: arr(i.activities).filter((a) => ACTIVITIES.some((x) => x.value === a)), createdAt: s(i.createdAt, 40), updatedAt: s(i.updatedAt, 40) || s(i.createdAt, 40),
+      activities: arr(i.activities).filter((a) => ACTIVITIES.some((x) => x.value === a)), ...(s(i.need, NEED_MAX) ? { need: s(i.need, NEED_MAX) } : {}), createdAt: s(i.createdAt, 40), updatedAt: s(i.updatedAt, 40) || s(i.createdAt, 40),
     })),
     artifacts: arr(v.artifacts).filter((a) => a && s(a.id) && s(a.toolId) && Array.isArray(a.rows)).map((a): Artifact => ({
-      id: s(a.id), kind: "calculation", toolId: s(a.toolId, 80), title: s(a.title), url: s(a.url, 300),
+      id: s(a.id), kind: artifactKind(s(a.toolId, 80)), toolId: s(a.toolId, 80), title: s(a.title), url: s(a.url, 300),
       rows: arr(a.rows).filter((r) => r && typeof r.label === "string" && typeof r.value === "string").slice(0, 30).map((r) => ({ label: r.label, value: r.value })),
       initiativeIds: arr(a.initiativeIds).filter((x) => typeof x === "string"), origin: a.origin === "legacy" ? "legacy" : "explicit",
       savedAt: s(a.savedAt, 40), updatedAt: s(a.updatedAt, 40) || s(a.savedAt, 40),
@@ -266,13 +280,18 @@ export function shortlistedPartners(state: PlanState): PlanItem[] {
 export const isSaved = (state: PlanState, kind: ItemKind, ref: string) => state.items.some((i) => i.kind === kind && i.ref === ref);
 
 // ── Initiativ ─────────────────────────────────────────────────────────────────────────────────
-export function createInitiative(state: PlanState, id: string, title: string, type: InitiativeType | undefined, now: string): PlanState {
+export function createInitiative(state: PlanState, id: string, title: string, type: InitiativeType | undefined, now: string, need?: string): PlanState {
   const t = s(title, 80);
   if (!t || state.initiatives.some((i) => i.id === id)) return state;
-  return { ...state, initiatives: [...state.initiatives, { id, title: t, ...(type ? { type } : {}), activities: [], createdAt: now, updatedAt: now }] };
+  return { ...state, initiatives: [...state.initiatives, { id, title: t, ...(type ? { type } : {}), ...(s(need, NEED_MAX) ? { need: s(need, NEED_MAX) } : {}), activities: [], createdAt: now, updatedAt: now }] };
 }
-export function updateInitiative(state: PlanState, id: string, patch: Partial<Pick<Initiative, "title" | "type" | "phase" | "activities">>, now: string): PlanState {
-  return { ...state, initiatives: state.initiatives.map((i) => (i.id === id ? { ...i, ...patch, title: patch.title !== undefined ? s(patch.title, 80) || i.title : i.title, updatedAt: now } : i)) };
+export function updateInitiative(state: PlanState, id: string, patch: Partial<Pick<Initiative, "title" | "type" | "phase" | "activities" | "need">>, now: string): PlanState {
+  return { ...state, initiatives: state.initiatives.map((i) => {
+    if (i.id !== id) return i;
+    const { need: _old, ...rest } = { ...i, ...patch, title: patch.title !== undefined ? s(patch.title, 80) || i.title : i.title, updatedAt: now };
+    const need = "need" in patch ? s(patch.need, NEED_MAX) : i.need;
+    return need ? { ...rest, need } : rest;
+  }) };
 }
 /** Raderar initiativet. Det som låg i initiativet försvinner inte utan blir osorterade sparade alternativ och underlag. */
 export function deleteInitiative(state: PlanState, id: string, now: string): PlanState {
@@ -292,7 +311,7 @@ export interface ArtifactInput { toolId: string; title: string; url: string; row
 export function saveArtifact(state: PlanState, input: ArtifactInput, now: string): PlanState {
   const id = artifactId(input.toolId, input.rows);
   if (state.artifacts.some((a) => a.id === id)) return state;
-  const a: Artifact = { id, kind: "calculation", toolId: input.toolId, title: input.title, url: input.url, rows: input.rows.slice(0, 30), initiativeIds: [], origin: input.origin ?? "explicit", savedAt: input.savedAt || now.slice(0, 10), updatedAt: now };
+  const a: Artifact = { id, kind: artifactKind(input.toolId), toolId: input.toolId, title: input.title, url: input.url, rows: input.rows.slice(0, 30), initiativeIds: [], origin: input.origin ?? "explicit", savedAt: input.savedAt || now.slice(0, 10), updatedAt: now };
   return { ...state, artifacts: [a, ...state.artifacts].slice(0, 40), tombstones: withoutTomb(state.tombstones, id) };
 }
 export function removeArtifact(state: PlanState, id: string, now: string): PlanState {
@@ -326,6 +345,8 @@ export function dismissConflict(state: PlanState, id: string, now: string): Plan
 /** Rensar hela planen. Tidpunkten sparas så att äldre uppgifter från andra enheter eller säkerhetskopior inte kommer tillbaka. */
 /** Rensar allt innehåll. Kvar blir bara tidpunkten, som hindrar äldre kopior från att komma tillbaka; inga märken som namnger det som var sparat. */
 export function clearAll(_state: PlanState, now: string): PlanState { return { ...emptyPlan(), clearedAt: now }; }
+/** Antal unika sparade produkter och partners. Samma objekt i flera initiativ räknas en gång. */
+export const savedOptionCount = (p: PlanState) => new Set(p.items.map((i) => `${i.kind}:${i.ref}`)).size;
 export const isEmptyPlan = (p: PlanState) => !p.items.length && !p.initiatives.length && !p.artifacts.length && !p.systems.length;
 
 // ── Sammanslagning mellan enheter ─────────────────────────────────────────────────────────────

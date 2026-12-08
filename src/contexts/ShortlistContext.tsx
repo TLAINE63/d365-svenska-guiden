@@ -60,7 +60,7 @@ export const ShortlistProvider = ({ children }: { children: ReactNode }) => {
       if (!room) {
         toast("Partnern är sparad i Min plan.", {
           description: "Kortlistan för jämförelse och förfrågan rymmer tre partners. Ni väljer vilka tre i Min plan.",
-          action: { label: "Öppna Min plan", onClick: () => { window.location.href = "/underlag/#sparat"; } },
+          action: { label: "Öppna Min plan", onClick: () => { window.location.href = "/underlag/?vy=sparat"; } },
         });
       }
     }

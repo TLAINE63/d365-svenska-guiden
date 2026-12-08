@@ -69,8 +69,8 @@ export function removePlanRef(kind: ItemKind, ref: string) { set(removeRef(snaps
 export function updatePlanItem(id: string, patch: Partial<Pick<PlanItem, "relation" | "shortlisted" | "origin">>) { set(updateItem(snapshot(), id, patch, now())); }
 export function movePlanItem(id: string, initiativeId: string | null) { set(moveItem(snapshot(), id, initiativeId, now())); }
 export function copyPlanItem(id: string, initiativeId: string) { set(copyItem(snapshot(), id, initiativeId, now())); }
-export function createPlanInitiative(title: string, type?: InitiativeType): string { const id = newId(); set(createInitiative(snapshot(), id, title, type, now())); return id; }
-export function updatePlanInitiative(id: string, patch: { title?: string; type?: InitiativeType; phase?: Phase; activities?: Activity[] }) { set(updateInitiative(snapshot(), id, patch, now())); }
+export function createPlanInitiative(title: string, type?: InitiativeType, need?: string): string { const id = newId(); set(createInitiative(snapshot(), id, title, type, now(), need)); return id; }
+export function updatePlanInitiative(id: string, patch: { title?: string; type?: InitiativeType; phase?: Phase; activities?: Activity[]; need?: string }) { set(updateInitiative(snapshot(), id, patch, now())); }
 export function deletePlanInitiative(id: string) { set(deleteInitiative(snapshot(), id, now())); }
 export function savePlanArtifact(input: ArtifactInput) { set(saveArtifact(snapshot(), input, now())); }
 export function removePlanArtifact(id: string) { set(removeArtifact(snapshot(), id, now())); }

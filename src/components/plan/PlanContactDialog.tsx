@@ -23,7 +23,7 @@ import { trackConsultationLead } from "@/lib/siteIntelligence";
 import { contactLevelFor, trackContactLevel } from "@/lib/contactLevels";
 import { readToolContext, toolsForSharedSections } from "@/lib/toolContext";
 import { usePlan2027 } from "@/lib/plan2027/store";
-import { INITIATIVE_TYPES, PHASES, relationLabel } from "@/lib/plan2027/model";
+import { INITIATIVE_TYPES, PHASES, artifactKindLabel, relationLabel } from "@/lib/plan2027/model";
 
 export type PlanContactMode = "advisory" | "partners";
 
@@ -57,7 +57,7 @@ function usePlanSections(): Section[] {
     if (org.length) out.push({ key: "organisation", label: "Organisation", lines: org });
     if (sol?.aiSummary) out.push({ key: "ai", label: "AI och automation", lines: [sol.aiSummary] });
     if (sol?.implementationNote) out.push({ key: "inforande", label: "Införande", lines: [sol.implementationNote] });
-    const done = [...(meta.completedSteps || []).map((c) => (c === "behovsguide" ? "Behovsguiden" : c)), ...plan2027.artifacts.map((c) => `Kalkyl: ${c.title}`)];
+    const done = [...(meta.completedSteps || []).map((c) => (c === "behovsguide" ? "Behovsguiden" : c)), ...plan2027.artifacts.map((c) => `${artifactKindLabel(c.kind)}: ${c.title}`)];
     if (done.length) out.push({ key: "genomfort", label: "Genomförda analyser", lines: done });
     // Varje initiativ är en egen del, så att en fråga om ett initiativ inte drar med sig de andra.
     for (const init of plan2027.initiatives) {
@@ -68,6 +68,8 @@ function usePlanSections(): Section[] {
         ...plan2027.artifacts.filter((a) => a.initiativeIds.includes(init.id)).map((a) => `Underlag: ${a.title}`),
       ].filter(Boolean) as string[];
       out.push({ key: `initiativ:${init.id}`, label: `Initiativ: ${init.title}`, lines: lines.length ? lines : ["Inget sparat i initiativet ännu"], optIn: true });
+      // Den egna beskrivningen av behovet är fritext och delas aldrig av sig själv, inte heller för initiativet frågan gäller.
+      if (init.need) out.push({ key: `behov:${init.id}`, label: `Er beskrivning av behovet: ${init.title}`, lines: [init.need], optIn: true });
     }
     return out;
   }, [meta, buyer, plan2027]);
