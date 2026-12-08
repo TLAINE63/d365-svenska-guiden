@@ -1641,6 +1641,7 @@ export type Database = {
       isv_offers: {
         Row: {
           created_at: string
+          declined_at: string | null
           first_viewed_at: string | null
           last_viewed_at: string | null
           note: string | null
@@ -1658,6 +1659,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          declined_at?: string | null
           first_viewed_at?: string | null
           last_viewed_at?: string | null
           note?: string | null
@@ -1674,6 +1676,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          declined_at?: string | null
           first_viewed_at?: string | null
           last_viewed_at?: string | null
           note?: string | null

@@ -37,7 +37,7 @@ export default function SendUnderlagForm({ text, profile }: { text: string; prof
   };
 
   if (done) {
-    return <p className="rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm">Tack! Underlaget är skickat till er e-post, och vi har fått en kopia.</p>;
+    return <p className="rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm">Tack! Vi har tagit emot ert underlag och skickat en bekräftelse till er e-post.</p>;
   }
 
   return (

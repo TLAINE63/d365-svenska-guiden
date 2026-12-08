@@ -285,7 +285,7 @@ export default function Underlag() {
                 <section id="skicka" className={`${card} print:hidden`}>
                   <p className="plan-eyebrow mb-2">Skicka</p>
                   <h2 className={`${h2} mb-2`}>Skicka ert <span className="whitespace-nowrap">Dynamics&nbsp;365</span>-underlag</h2>
-                  <p className="text-sm text-muted-foreground mb-5">Ni får hela underlaget på e-post. Det skickas inte vidare till någon partner utan ert godkännande.</p>
+                  <p className="text-sm text-muted-foreground mb-5">Vi tar emot underlaget och bekräftar på e-post. Det skickas inte vidare till någon partner utan ert godkännande.</p>
                   <SendUnderlagForm text={text} profile={profile} />
                 </section>
               )}

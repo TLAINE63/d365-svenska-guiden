@@ -153,6 +153,7 @@ const Partnerprogram = lazy(() => import("./pages/Partnerprogram"));
 const Affarsformedling = lazy(() => import("./pages/Affarsformedling"));
 const IsvProgram = lazy(() => import("./pages/IsvProgram"));
 const IsvProduct = lazy(() => import("./pages/IsvProduct"));
+const IsvVendor = lazy(() => import("./pages/IsvVendor"));
 const PartnerStats = lazy(() => import("./pages/PartnerStats"));
 const PartnerPerformance = lazy(() => import("./pages/PartnerPerformance"));
 const PartnerAgreement = lazy(() => import("./pages/PartnerAgreement"));
@@ -374,6 +375,7 @@ const AppShell = () => {
           <Route path="/isvprogram" element={<IsvProgram />} />
           <Route path="/isv-program" element={<RedirectTo to="/isvprogram/" />} />
           <Route path="/isv/produkt/:id" element={<IsvProduct />} />
+          <Route path="/isv/leverantor/:slug" element={<IsvVendor />} />
           
           <Route path="/CRMbehovsanalys" element={<SalesMarketingNeedsAnalysis />} />
           <Route path="/CRMbehovsanalys/paborjad" element={<SalesMarketingNeedsAnalysis />} />

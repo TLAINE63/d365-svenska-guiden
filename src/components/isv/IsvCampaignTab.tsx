@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, ExternalLink, Image as ImageIcon, Link2, Mail, RotateCcw, Send, Undo2 } from "lucide-react";
+import { Ban, CheckCircle2, Copy, Download, ExternalLink, Image as ImageIcon, Link2, Mail, RotateCcw, Send, Undo2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,13 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { isvProductPath } from "@/lib/isvPresentation";
 import {
-  CAMPAIGN_SEGMENTS, CAMPAIGN_STAGE_LABEL, CAMPAIGN_SUBJECTS, campaignCsv, campaignEmailHtml, campaignEmailText, campaignSegments, campaignStage,
+  CAMPAIGN_SEGMENTS, CAMPAIGN_STAGE_LABEL, CAMPAIGN_SUBJECTS, campaignCsv, campaignEmailHtml, campaignEmailText, campaignReadiness, campaignSegments, campaignStage, parseContactImport,
   isvOfferKr, isvOfferPriceFacts, isvOfferUrl, type CampaignRow, type CampaignStage,
 } from "@/lib/isvOffer";
 import { blobToDataUrl, campaignImageFilename, downloadBlob, renderCampaignImage } from "@/lib/isvCampaignImage";
 
 interface Props { token: string | null; onSessionExpired: () => void }
-const STAGES: CampaignStage[] = ["ej_kontaktad", "utskickad", "besokt", "underlag", "paborjad", "bestalld", "aktiverad"];
+const STAGES: CampaignStage[] = ["ej_kontaktad", "utskickad", "besokt", "underlag", "paborjad", "bestalld", "aktiverad", "avbojt"];
 const day = (v?: string | null) => (v ? v.slice(0, 10) : "");
 const select = "h-10 rounded-md border border-input bg-background px-3 text-base sm:text-sm";
 
@@ -30,6 +30,9 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const [lead, setLead] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<{ slug: string; name: string; email: string } | null>(null);
   const [busy, setBusy] = useState("");
+  const [onlyReady, setOnlyReady] = useState(false);
+  const [importOpen, setImportOpen] = useState(false), [importText, setImportText] = useState("");
+  const [importResult, setImportResult] = useState<{ saved: string[]; kept: string[]; unmatched: string[]; skipped: string[] } | null>(null);
 
   const call = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke("manage-isv-offers", { body: { ...body, token } });
@@ -46,10 +49,24 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const prospects = rows.filter((r) => !r.presence_active);
   const counts = Object.fromEntries(STAGES.map((s) => [s, rows.filter((r) => campaignStage(r) === s).length])) as Record<CampaignStage, number>;
   const withEmail = prospects.filter((r) => r.contact?.email).length;
+  const readyCount = prospects.filter((r) => campaignReadiness(r).ready).length;
+  const withLogo = prospects.filter((r) => r.logo_url).length;
+  const parsedImport = parseContactImport(importText);
+  async function importContacts() {
+    if (!parsedImport.rows.length) return;
+    setBusy("import");
+    try {
+      const res = await call({ action: "import_contacts", rows: parsedImport.rows }) as { saved: string[]; kept: string[]; unmatched: string[] };
+      setImportResult({ ...res, skipped: parsedImport.skipped }); setImportText("");
+      await qc.invalidateQueries({ queryKey: ["isv-campaign"] });
+      toast.success(`${res.saved.length} kontakter sparade.`);
+    } catch (e) { if ((e as Error).message !== "401") toast.error((e as Error).message); } finally { setBusy(""); }
+  }
   const shown = rows.filter((r) => (showActive || !r.presence_active)
     && (!segment || campaignSegments(r).includes(segment as never))
     && (!stage || campaignStage(r) === stage)
     && (!onlyEmail || !!r.contact?.email)
+    && (!onlyReady || campaignReadiness(r).ready)
     && (!search || `${r.vendor_name} ${r.products.map((p) => p.name).join(" ")}`.toLowerCase().includes(search.toLowerCase())));
 
   const leadOf = (r: CampaignRow) => r.products.find((p) => p.id === lead[r.vendor_slug]) ?? r.products[0];
@@ -95,7 +112,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
         <CardDescription>Personliga erbjudanden om ISV Presence. Inget skickas härifrån: kopiera mejlet, skicka från din egen adress och markera det som utskickat. Aktuellt pris: {price} exkl. moms första avtalsåret.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
           {STAGES.map((s) => (
             <button key={s} type="button" onClick={() => { setStage(stage === s ? "" : s); if (s === "aktiverad") setShowActive(true); }} aria-pressed={stage === s}
               className={`rounded-md border p-3 text-left ${stage === s ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"}`}>
@@ -104,7 +121,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
           ))}
         </dl>
         <p className="text-sm text-muted-foreground">
-          {prospects.length} leverantörer att bearbeta. <strong className="text-foreground">{withEmail} har e-postadress</strong> och kan kontaktas direkt, {prospects.length - withEmail} saknar kontaktuppgift.
+          {prospects.length} leverantörer att bearbeta. <strong className="text-foreground">{readyCount} är redo för utskick.</strong> {withEmail} har e-postadress, {prospects.length - withEmail} saknar kontaktuppgift. {withLogo} har godkänd logotyp, för övriga visas företagsnamnet i text.
           {data.vendors_without_products.length > 0 && ` Utan publicerad produkt och därför utan erbjudande: ${data.vendors_without_products.join(", ")}.`}
         </p>
 
@@ -114,17 +131,38 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
           <label className="grid gap-1 text-sm">Status<select className={select} value={stage} onChange={(e) => setStage(e.target.value)}><option value="">Alla</option>{STAGES.map((s) => <option key={s} value={s}>{CAMPAIGN_STAGE_LABEL[s]}</option>)}</select></label>
           <label className="grid gap-1 text-sm">Ämnesrad<select className={select} value={subject} onChange={(e) => setSubject(e.target.value)}>{CAMPAIGN_SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.label}</option>)}</select></label>
           <label className="flex items-center gap-2 text-sm h-10"><input type="checkbox" checked={onlyEmail} onChange={(e) => setOnlyEmail(e.target.checked)} />Bara med e-post</label>
+          <label className="flex items-center gap-2 text-sm h-10"><input type="checkbox" checked={onlyReady} onChange={(e) => setOnlyReady(e.target.checked)} />Bara redo för utskick</label>
           <label className="flex items-center gap-2 text-sm h-10"><input type="checkbox" checked={showActive} onChange={(e) => setShowActive(e.target.checked)} />Visa redan aktiva</label>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={exportCsv}><Download className="w-4 h-4" />Exportera CSV ({shown.length})</Button>
           <Button variant="outline" onClick={downloadAll} disabled={busy === "zip" || !shown.length}><ImageIcon className="w-4 h-4" />{busy === "zip" ? "Skapar bilder…" : `Ladda ner kampanjbilder (${shown.length})`}</Button>
+          <Button variant="outline" onClick={() => setImportOpen(!importOpen)} aria-expanded={importOpen}><Upload className="w-4 h-4" />Lägg in kontakter från lista</Button>
         </div>
+        {importOpen && (
+          <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-3" data-contact-import>
+            <h3 className="font-semibold">Lägg in kontakter från CRM eller kalkylblad</h3>
+            <p className="text-sm text-muted-foreground">Klistra in en rad per kontakt: företag, namn och e-post, åtskilda av semikolon eller tabb. Företagsnamnet måste stämma med leverantörens namn i registret. En leverantör som redan har en kontakt behåller den.</p>
+            <textarea value={importText} onChange={(e) => setImportText(e.target.value)} rows={6} aria-label="Kontakter att lägga in" placeholder={"Företag;Namn;E-post"} className="w-full rounded-md border border-input bg-background p-3 text-base sm:text-sm font-mono" />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={importContacts} disabled={!parsedImport.rows.length || busy === "import"}>{busy === "import" ? "Sparar…" : `Spara ${parsedImport.rows.length} kontakter`}</Button>
+              {parsedImport.skipped.length > 0 && <span className="text-sm text-destructive">{parsedImport.skipped.length} rader saknar giltig e-post och hoppas över.</span>}
+            </div>
+            {importResult && (
+              <div className="text-sm space-y-1" role="status">
+                <p><strong>{importResult.saved.length} sparade.</strong>{importResult.kept.length > 0 && ` ${importResult.kept.length} hade redan en kontakt och lämnades orörda: ${importResult.kept.join(", ")}.`}</p>
+                {importResult.unmatched.length > 0 && <p className="text-destructive">Hittades inte i registret ({importResult.unmatched.length}): {importResult.unmatched.join(", ")}.</p>}
+                {importResult.skipped.length > 0 && <p className="text-destructive">Utan giltig e-post ({importResult.skipped.length}): {importResult.skipped.join(" | ")}</p>}
+              </div>
+            )}
+          </div>
+        )}
 
         <ul className="space-y-3">
           {shown.map((r) => {
             const st = campaignStage(r); const o = r.offer; const p = leadOf(r); const live = o && !o.revoked_at;
             const apps = [...new Set(r.products.flatMap((x) => x.apps))];
+            const ready = campaignReadiness(r); const open = ready.checks.filter((c) => !c.ok);
             return (
               <li key={r.vendor_slug} data-campaign-row={r.vendor_slug} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -132,8 +170,13 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                     <h3 className="font-semibold text-lg">{r.vendor_name}</h3>
                     <p className="text-sm text-muted-foreground">{r.products.length} {r.products.length === 1 ? "produkt" : "produkter"} · {apps.join(", ") || "Ingen app angiven"}</p>
                   </div>
-                  <Badge variant={st === "ej_kontaktad" ? "outline" : "secondary"}>{CAMPAIGN_STAGE_LABEL[st]}</Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ready.ready ? <Badge className="bg-accent text-accent-foreground hover:bg-accent"><CheckCircle2 className="w-3.5 h-3.5 mr-1" />Redo för utskick</Badge> : !r.presence_active && <Badge variant="outline">Inte redo</Badge>}
+                    <Badge variant="outline">{r.logo_url ? "Godkänd logotyp" : "Logotyp saknas, namn i text"}</Badge>
+                    <Badge variant={st === "avbojt" ? "destructive" : st === "ej_kontaktad" ? "outline" : "secondary"}>{CAMPAIGN_STAGE_LABEL[st]}</Badge>
+                  </div>
                 </div>
+                {open.length > 0 && !r.presence_active && <p className="mt-2 text-sm text-muted-foreground">Återstår: {open.map((c) => c.label).join(", ")}.</p>}
 
                 <div className="mt-3 grid gap-3 md:grid-cols-2 text-sm">
                   <div>
@@ -155,7 +198,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                     )}
                   </div>
                   <div className="text-muted-foreground space-y-1">
-                    <p>{[o?.sent_at && `Utskickat ${day(o.sent_at)}`, o?.first_viewed_at && `Besökt ${day(o.first_viewed_at)} (${o.view_count} gånger)`, o?.pdf_downloaded_at && `Underlag ${day(o.pdf_downloaded_at)}`, o?.order_started_at && `Beställning påbörjad ${day(o.order_started_at)}`, o?.ordered_at && `Beställt ${day(o.ordered_at)}`].filter(Boolean).join(" · ") || "Inga händelser ännu"}</p>
+                    <p>{[o?.sent_at && `Utskickat ${day(o.sent_at)}`, o?.first_viewed_at && `Besökt ${day(o.first_viewed_at)} (${o.view_count} gånger)`, o?.pdf_downloaded_at && `Underlag ${day(o.pdf_downloaded_at)}`, o?.order_started_at && `Beställning påbörjad ${day(o.order_started_at)}`, o?.ordered_at && `Beställt ${day(o.ordered_at)}`, o?.declined_at && `Avböjt ${day(o.declined_at)}`].filter(Boolean).join(" · ") || "Inga händelser ännu"}</p>
                     {o?.revoked_at && <p className="text-destructive">Länken är återkallad {day(o.revoked_at)}.</p>}
                     <Input defaultValue={o?.note ?? ""} key={o?.note ?? ""} placeholder="Anteckning för uppföljning" aria-label={`Anteckning för ${r.vendor_name}`} maxLength={1000}
                       onBlur={(e) => { if (e.target.value.trim() !== (o?.note ?? "")) void change({ action: "note", vendor_slug: r.vendor_slug, note: e.target.value }, "Anteckningen är sparad."); }} />
@@ -174,6 +217,9 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                   {o && (o.sent_at
                     ? <Button size="sm" variant="ghost" onClick={() => change({ action: "mark_sent", vendor_slug: r.vendor_slug, sent: false }, "Markeringen är borttagen.")}><Undo2 className="w-4 h-4" />Ångra utskickat</Button>
                     : <Button size="sm" variant="secondary" onClick={() => change({ action: "mark_sent", vendor_slug: r.vendor_slug, sent: true }, "Markerat som utskickat.")}><Send className="w-4 h-4" />Markera utskickat</Button>)}
+                  {o && (o.declined_at
+                    ? <Button size="sm" variant="ghost" onClick={() => change({ action: "decline", vendor_slug: r.vendor_slug, declined: false }, "Markeringen är borttagen.")}><Undo2 className="w-4 h-4" />Ångra avböjt</Button>
+                    : <Button size="sm" variant="ghost" onClick={() => change({ action: "decline", vendor_slug: r.vendor_slug, declined: true }, "Markerat: inga fler mejl.")}><Ban className="w-4 h-4" />Har avböjt fler mejl</Button>)}
                   {o && (live
                     ? <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`Återkalla länken till ${r.vendor_name}? Den slutar fungera direkt.`)) void change({ action: "revoke", vendor_slug: r.vendor_slug }, "Länken är återkallad."); }}>Återkalla länk</Button>
                     : <Button size="sm" variant="outline" onClick={() => change({ action: "renew", vendor_slug: r.vendor_slug }, "En ny länk är skapad.")}><RotateCcw className="w-4 h-4" />Skapa ny länk</Button>)}

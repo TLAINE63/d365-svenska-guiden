@@ -32,6 +32,7 @@ export const ISV_BENEFITS_TITLE = "Detta ingår i ISV Presence";
 export const ISV_BENEFITS = [
   "Verifieringsprocessen (grundkontroll) av leverantör och app; märkena Verifierad ISV och Verifierad tilläggslösning med datum efter redaktionens godkännande (aldrig automatiskt genom betalning).",
   "Logotyp, webblänk och kontaktuppgifter för verifierad leverantör och app i tilläggskatalogen.",
+  "Egen företagsprofil som samlar leverantörens beskrivning, produkter och kontaktvägar på en sida.",
   "Upp till tre aktiva demofilmer från YouTube per app, som även visas under Produktdemonstrationer i d365.se INSIDE.",
   "Möjlighet till visning på businesscentral.se för Business Central-appar.",
   "Samma neutrala katalogordning som alla andra: betalning påverkar aldrig ordning eller rekommendationer.",

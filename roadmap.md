@@ -3,7 +3,9 @@
 - [x] December ingår utan kostnad vid beställning före årsskiftet (villkor, erbjudande, beslutsunderlag).
 - [x] Test av flödet utan verklig beställning, tre exempelunderlag i Files.
 - [ ] Väntar på Thomas: kontaktuppgifter för de 100 leverantörerna (ingen har e-post registrerad), logotyper, och att kampanjvyn öppnas som inloggad redaktör första gången.
-- [ ] Nästa steg enligt Thomas: egen företagsprofil per ISV-leverantör (mejlet lovar en sådan).
+- [x] Företagsprofil per ISV-leverantör med ISV Presence, och exempel på den i erbjudandet.
+- [x] Kommersiell färdigställning 2026-12-08: underlagsformuläret säkrat, mejlmall uppdaterad, kampanjvyn visar redo för utskick, logotypstatus, avböjd kontakt och tar emot kontaktlistor; märkt testbeställning genomförd och borttagen. Rapport: docs/ISV-PRESENCE-2027-FARDIGSTALLNING.md.
+- [ ] Väntar på Thomas: kontaktlista från CRM (0 av 100 har e-post), godkännande av logotyper från respektive leverantör, test av inklistrat mejl i Outlook och Gmail, bekräftelse att aviseringen om testbeställningen kom fram, och publicering.
 
 ## Branschsidor 2027, version 7 (2026-12-08)
 - [x] Partnerknappen räknar verifierade partnerprofiler och grundprofiler tillsammans, med fördelningen under knappen.

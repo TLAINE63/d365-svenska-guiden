@@ -1,0 +1,2 @@
+ALTER TABLE public.isv_offers ADD COLUMN IF NOT EXISTS declined_at timestamptz;
+COMMENT ON COLUMN public.isv_offers.declined_at IS 'Leverantören har avböjt fler mejl om ISV Presence; sätts manuellt i kampanjvyn.';

@@ -21,24 +21,45 @@ const kr = (n: number) => `${n.toLocaleString('sv-SE').replace(/\s/g, '\u00A0')}
 export const isvOfferKr = kr;
 
 export interface CampaignProduct { id: string; name: string; category: string; apps: string[]; geo: string[]; short_description: string | null }
-export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null }
+export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null; declined_at?: string | null }
 export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null }
 
 /** Kampanjens steg. Ett besök eller en nedladdning är intresse, aldrig en beställning. */
-export type CampaignStage = 'aktiverad' | 'bestalld' | 'paborjad' | 'underlag' | 'besokt' | 'utskickad' | 'ej_kontaktad';
+export type CampaignStage = 'aktiverad' | 'bestalld' | 'avbojt' | 'paborjad' | 'underlag' | 'besokt' | 'utskickad' | 'ej_kontaktad';
 export const CAMPAIGN_STAGE_LABEL: Record<CampaignStage, string> = {
-  aktiverad: 'ISV Presence aktiverat', bestalld: 'Beställning mottagen', paborjad: 'Beställning påbörjad',
+  aktiverad: 'ISV Presence aktiverat', bestalld: 'Beställning mottagen', avbojt: 'Avböjt fler mejl', paborjad: 'Beställning påbörjad',
   underlag: 'Beslutsunderlag nedladdat', besokt: 'Erbjudande besökt', utskickad: 'Utskickat', ej_kontaktad: 'Ej kontaktad',
 };
 export function campaignStage(row: Pick<CampaignRow, 'presence_active' | 'offer'>): CampaignStage {
   if (row.presence_active) return 'aktiverad';
   const o = row.offer;
   if (o?.ordered_at) return 'bestalld';
+  if (o?.declined_at) return 'avbojt';
   if (o?.order_started_at) return 'paborjad';
   if (o?.pdf_downloaded_at) return 'underlag';
   if (o?.first_viewed_at) return 'besokt';
   if (o?.sent_at) return 'utskickad';
   return 'ej_kontaktad';
+}
+
+/**
+ * Redo för utskick: alla kontrollpunkter måste vara uppfyllda. Logotyp är aldrig ett hinder, eftersom kampanjbilden
+ * och exemplet visar företagsnamnet i text när godkänd logotyp saknas, men raden säger vilket av de två som gäller.
+ */
+export interface ReadinessCheck { id: 'kontakt' | 'namn' | 'erbjudande' | 'bild' | 'logotyp' | 'status' | 'avbojt'; label: string; ok: boolean }
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export function campaignReadiness(row: CampaignRow): { ready: boolean; checks: ReadinessCheck[] } {
+  const lead = row.products[0]; const o = row.offer;
+  const checks: ReadinessCheck[] = [
+    { id: 'kontakt', label: row.contact?.email && EMAIL.test(row.contact.email) ? 'Kontaktväg finns' : 'Kontaktväg saknas', ok: !!row.contact?.email && EMAIL.test(row.contact.email) },
+    { id: 'namn', label: row.vendor_name.trim() && lead?.name.trim() ? 'Företags- och produktnamn finns' : 'Företags- eller produktnamn saknas', ok: !!row.vendor_name.trim() && !!lead?.name.trim() },
+    { id: 'erbjudande', label: o && !o.revoked_at ? 'Erbjudandelänk gäller' : 'Erbjudandelänk saknas eller är återkallad', ok: !!o && !o.revoked_at },
+    { id: 'bild', label: lead ? 'Kampanjbild kan skapas' : 'Ingen produkt att visa i kampanjbilden', ok: !!lead },
+    { id: 'logotyp', label: row.logo_url ? 'Godkänd logotyp finns' : 'Ingen godkänd logotyp, företagsnamnet visas i text', ok: true },
+    { id: 'status', label: row.presence_active ? 'Har redan ISV Presence' : o?.ordered_at ? 'Har redan beställt' : 'Ingen aktiv ISV Presence', ok: !row.presence_active && !o?.ordered_at },
+    { id: 'avbojt', label: o?.declined_at ? 'Har avböjt fler mejl' : 'Har inte avböjt kontakt', ok: !o?.declined_at },
+  ];
+  return { ready: checks.every((c) => c.ok), checks };
 }
 
 /** Produktområden för urval i kampanjvyn, ur produkternas egna Dynamics 365-applikationer. */
@@ -69,8 +90,10 @@ export const CAMPAIGN_BENEFITS = [
 export const CAMPAIGN_LINK_TEXT = 'Se er individuella presentation och ert erbjudande →';
 export const CAMPAIGN_IMAGE_MARKER = '[Infoga kampanjbilden här och länka den till erbjudandet]';
 
-/** Thomas godkända mejlmall (2026-12-08). Delarna före och efter bilden hålls isär så att bilden kan läggas emellan. */
-export function campaignEmailParts(c: { contactName?: string | null; product: string; url: string }) {
+/** Thomas godkända mejlmall (senast ändrad 2026-12-08: december ingår, ny signatur). Delarna före och efter bilden hålls isär så att bilden kan läggas emellan. */
+export function campaignEmailParts(c: { contactName?: string | null; product: string; url: string; today?: string }) {
+  const beforeNewYear = (c.today ?? new Date().toISOString().slice(0, 10)) < ISV_FIRST_YEAR_START;
+  const priceText = `${ISV_ORDER_FEES.introFirstYear.toLocaleString('sv-SE').replace(/\s/g, ' ')} kr exkl. moms`;
   const first = (c.contactName || '').trim().split(/\s+/)[0];
   const before = [
     first ? `Hej ${first},` : 'Hej,',
@@ -81,23 +104,24 @@ export function campaignEmailParts(c: { contactName?: string | null; product: st
     `Vi har tagit fram ett exempel på hur just ${c.product} skulle kunna presenteras på d365.se:`,
   ];
   const after = [
-    `Introduktionspris för 2027: ${ISV_ORDER_FEES.introFirstYear.toLocaleString('sv-SE').replace(/\s/g, ' ')} kr exkl. moms.`,
+    beforeNewYear ? `Introduktionspris: ${priceText} för hela 2027.` : `Introduktionspris: ${priceText} första avtalsåret.`,
+    ...(beforeNewYear ? ['Ansluter ni er redan nu ingår även resterande del av december utan extra kostnad.'] : []),
     'Via länken kan ni se er presentation, jämföra med dagens kostnadsfria profil, ladda ner ett beslutsunderlag och beställa direkt.',
     'Hör gärna av dig om du har några frågor.',
     'Med vänliga hälsningar,',
-    'Thomas Laine\nMedgrundare, d365.se\n13 år på Microsoft | ERP och CRM sedan 1997',
+    'Thomas Laine\nMedgrundare, d365.se\n13 år på Microsoft | Lång erfarenhet av ERP, CRM och Dynamics 365',
     'https://d365.se',
     'Om ni inte önskar fler mejl om ISV Presence, meddela mig gärna.',
   ];
   return { before, after, benefits: CAMPAIGN_BENEFITS, url: c.url };
 }
-export function campaignEmailText(c: { contactName?: string | null; product: string; url: string }): string {
+export function campaignEmailText(c: { contactName?: string | null; product: string; url: string; today?: string }): string {
   const p = campaignEmailParts(c);
   return [...p.before, CAMPAIGN_IMAGE_MARKER, `${CAMPAIGN_LINK_TEXT}\n${p.url}`, `Med ISV Presence får ni:\n${p.benefits.map((b) => `- ${b}`).join('\n')}`, ...p.after].join('\n\n');
 }
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Samma mejl som formaterad text, med kampanjbilden klickbar när den finns. */
-export function campaignEmailHtml(c: { contactName?: string | null; product: string; url: string; image?: string }): string {
+export function campaignEmailHtml(c: { contactName?: string | null; product: string; url: string; image?: string; today?: string }): string {
   const p = campaignEmailParts(c); const para = (t: string) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`;
   const link = `<a href="${esc(p.url)}">`;
   return [...p.before.map((t) => t === 'Bra produkter förtjänar att bli upptäckta.' ? `<p><strong>${esc(t)}</strong></p>` : para(t)),
@@ -109,11 +133,34 @@ export function campaignEmailHtml(c: { contactName?: string | null; product: str
 /** CSV med semikolon; celler som börjar med formeltecken neutraliseras. */
 const cell = (v: unknown) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
 export function campaignCsv(rows: CampaignRow[]): string {
-  const head = ['Företag', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'E-post', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning'];
+  const head = ['Företag', 'Redo för utskick', 'Återstår', 'Logotyp', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'E-post', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning'];
   const day = (v?: string | null) => (v ? v.slice(0, 10) : '');
   const lines = rows.map((r) => { const lead = campaignLeadProduct(r); const o = r.offer;
-    return [r.vendor_name, r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.contact?.email ?? '', r.contact?.source ?? '',
+    const ready = campaignReadiness(r);
+    return [r.vendor_name, ready.ready ? 'Ja' : 'Nej', ready.checks.filter((c) => !c.ok).map((c) => c.label).join(', '), r.logo_url ? 'Godkänd' : 'Saknas', r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.contact?.email ?? '', r.contact?.source ?? '',
       CAMPAIGN_STAGE_LABEL[campaignStage(r)], day(o?.sent_at), day(o?.first_viewed_at), day(o?.pdf_downloaded_at), day(o?.order_started_at), day(o?.ordered_at),
       lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(o.token) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? ''].map(cell).join(';'); });
   return `\uFEFF${[head.map(cell).join(';'), ...lines].join('\r\n')}`;
+}
+
+/** Leverantörens företagsprofil, visas bara för leverantörer med aktiv ISV Presence. */
+export const isvVendorPath = (slug: string) => `/isv/leverantor/${encodeURIComponent(slug)}/`;
+
+/**
+ * Kontaktlista att klistra in från CRM eller kalkylblad: en rad per kontakt med företag, namn och e-post
+ * åtskilda av semikolon, tabb eller komma. Rader utan giltig e-post och rubrikrader hoppas över.
+ */
+export interface ContactImportRow { company: string; name: string; email: string }
+export function parseContactImport(text: string): { rows: ContactImportRow[]; skipped: string[] } {
+  const rows: ContactImportRow[] = []; const skipped: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const cells = line.split(line.includes('\t') ? '\t' : line.includes(';') ? ';' : ',').map((c) => c.trim().replace(/^"|"$/g, ''));
+    const email = cells.find((c) => EMAIL.test(c));
+    if (!email) { if (!/e-?post|email|mejl/i.test(line)) skipped.push(line); continue; }
+    const rest = cells.filter((c) => c && c !== email);
+    if (!rest[0]) { skipped.push(line); continue; }
+    rows.push({ company: rest[0].slice(0, 200), name: (rest[1] ?? '').slice(0, 120), email: email.toLowerCase() });
+  }
+  return { rows, skipped };
 }

@@ -12,6 +12,7 @@ import { ContentInviteProvider } from './components/ContentInviteProvider';
 import type { ContentInviteData } from './lib/contentInvite';
 import { WEBINAR_PUBLIC_SELECT, type PublicWebinar } from './lib/webinars';
 import IsvProduct from './pages/IsvProduct';
+import IsvVendor from './pages/IsvVendor';
 import isvSnapshot from './data/isvPublicSnapshot.json';
 import PartnerBasicProfile from './pages/PartnerBasicProfile';
 import { normalizeBasicPartnerRow, type BasicPartner } from './hooks/useBasicPartners';
@@ -672,6 +673,7 @@ export function render(url: string) {
               <Route path="/partnerprogram/affarsformedling" element={<Affarsformedling />} />
               <Route path="/isvprogram" element={<IsvProgram />} />
               <Route path="/isv/produkt/:id" element={<IsvProduct />} />
+              <Route path="/isv/leverantor/:slug" element={<IsvVendor />} />
               <Route path="/basic/:slug" element={<PartnerBasicProfile initialData={basicInitialData} />} />
               <Route path="/CRMbehovsanalys" element={<SalesMarketingNeedsAnalysis />} />
               <Route path="/salj-marknad-behovsanalys" element={<Navigate to="/CRMbehovsanalys" replace />} />
@@ -1126,5 +1128,9 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
   }
 
   const isvRoutes: PrerenderRoute[] = isvSnapshot.products.filter(s => !['power-bi', 'fabric'].includes(s.solution_id)).map(s => ({ path: `/isv/produkt/${s.solution_id}`, priority: '0.6', changefreq: 'monthly', lastmod: s.updated_at?.slice(0, 10), meta: { title: `${s.name} | Funktioner och användning`, description: s.short_description || s.what || s.name } }));
-  return [...partnerRoutes, ...basicPartnerRoutes, ...eventRoutes, ...webinarRoutes, ...articleRoutes, ...partnerNewsRoutes, ...aktuelltRoutes, ...isvRoutes];
+  // Företagsprofiler finns bara för leverantörer med aktiv ISV Presence och minst en publicerad produkt.
+  const isvVendorRoutes: PrerenderRoute[] = (isvSnapshot.vendors as { slug: string; name: string; description?: string | null; premium_vendor?: boolean | null }[])
+    .filter(v => v.premium_vendor === true && isvSnapshot.products.some(p => (p as { vendor_slug?: string | null }).vendor_slug === v.slug))
+    .map(v => ({ path: `/isv/leverantor/${v.slug}`, priority: '0.6', changefreq: 'monthly', meta: { title: `${v.name} | Tilläggslösningar för Dynamics 365`, description: (v.description || `${v.name} levererar tilläggslösningar för Dynamics 365.`).replace(/\s+/g, ' ').trim() } }));
+  return [...partnerRoutes, ...basicPartnerRoutes, ...eventRoutes, ...webinarRoutes, ...articleRoutes, ...partnerNewsRoutes, ...aktuelltRoutes, ...isvRoutes, ...isvVendorRoutes];
 }

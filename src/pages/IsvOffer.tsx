@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import SEOHead from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import IsvProductPresentation from '@/components/isv/IsvProductPresentation';
+import IsvVendorPresentation from '@/components/isv/IsvVendorPresentation';
 import IsvOrderDialog from '@/components/IsvOrderDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsvSolutions } from '@/hooks/useIsvSolutions';
@@ -133,6 +134,19 @@ export default function IsvOffer() {
               <p className="bg-primary text-primary-foreground text-sm font-semibold px-5 py-3">{EXAMPLE_LABEL}</p>
               <IsvProductPresentation key={selected.id} solution={selected} example={{ logoUrl: vendor.logo_url, website: vendor.website }} />
               <p className="bg-muted text-sm text-muted-foreground px-5 py-3 border-t border-border">Exemplet bygger på uppgifter som redan finns i registret. Tomma ytor fylls med ert eget material. Knapparna i exemplet är inte aktiva.</p>
+            </div>
+          </section>
+        )}
+
+        {products.length > 0 && (
+          <section aria-label="Exempel på er företagsprofil" className="max-w-[76rem] mx-auto px-2 sm:px-4 pt-10 pb-4" data-offer-vendor-example>
+            <div className="max-w-6xl mx-auto px-3 sm:px-4 mb-5">
+              <h2 className="text-2xl sm:text-3xl font-bold">Er företagsprofil</h2>
+              <p className="mt-2 text-muted-foreground max-w-3xl">Med ISV Presence får {vendor.name} också en egen företagssida som samlar era produkter, er beskrivning och era kontaktvägar.</p>
+            </div>
+            <div className="rounded-lg border border-border overflow-hidden">
+              <p className="bg-muted text-sm font-semibold px-5 py-3 border-b border-border">Exempel på er företagsprofil med ISV Presence. Ingen publik företagsprofil är aktiverad.</p>
+              <IsvVendorPresentation vendor={vendor} products={products} example />
             </div>
           </section>
         )}

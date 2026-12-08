@@ -1,4 +1,4 @@
-// Skickar besökarens Dynamics 365-underlag: sparar, mejlar besökaren och en kopia till ägaren.
+// Tar emot besökarens Dynamics 365-underlag: sparar, mejlar hela underlaget till ägaren och en fast bekräftelse till besökaren.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cleanToolContext, formContextFields } from "../_shared/formContext.ts";
 import { z } from "npm:zod@3";
@@ -78,10 +78,12 @@ Deno.serve(async (req) => {
     const resend = new Resend(key);
     const body = `<pre style="font-family:inherit;white-space:pre-wrap;word-break:break-word">${esc(d.underlag_text)}</pre>`;
     try {
+      // Besökaren får en fast bekräftelse utan något av det inskickade innehållet: adressen är obekräftad,
+      // så formuläret får aldrig kunna användas för att mejla egen text till någon annan.
       await resend.emails.send({
         from: "d365.se <info@d365.se>", to: [email],
-        subject: "Ert Dynamics 365-underlag från d365.se",
-        html: `<p>Hej ${esc(d.name)},</p><p>Här är ert Dynamics 365-underlag. Vi hör av oss om ni vill ha hjälp att ta det vidare.</p>${body}<p>Med vänliga hälsningar,<br>d365.se</p>`,
+        subject: "Vi har tagit emot ert Dynamics 365-underlag",
+        html: `<p>Hej,</p><p>Vi har tagit emot ert Dynamics&nbsp;365-underlag från d365.se. Underlaget finns kvar på <a href="https://d365.se/underlag/">d365.se/underlag/</a> i webbläsaren där ni skapade det.</p><p>Vi hör av oss om ni vill ha hjälp att ta det vidare. Underlaget skickas inte vidare till någon partner utan ert godkännande.</p><p>Har ni inte själva skickat in något underlag kan ni bortse från det här mejlet.</p><p>Med vänliga hälsningar,<br>d365.se</p>`,
       });
       await resend.emails.send({
         from: "d365.se <info@d365.se>", to: [OWNER_EMAIL], reply_to: email,

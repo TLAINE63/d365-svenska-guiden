@@ -399,7 +399,7 @@ function sitemapindex(items) {
 
 // ---- Write sub-sitemaps + index ----
 const groups = [
-  { file: "sitemap-pages.xml", entries: [...pagesEntries, ...JSON.parse(readText('src/data/isvPublicSnapshot.json')).products.filter(s => !['power-bi', 'fabric'].includes(s.solution_id)).map(s => ({ path: `/isv/produkt/${s.solution_id}/`, changefreq: 'monthly', priority: '0.6', lastmod: s.updated_at?.slice(0, 10) || undefined }))] },
+  { file: "sitemap-pages.xml", entries: [...pagesEntries, ...JSON.parse(readText('src/data/isvPublicSnapshot.json')).products.filter(s => !['power-bi', 'fabric'].includes(s.solution_id)).map(s => ({ path: `/isv/produkt/${s.solution_id}/`, changefreq: 'monthly', priority: '0.6', lastmod: s.updated_at?.slice(0, 10) || undefined })), ...(() => { const d = JSON.parse(readText('src/data/isvPublicSnapshot.json')); return d.vendors.filter(v => v.premium_vendor === true && d.products.some(p => p.vendor_slug === v.slug)).map(v => ({ path: `/isv/leverantor/${v.slug}/`, changefreq: 'monthly', priority: '0.6' })); })()] },
   { file: "sitemap-branscher.xml", entries: industryEntries },
   { file: "sitemap-articles.xml", entries: [...articleEntries, ...editorArticleEntries, ...aktuelltEntries] },
   { file: "sitemap-partners.xml", entries: allPartnerEntries },

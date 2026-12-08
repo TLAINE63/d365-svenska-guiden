@@ -14,6 +14,8 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('note'), token: z.string(), vendor_slug: z.string().min(1).max(200), note: z.string().max(1000) }),
   z.object({ action: z.literal('revoke'), token: z.string(), vendor_slug: z.string().min(1).max(200) }),
   z.object({ action: z.literal('renew'), token: z.string(), vendor_slug: z.string().min(1).max(200) }),
+  z.object({ action: z.literal('decline'), token: z.string(), vendor_slug: z.string().min(1).max(200), declined: z.boolean() }),
+  z.object({ action: z.literal('import_contacts'), token: z.string(), rows: z.array(z.object({ company: z.string().trim().min(1).max(200), name: z.string().trim().max(120), email: z.string().trim().email().max(255) })).min(1).max(500) }),
   z.object({ action: z.literal('save_contact'), token: z.string(), vendor_slug: z.string().min(1).max(200), contact_name: z.string().trim().max(120), contact_email: z.union([z.literal(''), z.string().trim().email().max(255)]) }),
 ]);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -35,6 +37,27 @@ Deno.serve(async (req) => {
     if (d.action === 'note') { const { error } = await db.from('isv_offers').update({ note: d.note.trim() || null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'revoke') { const { error } = await db.from('isv_offers').update({ revoked_at: new Date().toISOString() }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'renew') { const token = newToken(); const { error } = await db.from('isv_offers').update({ token, revoked_at: null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true, offer_token: token }); }
+    if (d.action === 'decline') { const { error } = await db.from('isv_offers').update({ declined_at: d.declined ? new Date().toISOString() : null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
+    if (d.action === 'import_contacts') {
+      // Matchar bara på exakt företagsnamn (utan bolagsform) eller leverantörens kortnamn. Befintliga kontakter skrivs aldrig över.
+      const key = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(ab|aps|as|a\/s|oy|oyj|gmbh|ltd|inc|bv|b\.v\.|llc|group|software)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+      const [{ data: vendors, error: vErr }, { data: internal, error: iErr }] = await Promise.all([db.from('isv_vendors').select('slug, name'), db.from('isv_vendor_internal').select('vendor_slug, contact_email')]);
+      if (vErr || iErr) throw vErr || iErr;
+      const bySlug = new Map((vendors ?? []).map((v) => [v.slug.toLowerCase(), v.slug])); const byName = new Map<string, string | null>();
+      for (const v of vendors ?? []) { const k = key(v.name); if (!k) continue; byName.set(k, byName.has(k) ? null : v.slug); }
+      const has = new Map((internal ?? []).map((i) => [i.vendor_slug, i.contact_email]));
+      const saved: string[] = [], kept: string[] = [], unmatched: string[] = []; const seen = new Set<string>();
+      for (const r of d.rows) {
+        const slug = bySlug.get(r.company.toLowerCase()) ?? byName.get(key(r.company)) ?? null;
+        if (!slug) { unmatched.push(r.company); continue; }
+        if (seen.has(slug)) continue; seen.add(slug);
+        if (has.get(slug)) { kept.push(r.company); continue; }
+        const fields = { contact_name: r.name || null, contact_email: r.email.toLowerCase() };
+        const { error } = has.has(slug) ? await db.from('isv_vendor_internal').update(fields).eq('vendor_slug', slug) : await db.from('isv_vendor_internal').insert({ vendor_slug: slug, ...fields });
+        if (error) throw error; saved.push(r.company);
+      }
+      return response({ ok: true, saved, kept, unmatched });
+    }
     if (d.action === 'save_contact') {
       const { data: vendor } = await db.from('isv_vendors').select('slug').eq('slug', d.vendor_slug).maybeSingle();
       if (!vendor) return response({ error: 'Leverantören finns inte.' }, 404);
@@ -84,7 +107,7 @@ Deno.serve(async (req) => {
         presence_active: v.premium_vendor === true || products.some((p) => p.premium_product === true),
         products: products.map((p) => ({ id: p.solution_id, name: p.name, category: p.category, apps: p.products ?? [], geo: p.geo ?? [], short_description: p.short_description })),
         contact,
-        offer: o ? { token: o.token, revoked_at: o.revoked_at, sent_at: o.sent_at, note: o.note, first_viewed_at: o.first_viewed_at, last_viewed_at: o.last_viewed_at, view_count: o.view_count, pdf_downloaded_at: o.pdf_downloaded_at, order_started_at: o.order_started_at, ordered_at: o.ordered_at, order_id: o.order_id } : null,
+        offer: o ? { token: o.token, revoked_at: o.revoked_at, sent_at: o.sent_at, note: o.note, first_viewed_at: o.first_viewed_at, last_viewed_at: o.last_viewed_at, view_count: o.view_count, pdf_downloaded_at: o.pdf_downloaded_at, order_started_at: o.order_started_at, ordered_at: o.ordered_at, order_id: o.order_id, declined_at: o.declined_at ?? null } : null,
       };
     });
     return response({ rows, vendors_without_products: (vendorsR.data ?? []).filter((v) => !byVendor.has(v.slug)).map((v) => v.name) });
