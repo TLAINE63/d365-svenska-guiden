@@ -14,7 +14,7 @@ const STEP_LINK = "mt-4 inline-flex items-center gap-1.5 text-sm font-semibold t
  * Branschsidor 2027: branschens förutsättningar och vägen vidare, ur branschsidans befintliga innehåll.
  * Sidan pekar inte ut produkter utifrån bransch; besökaren väljer själv behovsguiden eller partnerlistan.
  */
-export default function IndustrySections2027({ page, theme }: { page: IndustryPage; theme: IndustryTheme }) {
+export default function IndustrySections2027({ page, theme, industrySlug }: { page: IndustryPage; theme: IndustryTheme; industrySlug?: string }) {
   const vars = { "--ia": `hsl(${theme.accent})` } as CSSProperties;
   const lead = page.challenges.slice(0, 3);
   const processes = useRef<HTMLDetailsElement>(null);
@@ -67,9 +67,9 @@ export default function IndustrySections2027({ page, theme }: { page: IndustryPa
         <div className={WRAP}>
           <h2 id="nasta-steg-rubrik" className="text-2xl font-bold sm:text-3xl">Vilket är ert nästa steg?</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <Link to="/kom-igang/" className={STEP}>
+            <Link to={industrySlug ? `/kom-igang/?bransch=${industrySlug}` : "/kom-igang/"} className={STEP}>
               <h3 className="text-lg font-semibold">Utforska möjliga lösningar</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Utgå från era verksamhetsbehov och se vilka applikationer och lösningar som kan vara relevanta. Branschen är redan ifylld.</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Utgå från era verksamhetsbehov och se vilka applikationer och lösningar som kan vara relevanta. Branschen följer med som ett förslag som ni kan bekräfta eller ändra.</p>
               <span className={STEP_LINK}>Starta behovsguiden <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </Link>
             <a href="#partners" className={STEP}>

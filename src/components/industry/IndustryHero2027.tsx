@@ -43,7 +43,7 @@ export default function IndustryHero2027({ theme, industryName, partnerCount, pr
             <span className="text-white">{industryName}</span>
           </nav>
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--ih-a)]">{nowrapBrand("Dynamics 365 · Branschguide")}</p>
-          <h1 className="text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{theme.title}</h1>
+          <h1 className="text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{theme.title ?? industryName}</h1>
           <p className="mt-4 max-w-xl leading-relaxed text-[color:var(--ih-soft)]">{nowrapBrand(theme.lead)}</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -62,7 +62,7 @@ export default function IndustryHero2027({ theme, industryName, partnerCount, pr
               ))}
             </ul>
           )}
-          <p className="mt-4 text-xs text-[color:var(--ih-soft)]">AI-assisterat innehåll, redaktionellt granskat. Partneruppgifter är manuellt kvalitetssäkrade.</p>
+          <p className="mt-4 text-xs text-[color:var(--ih-soft)]">Innehållet har tagits fram med stöd av AI. Partneruppgifterna bygger på registrerad information i d365.se:s partnerregister.</p>
         </div>
       </div>
 

@@ -220,7 +220,7 @@ const Branscher = () => {
               {filteredIndustries.some((ind) => INDUSTRY_IMAGES[ind.slug]) && filteredIndustries.every((ind) => !INDUSTRY_IMAGES[ind.slug] || INDUSTRY_IMAGE_ORIGIN[ind.slug] === "ai") && (
                 <p data-industry-image-note>{INDUSTRY_IMAGES_AI_NOTE}</p>
               )}
-              <p>Texterna på branschsidorna är AI-assisterade och redaktionellt granskade. Partneruppgifter är manuellt kvalitetssäkrade.</p>
+              <p>Innehållet på branschsidorna har tagits fram med stöd av AI. Partneruppgifterna bygger på registrerad information i d365.se:s partnerregister.</p>
             </div>
           </div>
         </section>

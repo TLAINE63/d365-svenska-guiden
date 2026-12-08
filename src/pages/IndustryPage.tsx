@@ -15,7 +15,6 @@ import { INDUSTRY_SHARPENING } from "@/data/industrySharpening";
 import AdvisorCtaCard from "@/components/advisory/AdvisorCtaCard";
 import Navbar from "@/components/Navbar";
 import ShortAnswer from "@/components/ShortAnswer";
-import { saveProfile } from "@/lib/buyerProfile";
 import Footer from "@/components/Footer";
 import IndustryIsvAccordionItem from "@/components/IndustryIsvAccordionItem";
 import SEOHead from "@/components/SEOHead";
@@ -197,8 +196,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  }, [selected, meta, selectedGeography, selectedCompanySize, selectedRevenue, setCompareFilters]);
 
  const industryName = page?.name || meta?.name || "Bransch";
- // Besökt bransch följer med till kravspecifikationer och verktyg, så besökaren slipper välja igen.
- useEffect(() => { if (meta?.slug) saveProfile({ company: { industry: meta.slug } }); }, [meta?.slug]);
+ // Ett sidbesök sparar ingen bransch. Branschen följer bara med som förslag i länken till Behovsguiden.
  const heroImage = slug ? INDUSTRY_IMAGES[slug] : undefined;
  const seoDefaults = getIndustrySEO(slug);
  const sharpening = slug ? INDUSTRY_SHARPENING[slug] : undefined;
@@ -326,7 +324,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  seoDefaults?.description ||
  `Microsoft Dynamics 365 för ${industryName.toLowerCase()}: affärsprocesser, utmaningar, roller och partners.`
  }
- canonicalPath={previewSlug ? `/forhandsvisning/bransch-livsmedel/` : `/branscher/${slug}`}
+ canonicalPath={previewSlug ? (params.slug ? `/forhandsvisning/bransch/${previewSlug}/` : `/forhandsvisning/bransch-livsmedel/`) : `/branscher/${slug}`}
  noIndex={Boolean(previewSlug)}
  ogImage={heroImage}
  ogImageAlt={`${industryName} – Microsoft Dynamics 365`}
@@ -363,7 +361,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  <main className="min-h-screen bg-background nav-offset">
  {is2027 && theme2027 && page && <>
   <IndustryHero2027 theme={theme2027} industryName={industryName} partnerCount={matchingPartners.length} processes={page.processes.slice(0, 5).map((p) => p.title)} />
-  <IndustrySections2027 page={page} theme={theme2027} />
+  <IndustrySections2027 page={page} theme={theme2027} industrySlug={meta?.slug} />
  </>}
  {/* Hero med bakgrundsbild */}
  {!is2027 && <section className="relative border-b border-border overflow-hidden min-h-[320px] md:min-h-[420px] flex items-center">
@@ -396,7 +394,7 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  </h1>
  <div className="mb-3">
  <span
- title="Innehållet på denna branschsida är initialt genererat med AI och granskat redaktionellt. Partnerdata är manuellt kvalitetssäkrad."
+ title="Innehållet har tagits fram med stöd av AI. Partneruppgifterna bygger på registrerad information i d365.se:s partnerregister."
  className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
  >
  <Sparkles className="w-3 h-3" />

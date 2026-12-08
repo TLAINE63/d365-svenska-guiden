@@ -185,3 +185,15 @@ describe("Behovsguiden 2.3: data och regler", () => {
     expect(parseGuideRules("inte json")).toBe(DEFAULT_RULES);
   });
 });
+
+describe("bransch från branschsidans länk", () => {
+  it("godtar bara sajtens standardbranscher", async () => {
+    const { industryFromParam } = await import("../prefill");
+    expect(industryFromParam("livsmedel-processindustri")).toBe("livsmedel-processindustri");
+    expect(industryFromParam(" Tillverkning ")).toBe("tillverkning");
+    expect(industryFromParam("finns-inte")).toBeUndefined();
+    expect(industryFromParam("<script>")).toBeUndefined();
+    expect(industryFromParam("annan")).toBeUndefined();
+    expect(industryFromParam(null)).toBeUndefined();
+  });
+});

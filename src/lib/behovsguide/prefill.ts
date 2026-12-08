@@ -28,3 +28,15 @@ export function knownFromPlan(plan: PlanKnown): Answers {
 export function knownFromAnswers(a: Answers): Answers {
   return Object.fromEntries(KNOWN_FIELDS.filter((k) => a[k]?.length).map((k) => [k, a[k]]));
 }
+
+/**
+ * Bransch som följer med i adressen från en branschsida (?bransch=<slug>). Bara sajtens standardbranscher godtas.
+ * Värdet är ett förslag: det sparas inte och blir ett svar först när besökaren bekräftar det.
+ */
+export function industryFromParam(value: string | null | undefined): string | undefined {
+  const v = String(value || "").trim().toLowerCase();
+  return STANDARD_INDUSTRIES.find((i) => i.slug === v)?.slug;
+}
+
+export const SUGGESTED_INDUSTRY_NOTE = { lead: "Föreslagen bransch", text: "Förifyllt utifrån sidan ni kom från." };
+export const PLAN_INDUSTRY_NOTE = { lead: "Från Min plan", text: "Ni har tidigare angett denna bransch." };

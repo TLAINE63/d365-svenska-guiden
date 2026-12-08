@@ -31,7 +31,7 @@ import {
   screensFor, statedData, statedIndustry, sysRows, type GuideResult as Result, type SysRow,
 } from "@/lib/behovsguide/engine";
 import { DEFAULT_RULES, parseGuideRules } from "@/lib/behovsguide/rules";
-import { knownFromAnswers, knownFromPlan } from "@/lib/behovsguide/prefill";
+import { industryFromParam, knownFromAnswers, knownFromPlan, PLAN_INDUSTRY_NOTE, SUGGESTED_INDUSTRY_NOTE } from "@/lib/behovsguide/prefill";
 
 const STORAGE_KEY = "d365_behovsguide_v2";
 type Mode = "start" | "questions" | "result" | "deep";
@@ -65,6 +65,11 @@ export default function Behovsguide() {
   const fromResult = useRef(false);
   // Uppgifterna om nuläge och företag från en avbruten körning, så att de inte efterfrågas igen.
   const previous = useRef<Answers>({});
+  // Bransch från sidan besökaren kom från (?bransch=). Ett förslag som inte sparas förrän besökaren bekräftar det.
+  const [suggestedIndustry, setSuggestedIndustry] = useState<string | null>(null);
+  // Branschen som kom ur Min plan när guiden startade, för att kunna säga varifrån uppgiften kommer.
+  const [planIndustry, setPlanIndustry] = useState<string | null>(null);
+  useEffect(() => { setSuggestedIndustry(industryFromParam(new URLSearchParams(window.location.search).get("bransch")) ?? null); }, []);
 
   // Reglerna är startvärden som kan ändras i admin. Går de inte att läsa gäller startvärdena.
   const { data: rules = DEFAULT_RULES } = useQuery({
@@ -140,6 +145,7 @@ export default function Behovsguide() {
     const profile = getBuyerProfile(), ctx = getBuyerContext();
     const fromPlan = knownFromPlan({ industry: ctx.industry || (profile.company?.industry as string | undefined), size: ctx.size, currentErp: profile.current_erp?.erp });
     const merged = { ...fromPlan, ...knownFromAnswers(previous) };
+    setPlanIndustry(!knownFromAnswers(previous).industry && fromPlan.industry?.[0] ? fromPlan.industry[0] : null);
     const add = Object.fromEntries(Object.entries(merged).filter(([k]) => !base[k]));
     return { answers: { ...add, ...base }, known: Object.keys(add) };
   };
@@ -283,7 +289,9 @@ export default function Behovsguide() {
               {screen.id === "s5" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {([["industry", "Bransch", INDUSTRIES, true], ["employees", "Antal anställda", EMPLOYEES, false], ["users", "Ungefär hur många ska använda systemet?", USERS, false], ["companies", "Bolag och länder", COMPANIES, false]] as [string, string, Opt[], boolean][]).map(([id, label, options, search]) => (
-                    <SelectField key={id} id={`f-${id}`} label={label} options={options} value={one(id)} search={search} known={known.includes(id)} onEditKnown={() => setKnown((k) => k.filter((x) => x !== id))} onChange={(v) => set(id, [v])} />
+                    <SelectField key={id} id={`f-${id}`} label={label} options={options} value={one(id)} search={search} known={known.includes(id)} onEditKnown={() => setKnown((k) => k.filter((x) => x !== id))} onChange={(v) => set(id, [v])}
+                      knownNote={id === "industry" && planIndustry && planIndustry === one("industry") ? PLAN_INDUSTRY_NOTE : undefined}
+                      suggestion={id === "industry" && suggestedIndustry ? { value: suggestedIndustry, ...SUGGESTED_INDUSTRY_NOTE, onConfirm: () => set("industry", [suggestedIndustry]), onDismiss: () => setSuggestedIndustry(null) } : undefined} />
                   ))}
                 </div>
               )}

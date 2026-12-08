@@ -54,18 +54,36 @@ export function Choice({ id, label, hint, options, value, multi = false, onChang
   );
 }
 
-interface SelectProps { id: string; label: string; options: Opt[]; value?: string; onChange: (v: string) => void; search?: boolean; known?: boolean; onEditKnown?: () => void }
+/** Var ett förifyllt värde kommer ifrån: besökarens egen tidigare uppgift, eller ett obekräftat förslag från sidan besökaren kom från. */
+export interface KnownNote { lead: string; text: string }
+interface SelectProps { id: string; label: string; options: Opt[]; value?: string; onChange: (v: string) => void; search?: boolean; known?: boolean; onEditKnown?: () => void; knownNote?: KnownNote; suggestion?: { value: string; lead: string; text: string; onConfirm: () => void; onDismiss: () => void } }
 
 /** Rullgardin, med sökfält för långa listor. Ett svar som redan finns visas som "Vi har redan: ... Ändra". */
-export function SelectField({ id, label, options, value, onChange, search = false, known = false, onEditKnown }: SelectProps) {
+export function SelectField({ id, label, options, value, onChange, search = false, known = false, onEditKnown, knownNote, suggestion }: SelectProps) {
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.id === value);
+  // Ett förslag är inget svar: det visas bara tills besökaren bekräftar eller väljer något annat.
+  const suggested = !value && suggestion ? options.find((o) => o.id === suggestion.value) : undefined;
+  if (suggested && suggestion) {
+    return (
+      <div data-suggested-field={id} className="rounded-xl border border-border bg-muted/50 px-4 py-3">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          {suggestion.lead}: <span className="font-medium text-foreground">{nowrapBrand(suggested.label)}</span>. {suggestion.text}
+        </p>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <button type="button" onClick={suggestion.onConfirm} className="font-medium text-primary underline underline-offset-4" aria-label={`Bekräfta ${label.toLowerCase()} ${suggested.label}`}>Bekräfta</button>
+          <button type="button" onClick={suggestion.onDismiss} className="font-medium text-primary underline underline-offset-4" aria-label={`Ändra ${label.toLowerCase()}`}>Ändra</button>
+        </p>
+      </div>
+    );
+  }
   if (known && current) {
     return (
       <div className="rounded-xl border border-border bg-muted/50 px-4 py-3">
         <p className="text-sm font-medium text-foreground">{label}</p>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Vi har redan: <span className="font-medium text-foreground">{nowrapBrand(current.label)}</span>.{" "}
+          {knownNote ? `${knownNote.lead}: ` : "Vi har redan: "}<span className="font-medium text-foreground">{nowrapBrand(current.label)}</span>.{" "}{knownNote ? `${knownNote.text} ` : ""}
           <button type="button" onClick={onEditKnown} className="font-medium text-primary underline underline-offset-4" aria-label={`Ändra ${label.toLowerCase()}`}>Ändra</button>
         </p>
       </div>

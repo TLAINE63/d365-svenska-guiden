@@ -310,7 +310,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/erp-koparguiden-2026/": "2026-12-03",
   "/crm-koparguiden-2026/": "2026-12-03",
   "/": "2026-12-08",
-  "/kom-igang/": "2026-12-06",
+  "/kom-igang/": "2026-12-08",
   "/kontakt/": "2026-12-06",
   "/jamfor/dynamics-365-vs-salesforce/": "2026-12-03",
   "/d365commerce/": "2026-12-06",

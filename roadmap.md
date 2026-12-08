@@ -683,4 +683,5 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Branschbilder och branschpilot (2026-12-08)
 - [x] AI-symbolen borttagen från branschkorten, gemensam text under korten och diskret märkning av herobilden på branschsidorna (alla 21 bilder belagda som AI-genererade).
 - [x] Pilot Branschsidor 2027: Livsmedel & Processindustri på /forhandsvisning/bransch-livsmedel/ (noindex, omätt), kontrollerad på dator och mobil. Rapport: docs/BRANSCHSIDOR-2027-PILOT.md.
-- [ ] Väntar på Thomas: godkännande innan fler branscher eller publicerade branschsidor ändras.
+- [x] Version 4: sidbesök sparar inte bransch, förslag i Behovsguiden, gemensam mall för alla 21 branscher i förhandsvisning, kompletteringsunderlag för partner. Rapport: docs/BRANSCHSIDOR-2027-VERSION-4.md.
+- [ ] Väntar på Thomas: godkännande av de samlade branschförhandsvisningarna före publicering, och besked om partner ska kontaktas om kompletteringar.
