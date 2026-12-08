@@ -58,7 +58,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 function cleanLines(lines: unknown): string[] {
   if (!Array.isArray(lines)) return [];
   return lines.filter((l): l is string => typeof l === "string")
-    .map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 15);
+    // Länkar tas bort: adressen är obekräftad, så mejlet får aldrig kunna bära någon annans länk i d365.se:s namn.
+    .map((l) => l.replace(/(?:https?:\/\/|www\.)\S*/gi, "").replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 15);
 }
 
 async function send(payload: Record<string, unknown>) {

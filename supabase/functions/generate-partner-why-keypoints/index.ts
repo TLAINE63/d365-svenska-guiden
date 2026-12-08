@@ -4,6 +4,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { D365_MARKET_CONTEXT_SV } from "../_shared/market-context.ts";
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { safeFetch } from "../_shared/safe-fetch.ts";
 
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
@@ -70,10 +71,11 @@ async function fetchSnippet(url: string, maxChars = 3500): Promise<string> {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 8000);
-    const res = await fetch(url, {
+    // safeFetch når bara publika adresser och kontrollerar varje omdirigering, så webbfältet kan aldrig peka in i interna nät.
+    const res = await safeFetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 (d365.se whyChoose bot)" },
-      signal: ctl.signal, redirect: "follow",
-    });
+      signal: ctl.signal,
+    }, 3);
     clearTimeout(t);
     if (!res.ok) return "";
     const ct = res.headers.get("content-type") || "";
