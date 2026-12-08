@@ -2,7 +2,6 @@ import { trackAdsContactConversion } from "@/utils/googleAdsConversion";
 import { sendEvent, providerForSlug, trackConfirmedForm } from "@/lib/siteIntelligence";
 import { supabase } from "@/integrations/supabase/client";
 import { isExcludedFromTracking } from "@/hooks/useVisitorTracking";
-import { isHomePreviewTraffic } from "@/lib/homePreviewTraffic";
 
 /**
  * Partner Performance – event tracking.
@@ -151,7 +150,6 @@ let queue: QueuedEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 const flush = async () => {
-  if (isHomePreviewTraffic()) { queue = []; return; }
   if (timer) {
     clearTimeout(timer);
     timer = null;
@@ -183,7 +181,7 @@ if (typeof window !== "undefined") {
 
 /** Loggar ett partner-event. Fire-and-forget – blockerar aldrig UI. */
 export const trackPartnerEvent = (input: PartnerEventInput): void => {
-  if (typeof window === "undefined" || isHomePreviewTraffic()) return;
+  if (typeof window === "undefined") return;
   if (!input?.partnerSlug || !input?.event) return;
   if (["partner_list_impression", "partner_filter_impression", "partner_match_impression"].includes(input.event)) {
     const provider = providerForSlug(input.partnerSlug);
@@ -218,7 +216,7 @@ export const trackPartnerImpression = (
   partners: { slug: string; id?: string | null }[],
   metadata: Record<string, unknown> = {},
 ): void => {
-  if (typeof window === "undefined" || isHomePreviewTraffic() || partners.length === 0) return;
+  if (typeof window === "undefined" || partners.length === 0) return;
   const ctx = `${event}:${window.location.pathname}:${JSON.stringify(metadata)}`;
   for (const p of partners) {
     if (!p?.slug) continue;

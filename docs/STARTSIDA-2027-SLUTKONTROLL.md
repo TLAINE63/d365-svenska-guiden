@@ -29,3 +29,12 @@ Kontrollerad 2026-12-08. Endast förhandsvisningen (/forhandsvisning/startsida/)
 | Orört | Toppmeny, huvudmeny, partnerprofiler, partnerdata, köpstadier, matchning och CRM. |
 
 Inte kontrollerat: fysisk iPhone, extern kalenderlänk, manuell skärmläsartest, laddtid i publicerad miljö.
+
+## Införd 2026-12-08
+
+På Thomas begäran är designen införd som ordinarie startsida ("/"). Publicering görs separat.
+- Startsidan har kvar titel, beskrivning, canonical, delningsbild, Organization- och WebSite-data samt granskningsdatum 2026-12-08.
+- Frågor och svar som strukturerad data är borttagna, eftersom de fem frågorna inte längre visas på sidan.
+- Klick mäts med startsidans befintliga händelser (huvudknapp, situationskort, verktyg, lösningar, branscher, Min plan).
+- Förhandsvisningens spärrar för mätning, formulär och nyhetsbrev är borttagna. /forhandsvisning/startsida/ leder till startsidan.
+- Återställning: den tidigare startsidan finns i versionshistoriken före denna ändring.

@@ -1,6 +1,5 @@
 /**
- * Startsidans verksamhetsgenvägar och partnerantal (ersätter testet för de
- * åtta situationskorten som togs bort i sprint 1).
+ * Startsida 2027: situationsvalen mäts som förut och partnerantalen dubbelräknas inte.
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -10,16 +9,13 @@ import basicPartnerRoutes from "@/data/basicPartnerRoutes.json";
 
 const src = fs.readFileSync(path.resolve(process.cwd(), "src/pages/Index.tsx"), "utf-8");
 
-describe("Startsidan – genvägar och partnerantal", () => {
-  it("har separata genvägar för fältservice och kontaktcenter", () => {
-    expect(src).toMatch(/t:\s*"Fältservice och tekniker",\s*to:\s*"\/faltservicesystem\/"/);
-    expect(src).toMatch(/t:\s*"Kontaktcenter och kunddialog",\s*to:\s*"\/d365contactcenter\/"/);
-    expect(src).not.toMatch(/Kontaktcenter och fältservice/);
+describe("Startsidan – mätning och partnerantal", () => {
+  it("rapporterar besökarens valda situation med samma händelser som tidigare", () => {
+    for (const name of ["hero_intent_clicked", "home_path_click", "homepage_journey_selected"]) expect(src).toContain(name);
   });
 
-  it("räknar partners från byggtidens data, utan hårdkodad fallback", () => {
-    expect(src).toMatch(/from \"@\/data\/partnerCounts\"/);
-    expect(src).not.toMatch(/IDENTIFIED_PARTNER_COUNT_FALLBACK/);
+  it("anger inga frågor och svar i strukturerad data när de inte syns på sidan", () => {
+    expect(src).not.toContain("FAQSchema");
   });
 
   it("dubbelräknar inga partners mellan profilerade och grundprofiler", () => {

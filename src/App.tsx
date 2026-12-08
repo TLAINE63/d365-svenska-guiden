@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import ChunkErrorBoundary from "@/components/ChunkErrorBoundary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { isHomePreviewTraffic } from "@/lib/homePreviewTraffic";
 import { PartnerCompareProvider } from "@/contexts/PartnerCompareContext";
 import { ShortlistProvider } from "@/contexts/ShortlistContext";
 import { InquiryProvider } from "@/contexts/InquiryContext";
@@ -98,7 +97,6 @@ const D365HumanResources = lazy(() => import("./pages/D365HumanResources"));
 const PartnerProfile = lazy(() => import("./pages/PartnerProfile"));
 const PartnerBasicProfile = lazy(() => import("./pages/PartnerBasicProfile"));
 const PremiumBrandPreview = lazy(() => import("./pages/PremiumBrandPreview"));
-const HomePreview = lazy(() => import("./pages/HomePreview"));
 const PartnerExtendedContent = lazy(() => import("./pages/PartnerExtendedContent"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminExporter = lazy(() => import("./pages/AdminExporter"));
@@ -199,23 +197,12 @@ const PageLoader = () => (
 const AppShell = () => {
   const deferredReady = useDeferredLoad(4000);
   useLocation();
-  const previewTraffic = isHomePreviewTraffic();
-  useEffect(() => {
-    if (!previewTraffic) return;
-    const preventSend = (event: Event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      window.alert("Förhandsvisning: inget skickas och ingen prenumeration skapas.");
-    };
-    document.addEventListener("submit", preventSend, true);
-    return () => document.removeEventListener("submit", preventSend, true);
-  }, [previewTraffic]);
 
   return (
     <>
       <ScrollToTop />
       <CleanAddress />
-      {!previewTraffic && <SessionPagesRecorder />}
+      <SessionPagesRecorder />
       <CopyAttribution />
       <PageStageMeta />
       <TrailingSlashRedirect />
@@ -224,7 +211,7 @@ const AppShell = () => {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/forhandsvisning/startsida" element={<HomePreview />} />
+          <Route path="/forhandsvisning/startsida" element={<RedirectTo to="/" />} />
           <Route path="/crm" element={<CRM />} />
           <Route path="/businesscentral" element={<BusinessCentral />} />
           <Route path="/nav-till-business-central" element={<NavTillBusinessCentral />} />
@@ -556,7 +543,7 @@ const AppShell = () => {
       </ChunkErrorBoundary>
       
       {/* Deferred non-critical components – loaded after page is idle */}
-      {deferredReady && !previewTraffic && (
+      {deferredReady && (
         <ChunkErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <CookieBanner />

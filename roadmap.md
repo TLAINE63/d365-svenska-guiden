@@ -660,3 +660,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Balanserade redaktionella moduler och kompakt befintligt nyhetsbrev, endast förhandsvisningen.
 - [x] Kontrollera dator/mobil, oförändrade menyer, testskydd och sidhöjd före/efter; leverera bilder och rapport.
 - [ ] Publicering inväntar Thomas slutliga godkännande.
+
+## Startsida 2027 införd (2026-12-08)
+- [x] Godkänd design införd som ordinarie startsida med befintlig titel, beskrivning och mätning; förhandsvisningens spärrar borttagna och gamla adressen leder till startsidan. Kontrollerad på dator och mobil.
+- [ ] Publicering: väntar på att Thomas trycker på Publicera.

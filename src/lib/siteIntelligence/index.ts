@@ -1,5 +1,4 @@
 import connection from './package.json';
-import { isHomePreviewTraffic } from '@/lib/homePreviewTraffic';
 import routes from './providerRoutes.json';
 import { createTrackingService } from './sdk/tracking-service';
 import { containsPersonalData, type CommonEvent } from './sdk/tracking-contract';
@@ -7,7 +6,6 @@ import { trackAdsBookingConversion } from '@/utils/googleAdsConversion';
 import { signalBuyerActivity } from '@/lib/buyerEvents';
 const providers: Record<string, { provider_id: string; provider_type: 'dynamics_partner' }> = routes as Record<string, { provider_id: string; provider_type: 'dynamics_partner' }>;
 export function analyticsConsentGranted(): boolean {
-  if (isHomePreviewTraffic()) return false;
   try { return typeof window !== 'undefined' && navigator.doNotTrack !== '1' && JSON.parse(localStorage.getItem('cookie-consent-v2') || 'null')?.statistics === true; } catch { return false; }
 }
 let service: ReturnType<typeof createTrackingService> | undefined;
@@ -63,7 +61,6 @@ export function trackConfirmedForm(formId: string): void {
 /** De tre konverteringsvägarna för rådgivning med Thomas. Fasta id:n, aldrig namn, e-post eller telefon. */
 export type ConsultationFormId = 'bookings_20min_thomas' | 'email_cta_thomas' | 'popup_20min_thomas';
 export function trackConsultationLead(formId: ConsultationFormId): void {
-  if (isHomePreviewTraffic()) return;
   sendEvent('lead_submit', { lead_type: 'consultation', form_id: formId, submission_status: 'confirmed' });
   if (formId === 'bookings_20min_thomas') { trackAdsBookingConversion(); signalBuyerActivity('booking_click', 'bokning'); }
 }

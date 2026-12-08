@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { isInternalBrowser } from "@/lib/internalTraffic";
-import { isHomePreviewTraffic } from "@/lib/homePreviewTraffic";
 import { consumeActivityPush, isActivityPath } from "@/lib/buyerEvents";
 
 const EXCLUDE_TRACKING_KEY = "d365_exclude_from_tracking";
@@ -61,7 +60,6 @@ export function useVisitorTracking() {
     // Don't track: admin pages, excluded visitors, or already tracked this path
     if (
       currentPath.startsWith("/admin") ||
-      isHomePreviewTraffic() ||
       hasTrackedPage.current === currentPath ||
       isExcludedFromTracking()
     ) {
