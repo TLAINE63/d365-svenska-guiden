@@ -64,7 +64,7 @@ J, Q, R, S, T mellan enheter och V (äldre version mot ny plan). K testat som re
 
 Inte genomfört: inloggning från två verkliga enheter, Safari, fysisk mobil, skärmläsare, PDF-utskrift av den nya delen.
 
-Hela testsviten: 2 465 av 2 467 godkända. De två felen är de sedan tidigare kända (menylänk till /systemkollen/ och en saknad branschbild).
+Hela testsviten: 2 464 av 2 466 godkända. De två felen är de sedan tidigare kända (menylänk till /systemkollen/ och en saknad branschbild).
 
 ## 8. Integritet, faktisk hantering
 - Lokal lagring: planen ligger i webbläsaren. Initiativens namn är fritext som besökaren skriver själv; systemnamn och partner väljs ur listor.
