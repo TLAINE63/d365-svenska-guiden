@@ -107,9 +107,9 @@ Förhandsvisningen tas bort genom att ta bort dess rutt och dess rad i `src/lib/
 
 Nya: `src/pages/Aktuellt2027.tsx`, `src/components/aktuellt/FeedCard.tsx`, `src/lib/aktuelltFeed.ts`, `src/hooks/useAktuelltFeed.ts`, `src/lib/previewPaths.ts`, `src/lib/previewTraffic.ts`, två testfiler.
 
-Ändrade: `src/App.tsx` (rutt, spärr mot formulär och mätning i förhandsvisningens flik), `src/components/Navbar.tsx` (menyns adresser i förhandsvisningen), `vite-prerender-plugin.ts` (noindex-skal), samt mätspärren i `track.ts`, `buyerEvents.ts`, `siteIntelligence`, `trackFunnelEvent.ts`, `trackPartnerEvent.ts`, `useVisitorTracking.ts` och `main.tsx`. Spärren gäller bara en flik som öppnat förhandsvisningen.
+Ändrade: `src/App.tsx` (rutt, spärr mot formulär och mätning i förhandsvisningens flik), `src/components/Navbar.tsx` (menyns adresser i förhandsvisningen), `vite-prerender-plugin.ts` (noindex-skal), samt mätspärren i `track.ts`, `buyerEvents.ts`, `siteIntelligence`, `trackFunnelEvent.ts`, `trackPartnerEvent.ts`, `useVisitorTracking.ts` och `main.tsx`. Spärren gäller bara medan fliken står på förhandsvisningen.
 
 ## 10. Kvarvarande risker
 
-- En flik som öppnat förhandsvisningen mäts inte förrän den stängs, även på vanliga sidor.
+- Åtgärdat 2026-12-08: mätspärren följer adressen, inte fliken. Se `docs/AKTUELLT-2027-SLUTLIGA-JUSTERINGAR.md`.
 - Flödet hämtas i webbläsaren. Sökmotorer ser därför rubrik och filter men inte korten förrän sidan förrenderas, vilket bör läggas till vid produktionsinförandet.

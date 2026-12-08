@@ -29,7 +29,7 @@ const CookieBanner = lazy(() => import("@/components/CookieBanner"));
 const ExitIntentOffer = lazy(() => import("@/components/ExitIntentOffer"));
 import SnitcherTracking from "@/components/SnitcherTracking";
 import SessionPagesRecorder from "@/components/SessionPagesRecorder";
-import { isPreviewTraffic } from "@/lib/previewTraffic";
+import { isPreviewTraffic, previewBoundaryCrossed } from "@/lib/previewTraffic";
 const PostHogTracking = lazy(() => import("@/components/PostHogTracking"));
 // Besöksmätningen laddas eagerly (mycket liten) – som lazy chunk tappades
 // sidvisningar från besökare som lämnade innan chunken hunnit laddas.
@@ -198,9 +198,14 @@ const PageLoader = () => (
 
 const AppShell = () => {
   const deferredReady = useDeferredLoad(4000);
-  useLocation();
-  // Förhandsvisningar: fliken mäts inte och inga formulär skickas (prenumeration, förfrågan m.m.).
+  const { pathname } = useLocation();
+  // Förhandsvisningar: sidan mäts inte och inga formulär skickas (prenumeration, förfrågan m.m.).
   const previewTraffic = isPreviewTraffic();
+  // Mätskripten startas eller stoppas vid sidladdning. Går fliken mellan förhandsvisning och vanlig sida
+  // laddas sidan därför om, så att vanliga sidor alltid mäts som vid ett vanligt besök.
+  useEffect(() => {
+    if (previewBoundaryCrossed()) window.location.reload();
+  }, [pathname]);
   useEffect(() => {
     if (!previewTraffic) return;
     const preventSend = (event: Event) => {

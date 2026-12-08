@@ -106,13 +106,13 @@ export default function Aktuellt2027({ preview = false }: { preview?: boolean })
             Förhandsvisning av Aktuellt 2027. Sidan är inte publicerad, mäts inte och skickar inga formulär.
           </p>
         )}
-        <header className="border-b border-border bg-secondary/40 pb-6 pt-9 sm:pt-11">
+        <header className="border-b border-border bg-secondary/40 pb-5 pt-7 sm:pt-9">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Nyheter, insikter och erfarenheter</p>
             <h1 className="text-3xl font-bold sm:text-4xl">Aktuellt inom <span className="whitespace-nowrap">Dynamics&nbsp;365</span></h1>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">{INTRO}</p>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">{INTRO}</p>
 
-            <nav aria-label="Innehållstyp" className="mt-6 flex flex-wrap gap-2">
+            <nav aria-label="Innehållstyp" className="mt-5 flex flex-wrap gap-2">
               {facets.kinds.map((k) => (
                 <Link key={k.key} to={feedPath(base, { ...filter, kind: k.key })} replace aria-current={k.key === filter.kind ? "page" : undefined} className={chip(k.key === filter.kind)}>
                   {k.label}
@@ -120,7 +120,7 @@ export default function Aktuellt2027({ preview = false }: { preview?: boolean })
               ))}
             </nav>
 
-            <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
               {facets.areas.length >= 2 ? (
                 <div role="group" aria-label="Produktområde" className="flex flex-wrap items-center gap-1.5 text-sm">
                   <span className="mr-1 font-medium text-muted-foreground">Produktområde:</span>
@@ -153,15 +153,15 @@ export default function Aktuellt2027({ preview = false }: { preview?: boolean })
               </div>
             </div>
 
-            <p role="status" aria-live="polite" className="mt-4 flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-              {filtered ? (
+            <p role="status" aria-live="polite" className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground ${filtered ? "mt-3" : ""}`}>
+              {filtered && (
                 <>
                   <span><span className="font-semibold text-foreground">Filter:</span> {active.join(" · ")} ({total} {total === 1 ? "träff" : "träffar"})</span>
                   <Button asChild variant="outline" size="sm" className="h-8">
                     <Link to={base} replace><X className="h-3.5 w-3.5" aria-hidden="true" />Återställ filter</Link>
                   </Button>
                 </>
-              ) : <span>Varje kort visar vem som står bakom innehållet.</span>}
+              )}
             </p>
           </div>
         </header>
@@ -188,8 +188,7 @@ export default function Aktuellt2027({ preview = false }: { preview?: boolean })
 
         <section aria-labelledby="aktuellt-senaste" className="border-b border-border py-9">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 id="aktuellt-senaste" className="text-2xl font-bold">{filter.kind === "event" ? "Publicerat om event" : "Senaste publicerat"}</h2>
-            <p className="mb-6 mt-1 text-sm text-muted-foreground">Nyast först. Ordningen följer publiceringsdatum, inte partnernas avtal.</p>
+            <h2 id="aktuellt-senaste" className="mb-6 text-2xl font-bold">{filter.kind === "event" ? "Publicerat om event" : "Senaste publicerat"}</h2>
             {latest.length > 0 ? (
               <>
                 <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
