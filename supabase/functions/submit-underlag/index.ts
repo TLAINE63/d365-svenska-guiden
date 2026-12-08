@@ -59,7 +59,9 @@ Deno.serve(async (req) => {
   // Skräpskydd: högst 3 skick per e-postadress på 10 minuter.
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const { count } = await sb.from("underlag_submissions").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
-  if ((count ?? 0) >= 3) return json({ error: "Du har skickat flera underlag nyss. Försök igen om en stund." }, 429);
+  // Samma svar som ett godkänt skick, utan att något sparas eller mejlas: svaret får inte avslöja
+  // om en viss e-postadress nyligen har använts i formuläret.
+  if ((count ?? 0) >= 3) return json({ ok: true });
 
   const signal = buyingSignal(d.profile as Record<string, any> | undefined);
   const { data: row, error } = await sb.from("underlag_submissions").insert({

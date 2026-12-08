@@ -2,7 +2,7 @@
 // Ändringar sparas i utkastet (page_stage_rule_drafts) och gäller först när utkastet aktiveras.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
-import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
+import { adminAuthOk, exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
 import { ASSIGNABLE_STAGES, diffStageRules, previewStageChange, type StageRuleRow } from "../_shared/pageStage.ts";
 import { normalizeTags, PAGE_TAGS, previewTagChange, type PageTagRule } from "../_shared/pageTags.ts";
 import { SIGNAL_POINT_KEYS } from "../_shared/pageSignals.ts";
@@ -105,6 +105,8 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return json({ ok: true });
       }
+      // Guidens regler styr den publika Behovsguiden och får bara ändras av en inloggad admin, aldrig med exportnyckeln.
+      if ((body.action === "save-guide-rules" || body.action === "reset-guide-rules") && !(await adminAuthOk(req))) return json({ error: "Inte behörig." }, 403);
       if (body.action === "save-guide-rules") {
         const value = JSON.stringify(body.rules);
         if (value.length > 20000) return json({ error: "Reglerna är för stora." }, 400);

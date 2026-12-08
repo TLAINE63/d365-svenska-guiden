@@ -47,6 +47,14 @@ export async function exportAuthOk(req: Request): Promise<boolean> {
   return (await adminTokenOk(token)) || (await adminUserOk(token));
 }
 
+/** Endast admininloggning (admin-token eller Auth-JWT med adminroll). Exportnyckeln räcker inte. */
+export async function adminAuthOk(req: Request): Promise<boolean> {
+  const auth = req.headers.get("authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token) return false;
+  return (await adminTokenOk(token)) || (await adminUserOk(token));
+}
+
 /** Adminsessionens IP ur en redan godkänd admin-token (tom vid exportnyckel eller Auth-JWT). */
 export function exportAdminIp(req: Request): string {
   try {

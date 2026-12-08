@@ -240,7 +240,7 @@ const handler = async (req: Request): Promise<Response> => {
       throw insertError;
     }
 
-    console.log("Click recorded successfully:", clickData);
+    console.log("Click recorded successfully:", clickData?.id);
 
     // Sanitize values for HTML email
     const safePartnerName = sanitizeHtml(partnerName.trim());

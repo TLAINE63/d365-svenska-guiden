@@ -286,6 +286,17 @@ serve(async (req) => {
         }
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        // Filens innehåll måste vara den bildtyp som anges; den uppgivna typen litas inte på.
+        const starts = (...sig: number[]) => sig.every((v, k) => bytes[k] === v);
+        const ascii = (from: number, text: string) => [...text].every((ch, k) => bytes[from + k] === ch.charCodeAt(0));
+        const sniffed = starts(0xff, 0xd8, 0xff) ? "image/jpeg"
+          : starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a) ? "image/png"
+          : ascii(0, "RIFF") && ascii(8, "WEBP") ? "image/webp"
+          : ascii(0, "GIF87a") || ascii(0, "GIF89a") ? "image/gif"
+          : null;
+        if (sniffed !== parsed.data.content_type) {
+          return new Response(JSON.stringify({ error: "Ogiltig bild" }), { status: 400, headers: { "Content-Type": "application/json", ...cors } });
+        }
         const ext = parsed.data.content_type === "image/jpeg" ? "jpg"
           : parsed.data.content_type === "image/png" ? "png"
           : parsed.data.content_type === "image/webp" ? "webp"
