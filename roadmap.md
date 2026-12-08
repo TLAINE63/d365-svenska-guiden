@@ -685,3 +685,9 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Pilot Branschsidor 2027: Livsmedel & Processindustri på /forhandsvisning/bransch-livsmedel/ (noindex, omätt), kontrollerad på dator och mobil. Rapport: docs/BRANSCHSIDOR-2027-PILOT.md.
 - [x] Version 4: sidbesök sparar inte bransch, förslag i Behovsguiden, gemensam mall för alla 21 branscher i förhandsvisning, kompletteringsunderlag för partner. Rapport: docs/BRANSCHSIDOR-2027-VERSION-4.md.
 - [ ] Väntar på Thomas: godkännande av de samlade branschförhandsvisningarna före publicering, och besked om partner ska kontaktas om kompletteringar.
+
+## Branschsidor 2027, version 6 (2026-12-08)
+- [x] Thomas 21 ingresser, fråga om tidigare sparad bransch, knappar för branscher utan verifierade eller utan registrerade partner.
+- [x] Visuell leverans: skärmbilder av alla 21 inledningar i tre grupper samt mobilbilder.
+- [x] Teknisk slutkontroll efter genomförande. Rapport: docs/BRANSCHSIDOR-2027-VERSION-6.md.
+- [ ] Väntar på Thomas: slutligt visuellt och tekniskt godkännande före publicering; om knappen ska räkna även grundprofiler; Point Taken är avpublicerad i registret sedan 2026-12-08.

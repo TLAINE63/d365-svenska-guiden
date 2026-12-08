@@ -31,7 +31,7 @@ import {
   screensFor, statedData, statedIndustry, sysRows, type GuideResult as Result, type SysRow,
 } from "@/lib/behovsguide/engine";
 import { DEFAULT_RULES, parseGuideRules } from "@/lib/behovsguide/rules";
-import { industryFromParam, knownFromAnswers, knownFromPlan, PLAN_INDUSTRY_NOTE, SUGGESTED_INDUSTRY_NOTE } from "@/lib/behovsguide/prefill";
+import { CONFIRMED_INDUSTRY_NOTE, industryFromParam, knownFromAnswers, knownFromPlan, PLAN_INDUSTRY_NOTE, SUGGESTED_INDUSTRY_NOTE } from "@/lib/behovsguide/prefill";
 
 const STORAGE_KEY = "d365_behovsguide_v2";
 type Mode = "start" | "questions" | "result" | "deep";
@@ -69,6 +69,8 @@ export default function Behovsguide() {
   const [suggestedIndustry, setSuggestedIndustry] = useState<string | null>(null);
   // Branschen som kom ur Min plan när guiden startade, för att kunna säga varifrån uppgiften kommer.
   const [planIndustry, setPlanIndustry] = useState<string | null>(null);
+  // Bekräftelsen gäller bara den här körningen; ursprung och tidpunkt sparas först i Min plan-projektet.
+  const [planIndustryConfirmed, setPlanIndustryConfirmed] = useState(false);
   useEffect(() => { setSuggestedIndustry(industryFromParam(new URLSearchParams(window.location.search).get("bransch")) ?? null); }, []);
 
   // Reglerna är startvärden som kan ändras i admin. Går de inte att läsa gäller startvärdena.
@@ -290,7 +292,7 @@ export default function Behovsguide() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {([["industry", "Bransch", INDUSTRIES, true], ["employees", "Antal anställda", EMPLOYEES, false], ["users", "Ungefär hur många ska använda systemet?", USERS, false], ["companies", "Bolag och länder", COMPANIES, false]] as [string, string, Opt[], boolean][]).map(([id, label, options, search]) => (
                     <SelectField key={id} id={`f-${id}`} label={label} options={options} value={one(id)} search={search} known={known.includes(id)} onEditKnown={() => setKnown((k) => k.filter((x) => x !== id))} onChange={(v) => set(id, [v])}
-                      knownNote={id === "industry" && planIndustry && planIndustry === one("industry") ? PLAN_INDUSTRY_NOTE : undefined}
+                      knownNote={id === "industry" && planIndustry && planIndustry === one("industry") ? (planIndustryConfirmed ? CONFIRMED_INDUSTRY_NOTE : { ...PLAN_INDUSTRY_NOTE, onConfirm: () => setPlanIndustryConfirmed(true) }) : undefined}
                       suggestion={id === "industry" && suggestedIndustry ? { value: suggestedIndustry, ...SUGGESTED_INDUSTRY_NOTE, onConfirm: () => set("industry", [suggestedIndustry]), onDismiss: () => setSuggestedIndustry(null) } : undefined} />
                   ))}
                 </div>

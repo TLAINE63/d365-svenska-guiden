@@ -6,7 +6,10 @@ import SourcesAndMethod from "@/components/SourcesAndMethod";
 import EditorialSource from "@/components/EditorialSource";
 import ProductPartnerNewsSection from "@/components/ProductPartnerNewsSection";
 import AktuelltContextSection from "@/components/aktuellt/AktuelltContextSection";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
+import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
+import { INDUSTRY_HELP_CTA } from "@/lib/industryPartnerCta";
 import { optimizedLogo } from "@/lib/optimizedLogo";
 import ContextualCta from "@/components/ContextualCta";
 import { Link, useParams } from "react-router-dom";
@@ -142,6 +145,9 @@ const PRODUCT_FILTERS: { key: FilterKey; label: string; icon: string }[] = [
  { key: "hr", label: "Human Resources", icon: HumanResourcesIcon },
 ];
 
+const PlanContactDialog = lazy(() => import("@/components/plan/PlanContactDialog"));
+const HELP_CTA = INDUSTRY_HELP_CTA;
+
 // Simple seeded shuffle for stable random order per session+industry
 const seededShuffle = <T,>(arr: T[], seed: number): T[] => {
  const out = [...arr];
@@ -172,9 +178,13 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  const meta = slug ? findIndustryBySlug(slug) : undefined;
  const { page, loading } = useIndustryPage(slug);
  const { data: partnersLive } = usePartners();
- const { data: basicPartners } = useBasicPartners();
+ const { data: basicPartners, isLoading: basicLoading } = useBasicPartners();
+ // Branschsidor 2027: rådgivningen öppnas från inledningen när branschen saknar registrerade partners.
+ const [helpOpen, setHelpOpen] = useState(false);
  // Prefer live data after hydration; fall back to SSR-injected partners
  const partners = partnersLive ?? initialPartners ?? undefined;
+ // Tills båda partnerkällorna är hämtade lovar sidan varken ett antal eller en tom lista.
+ const partnersLoading = partners === undefined || basicLoading;
  const [selected, setSelected] = useState<FilterKey[]>([]);
  const [selectedGeography, setSelectedGeography] = useState<string | null>(null);
  const [selectedCompanySize, setSelectedCompanySize] = useState<string | null>(null);
@@ -282,6 +292,13 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  );
 
 
+ const openHelp = () => {
+  trackFunnelEvent({ event_type: "advisory", event_name: "advisory_cta_click", metadata: { placement: "partner_search", cta: HELP_CTA, page_type: "industry_page", variant: "industry_no_partners", industry: meta?.slug } });
+  setHelpOpen(true);
+ };
+ const filtersActive = selected.length > 0 || Boolean(selectedGeography || selectedCompanySize || selectedRevenue);
+ const clearFilters = () => { setSelected([]); setSelectedGeography(null); setSelectedCompanySize(null); setSelectedRevenue(null); };
+
  if (!loading && !page) {
  return (
  <>
@@ -360,8 +377,8 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  <Navbar />
  <main className="min-h-screen bg-background nav-offset">
  {is2027 && theme2027 && page && <>
-  <IndustryHero2027 theme={theme2027} industryName={industryName} partnerCount={matchingPartners.length} processes={page.processes.slice(0, 5).map((p) => p.title)} />
-  <IndustrySections2027 page={page} theme={theme2027} industrySlug={meta?.slug} />
+  <IndustryHero2027 theme={theme2027} industryName={industryName} partnerCount={matchingPartners.length} basicCount={matchingBasicPartners.length} basicLoading={partnersLoading} onHelp={openHelp} processes={page.processes.slice(0, 5).map((p) => p.title)} />
+  <IndustrySections2027 page={page} theme={theme2027} industrySlug={meta?.slug} noPartners={!partnersLoading && matchingPartners.length === 0 && matchingBasicPartners.length === 0} onHelp={openHelp} />
  </>}
  {/* Hero med bakgrundsbild */}
  {!is2027 && <section className="relative border-b border-border overflow-hidden min-h-[320px] md:min-h-[420px] flex items-center">
@@ -750,7 +767,24 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
  />
  </div>
 
- {matchingPartners.length === 0 ? (
+ {matchingPartners.length === 0 && is2027 ? (
+  // Branschsidor 2027: en tom lista leder till rådgivningen. Finns grundprofiler visas de direkt nedanför.
+  matchingBasicPartners.length === 0 && !partnersLoading && (
+   <div data-industry-empty>
+    <AdvisoryOffer
+     variant="inline"
+     placement="partner_search"
+     cta={HELP_CTA}
+     pageType="industry_page"
+     heading={filtersActive ? "Inga partners matchar era val just nu" : `Inga partners är registrerade inom ${industryName.toLowerCase()} just nu`}
+     text="Berätta kort om er verksamhet och era behov, så hjälper vi er att hitta partners med relevant kompetens."
+     helpWith={`Hitta rätt partner inom ${industryName}`}
+     metadata={{ industry: meta?.slug, empty: filtersActive ? "filter" : "industry" }}
+    />
+    {filtersActive && <button type="button" onClick={clearFilters} className="mt-3 text-sm font-medium text-primary underline underline-offset-4">Rensa filter och visa alla partners inom branschen</button>}
+   </div>
+  )
+ ) : matchingPartners.length === 0 ? (
  <div className="text-center py-10 text-muted-foreground text-sm rounded-lg border border-dashed border-border bg-background">
  <p className="mb-3">Inga matchande partners just nu.</p>
  <Link to="/kontakt/" className="text-primary hover:underline">
@@ -787,9 +821,11 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
    )}
 
  {matchingBasicPartners.length > 0 && (
-  <div className="mt-10 border-t border-dashed border-border pt-8">
+  <div className={is2027 && matchingPartners.length === 0 ? "" : "mt-10 border-t border-dashed border-border pt-8"}>
    <h3 className="text-lg md:text-xl font-bold text-foreground mb-2">
-    {matchingBasicPartners.length === 1
+    {is2027 && matchingPartners.length === 0
+     ? (matchingBasicPartners.length === 1 ? "1 partner med grundprofil" : `${matchingBasicPartners.length} partners med grundprofil`)
+     : matchingBasicPartners.length === 1
      ? "1 övrig partner"
      : `${matchingBasicPartners.length} övriga partners`}{" "}
 
@@ -874,6 +910,23 @@ const IndustryPage = ({ initialPartners, previewSlug }: IndustryPageProps = {}) 
 <SourcesAndMethod partnerEvidence={partnerSources} />
       </main>
  <EditorialSource sourceType="Branschguide" />
+ {helpOpen && (
+  <Suspense fallback={null}>
+   <PlanContactDialog
+    mode="advisory"
+    onClose={() => setHelpOpen(false)}
+    topic={{
+     title: HELP_CTA,
+     description: "Resonera med oss om lösning, partner eller kompetens utifrån er situation. Kostnadsfritt och utan förpliktelser. Ingen partner deltar och ingen kontaktas utan ert godkännande.",
+     helpWith: `Hitta rätt partner inom ${industryName}`,
+     startEvent: "advisory_form_opened",
+     submitEvent: "advisory_booking_completed",
+     metadata: { variant: "industry_no_partners", industry: meta?.slug },
+     advisory: { placement: "partner_search", cta: HELP_CTA, pageType: "industry_page" },
+    }}
+   />
+  </Suspense>
+ )}
  <Footer />
  </>
  );

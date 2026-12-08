@@ -14,7 +14,7 @@ const STEP_LINK = "mt-4 inline-flex items-center gap-1.5 text-sm font-semibold t
  * Branschsidor 2027: branschens förutsättningar och vägen vidare, ur branschsidans befintliga innehåll.
  * Sidan pekar inte ut produkter utifrån bransch; besökaren väljer själv behovsguiden eller partnerlistan.
  */
-export default function IndustrySections2027({ page, theme, industrySlug }: { page: IndustryPage; theme: IndustryTheme; industrySlug?: string }) {
+export default function IndustrySections2027({ page, theme, industrySlug, noPartners = false, onHelp }: { page: IndustryPage; theme: IndustryTheme; industrySlug?: string; /** Branschen saknar registrerade partners: vägvalet leder till rådgivningen i stället för en tom lista. */ noPartners?: boolean; onHelp?: () => void }) {
   const vars = { "--ia": `hsl(${theme.accent})` } as CSSProperties;
   const lead = page.challenges.slice(0, 3);
   const processes = useRef<HTMLDetailsElement>(null);
@@ -72,11 +72,19 @@ export default function IndustrySections2027({ page, theme, industrySlug }: { pa
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Utgå från era verksamhetsbehov och se vilka applikationer och lösningar som kan vara relevanta. Branschen följer med som ett förslag som ni kan bekräfta eller ändra.</p>
               <span className={STEP_LINK}>Starta behovsguiden <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </Link>
+{noPartners && onHelp ? (
+              <button type="button" onClick={onHelp} className={`${STEP} text-left`}>
+                <h3 className="text-lg font-semibold">Få hjälp att hitta rätt partner</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Inga partners är registrerade inom branschen just nu. Berätta kort om er verksamhet och era behov, så hjälper Thomas Laine er att hitta partners med relevant kompetens. Kostnadsfritt, och ingen partner kontaktas utan ert godkännande.</p>
+                <span className={STEP_LINK}>Beskriv era behov <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+              </button>
+            ) : (
             <a href="#partners" className={STEP}>
               <h3 className="text-lg font-semibold">Hitta rätt partner</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Ni vet redan vilken produkt eller kompetens ni söker. Förfina urvalet inom branschen med produkt, företagsstorlek, omsättning och geografi.</p>
               <span className={STEP_LINK}>Utforska partners <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </a>
+            )}
           </div>
         </div>
       </section>

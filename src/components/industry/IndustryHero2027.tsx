@@ -3,13 +3,20 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Building2 } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { INDUSTRY_IMAGE_ORIGIN_LABEL } from "@/data/industryImages";
+import { industryPartnerCta } from "@/lib/industryPartnerCta";
 import type { IndustryTheme } from "@/data/industryThemePrototype";
 
 interface Props {
   theme: IndustryTheme;
   industryName: string;
-  /** Antal partners som matchar branschen just nu (samma tal som på den publicerade sidan). */
+  /** Antal verifierade partners som matchar branschen just nu (samma tal som på den publicerade sidan). */
   partnerCount: number;
+  /** Antal partners med grundprofil i samma lista; används i knappen när branschen saknar verifierade partners. */
+  basicCount: number;
+  /** Partneruppgifterna hämtas efter sidladdning; tills de är klara lovar knappen varken ett antal eller en tom lista. */
+  basicLoading?: boolean;
+  /** Öppnar den befintliga rådgivningen när branschen helt saknar registrerade partners. */
+  onHelp: () => void;
   /** Korta nyckelprocesser ur branschsidans befintliga innehåll. */
   processes: string[];
 }
@@ -17,7 +24,10 @@ interface Props {
 const WRAP = "container mx-auto max-w-6xl px-4";
 
 /** Inledning för Branschsidor 2027: text till vänster, skarp verksamhetsbild till höger, samma uppbyggnad som Premiumprofilens kompakta inledning. */
-export default function IndustryHero2027({ theme, industryName, partnerCount, processes }: Props) {
+const CTA = "inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90";
+
+export default function IndustryHero2027({ theme, industryName, partnerCount, basicCount, basicLoading = false, onHelp, processes }: Props) {
+  const cta = industryPartnerCta({ verified: partnerCount, basic: basicCount, loading: basicLoading });
   const vars = {
     "--ih-bg": `hsl(${theme.background})`,
     "--ih-a": `hsl(${theme.accentOnDark})`,
@@ -47,11 +57,19 @@ export default function IndustryHero2027({ theme, industryName, partnerCount, pr
           <p className="mt-4 max-w-xl leading-relaxed text-[color:var(--ih-soft)]">{nowrapBrand(theme.lead)}</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="#partners" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              <Building2 className="h-4 w-4" aria-hidden />
-              Hitta {partnerCount === 1 ? "en partner" : partnerCount > 0 ? `${partnerCount} partners` : "partners"} inom branschen
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </a>
+{cta.kind === "help" ? (
+              <button type="button" data-industry-cta="help" onClick={onHelp} className={CTA}>
+                <Building2 className="h-4 w-4" aria-hidden />
+                {cta.label}
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <a href="#partners" data-industry-cta="partners" className={CTA}>
+                <Building2 className="h-4 w-4" aria-hidden />
+                {cta.label}
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+            )}
             <a href="#processer" className="text-sm font-semibold text-white underline underline-offset-4 hover:text-[color:var(--ih-a)]">Branschens affärsprocesser</a>
           </div>
 

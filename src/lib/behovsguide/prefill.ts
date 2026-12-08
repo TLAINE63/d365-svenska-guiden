@@ -39,4 +39,6 @@ export function industryFromParam(value: string | null | undefined): string | un
 }
 
 export const SUGGESTED_INDUSTRY_NOTE = { lead: "Föreslagen bransch", text: "Förifyllt utifrån sidan ni kom från." };
-export const PLAN_INDUSTRY_NOTE = { lead: "Från Min plan", text: "Ni har tidigare angett denna bransch." };
+// En sparad bransch kan komma från ett äldre sidbesök, så den beskrivs inte som besökarens eget svar förrän den bekräftats.
+export const PLAN_INDUSTRY_NOTE = { lead: "Tidigare sparad bransch – stämmer den fortfarande?", text: "" };
+export const CONFIRMED_INDUSTRY_NOTE = { lead: "Bekräftad bransch", text: "" };
