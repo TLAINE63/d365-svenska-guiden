@@ -2,6 +2,7 @@ import { nowrapBrand } from "@/lib/nowrapBrand";
 import { Link } from "react-router-dom";
 import { ArrowRight, LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SaveToPlanButton from "@/components/plan/SaveToPlanButton";
 
 interface CTA {
   label: string;
@@ -32,6 +33,8 @@ interface ProductHeroProps {
   /** Optional right-side decorative photo (not full-bleed bg). */
   photo?: string;
   photoAlt?: string;
+  /** Produkten som kan sparas i Min plan från sidan (produktnyckel, namn och adress). Utelämnas på översiktssidor. */
+  savePlan?: { ref: string; label: string; url: string };
 }
 
 const renderCTA = (cta: CTA, variant: "primary" | "secondary") => {
@@ -85,6 +88,7 @@ const ProductHero = ({
   quaternary,
   photo,
   photoAlt,
+  savePlan,
 }: ProductHeroProps) => {
   return (
     <section
@@ -136,6 +140,7 @@ const ProductHero = ({
               {tertiary && renderCTA(tertiary, "secondary")}
               {quaternary && renderCTA(quaternary, "secondary")}
             </div>
+            {savePlan && <div className="mt-4"><SaveToPlanButton variant="onDark" kind="ms_app" refId={savePlan.ref} label={savePlan.label} url={savePlan.url} /></div>}
           </div>
 
           {photo && (

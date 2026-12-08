@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { updateBuyerContext } from "@/lib/buyerContext";
+import { setVisitContext } from "@/lib/buyerContext";
 import { buildKomIgangUrl } from "@/lib/komIgangUrl";
 import { trackFunnelStep } from "@/utils/trackFunnelEvent";
 
@@ -53,7 +53,8 @@ export default function BcSiteHandoff() {
         const needs = (p.get("needs") || "").split(",").filter((n) => NEED_LABELS[n]);
         h = { users, fit: p.get("fit") || undefined, needs };
         sessionStorage.setItem(STORE, JSON.stringify(h));
-        updateBuyerContext({ product: "Business Central", size: sizeFromUsers(users) ?? undefined });
+        // En inkommande länk är inget svar från besökaren: uppgifterna gäller bara under besöket och sparas inte i planen.
+        setVisitContext({ product: "Business Central", size: sizeFromUsers(users) ?? undefined });
         trackFunnelStep("cta_view", { tool: "bc_site_handoff" } as never);
       } else {
         const saved = sessionStorage.getItem(STORE);

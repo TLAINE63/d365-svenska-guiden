@@ -15,10 +15,10 @@ interface Props {
 
 /**
  * "Lägg till i kortlista" – beslutsstödjande CTA i aktiv utvärderingsfas.
- * Kortlistan rymmer högst tre partners och lagras lokalt hos besökaren.
+ * Kortlistan (jämförelse och förfrågan) rymmer högst tre partners. Är den full sparas partnern ändå i Min plan.
  */
 const ShortlistButton = ({ entry, className = "", variant = "full", cardType, productArea }: Props) => {
-  const { isSaved, toggle } = useShortlist();
+  const { isSaved, isShortlisted, toggle } = useShortlist();
   const saved = isSaved(entry.slug);
 
   const base =
@@ -50,7 +50,7 @@ const ShortlistButton = ({ entry, className = "", variant = "full", cardType, pr
       } ${className}`}
     >
       {saved ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-      {saved ? "Sparad i kortlista" : "Lägg till i kortlista"}
+      {saved ? (isShortlisted(entry.slug) ? "Sparad i kortlista" : "Sparad i Min plan") : "Lägg till i kortlista"}
     </button>
   );
 };

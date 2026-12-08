@@ -22,6 +22,8 @@ import { ADVISOR_BOOKING_URL } from "@/data/organization";
 import { trackConsultationLead } from "@/lib/siteIntelligence";
 import { contactLevelFor, trackContactLevel } from "@/lib/contactLevels";
 import { readToolContext, toolsForSharedSections } from "@/lib/toolContext";
+import { usePlan2027 } from "@/lib/plan2027/store";
+import { INITIATIVE_TYPES, PHASES, relationLabel } from "@/lib/plan2027/model";
 
 export type PlanContactMode = "advisory" | "partners";
 
@@ -35,12 +37,14 @@ const schema = z.object({
   message: z.string().trim().max(3000).optional(),
 });
 
-interface Section { key: string; label: string; lines: string[] }
+/** optIn: delen följer bara med om besökaren själv kryssar i den (t.ex. ett annat initiativ än det frågan gäller). */
+interface Section { key: string; label: string; lines: string[]; optIn?: boolean }
 
 /** Sammanställer de delar av planen som kan delas. Inga tekniska fält eller mätdata. */
 function usePlanSections(): Section[] {
   const meta = usePlanMeta();
   const buyer = useBuyerContext();
+  const plan2027 = usePlan2027();
   return useMemo(() => {
     const sol = meta.solution;
     const out: Section[] = [];
@@ -53,10 +57,20 @@ function usePlanSections(): Section[] {
     if (org.length) out.push({ key: "organisation", label: "Organisation", lines: org });
     if (sol?.aiSummary) out.push({ key: "ai", label: "AI och automation", lines: [sol.aiSummary] });
     if (sol?.implementationNote) out.push({ key: "inforande", label: "Införande", lines: [sol.implementationNote] });
-    const done = [...(meta.completedSteps || []).map((c) => (c === "behovsguide" ? "Behovsguiden" : c)), ...(meta.calculations || []).map((c) => `Kalkyl: ${c.product}`)];
+    const done = [...(meta.completedSteps || []).map((c) => (c === "behovsguide" ? "Behovsguiden" : c)), ...plan2027.artifacts.map((c) => `Kalkyl: ${c.title}`)];
     if (done.length) out.push({ key: "genomfort", label: "Genomförda analyser", lines: done });
+    // Varje initiativ är en egen del, så att en fråga om ett initiativ inte drar med sig de andra.
+    for (const init of plan2027.initiatives) {
+      const lines = [
+        INITIATIVE_TYPES.find((t) => t.value === init.type)?.label,
+        PHASES.find((p) => p.value === init.phase)?.label,
+        ...plan2027.items.filter((i) => i.initiativeId === init.id).map((i) => `${relationLabel(i.kind, i.relation)}: ${i.label}`),
+        ...plan2027.artifacts.filter((a) => a.initiativeIds.includes(init.id)).map((a) => `Underlag: ${a.title}`),
+      ].filter(Boolean) as string[];
+      out.push({ key: `initiativ:${init.id}`, label: `Initiativ: ${init.title}`, lines: lines.length ? lines : ["Inget sparat i initiativet ännu"], optIn: true });
+    }
     return out;
-  }, [meta, buyer]);
+  }, [meta, buyer, plan2027]);
 }
 
 export type AdvisoryPlacement = "compare" | "partner_switch" | "needs_guide" | "tool_result" | "second_opinion" | "home" | "partner_search" | "expert_requirement" | "existing_dynamics" | "partner_relationship_review" | "solution_assessment" | "solution_advice" | "cost_help" | "next_step_help" | "isv_product_help" | "question" | "meeting_20min";
@@ -65,7 +79,7 @@ export interface AdvisoryOrigin { placement: AdvisoryPlacement; cta: string; pag
 export interface ContactTopic { title: string; description: string; helpWith: string; startEvent: string; submitEvent: string; extra?: Section; extras?: Section[]; metadata?: Record<string, unknown>; advisory?: AdvisoryOrigin; messageLabel?: string; doneTitle?: string; doneNotes?: string[]; showDoneSummary?: boolean; hideFocus?: boolean; sourcePage?: string; onlyOwnContext?: boolean; /** Förifylld text i meddelandefältet, t.ex. en vald exempelfråga. */ initialMessage?: string }
 export type { Section as ContactSection };
 
-export default function PlanContactDialog({ mode, onClose: closeDialog, topic }: { mode: PlanContactMode; onClose: () => void; topic?: ContactTopic }) {
+export default function PlanContactDialog({ mode, onClose: closeDialog, topic, initiativeId }: { mode: PlanContactMode; onClose: () => void; topic?: ContactTopic; /** Initiativet frågan gäller. Övriga initiativ följer bara med om besökaren kryssar i dem. */ initiativeId?: string }) {
   const onClose = () => { leaveThanksUrl(); closeDialog(); };
   const { items } = useShortlist();
   const planSections = usePlanSections();
@@ -74,7 +88,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic }:
   const sections = [...own, ...(topic?.onlyOwnContext ? [] : planSections.filter((s) => !ownKeys.has(s.key)))];
   const evType = topic?.advisory ? "advisory" as const : "engagement" as const;
   const advMeta = topic?.advisory ? { placement: topic.advisory.placement, cta: topic.advisory.cta, page_type: topic.advisory.pageType } : {};
-  const [excluded, setExcluded] = useState<Record<string, boolean>>({});
+  const [excluded, setExcluded] = useState<Record<string, boolean>>(() => Object.fromEntries(sections.filter((s) => s.optIn && s.key !== `initiativ:${initiativeId}`).map((s) => [s.key, true])));
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [focus, setFocus] = useState("");
   const [f, setF] = useState({ name: "", company: "", email: "", phone: "", message: topic?.initialMessage ?? "" });

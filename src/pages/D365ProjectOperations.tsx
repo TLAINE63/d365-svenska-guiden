@@ -54,6 +54,7 @@ const D365ProjectOperations = () => {
       <main>
 
       <ProductHero
+savePlan={{ ref: "project-operations", label: "Dynamics 365 Project Operations", url: "/d365projectoperations/" }}
         icon={ProjectOperationsIcon}
         eyebrow="Dynamics 365 Project Operations"
         title="Project Operations."

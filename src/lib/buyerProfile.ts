@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { updateBuyerContext } from "@/lib/buyerContext";
+import { stampFields } from "@/lib/plan2027/store";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 
 export const SECTIONS = ["company", "current_erp", "scope", "fscm", "crm", "contact_center", "integrations", "project", "assessment"] as const;
@@ -113,6 +114,7 @@ export function saveProfile(patch: Partial<Record<SectionKey, Record<string, Pro
   }
   state = next;
   emit();
+  stampFields(Object.entries(patch).flatMap(([sec, vals]) => Object.keys(vals || {}).map((k) => `profile.${sec}.${k}`)));
   if (patch.company) {
     const industry = patch.company.industry;
     updateBuyerContext({
@@ -132,7 +134,20 @@ export function setAnswer(section: SectionKey, key: string, value: ProfileValue 
   saveProfile({ [section]: { [key]: value } });
 }
 
+/** Fyller bara i svar som saknas. Används av verktyg, så att de aldrig ersätter ett svar besökaren redan sparat. */
+export function fillProfile(patch: Partial<Record<SectionKey, Record<string, ProfileValue>>>): void {
+  load();
+  const missing: Partial<Record<SectionKey, Record<string, ProfileValue>>> = {};
+  for (const [sec, vals] of Object.entries(patch) as [SectionKey, Record<string, ProfileValue>][]) {
+    const add = Object.fromEntries(Object.entries(vals).filter(([k]) => state[sec]?.[k] === undefined));
+    if (Object.keys(add).length) missing[sec] = add;
+  }
+  if (Object.keys(missing).length) saveProfile(missing);
+}
+
 export function clearProfile() {
+  load();
+  stampFields(SECTIONS.flatMap((sec) => Object.keys(state[sec] || {}).map((k) => `profile.${sec}.${k}`)));
   const creds = getCredentials();
   state = emptyProfile();
   emit();

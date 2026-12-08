@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
+import { stampFields } from "@/lib/plan2027/store";
 
-/** Besökarens egna val, sparade lokalt utan personuppgifter. */
+/**
+ * Besökarens egna, uttryckliga val, sparade lokalt. Skrivs bara när besökaren själv anger eller bekräftar en uppgift
+ * (Min plan, Behovsguiden, frågebatteriet). En sidvisning, en länk eller ett filter får aldrig skriva hit:
+ * sådant hör hemma i besökets tillfälliga sammanhang (setVisitContext), som inte sparas mellan besök.
+ */
 export interface BuyerContext {
   industry?: string | null;
   product?: string | null;
@@ -36,6 +41,7 @@ export function updateBuyerContext(patch: BuyerContext): void {
       else next[k] = v;
     }
     if (JSON.stringify(next) === JSON.stringify(current)) return;
+    stampFields((Object.keys(patch) as (keyof BuyerContext)[]).filter((k) => patch[k] !== undefined && (next[k] ?? null) !== (current[k] ?? null)).map((k) => `ctx.${k}`));
     memoryContext = next;
     try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch { /* memory fallback */ }
     try { localStorage.setItem(PERSIST_KEY, JSON.stringify(next)); } catch { /* memory fallback */ }
@@ -45,10 +51,47 @@ export function updateBuyerContext(patch: BuyerContext): void {
   }
 }
 
+/** Fyller bara i uppgifter som saknas. Används av verktyg, så att ett verktygssvar aldrig ersätter något besökaren redan sparat. */
+export function fillBuyerContext(patch: BuyerContext): void {
+  const current = getBuyerContext();
+  const missing = Object.fromEntries(Object.entries(patch).filter(([k, v]) => v && !current[k as keyof BuyerContext])) as BuyerContext;
+  if (Object.keys(missing).length) updateBuyerContext(missing);
+}
+
+const VISIT_KEY = "d365_visit_context";
+/** Besökets tillfälliga sammanhang (t.ex. produkt i en inkommande länk). Finns bara under besöket och ändrar inget sparat. */
+export function setVisitContext(patch: BuyerContext): void {
+  try {
+    const next = { ...getVisitContext(), ...Object.fromEntries(Object.entries(patch).filter(([, v]) => typeof v === "string" && v)) };
+    sessionStorage.setItem(VISIT_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(EVENT));
+  } catch { /* ignore */ }
+}
+export function getVisitContext(): BuyerContext {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(VISIT_KEY) || "{}");
+    return Object.fromEntries(["industry", "product", "size"].filter((k) => typeof v?.[k] === "string").map((k) => [k, v[k]]));
+  } catch { return {}; }
+}
+/** Sammanhang för presentation: det sparade gäller, besökets tillfälliga sammanhang fyller bara luckor. */
+export function useViewContext(): BuyerContext {
+  const saved = useBuyerContext();
+  const [visit, setVisit] = useState<BuyerContext>({});
+  useEffect(() => {
+    const sync = () => setVisit(getVisitContext());
+    sync();
+    window.addEventListener(EVENT, sync);
+    return () => window.removeEventListener(EVENT, sync);
+  }, []);
+  return { ...visit, ...saved };
+}
+
 export function clearBuyerContext(): void {
+  stampFields(Object.keys(getBuyerContext()).map((k) => `ctx.${k}`));
   memoryContext = {};
   try {
     sessionStorage.removeItem(KEY);
+    sessionStorage.removeItem(VISIT_KEY);
     localStorage.removeItem(PERSIST_KEY);
   } catch {
     /* ignore */

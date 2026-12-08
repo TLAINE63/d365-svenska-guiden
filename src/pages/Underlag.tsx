@@ -17,8 +17,9 @@ import {
 } from "@/lib/underlag";
 import { trackUnderlagEvent } from "@/utils/trackUnderlagEvent";
 import PlanSummary from "@/components/PlanSummary";
+import PlanWorkspace from "@/components/plan/PlanWorkspace";
 import { useBuyerSignedIn } from "@/lib/useBuyerSignedIn";
-import { clearD365Plan, isPlanArea, updatePlan, usePlanMeta } from "@/lib/d365Plan";
+import { clearD365Plan, isPlanArea, usePlanMeta } from "@/lib/d365Plan";
 import { FitModelKey } from "@/data/fitModels";
 import FitModel from "@/components/FitModel";
 
@@ -84,8 +85,11 @@ export default function Underlag() {
   const signedIn = useBuyerSignedIn();
   const [showEdit, setShowEdit] = useState(false);
   const any = hasAnyAnswer(profile);
-  const area = params.get("area");
-  useEffect(() => { if (isPlanArea(area)) updatePlan({ area }); }, [area]);
+  // Området i adressen kommer från sidan besökaren lämnade. Det styr vad som visas här men sparas inte i planen
+  // förrän besökaren själv väljer det, så en länk kan aldrig byta ut ett sparat område.
+  const linkArea = params.get("area");
+  const viewArea = isPlanArea(linkArea) ? linkArea : undefined;
+  const shownArea = viewArea ?? meta.area;
   const edit = () => {
     setShowEdit(true);
     window.setTimeout(() => document.getElementById("komplettera")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -113,7 +117,7 @@ export default function Underlag() {
   const partnerStatus: SectionStatus = items.length && compared ? "Genomförd" : items.length ? "Påbörjad" : "Saknas";
 
   const nextStep = !lvl && !crmApps.length
-    ? { label: "Gör ett kort bedömningstest", to: apps.some((a) => a === "finance" || a === "scm") || (!apps.length && meta.area !== "crm") ? "/finance-supply-chain-management/matchningstest" : "/crm/matchningstest" }
+    ? { label: "Gör ett kort bedömningstest", to: apps.some((a) => a === "finance" || a === "scm") || (!apps.length && shownArea !== "crm") ? "/finance-supply-chain-management/matchningstest" : "/crm/matchningstest" }
     : !items.length
       ? { label: "Se partners förifyllda från ert underlag", to: `/valjdynamics365partner/?${filtersToSearch(filters)}` }
       : !compared
@@ -136,7 +140,7 @@ export default function Underlag() {
     window.print();
   };
   const clear = () => {
-    if (window.confirm("Vill ni rensa planens svar och prioriteringar? Era sparade partners finns kvar.")) clearD365Plan();
+    if (window.confirm("Vill ni rensa planens svar och prioriteringar? Sparade alternativ, initiativ och underlag finns kvar.")) clearD365Plan();
   };
 
   const card = "plan-card";
@@ -168,7 +172,8 @@ export default function Underlag() {
         </section>
 
         <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-          <PlanSummary onEdit={edit} />
+          <PlanSummary onEdit={edit} viewArea={viewArea} />
+          <PlanWorkspace />
 
           {!any && <section id="komplettera" className={`${card} scroll-mt-32`}>
             <p className="plan-eyebrow mb-2">Kom igång</p>
@@ -269,7 +274,7 @@ export default function Underlag() {
                 </section>
               </section>
 
-              {(meta.area === "partner" || !meta.area) && (lvl || crmApps.length > 0 || items.length > 0) && <section className={`${card} print:hidden`}>
+              {(shownArea === "partner" || !shownArea) && (lvl || crmApps.length > 0 || items.length > 0) && <section className={`${card} print:hidden`}>
                 <p className="plan-eyebrow mb-2">Nästa steg</p>
                 {nextStep.to.startsWith("#") ? (
                   <a href={nextStep.to} className="inline-flex items-center text-lg font-semibold text-primary">{nextStep.label}<ArrowRight className="w-5 h-5 ml-1" /></a>
@@ -292,8 +297,8 @@ export default function Underlag() {
             </>
           )}
 
-          {(meta.area === "erp" || meta.area === "crm" || (any && meta.area === "partner")) && (
-            <FitModel framed className={card} model={meta.area as FitModelKey} heading="Vilka behov avgör ert val?" />
+          {(shownArea === "erp" || shownArea === "crm" || (any && shownArea === "partner")) && (
+            <FitModel framed className={card} model={shownArea as FitModelKey} heading="Vilka behov avgör ert val?" />
           )}
         </div>
       </main>

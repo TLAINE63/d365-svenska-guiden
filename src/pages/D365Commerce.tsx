@@ -49,6 +49,7 @@ const D365Commerce = () => {
       <main>
 
       <ProductHero
+savePlan={{ ref: "commerce", label: "Dynamics 365 Commerce", url: "/d365commerce/" }}
         icon={CommerceIcon}
         eyebrow="Dynamics 365 Commerce"
         title="Commerce."

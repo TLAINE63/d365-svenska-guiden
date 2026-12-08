@@ -1,0 +1,2 @@
+ALTER TABLE public.buyer_saved_state ADD COLUMN IF NOT EXISTS plan_v2 jsonb;
+COMMENT ON COLUMN public.buyer_saved_state.plan_v2 IS 'Min D365-plan 2027: sparade alternativ, initiativ, underlag och systemmiljo. Aldre klienter skriver bara kolumnen data.';

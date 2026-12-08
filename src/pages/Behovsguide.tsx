@@ -133,7 +133,8 @@ export default function Behovsguide() {
       industry: statedIndustry(answers),
     }, labelsOf([...SCOPE_ERP, ...SCOPE_CRM, ...PROBLEMS], [...(answers.erpScope ?? []), ...(answers.crmScope ?? []), ...(answers.problems ?? []), ...(answers.u2 ?? [])].filter((x) => x !== VET_INTE)));
     const industry = statedIndustry(answers);
-    updateBuyerContext({ ...(industry ? { industry } : {}), ...(result.kind === "product" && result.mainProducts.length === 1 ? { product: PRODUCT_LABEL[result.mainProducts[0]] === "Finance & Supply Chain Management" ? "Finance & SCM" : PRODUCT_LABEL[result.mainProducts[0]] } : {}) });
+    // Branschen är besökarens eget svar och sparas. Guidens produktförslag är ett förslag och sparas inte som valt.
+    if (industry) updateBuyerContext({ industry });
     // Underlaget som följer med när besökaren själv skickar resultatet eller begär partnerförslag (Del 5.5).
     recordTool({ tool: "behovsguide", label: "Behovsguiden, guidens bedömning", values: engineData(result) });
     recordTool({ tool: "behovsguide-svar", label: "Behovsguiden, era svar", ...(industry ? { industry } : {}), values: stated });

@@ -51,7 +51,7 @@ import { filterBasicPartners } from "@/lib/basicPartnerMatch";
 import PartnerBasicCard from "@/components/partner/PartnerBasicCard";
 import { getCardSummaryData } from "@/lib/partnerCardSummary";
 import UnderlagMatchBox from "@/components/underlag/UnderlagMatchBox";
-import { saveProfile, getBuyerProfile } from "@/lib/buyerProfile";
+import { getBuyerProfile } from "@/lib/buyerProfile";
 import {
  PRODUCT_TO_APP, APP_TO_PRODUCT_KEY, GEO_LABEL, widestGeo, industryNameFromSlug, industrySlugFromName,
  type CompareFilters, type ProductKey as UnderlagProductKey, type CriterionKey, deriveCompareFilters,
@@ -308,7 +308,7 @@ const ValjPartner = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
 
- // Ändrade filter skrivs tillbaka till URL:en och till underlaget.
+ // Ändrade filter skrivs tillbaka till URL:en.
  useEffect(() => {
   if (!underlagMode) return;
   const products = selectedApplications.map((a) => APP_TO_PRODUCT_KEY[a]).filter(Boolean);
@@ -321,16 +321,7 @@ const ValjPartner = () => {
   if (geoKey) sp.set("geo", geoKey);
   sp.set("underlag", "1");
   if (sp.toString() !== searchParams.toString()) setSearchParams(sp, { replace: true });
-  const PRODUCT_SCOPE: Record<UnderlagProductKey, string[]> = { fscm: ["finance", "scm"], sales: ["sales"], customer_service: ["customer_service"], field_service: ["field_service"], customer_insights: ["customer_insights"], contact_center: ["contact_center"] };
-  const allProductScope = Object.values(PRODUCT_SCOPE).flat();
-  const cur = (getBuyerProfile().scope.apps as string[]) || [];
-  const keepOther = cur.filter((a) => !allProductScope.includes(a));
-  const keepFscmSplit = cur.filter((a) => (a === "finance" || a === "scm"));
-  const fromFilter = products.flatMap((k) => (k === "fscm" && keepFscmSplit.length ? keepFscmSplit : PRODUCT_SCOPE[k]));
-  saveProfile({
-   scope: { apps: Array.from(new Set([...keepOther, ...fromFilter])) },
-   company: { industry: indSlug ?? null, employees: selectedCompanySize ?? null },
-  });
+  // Filtren gäller bara den här vyn. De ändrar aldrig sparad bransch, storlek eller omfattning i planen.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [underlagMode, selectedApplications, selectedIndustry, selectedCompanySize, selectedGeography]);
 

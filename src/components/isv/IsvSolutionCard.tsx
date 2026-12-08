@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Building2, Check, Globe2, Handshake, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SaveToPlanButton from "@/components/plan/SaveToPlanButton";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 import type { IsvSolution } from "@/data/bcIsvSolutions";
 import { CE_APP_LABEL, ceApps } from "@/data/bcIsvSolutions";
@@ -77,6 +78,8 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
     return <Button asChild variant={v} size={size} className={`${cls} ${stretch}`}><Link to={isvProductPath(s.id)} aria-label={label}>{ctaInner}</Link></Button>;
   };
 
+  // Spara i Min plan: samma knapp i alla placeringar. Visas inte i exempelvyn, där knappar är inaktiva.
+  const save = !example && <SaveToPlanButton variant="icon" kind="isv" refId={s.id} label={s.name} url={isvProductPath(s.id)} />;
   const shell = `isv-solution-card group relative flex ${fill ? "h-full" : ""} flex-col overflow-hidden rounded-lg border border-border bg-background text-left text-foreground transition-transform duration-300 ${example ? "" : "hover:-translate-y-1 focus-within:ring-2 focus-within:ring-ring"} ${className}`;
   const status = <InformationStatusBadge kind="isv" isvProduct className="max-w-full !whitespace-normal text-left" partner={{ information_status: s.informationStatus, information_verified_at: s.lastVerifiedDate }} />;
   const appPills = shownApps.length > 0 && (
@@ -101,7 +104,7 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
         {partnerCount > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><Users className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />{registeredProductPartnersLabel(partnerCount)}</p>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
           {status}
-          {cta("sm", "px-3 py-1.5 text-xs font-semibold")}
+          <span className="flex items-center gap-2">{save}{cta("sm", "px-3 py-1.5 text-xs font-semibold")}</span>
         </div>
       </article>
     );
@@ -164,8 +167,9 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
           </dl>
         )}
 
-        <div className="mt-auto pt-2">
-          {cta("default", "flex w-full items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold")}
+        <div className="mt-auto flex items-center gap-2 pt-2">
+          {cta("default", "flex min-w-0 flex-1 items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold")}
+          {save}
         </div>
       </div>
     </article>

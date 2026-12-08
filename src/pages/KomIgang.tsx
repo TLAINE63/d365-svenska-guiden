@@ -5,9 +5,9 @@ import { useInquiry } from "@/contexts/InquiryContext";
 import { track as trackEvent } from "@/lib/track";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
-import { getBuyerContext, updateBuyerContext, clearBuyerContext } from "@/lib/buyerContext";
-import { savePlanSolution, updatePlan } from "@/lib/d365Plan";
-import { saveProfile } from "@/lib/buyerProfile";
+import { getBuyerContext, fillBuyerContext, clearBuyerContext } from "@/lib/buyerContext";
+import { getPlanArea, savePlanSolution, updatePlan } from "@/lib/d365Plan";
+import { fillProfile } from "@/lib/buyerProfile";
 import {
   AREA_OPTIONS,
   STAGE_OPTIONS,
@@ -262,14 +262,11 @@ const KomIgang = () => {
 
   // Kom ihåg besökarens val under sessionen så resten av sajten kan anpassa sig
   useEffect(() => {
-    updateBuyerContext({
-      industry: answers.industry || undefined,
-      size: answers.size || undefined,
-    });
+    fillBuyerContext({ industry: answers.industry || undefined, size: answers.size || undefined });
   }, [answers.industry, answers.size]);
   useEffect(() => {
     const industry = STANDARD_INDUSTRIES.find((i) => i.name === answers.industry)?.slug;
-    if (industry || answers.size) saveProfile({ company: { ...(industry ? { industry } : {}), ...(answers.size ? { employees: answers.size } : {}) } });
+    if (industry || answers.size) fillProfile({ company: { ...(industry ? { industry } : {}), ...(answers.size ? { employees: answers.size } : {}) } });
   }, [answers.industry, answers.size]);
 
   const [showResults, setShowResults] = useState(false);
@@ -334,8 +331,7 @@ const KomIgang = () => {
     // Synka guidens förslag till planens område och lösning (Min D365-plan)
     const ERP_APPS = ["Business Central", "Finance", "Supply Chain", "Finance & Supply Chain", "Project Operations", "Commerce", "Human Resources"];
     const planArea = ans.area === "erp" || ERP_APPS.some((x) => app.includes(x)) ? "erp" : app ? "crm" : undefined;
-    if (planArea) updatePlan({ area: planArea });
-    if (app) updateBuyerContext({ product: app });
+    if (planArea && !getPlanArea()) updatePlan({ area: planArea });
     trackEvent("kom_igang_recommendation", {
       primary: res.primary?.app ?? null,
       complements: res.complements.map((c) => c.app).join(","),

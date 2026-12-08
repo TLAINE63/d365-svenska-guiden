@@ -203,6 +203,7 @@ const FinanceSupplyChain = () => {
  
   {/* Header */}
   <ProductHero
+savePlan={{ ref: "finance-scm", label: "Finance & Supply Chain Management", url: "/finance-supply-chain/" }}
   icon={FinanceIcon}
   eyebrow="Finance & Supply Chain Management"
         title="När passar Finance & Supply Chain Management (F&O)?"

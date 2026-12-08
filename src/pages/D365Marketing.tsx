@@ -107,6 +107,7 @@ const D365Marketing = () => {
       
       {/* Header */}
       <ProductHero
+savePlan={{ ref: "customer-insights", label: "Dynamics 365 Customer Insights", url: "/d365marketing/" }}
         icon={MarketingIcon}
         eyebrow="Dynamics 365 Customer Insights"
         title="Customer Insights – Journeys & Data."

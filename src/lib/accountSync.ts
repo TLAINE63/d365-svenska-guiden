@@ -1,7 +1,12 @@
-// Frivilligt köparkonto: speglar lokalt sparad plan, kortlista och kalkyler
-// till buyer_saved_state så att de finns kvar på andra enheter.
-// Utan inloggning förblir allt lokalt och anonymt som tidigare.
+// Frivilligt köparkonto: speglar Min plan till buyer_saved_state så att den finns kvar på andra enheter.
+// Utan inloggning förblir allt lokalt som tidigare.
+// Den nya planen (plan2027) ligger i kolumnen plan_v2. Äldre versioner av sajten skriver bara kolumnen data
+// och kan därför aldrig skriva över den nya planen. Sammanslagningen sker i plan2027/accountMerge.
 import { supabase } from "@/integrations/supabase/client";
+import { clearPlan2027, getPlan2027, replacePlan2027 } from "@/lib/plan2027/store";
+import { type PlanState, mergePlans, parsePlanState } from "@/lib/plan2027/model";
+import { mergeAccountState } from "@/lib/plan2027/accountMerge";
+import { clearD365Plan } from "@/lib/d365Plan";
 
 export const SYNCED_KEYS = [
   "d365_plan_v1",
@@ -13,6 +18,8 @@ export const SYNCED_KEYS = [
 ] as const;
 
 const PULLED_FLAG = "d365_account_pulled";
+// Kolumnen plan_v2 finns inte i de genererade typerna förrän de byggts om.
+const table = () => supabase.from("buyer_saved_state") as any;
 
 function readLocal(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -28,35 +35,44 @@ function readLocal(): Record<string, string> {
 let timer: number | null = null;
 let lastPushed = "";
 let currentUser: string | null = null;
+let busy = false;
+
+async function fetchRow(userId: string): Promise<{ data: Record<string, string>; plan: PlanState } | null> {
+  const { data: row, error } = await table().select("data, plan_v2").eq("user_id", userId).maybeSingle();
+  if (error) { console.error("Kunde inte läsa kontodata", error.message); return null; }
+  return { data: (row?.data ?? {}) as Record<string, string>, plan: parsePlanState(row?.plan_v2 ?? null) };
+}
 
 async function push() {
-  if (!currentUser) return;
-  const data = readLocal();
-  const json = JSON.stringify(data);
-  if (json === lastPushed) return;
-  const { error } = await supabase
-    .from("buyer_saved_state")
-    .upsert({ user_id: currentUser, data, updated_at: new Date().toISOString() });
-  if (!error) lastPushed = json;
-  else console.error("Kunde inte spara kontodata", error.message);
+  if (!currentUser || busy) return;
+  const before = JSON.stringify({ data: readLocal(), plan: getPlan2027() });
+  if (before === lastPushed) return;
+  busy = true;
+  try {
+    const row = await fetchRow(currentUser);
+    if (!row) return;
+    // En rensning på en annan enhet gäller även här: hämta och slå ihop allt i stället för att skriva över den.
+    if ((row.plan.clearedAt || "") > (getPlan2027().clearedAt || "")) { busy = false; await pullAndMerge(currentUser); return; }
+    const merged = mergePlans(getPlan2027(), row.plan);
+    if (JSON.stringify(merged) !== JSON.stringify(getPlan2027())) replacePlan2027(merged);
+    const data = readLocal();
+    const { error } = await table().upsert({ user_id: currentUser, data, plan_v2: merged, updated_at: new Date().toISOString() });
+    if (!error) lastPushed = JSON.stringify({ data, plan: getPlan2027() });
+    else console.error("Kunde inte spara kontodata", error.message);
+  } finally { busy = false; }
 }
 
 async function pullAndMerge(userId: string) {
-  const { data: row, error } = await supabase
-    .from("buyer_saved_state")
-    .select("data")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) { console.error("Kunde inte läsa kontodata", error.message); return; }
-  const server = (row?.data ?? {}) as Record<string, string>;
+  const row = await fetchRow(userId);
+  if (!row) return;
   const local = readLocal();
+  const result = mergeAccountState({ keys: local, plan: getPlan2027() }, { keys: row.data, plan: row.plan }, new Date().toISOString());
   let changed = false;
-  for (const k of SYNCED_KEYS) {
-    const s = server[k];
-    if (typeof s === "string" && s !== local[k]) {
-      try { localStorage.setItem(k, s); changed = true; } catch { /* ignore */ }
-    }
+  for (const [k, v] of Object.entries(result.keys)) {
+    if ((v ?? undefined) === local[k]) continue;
+    try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); changed = true; } catch { /* ignore */ }
   }
+  replacePlan2027(result.plan);
   await push();
   // Lokala moduler läser vid start – ladda om en gång per inloggning när data hämtats.
   const flag = `${PULLED_FLAG}:${userId}`;
@@ -122,10 +138,18 @@ const SESSION_RESET_KEYS = [
   "d365_expert_search_started",
   "d365_solution_journey_started",
   "d365_cost_journey_started",
+  "d365_visit_context",
+  "d365_tool_context",
 ];
 
-/** Rensar plan, kortlista, kalkyler, köparkontext och guidesvar lokalt och på kontot. */
+/**
+ * Rensar hela planen: svar, sammanhang, initiativ, sparade alternativ, underlag, kortlista, kalkylutkast och guidesvar,
+ * lokalt och på kontot. Tidpunkten för rensningen sparas, så att äldre uppgifter från en annan enhet,
+ * en äldre version av sajten eller en äldre kopia inte kommer tillbaka.
+ */
 export async function resetBuyerState() {
+  clearD365Plan();
+  clearPlan2027();
   for (const k of [...SYNCED_KEYS, ...LOCAL_RESET_KEYS]) {
     try { localStorage.removeItem(k); } catch { /* ignore */ }
   }

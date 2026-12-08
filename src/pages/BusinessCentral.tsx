@@ -302,6 +302,7 @@ const BusinessCentral = () => {
  
  {/* Hero */}
   <ProductHero
+savePlan={{ ref: "business-central", label: "Business Central", url: "/businesscentral/" }}
   icon={BusinessCentralIcon}
   eyebrow="Business Central"
   title={"När passar affärssystemet Microsoft\u00A0Dynamics\u00A0365 Business Central (BC) er verksamhet?"}

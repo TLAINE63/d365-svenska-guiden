@@ -51,6 +51,7 @@ const D365HumanResources = () => {
       <main>
 
       <ProductHero
+savePlan={{ ref: "human-resources", label: "Dynamics 365 Human Resources", url: "/d365humanresources/" }}
         icon={HumanResourcesIcon}
         eyebrow="Dynamics 365 Human Resources"
         title="Human Resources."

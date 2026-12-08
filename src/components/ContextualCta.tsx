@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { buildKomIgangUrl, type KomIgangContext } from "@/lib/komIgangUrl";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { contextualJourney } from "@/lib/ctaJourney";
-import { updatePlan } from "@/lib/d365Plan";
 import { usePartners } from "@/hooks/usePartners";
 import {
   clearBuyerContext,
@@ -13,7 +12,7 @@ import {
   hasBuyerContext,
   shortProductName,
   sizeLabel,
-  useBuyerContext,
+  useViewContext,
 } from "@/lib/buyerContext";
 
 interface ContextualCtaProps extends KomIgangContext {
@@ -42,7 +41,7 @@ const ContextualCta = ({
   className = "",
   links,
 }: ContextualCtaProps) => {
-  const buyer = useBuyerContext();
+  const buyer = useViewContext();
   const journey = contextualJourney(source || "", goal);
   const { data: partners = [] } = usePartners();
   // Anpassa bara om besökarens val inte krockar med sidans egen produkt/bransch
@@ -130,7 +129,7 @@ const ContextualCta = ({
           </div>
           <div className="flex flex-col gap-2 sm:flex-row md:flex-col">
             <Button asChild size="lg" className="min-h-12 whitespace-normal text-center font-bold">
-              <Link to={primaryTo} onClick={() => { if (journey) updatePlan({ area: journey.area }); track(primaryTo, "primary"); }}>
+              <Link to={primaryTo} onClick={() => track(primaryTo, "primary")}>
                 {primaryLabel}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

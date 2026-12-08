@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { hasPlanStarted, usePlanMeta } from "@/lib/d365Plan";
+import { usePlan2027 } from "@/lib/plan2027/store";
+import { isEmptyPlan } from "@/lib/plan2027/model";
 import { SYSTEMKOLLEN_PUBLISHED } from "@/lib/systemkollen";
 
 type NavLinkItem = { label: string; path?: string; href?: string; strong?: boolean; /** Produktnamn som visas under behovet (behov först, produkt sedan). */ product?: string };
@@ -253,7 +255,8 @@ ItemLink.displayName = "ItemLink";
 /** Diskret markering vid "Min D365-plan" när besökaren har en påbörjad plan sparad lokalt. */
 const PlanStartedBadge = () => {
   const meta = usePlanMeta();
-  if (!hasPlanStarted(meta)) return null;
+  const plan = usePlan2027();
+  if (!hasPlanStarted(meta) && isEmptyPlan(plan)) return null;
   return (
     <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[hsl(var(--accent))] px-2 py-0.5 align-middle text-[11px] font-semibold text-white">
       Påbörjad

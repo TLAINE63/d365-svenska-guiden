@@ -5,6 +5,8 @@ import { deriveCompareFilters, filtersToSearch, industrySlugFromName } from "@/l
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { clearSystemvalContext } from "@/lib/systemvalHandoff";
 import { signalBuyerActivity } from "@/lib/buyerEvents";
+import { getPlan2027, removePlanArtifact, savePlanArtifact, stampFields } from "@/lib/plan2027/store";
+import { artifactId } from "@/lib/plan2027/model";
 
 export type PlanArea = "erp" | "crm" | "migration" | "partner";
 export type PlanPriority = "important" | "investigate";
@@ -105,6 +107,7 @@ export function updatePlan(patch: Partial<PlanMeta>) {
   try { existed = localStorage.getItem(KEY) !== null; } catch { /* ignore */ }
   state = { ...snapshot(), ...patch };
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* memory-only fallback */ }
+  stampFields(Object.keys(patch).map((k) => `plan.${k}`));
   if (!existed) trackFunnelEvent({ event_type: "engagement", event_name: "plan_created", metadata: { area: state.area || null } });
   listeners.forEach((l) => l());
 }
@@ -113,12 +116,24 @@ export function setPlanDimension(key: string, priority: PlanPriority | null) {
   if (priority) dimensions[key] = priority; else delete dimensions[key];
   updatePlan({ dimensions });
 }
-/** Sparar (eller ersätter) en kalkyl per kalkylator i planen. */
+/** Sparade kalkyler i den form äldre läsare förväntar sig, hämtade ur planens beslutsunderlag. */
+export function planCalculations(artifacts: { toolId: string; title: string; url: string; savedAt: string; rows: PlanCalculationRow[] }[]): PlanCalculation[] {
+  return artifacts.map((a) => ({ id: a.toolId, product: a.title, url: a.url, savedAt: a.savedAt, rows: a.rows }));
+}
+/** Planens sparade område, om besökaren valt något. */
+export const getPlanArea = () => snapshot().area;
+/**
+ * Sparar en kalkyl som ett eget beslutsunderlag. Varje sparning med nya siffror blir en egen version:
+ * en ny kalkyl ersätter aldrig en som besökaren redan sparat. Exakt samma siffror sparas bara en gång.
+ */
 export function savePlanCalculation(calc: Omit<PlanCalculation, "savedAt">) {
-  const savedAt = new Date().toISOString().slice(0, 10);
-  const rest = (snapshot().calculations || []).filter((c) => c.id !== calc.id);
-  updatePlan({ calculations: [{ ...calc, savedAt }, ...rest].slice(0, 10) });
+  savePlanArtifact({ toolId: calc.id, title: calc.product, url: calc.url, rows: calc.rows });
   signalBuyerActivity("plan_saved", "min-plan");
+}
+/** Sant när just de här siffrorna redan finns sparade i planen. */
+export function isCalculationSaved(toolId: string, rows: PlanCalculationRow[]) {
+  const id = artifactId(toolId, rows);
+  return getPlan2027().artifacts.some((a) => a.id === id);
 }
 /** Sparar Behovsguidens resultat i planen och markerar steget som genomfört. */
 export function savePlanSolution(solution: Omit<PlanSolution, "savedAt">, needs: string[]) {
@@ -139,8 +154,11 @@ export function recordPlanContact(type: PlanContactType, partners: string[] = []
   const c: PlanContact = { type, date: new Date().toISOString().slice(0, 10), partners: partners.slice(0, 3) };
   updatePlan({ contacts: [c, ...(snapshot().contacts || [])].slice(0, 20) });
 }
+/** Tar bort ett sparat underlag, även ur den äldre kopian, så att det inte kommer tillbaka om sajten återställs till en tidigare version. */
 export function removePlanCalculation(id: string) {
-  updatePlan({ calculations: (snapshot().calculations || []).filter((c) => c.id !== id) });
+  removePlanArtifact(id);
+  const left = (snapshot().calculations || []).filter((c) => artifactId(c.id, c.rows) !== id);
+  if (left.length !== (snapshot().calculations || []).length) updatePlan({ calculations: left });
 }
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -149,7 +167,7 @@ function subscribe(listener: () => void) {
 export function usePlanMeta() { return useSyncExternalStore(subscribe, snapshot, () => EMPTY); }
 /** Sant när planen har något sparat innehåll (behov, prioriteringar, kalkyl eller guideresultat). */
 export function hasPlanStarted(meta: PlanMeta) {
-  return Boolean(meta.area || meta.needs.length || Object.keys(meta.dimensions).length || (meta.calculations?.length ?? 0) > 0 || meta.solution);
+  return Boolean(meta.area || meta.needs.length || Object.keys(meta.dimensions).length || meta.solution);
 }
 export function clearD365Plan() {
   clearBuyerContext();

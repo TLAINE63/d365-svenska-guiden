@@ -4,7 +4,7 @@
  * URL-/test-förifyllning har alltid företräde; profilen används bara som reserv.
  */
 import { useEffect, useRef } from "react";
-import { getBuyerProfile, saveProfile, type BuyerProfile } from "@/lib/buyerProfile";
+import { fillProfile, getBuyerProfile, saveProfile, type BuyerProfile } from "@/lib/buyerProfile";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 
 export type KravProduct = "erp" | "sales" | "service" | "marketing";
@@ -62,8 +62,8 @@ export function useKravProfileSync(a: SyncArgs) {
 
   useEffect(() => {
     if (!ready.current || !a.industry) return;
-    if (profileIndustryName(getBuyerProfile(), a.industries) === a.industry) return;
-    saveProfile({ company: { industry: industrySlug(a.industry) } });
+    // Kravspecens bransch fyller bara i en tom profil. En redan sparad bransch ändras bara i Min plan eller Behovsguiden.
+    fillProfile({ company: { industry: industrySlug(a.industry) } });
   }, [a.industry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

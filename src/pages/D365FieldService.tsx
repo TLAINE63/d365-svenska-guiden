@@ -101,6 +101,7 @@ const D365FieldService = () => {
       
       {/* Header */}
       <ProductHero
+savePlan={{ ref: "field-service", label: "Dynamics 365 Field Service", url: "/d365fieldservice/" }}
         icon={FieldServiceIcon}
         eyebrow="Dynamics 365 Field Service"
         title="Dynamics 365 Field Service"

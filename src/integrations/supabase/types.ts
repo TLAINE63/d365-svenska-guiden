@@ -447,17 +447,20 @@ export type Database = {
       buyer_saved_state: {
         Row: {
           data: NonNullable<Json>
+          plan_v2: Json | null
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           data?: NonNullable<Json>
+          plan_v2?: Json | null
           updated_at?: string
           user_id: string
         }
         Update: {
           data?: NonNullable<Json>
+          plan_v2?: Json | null
           updated_at?: string
           user_id?: string
         }

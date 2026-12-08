@@ -111,6 +111,7 @@ const D365CustomerService = () => {
       
       {/* Header */}
       <ProductHero
+savePlan={{ ref: "customer-service", label: "Dynamics 365 Customer Service", url: "/d365customerservice/" }}
         icon={CustomerServiceIcon}
         eyebrow="Dynamics 365 Customer Service"
         title="Dynamics 365 Customer Service"

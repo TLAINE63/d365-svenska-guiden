@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { usePlanMeta } from "@/lib/d365Plan";
+import { planCalculations, usePlanMeta } from "@/lib/d365Plan";
+import { usePlan2027 } from "@/lib/plan2027/store";
 import { readToolContext } from "@/lib/toolContext";
 import { buyerScope, resolveBuyerAction, type BuyerState } from "@/lib/buyerNextAction";
 import type { SourceTemplate } from "@/lib/nextSteps";
 
 export function useBuyerAction(path: string, template?: SourceTemplate) {
-  const plan = usePlanMeta();
+  const meta = usePlanMeta();
+  const { artifacts } = usePlan2027();
+  const plan = { ...meta, calculations: planCalculations(artifacts) };
   const scope = buyerScope(path);
   const [tools, setTools] = useState(readToolContext);
   const [selected, setSelected] = useState<{ scope: string; state: BuyerState }>();
