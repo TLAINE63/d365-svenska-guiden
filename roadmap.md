@@ -1,3 +1,8 @@
+## Min D365-plan 2027, Etapp 3 (2026-12-08)
+- [x] A till F: skydd mot överskrivning, gemensam modell, migrering och kontosynkning, Spara i Min plan, minsta gränssnitt, tester. Rapport: docs/MIN-D365-PLAN-2027-ETAPP-3.md.
+- [ ] Väntar på Thomas: godkännande av testerna före publicering (inget är publicerat), och test av kontosynkning med två riktiga inloggade enheter.
+- [ ] Etapp 4 enligt Thomas: ny användarupplevelse för Min plan. Partner Design System är fortsatt ett separat, opublicerat projekt.
+
 ## ISV Presence 2027, personliga erbjudanden (2026-12-08)
 - [x] Erbjudandesida, erbjudandelänkar, kampanjvy i Redaktionen, kampanjbilder, mejlmall och CSV. Rapport: docs/ISV-PRESENCE-2027-KAMPANJ.md.
 - [x] December ingår utan kostnad vid beställning före årsskiftet (villkor, erbjudande, beslutsunderlag).
