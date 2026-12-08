@@ -620,6 +620,12 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 # Premiumprofiler, kundperspektiv
 
+## Startsida 2027, isolerad förhandsvisning
+- [x] Bygg kompakt helsida med oförändrad navigation, fyra situationskort och personlig rådgivning.
+- [x] Samla Aktuellt, Partnernytt och INSIDE i separata dynamiska moduler och behåll befintliga verktygsadresser.
+- [x] Verifiera tre skärmbredder, skydd mot testmätning och jämför sidhöjd/sektioner med nuvarande startsida. 36 tester godkända; samtyckestest gav noll mät- eller formuläranrop.
+- [x] Leverera skärmbilder och inventering, utan produktionspublicering. Rapport: docs/STARTSIDA-2027-FORHANDSVISNING.md.
+
 ## Thomas porträtt vid rådgivning (2026-12-04)
 - [x] Lägg till befintligt porträtt i det gemensamma bokningserbjudandet, på partnerjämförelse och andra befintliga bokningsytor. Övriga rådgivningskort har redan porträtt och lämnas oförändrade.
 - [x] Partnerjämförelsen kontrollerad på 921 och 390 px: porträttet laddas, inget innehåll klipps och kontaktformuläret öppnas utan körfel. F&SCM-kalkylens porträtt också verifierat; granskningsdatum uppdaterade för berörda bokningssidor.

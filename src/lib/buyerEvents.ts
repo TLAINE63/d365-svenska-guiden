@@ -3,6 +3,7 @@
 import { activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
 import type { BuyerMeasureType } from "../../supabase/functions/_shared/buyerEvents";
 import { isInternalBrowser } from "@/lib/internalTraffic";
+import { isHomePreviewTraffic } from "@/lib/homePreviewTraffic";
 
 export { ACTIVITY_REDIRECTS, BUYER_ACTIVITIES, BUYER_EVENT_TOOLS, BUYER_EVENT_TYPES, STANDALONE_RESULT_PAGES, activityForPath, activityRedirectTarget, buyerEventPath, buyerToolForPath, type BuyerEventType } from "../../supabase/functions/_shared/buyerEvents";
 
@@ -24,7 +25,7 @@ export function getVisitorSessionId(): string {
  * så att anroparen vet om adressen ska bytas. Omladdning och ny rendering ger alltså ingen ny händelse.
  */
 export function recordBuyerEvent(type: BuyerEventType | BuyerMeasureType, tool: string, internal = false, step = ""): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || isHomePreviewTraffic()) return false;
   try {
     const key = `${flagKey(type, tool)}${step ? `:${step}` : ""}`;
     if (sessionStorage.getItem(key)) return false;
