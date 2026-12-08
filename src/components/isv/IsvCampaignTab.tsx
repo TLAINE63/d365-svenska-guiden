@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, CheckCircle2, Copy, Download, ExternalLink, Image as ImageIcon, Link2, Mail, RotateCcw, Send, Undo2, Upload } from "lucide-react";
+import { Ban, CheckCircle2, Copy, Download, ExternalLink, Image as ImageIcon, Link2, Mail, RotateCcw, Send, Undo2, Upload, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   CAMPAIGN_SEGMENTS, CAMPAIGN_STAGE_LABEL, CAMPAIGN_SUBJECTS, campaignCsv, campaignEmailHtml, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, LOGO_STATUS_LABEL, campaignSegments, campaignStage, parseContactImport,
   isvOfferKr, isvOfferPriceFacts, isvOfferUrl, type CampaignRow, type CampaignStage, type LogoStatus,
 } from "@/lib/isvOffer";
+import IsvContactQuickList from "@/components/isv/IsvContactQuickList";
 import { blobToDataUrl, campaignImageFilename, downloadBlob, renderCampaignImage } from "@/lib/isvCampaignImage";
 
 interface Props { token: string | null; onSessionExpired: () => void }
@@ -31,13 +32,16 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const [editing, setEditing] = useState<{ slug: string; name: string; email: string; title: string; linkedin: string; website: string; logoUrl: string; logoSource: string; logoStatus: LogoStatus } | null>(null);
   const [busy, setBusy] = useState("");
   const [onlyReady, setOnlyReady] = useState(false);
+  const [view, setView] = useState<"kampanj" | "kontakter">("kampanj");
   const [importOpen, setImportOpen] = useState(false), [importText, setImportText] = useState("");
   const [importResult, setImportResult] = useState<{ saved: string[]; kept: string[]; unmatched: string[]; skipped: string[] } | null>(null);
 
   const call = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke("manage-isv-offers", { body: { ...body, token } });
-    if ((error as { context?: { status?: number } } | null)?.context?.status === 401) { onSessionExpired(); throw new Error("401"); }
-    if (error || data?.error) throw new Error(data?.error || "Kunde inte sparas.");
+    const ctx = (error as { context?: Response } | null)?.context;
+    if (ctx?.status === 401) { onSessionExpired(); throw new Error("401"); }
+    if (error) { let message = ""; try { message = (await ctx?.json())?.error ?? ""; } catch { message = ""; } throw new Error(message || "Kunde inte sparas."); }
+    if (data?.error) throw new Error(data.error);
     return data;
   };
   const { data, isLoading, isError } = useQuery({ queryKey: ["isv-campaign", token], enabled: !!token, queryFn: () => call({ action: "list" }) as Promise<{ rows: CampaignRow[]; vendors_without_products: string[] }> });
@@ -76,8 +80,8 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const imageOf = (r: CampaignRow) => { const p = leadOf(r); return renderCampaignImage({ vendor: r.vendor_name, product: p?.name ?? r.vendor_name, category: p?.category, description: p?.short_description, apps: p?.apps ?? [], logoUrl: r.logo_url }); };
   const copy = async (text: string, done: string) => { try { await navigator.clipboard.writeText(text); toast.success(done); } catch { toast.error("Kunde inte kopiera. Markera och kopiera texten själv."); } };
 
-  async function copyEmail(r: CampaignRow) {
-    const input = { contactName: r.contact?.name, product: leadOf(r)?.name ?? r.vendor_name, url: urlOf(r) };
+  async function copyEmail(r: CampaignRow, to?: { name: string | null }) {
+    const input = { contactName: to ? to.name : r.contact?.name, product: leadOf(r)?.name ?? r.vendor_name, url: urlOf(r) };
     setBusy(`mail-${r.vendor_slug}`);
     try {
       let image: string | undefined; try { image = await blobToDataUrl(await imageOf(r)); } catch { image = undefined; }
@@ -126,6 +130,13 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
           {data.vendors_without_products.length > 0 && ` Utan publicerad produkt och därför utan erbjudande: ${data.vendors_without_products.join(", ")}.`}
         </p>
 
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Vy">
+          <Button variant={view === "kampanj" ? "default" : "outline"} aria-pressed={view === "kampanj"} onClick={() => setView("kampanj")}><Send className="w-4 h-4" />Kampanj och utskick</Button>
+          <Button variant={view === "kontakter" ? "default" : "outline"} aria-pressed={view === "kontakter"} onClick={() => setView("kontakter")}><Users className="w-4 h-4" />Snabbregistrera kontakter</Button>
+        </div>
+        {view === "kontakter" && <IsvContactQuickList rows={prospects} call={call} onChanged={() => qc.invalidateQueries({ queryKey: ["isv-campaign"] })} />}
+
+        {view === "kampanj" && <>
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm">Sök<Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Företag eller produkt" className="w-56" /></label>
           <label className="grid gap-1 text-sm">Produktområde<select className={select} value={segment} onChange={(e) => setSegment(e.target.value)}><option value="">Alla</option>{CAMPAIGN_SEGMENTS.map((s) => <option key={s}>{s}</option>)}</select></label>
@@ -200,6 +211,15 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                       {r.contact
                         ? <p><span className="font-medium">{r.contact.name || "Namn saknas"}</span>{r.details?.contact_title ? `, ${r.details.contact_title}` : ""} · {r.contact.email} <span className="text-muted-foreground">({r.contact.source})</span></p>
                         : <Badge variant="destructive">Kontaktuppgift saknas</Badge>}
+                      {(r.extra_contacts?.length ?? 0) > 0 && (
+                        <ul className="mt-1 space-y-0.5" data-extra-contacts>
+                          {r.extra_contacts!.map((c) => (
+                            <li key={c.id}>{c.name || "Namn saknas"}{c.title ? `, ${c.title}` : ""}{c.email ? ` · ${c.email}` : ""}
+                              {live && c.email && <> · <button type="button" className="underline text-primary" onClick={() => copyEmail(r, { name: c.name })}>Kopiera mejl till {c.name?.trim().split(/\s+/)[0] || "kontakten"}</button></>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <p className="mt-1 text-muted-foreground">{r.website ? <a className="underline" href={r.website} target="_blank" rel="noopener noreferrer">{r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a> : "Webbplats saknas"}{r.details?.contact_linkedin && <> · <a className="underline" href={r.details.contact_linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></>}{r.details?.logo_candidate_url && <> · <a className="underline" href={r.details.logo_candidate_url} target="_blank" rel="noopener noreferrer">Logotypförslag</a></>}{r.details?.logo_source ? ` · Källa: ${r.details.logo_source}` : ""}</p>
                       <button type="button" className="mt-1 underline text-primary" onClick={() => setEditing(editOf(r))}>{r.contact ? "Ändra uppgifter" : "Lägg till kontakt och uppgifter"}</button>
                     </>)}
@@ -258,6 +278,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
           })}
           {!shown.length && <li className="text-muted-foreground">Inga leverantörer matchar urvalet.</li>}
         </ul>
+        </>}
       </CardContent>
     </Card>
   );

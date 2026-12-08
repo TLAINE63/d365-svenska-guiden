@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isvOrderConfirmation } from './isvOrder';
 import { isCampaignPath, isIsolatedPreviewPath } from './previewPaths';
-import { campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferUrl, type CampaignRow } from './isvOffer';
+import { contactDone, contactLineError, contactListRows, normalizeContactLine, campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferUrl, type CampaignRow } from './isvOffer';
 
 const offer = { token: 't'.repeat(43), revoked_at: null, sent_at: null, note: null, first_viewed_at: null, last_viewed_at: null, view_count: 0, pdf_downloaded_at: null, order_started_at: null, ordered_at: null, order_id: null };
 const row = (o: Partial<typeof offer> = {}, presence = false): CampaignRow => ({ vendor_slug: 'acme', vendor_name: 'Acme', website: null, logo_url: null, presence_active: presence, contact: null, offer: { ...offer, ...o }, products: [{ id: 'acme-pay', name: 'Acme Pay', category: 'Finance', apps: ['Business Central', 'Sales'], geo: [], short_description: null }] });
@@ -104,5 +104,39 @@ describe('ISV Presence-erbjudandet', () => {
   it('produktintressen visas som andelar av de kategoriserade sidvisningarna', () => {
     expect(offerInterestShares([{ label: 'A', count: 30 }, { label: 'B', count: 60 }, { label: 'C', count: 10 }, { label: 'D', count: 0 }])).toEqual([{ label: 'B', share: 60 }, { label: 'A', share: 30 }, { label: 'C', share: 10 }]);
     expect(offerInterestShares([])).toEqual([]);
+  });
+});
+
+describe('Snabbregistrering av kontakter', () => {
+  const v = (slug: string, name: string, email?: string): CampaignRow => ({ ...row(), vendor_slug: slug, vendor_name: name, contact: email ? { name: null, email, source: 'Leverantörskontakt' } : null });
+  const list = [v('c', 'Cesium', 'a@cesium.se'), v('a', 'Ångström'), v('b', 'Beta', 'saknar-snabel')];
+  it('en leverantör är klar när huvudkontakten har en giltig e-postadress', () => {
+    expect(list.map(contactDone)).toEqual([true, false, false]);
+  });
+  it('filtrerar på klara och ej klara och sorterar på namn eller läge', () => {
+    expect(contactListRows(list, { filter: 'saknas' }).map((r) => r.vendor_name)).toEqual(['Beta', 'Ångström']);
+    expect(contactListRows(list, { filter: 'klara' }).map((r) => r.vendor_name)).toEqual(['Cesium']);
+    expect(contactListRows(list, { sort: 'klara_forst' }).map((r) => r.vendor_name)).toEqual(['Cesium', 'Beta', 'Ångström']);
+    expect(contactListRows(list, { sort: 'saknas_forst' }).map((r) => r.vendor_name)).toEqual(['Beta', 'Ångström', 'Cesium']);
+    expect(contactListRows(list, { search: 'cesium.se' }).map((r) => r.vendor_name)).toEqual(['Cesium']);
+  });
+  it('en rad som just fyllts i ligger kvar i urvalet tills det byts', () => {
+    const filled = list.map((r) => r.vendor_slug === 'a' ? v('a', 'Ångström', 'ny@angstrom.se') : r);
+    expect(contactListRows(filled, { filter: 'saknas', frozen: new Map([['a', false]]) }).map((r) => r.vendor_name)).toEqual(['Beta', 'Ångström']);
+    expect(contactListRows(filled, { filter: 'saknas' }).map((r) => r.vendor_name)).toEqual(['Beta']);
+  });
+  it('städar raden och stoppar ogiltig e-post, fel LinkedIn-adress och en tom extra kontakt', () => {
+    expect(normalizeContactLine({ name: ' Anna ', title: '', email: ' Anna@Acme.SE ', linkedin: 'linkedin.com/in/anna' })).toEqual({ name: 'Anna', title: '', email: 'anna@acme.se', linkedin: 'https://linkedin.com/in/anna' });
+    const ok = { name: 'Anna', title: '', email: 'anna@acme.se', linkedin: '' };
+    expect(contactLineError(ok)).toBeNull();
+    expect(contactLineError({ ...ok, email: 'anna(at)acme.se' })).toMatch(/E-postadressen/);
+    expect(contactLineError({ ...ok, linkedin: 'https://example.com/anna' })).toMatch(/LinkedIn/);
+    expect(contactLineError({ name: '', title: 'VD', email: '', linkedin: '' })).toBeNull();
+    expect(contactLineError({ name: '', title: 'VD', email: '', linkedin: '' }, { requireIdentity: true })).toMatch(/namn eller e-post/);
+  });
+  it('exporten tar med fler kontakter i sista kolumnen', () => {
+    const csv = campaignCsv([{ ...row(), extra_contacts: [{ id: '1', name: 'Eva Al', email: 'eva@acme.se', title: 'VD', linkedin: null }] }]);
+    expect(csv.split('\r\n')[0].endsWith('"Fler kontakter"')).toBe(true);
+    expect(csv.split('\r\n')[1].endsWith('"Eva Al, VD, eva@acme.se"')).toBe(true);
   });
 });

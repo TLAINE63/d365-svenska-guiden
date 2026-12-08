@@ -9,6 +9,7 @@ import { verifyAdminJWT } from '../_shared/isvAuth.ts';
  * Skickar aldrig e-post och ändrar aldrig publicering, verifiering eller Presence-status.
  */
 const httpsUrl = z.string().trim().max(300).url().refine((v) => v.startsWith('https://'), 'https');
+const linkedinUrl = httpsUrl.refine((v) => /^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(v), 'LinkedIn-adress');
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('list'), token: z.string() }),
   z.object({ action: z.literal('mark_sent'), token: z.string(), vendor_slug: z.string().min(1).max(200), sent: z.boolean() }),
@@ -21,6 +22,9 @@ const schema = z.discriminatedUnion('action', [
     // Kompletteringar är valfria: ett utelämnat fält lämnas orört.
     contact_title: z.string().trim().max(120).optional(), contact_linkedin: z.union([z.literal(''), httpsUrl.refine((v) => /^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(v), 'LinkedIn-adress')]).optional(),
     website: z.union([z.literal(''), httpsUrl]).optional(), logo_candidate_url: z.union([z.literal(''), httpsUrl]).optional(), logo_source: z.string().trim().max(300).optional(), logo_status: z.enum(['saknas', 'forslag', 'godkand', 'avbojd']).optional() }),
+  // Fler kontaktpersoner per leverantör. Huvudkontakten ligger kvar i isv_vendor_internal; båda tabellerna lägger adressen i ISV-månadsbrevets lista via databasregeln newsletter_sync_contact.
+  z.object({ action: z.literal('save_extra_contact'), token: z.string(), vendor_slug: z.string().min(1).max(200), id: z.string().uuid().optional(), contact_name: z.string().trim().max(120), contact_email: z.union([z.literal(''), z.string().trim().email().max(255)]), contact_title: z.string().trim().max(120), contact_linkedin: z.union([z.literal(''), linkedinUrl]) }),
+  z.object({ action: z.literal('delete_extra_contact'), token: z.string(), vendor_slug: z.string().min(1).max(200), id: z.string().uuid() }),
   z.object({ action: z.literal('order_check'), token: z.string(), vendor_slug: z.string().min(1).max(200), check: z.enum(['company', 'contact']), done: z.boolean() }),
 ]);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -50,6 +54,26 @@ Deno.serve(async (req) => {
       const { error } = await db.from('isv_offers').update({ [d.check === 'company' ? 'company_checked_at' : 'contact_checked_at']: d.done ? new Date().toISOString() : null }).eq('vendor_slug', d.vendor_slug);
       if (error) throw error; return response({ ok: true });
     }
+    if (d.action === 'save_extra_contact') {
+      const email = d.contact_email.toLowerCase();
+      if (!d.contact_name && !email) return response({ error: 'Ange namn eller e-post.' }, 400);
+      const [{ data: vendor }, { data: main }, { data: others, error: oErr }] = await Promise.all([
+        db.from('isv_vendors').select('slug').eq('slug', d.vendor_slug).maybeSingle(),
+        db.from('isv_vendor_internal').select('contact_email').eq('vendor_slug', d.vendor_slug).maybeSingle(),
+        db.from('isv_vendor_contacts').select('id, contact_email').eq('vendor_slug', d.vendor_slug),
+      ]);
+      if (oErr) throw oErr;
+      if (!vendor) return response({ error: 'Leverantören finns inte.' }, 404);
+      if (d.id && !(others ?? []).some((c) => c.id === d.id)) return response({ error: 'Kontakten finns inte.' }, 404);
+      if (email && (main?.contact_email?.toLowerCase() === email || (others ?? []).some((c) => c.id !== d.id && c.contact_email?.toLowerCase() === email))) return response({ error: 'Adressen finns redan på leverantören.' }, 409);
+      const fields = { contact_name: d.contact_name || null, contact_email: email || null, contact_title: d.contact_title || null, contact_linkedin: d.contact_linkedin || null };
+      const { data: saved, error } = d.id
+        ? await db.from('isv_vendor_contacts').update(fields).eq('id', d.id).eq('vendor_slug', d.vendor_slug).select('id').single()
+        : await db.from('isv_vendor_contacts').insert({ vendor_slug: d.vendor_slug, ...fields }).select('id').single();
+      if (error) { if (error.code === '23505') return response({ error: 'Adressen finns redan på leverantören.' }, 409); throw error; }
+      return response({ ok: true, id: saved.id });
+    }
+    if (d.action === 'delete_extra_contact') { const { error } = await db.from('isv_vendor_contacts').delete().eq('id', d.id).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'import_contacts') {
       // Matchar bara på exakt företagsnamn (utan bolagsform) eller leverantörens kortnamn. Befintliga kontakter skrivs aldrig över.
       const key = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(ab|aps|as|a\/s|oy|oyj|gmbh|ltd|inc|bv|b\.v\.|llc|group|software)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -87,15 +111,18 @@ Deno.serve(async (req) => {
     }
 
     // list
-    const [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR] = await Promise.all([
+    const [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR] = await Promise.all([
       db.from('isv_vendors').select('slug, name, website, logo_url, premium_vendor, information_status').order('name'),
       db.from('isv_solutions').select('solution_id, name, vendor_slug, category, products, geo, short_description, premium_product, sort_order').eq('is_published', true).eq('publish_d365', true).order('sort_order').order('name'),
       db.from('isv_vendor_internal').select('vendor_slug, contact_name, contact_email, contact_title, contact_linkedin, logo_candidate_url, logo_source, logo_status'),
       db.from('isv_solution_overrides').select('solution_id, sales_contact_name, sales_contact_email, admin_contact_name, admin_contact_email, vendor_contact_name, vendor_contact_email'),
       db.from('isv_invitations').select('vendor_slug, solution_id, email, created_at').order('created_at', { ascending: false }),
       db.from('isv_offers').select('*'),
+      db.from('isv_vendor_contacts').select('id, vendor_slug, contact_name, contact_email, contact_title, contact_linkedin').order('created_at'),
     ]);
-    for (const r of [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR]) if (r.error) throw r.error;
+    for (const r of [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR]) if (r.error) throw r.error;
+    const extras = new Map<string, { id: string; name: string | null; email: string | null; title: string | null; linkedin: string | null }[]>();
+    for (const c of extraR.data ?? []) { const list = extras.get(c.vendor_slug) ?? []; list.push({ id: c.id, name: c.contact_name, email: c.contact_email, title: c.contact_title, linkedin: c.contact_linkedin }); extras.set(c.vendor_slug, list); }
     const solutions = solutionsR.data ?? [];
     const byVendor = new Map<string, typeof solutions>();
     for (const s of solutions) { if (!s.vendor_slug) continue; const list = byVendor.get(s.vendor_slug) ?? []; list.push(s); byVendor.set(s.vendor_slug, list); }
@@ -126,6 +153,7 @@ Deno.serve(async (req) => {
         presence_active: v.premium_vendor === true || products.some((p) => p.premium_product === true),
         products: products.map((p) => ({ id: p.solution_id, name: p.name, category: p.category, apps: p.products ?? [], geo: p.geo ?? [], short_description: p.short_description })),
         contact,
+        extra_contacts: extras.get(v.slug) ?? [],
         verified: v.information_status === 'verified',
         details: { contact_title: i?.contact_title ?? null, contact_linkedin: i?.contact_linkedin ?? null, logo_candidate_url: i?.logo_candidate_url ?? null, logo_source: i?.logo_source ?? null, logo_status: i?.logo_status ?? 'saknas' },
         offer: o ? { token: o.token, revoked_at: o.revoked_at, sent_at: o.sent_at, note: o.note, first_viewed_at: o.first_viewed_at, last_viewed_at: o.last_viewed_at, view_count: o.view_count, pdf_downloaded_at: o.pdf_downloaded_at, order_started_at: o.order_started_at, ordered_at: o.ordered_at, order_id: o.order_id, declined_at: o.declined_at ?? null, company_checked_at: o.company_checked_at ?? null, contact_checked_at: o.contact_checked_at ?? null, confirmation_sent_at: o.confirmation_sent_at ?? null } : null,

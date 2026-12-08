@@ -2298,6 +2298,55 @@ export type Database = {
           },
         ]
       }
+      isv_vendor_contacts: {
+        Row: {
+          contact_email: string | null
+          contact_linkedin: string | null
+          contact_name: string | null
+          contact_title: string | null
+          created_at: string
+          id: string
+          updated_at: string
+          vendor_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_email?: string | null
+          contact_linkedin?: string | null
+          contact_name?: string | null
+          contact_title?: string | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+          vendor_slug: string
+        }
+        Update: {
+          contact_email?: string | null
+          contact_linkedin?: string | null
+          contact_name?: string | null
+          contact_title?: string | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+          vendor_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isv_vendor_contacts_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: false
+            referencedRelation: "isv_vendors"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "isv_vendor_contacts_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: false
+            referencedRelation: "isv_vendors_d365_public"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       isv_vendor_internal: {
         Row: {
           buyer_opportunity_agreement_status: string

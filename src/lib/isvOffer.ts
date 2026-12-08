@@ -17,7 +17,9 @@ export const isvOfferKr = kr;
 
 export interface CampaignProduct { id: string; name: string; category: string; apps: string[]; geo: string[]; short_description: string | null }
 export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null; declined_at?: string | null; company_checked_at?: string | null; contact_checked_at?: string | null; confirmation_sent_at?: string | null }
-export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null; verified?: boolean; details?: CampaignDetails }
+export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null; verified?: boolean; details?: CampaignDetails; extra_contacts?: CampaignExtraContact[] }
+/** Fler kontaktpersoner hos samma leverantör. Huvudkontakten (contact) är den som räknas för "Redo för utskick". */
+export interface CampaignExtraContact { id: string; name: string | null; email: string | null; title: string | null; linkedin: string | null }
 export type LogoStatus = 'saknas' | 'forslag' | 'godkand' | 'avbojd';
 /** Interna kompletteringar per leverantör. Logotypstatus är redaktionens granskning; publik visning styrs fortfarande av registrets logotyp. */
 export interface CampaignDetails { contact_title: string | null; contact_linkedin: string | null; logo_candidate_url: string | null; logo_source: string | null; logo_status: LogoStatus }
@@ -146,13 +148,13 @@ export function campaignEmailHtml(c: { contactName?: string | null; product: str
 /** CSV med semikolon; celler som börjar med formeltecken neutraliseras. */
 const cell = (v: unknown) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
 export function campaignCsv(rows: CampaignRow[]): string {
-  const head = ['Företag', 'Webbplats', 'Redo för utskick', 'Återstår', 'Logotyp', 'Logotypkälla', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'Befattning', 'E-post', 'LinkedIn', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning'];
+  const head = ['Företag', 'Webbplats', 'Redo för utskick', 'Återstår', 'Logotyp', 'Logotypkälla', 'Produkter', 'Antal produkter', 'Dynamics 365-appar', 'Kontaktperson', 'Befattning', 'E-post', 'LinkedIn', 'Kontaktkälla', 'Status', 'Utskickat', 'Besökt', 'Underlag nedladdat', 'Beställning påbörjad', 'Beställning mottagen', 'Grundprofil', 'Erbjudandelänk', 'Ämnesrad', 'Pris exkl. moms', 'Anteckning', 'Fler kontakter'];
   const day = (v?: string | null) => (v ? v.slice(0, 10) : '');
   const lines = rows.map((r) => { const lead = campaignLeadProduct(r); const o = r.offer;
     const ready = campaignReadiness(r);
     return [r.vendor_name, r.website ?? '', ready.ready ? 'Ja' : 'Nej', ready.checks.filter((c) => !c.ok).map((c) => c.label).join(', '), campaignLogoLabel(r), r.details?.logo_source ?? '', r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.details?.contact_title ?? '', r.contact?.email ?? '', r.details?.contact_linkedin ?? '', r.contact?.source ?? '',
       CAMPAIGN_STAGE_LABEL[campaignStage(r)], day(o?.sent_at), day(o?.first_viewed_at), day(o?.pdf_downloaded_at), day(o?.order_started_at), day(o?.ordered_at),
-      lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(o.token) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? ''].map(cell).join(';'); });
+      lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(o.token) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? '', (r.extra_contacts ?? []).map((c) => [c.name, c.title, c.email].filter(Boolean).join(', ')).join(' | ')].map(cell).join(';'); });
   return `\uFEFF${[head.map(cell).join(';'), ...lines].join('\r\n')}`;
 }
 
@@ -183,4 +185,40 @@ export function offerInterestShares(rows: { label: string; count: number }[]): {
   const total = rows.reduce((sum, r) => sum + Math.max(0, r.count), 0);
   if (!total) return [];
   return rows.map((r) => ({ label: r.label, share: Math.round((Math.max(0, r.count) / total) * 100) })).filter((r) => r.share >= 1).sort((a, b) => b.share - a.share);
+}
+
+/**
+ * Snabbregistrering av kontakter i kampanjvyn. En leverantör är klar när huvudkontakten har en giltig e-postadress,
+ * samma regel som kontrollpunkten "Kontaktväg finns" i campaignReadiness.
+ */
+export type ContactListFilter = 'alla' | 'saknas' | 'klara';
+export type ContactListSort = 'namn' | 'saknas_forst' | 'klara_forst';
+export const contactDone = (row: Pick<CampaignRow, 'contact'>): boolean => !!row.contact?.email && EMAIL.test(row.contact.email);
+/**
+ * Urval och ordning i snabblistan. `frozen` håller kvar läget för rader som ändrats sedan urvalet gjordes,
+ * så att en rad inte försvinner eller byter plats medan man fyller i nästa.
+ */
+export function contactListRows(rows: CampaignRow[], opts: { filter?: ContactListFilter; sort?: ContactListSort; search?: string; frozen?: Map<string, boolean> } = {}): CampaignRow[] {
+  const { filter = 'alla', sort = 'namn', search = '', frozen } = opts;
+  const done = (r: CampaignRow) => frozen?.get(r.vendor_slug) ?? contactDone(r);
+  const q = search.trim().toLowerCase();
+  const text = (r: CampaignRow) => [r.vendor_name, r.contact?.name, r.contact?.email, ...(r.extra_contacts ?? []).flatMap((c) => [c.name, c.email])].filter(Boolean).join(' ').toLowerCase();
+  const byName = (a: CampaignRow, b: CampaignRow) => a.vendor_name.localeCompare(b.vendor_name, 'sv');
+  return rows
+    .filter((r) => (filter === 'alla' || (filter === 'klara') === done(r)) && (!q || text(r).includes(q)))
+    .sort((a, b) => sort === 'namn' || done(a) === done(b) ? byName(a, b) : (sort === 'klara_forst') === done(a) ? -1 : 1);
+}
+export interface ContactLineValues { name: string; title: string; email: string; linkedin: string }
+const LINKEDIN = /^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i;
+/** Städar en inmatad rad: blanksteg bort, e-post i gemener och https:// framför en LinkedIn-adress som klistrats in utan. */
+export function normalizeContactLine(v: ContactLineValues): ContactLineValues {
+  const linkedin = v.linkedin.trim();
+  return { name: v.name.trim(), title: v.title.trim(), email: v.email.trim().toLowerCase(), linkedin: linkedin && !/^https?:\/\//i.test(linkedin) ? `https://${linkedin}` : linkedin.replace(/^http:\/\//i, 'https://') };
+}
+/** Felmeddelande för en rad, eller null när den kan sparas. En extra kontakt måste ha namn eller e-post. */
+export function contactLineError(v: ContactLineValues, opts: { requireIdentity?: boolean } = {}): string | null {
+  if (v.email && !EMAIL.test(v.email)) return 'E-postadressen ser inte rätt ut.';
+  if (v.linkedin && !LINKEDIN.test(v.linkedin)) return 'LinkedIn-adressen ska börja med linkedin.com.';
+  if (opts.requireIdentity && !v.name && !v.email) return 'Ange namn eller e-post, eller ta bort kontakten.';
+  return null;
 }
