@@ -6,6 +6,7 @@
 export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/admin/stadier/": "2026-12-04",
   "/aktuellt/": "2026-12-08",
+  "/branscher/": "2026-12-08",
   "/aktuellt/business-applications-i-work-iq-allmant-tillgangligt/": "2026-12-03",
   "/aktuellt/microsoft-ignite-2026-dynamics-365-in-copilot/": "2026-12-03",
   "/aktuellt/microsoft-contact-center-intelligence-allmant-tillgangligt/": "2026-12-03",

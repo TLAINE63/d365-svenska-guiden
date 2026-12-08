@@ -9,7 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
-import { ChevronRight, Sparkles, ChevronDown } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import { useCoveredIndustries } from "@/hooks/useCoveredIndustries";
 import { usePartners } from "@/hooks/usePartners";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
@@ -45,7 +45,7 @@ const INDUSTRY_CONTEXT: Record<string, string> = {
 
 
 
-import { INDUSTRY_IMAGES } from "@/data/industryImages";
+import { INDUSTRY_IMAGES, INDUSTRY_IMAGE_ORIGIN, INDUSTRY_IMAGES_AI_NOTE } from "@/data/industryImages";
 
 const GEOGRAPHY_HIERARCHY = ["Sverige", "Norden", "Europa", "Globalt"];
 
@@ -189,14 +189,6 @@ const Branscher = () => {
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <span
-                          title="AI-assisterat branschinnehåll"
-                          aria-label="AI-assisterat branschinnehåll"
-                          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-cyan-500/95 text-white text-[10px] font-semibold px-2 py-0.5"
-                        >
-                          <Sparkles className="w-3 h-3" />
-                          AI
-                        </span>
                       </div>
                     )}
                     <div className="flex flex-col gap-1 p-2.5 pr-7">
@@ -223,6 +215,12 @@ const Branscher = () => {
                   </Link>
                 );
               })}
+            </div>
+            <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+              {filteredIndustries.some((ind) => INDUSTRY_IMAGES[ind.slug]) && filteredIndustries.every((ind) => !INDUSTRY_IMAGES[ind.slug] || INDUSTRY_IMAGE_ORIGIN[ind.slug] === "ai") && (
+                <p data-industry-image-note>{INDUSTRY_IMAGES_AI_NOTE}</p>
+              )}
+              <p>Texterna på branschsidorna är AI-assisterade och redaktionellt granskade. Partneruppgifter är manuellt kvalitetssäkrade.</p>
             </div>
           </div>
         </section>

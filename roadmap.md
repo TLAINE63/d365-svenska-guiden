@@ -674,3 +674,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Förhandsvisning på /forhandsvisning/aktuellt/ med gemensamt flöde, filter, I fokus, kommande event och avsändarmärkning; omätt och noindex.
 - [x] Verifiering enligt version 2 och rapport i docs/AKTUELLT-2027-FORHANDSVISNING.md.
 - [ ] Produktionsinförande på /aktuellt/: väntar på Thomas godkännande.
+
+## Branschbilder och branschpilot (2026-12-08)
+- [x] AI-symbolen borttagen från branschkorten, gemensam text under korten och diskret märkning av herobilden på branschsidorna (alla 21 bilder belagda som AI-genererade).
+- [ ] Pilot Branschsidor 2027: Livsmedel & Processindustri på /forhandsvisning/bransch-livsmedel/ (noindex, omätt), enligt Thomas dokument.

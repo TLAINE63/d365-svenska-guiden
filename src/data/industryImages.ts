@@ -90,3 +90,22 @@ export const INDUSTRY_IMAGES_LARGE: Record<string, string> = {
  "offentlig-sektor": big19,
  "uthyrning": big20,
 };
+
+/**
+ * Bildens ursprung per bransch. Endast bilder vars ursprung är belagt får en märkning:
+ * "ai" = AI-genererad illustration, "foto" = verkligt fotografi, "kund" = bild från kund eller partner.
+ * Samtliga 21 nuvarande branschbilder är framtagna med bildgenerering (kontrollerat mot projektets
+ * historik 2026-12-08). En bild som byts ut ska få sitt nya ursprung här, annars visas ingen märkning.
+ */
+export type IndustryImageOrigin = "ai" | "foto" | "kund";
+export const INDUSTRY_IMAGE_ORIGIN: Record<string, IndustryImageOrigin> = Object.fromEntries(
+  Object.keys(INDUSTRY_IMAGES).map((slug) => [slug, "ai" as const]),
+);
+export const INDUSTRY_IMAGE_ORIGIN_LABEL: Record<IndustryImageOrigin, string> = {
+  ai: "AI-genererad illustration",
+  foto: "Fotografi",
+  kund: "Bild från kund",
+};
+/** Gemensam text under branschkorten; används bara när alla visade bilder är AI-genererade. */
+export const INDUSTRY_IMAGES_AI_NOTE = "Branschbilderna är AI-genererade illustrationer av typiska verksamhetsmiljöer.";
+

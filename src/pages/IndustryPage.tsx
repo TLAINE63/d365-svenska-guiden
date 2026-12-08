@@ -85,6 +85,7 @@ import utbildningImg from "@/assets/industries/utbildning.webp";
 import offentligSektorImg from "@/assets/industries/offentlig-sektor.webp";
 import uthyrningImg from "@/assets/industries/uthyrning.webp";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
+import { INDUSTRY_IMAGE_ORIGIN, INDUSTRY_IMAGE_ORIGIN_LABEL } from "@/data/industryImages";
 
 const INDUSTRY_IMAGES: Record<string, string> = {
  "tillverkning": tillverkningImg,
@@ -361,6 +362,9 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
  />
  <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/60 to-background/20" aria-hidden />
  <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" aria-hidden />
+ {slug && INDUSTRY_IMAGE_ORIGIN[slug] && (
+ <span data-industry-image-origin className="absolute bottom-2 right-3 z-10 rounded bg-background/70 px-1.5 py-0.5 text-[10px] text-muted-foreground">{INDUSTRY_IMAGE_ORIGIN_LABEL[INDUSTRY_IMAGE_ORIGIN[slug]]}</span>
+ )}
  </>
  ) : (
  <div className="absolute inset-0 bg-gradient-to-b from-muted/40 to-background" aria-hidden />
