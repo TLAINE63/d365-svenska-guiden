@@ -1,0 +1,16 @@
+import { z } from 'zod';
+export const wrappedContactSchema = z.object({ company_name: z.string().trim().min(1, 'Ange företagsnamn.').max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email('Ange en giltig e-postadress.').max(255), audience: z.enum(['partner','isv','microsoft','csp','other']) });
+export function emailDraft(html: string, subject: string, emails: string[], external: boolean) {
+  const clean = z.array(z.string().email()).min(1).max(100).parse(emails);
+  const b64 = (value: string) => {
+    const bytes = new TextEncoder().encode(value);
+    return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
+  };
+  const body = b64(html).match(/.{1,76}/g)?.join('\r\n') || '';
+  return [`X-Unsent: 1`,`${external ? 'Bcc' : 'To'}: ${clean.join(', ')}`,`Subject: =?UTF-8?B?${b64(subject)}?=`,`MIME-Version: 1.0`,`Content-Type: text/html; charset=UTF-8`,`Content-Transfer-Encoding: base64`,'',body,''].join('\r\n');
+}
+export function downloadReport(content: string, filename: string, type: string) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}

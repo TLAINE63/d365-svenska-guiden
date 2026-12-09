@@ -748,3 +748,11 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Thomas provar själv: Safari på Mac, fysisk iPhone, skärmläsare, verklig utskrift i Safari och Firefox.
 - [ ] Etapp 4C (inte beställd): formgiven PDF av hela planen eller ett initiativ, och förbättrad delning.
 - [ ] Etapp 5 startas först på Thomas besked. Nästa utvecklingsområde är Partner Design System och gemensam partneridentitet.
+
+## Wrapped & Rapporter (2026-12-09)
+- [x] Redaktion: Partner-Wrapped, Totalrapport och Ekosystem-Wrapped med periodval och förhandsgranskning.
+- [x] Registrerade partnermottagare och externt adressregister för företag/kontaktpersoner utan publika profiler.
+- [x] Testmejl och säkra partnerrapportutskick; externa säljutskick som mejlunderlag, inte kalla apputskick.
+- [x] Kontrollera riktiga rapportdata, perioder, integritet och kontaktflöde.
+
+- [ ] Wrapped: kontroll av mejlunderlag i Thomas eget mejlprogram och skarpt partnerutskick (väntar på Thomas, ingen partner mejlas utan separat godkännande).

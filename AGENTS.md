@@ -59,3 +59,4 @@
 - Solution Partner and ISV programs use their existing separate URLs with shared ProgramNavigation audience links and native section anchors; reuse profile checks, benchmarks and contact dialogs to avoid parallel lead flows.
 - Newsletter rules: supabase/functions/_shared.
 - Snitcher sync selects its workspace server-side to prevent request-driven credential use.
+- Wrapped uses shared metrics; ecosystem exports are totals-only and external contacts never create public profiles or a CRM.

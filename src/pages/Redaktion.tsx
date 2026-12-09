@@ -10,6 +10,7 @@ import RedaktionSalesKitTab from "@/components/RedaktionSalesKitTab";
 import RedaktionPartnerTeaser from "@/components/RedaktionPartnerTeaser";
 import RedaktionTermsTab from "@/components/RedaktionTermsTab";
 import RedaktionPartnerMonthlyReport from "@/components/RedaktionPartnerMonthlyReport";
+import RedaktionWrappedReports from "@/components/RedaktionWrappedReports";
 import { lazy, Suspense, useState } from "react";
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const AdminStadier = lazy(() => import("@/pages/AdminStadier"));
@@ -295,6 +296,7 @@ export default function Redaktion() {
                 ...(isAdmin ? [["budget", "Budget 2027", "Prognos och utfall"] as [string, string, string]] : [])] },
               { id: "insikter", label: "5. Statistik & synlighet", hint: "Hur sajten och partners presterar", tabs: [
                 ["stats", "Statistik", "Besök, köpresor och rapporter"],
+                ["wrapped", "Wrapped & Rapporter", "Periodrapporter och externa kontaktpersoner"],
                 ...(isAdmin ? [["stages", "Stadier", "Köpresestadier, produkttaggar och signalpoäng"] as [string, string, string]] : []),
                 ["ai", "AI-synlighet", "Hur AI-tjänster nämner sajten"],
                 ["backlinks", "Backlänkar", "Länkar från andra sajter"]] },
@@ -393,6 +395,10 @@ export default function Redaktion() {
             <AdminStatsSummary token={token || ""} onSessionExpired={logout} />
             <AdminUnderlagFunnel token={token} onSessionExpired={logout} />
             <RedaktionPartnerMonthlyReport token={token} onSessionExpired={logout} />
+          </TabsContent>
+
+          <TabsContent value="wrapped">
+            <RedaktionWrappedReports token={token} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="ai">

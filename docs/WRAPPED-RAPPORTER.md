@@ -1,0 +1,25 @@
+# Wrapped & Rapporter, 2026-12-09
+
+Redaktion > Statistik & synlighet > Wrapped & Rapporter.
+
+- Partner-Wrapped och Totalrapport visar egna partneraggregat och sajtens totalsiffror. Ekosystem-Wrapped saknar privata partnersiffror.
+- Perioder: senaste tre, sex eller tolv månaderna, sedan publicering / första registrerade besöket och egna datum för exempelvis ett avslutat avtal.
+- Registrerade avtalskontakter, profilkontakter, aktiva partnerprenumeranter och aktiva rapportmottagare hämtas från befintliga källor. Direktutskick kräver samma partnerkoppling och ny kontroll av avregistrering/spärrning. Mottagarna visas före bekräftelse och delar Till-rad endast inom partnern.
+- Externa företag/personer har ett privat adressregister utan publika profiler eller nyhetsbrevsregistrering. Externa rapporter hämtas som EML-mejlunderlag för eget mejlprogram (Thomas val); externa adresser ligger i Bcc för att inte avslöjas för varandra. Ingen automatisk extern kampanj eller kall appmejlning.
+- Rapportdata läses vid varje förhandsvisning/utskick. Företagsidentifiering är senaste synkade data, inte realtid. Unika besökare räknas per dag; produktintresse redovisas som sidvisningar, inte köpintention. Alla registrerade besökare räknas, inklusive Thomas och partnerpersonal.
+- Befintliga månatliga partnerberäkningar återanvänds och hela datamängden pagineras. Listor/matchningar/jämförelser är separata mätpunkter och summeras inte till en påhittad total räckvidd.
+- Direkt rapportutskick kräver admin/editor-session med omedelbar rollkontroll. Exportnyckel ger ingen åtkomst. Utskicks-id tas i anspråk före mejlning för att undvika dubbla utskick.
+
+## Verifierat
+
+- 23 tester passerade (Wrapped-regler och befintliga trafikexporttester).
+- Inloggad kontroll: Sirocco Partner-Wrapped och Totalrapport, ekosystem utan privata Siroccosiffror, externa kontaktuppgifter sparade och ändrade via UI, lästes tillbaka och endast den skapade testkontakten raderades.
+- EML-mejlunderlaget laddades ned i webbläsaren.
+- Mobil rapportbredd 338px, innehållsbredd 338px (ingen horisontell överbredd). Desktopförhandsgranskning kontrollerad.
+- Ett tydligt märkt internt Totalrapport-test accepterades av mejltjänsten. Ingen partner har fått ett test eller skarpt utskick.
+
+## Inte verifierat
+
+- Faktisk inkorgsmottagning, Outlook/Gmail-rendering och öppning/redigering av EML i Thomas eget mejlprogram.
+- Skarpt partnerutskick kräver separat godkännande. Samma tjänstanrop användes för internt test men externa mottagare har inte kontaktats.
+- Redaktionens nya flik måste publiceras för att nå d365.se; rapportfunktion och privat tabell är redan aktiva.

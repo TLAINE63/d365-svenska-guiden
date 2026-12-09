@@ -7319,6 +7319,37 @@ export type Database = {
         }
         Relationships: []
       }
+      wrapped_report_contacts: {
+        Row: {
+          audience: string
+          company_name: string
+          contact_name: string
+          created_at: string
+          email: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: string
+          company_name: string
+          contact_name?: string
+          created_at?: string
+          email: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          company_name?: string
+          contact_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       assignment_profiles_public: {

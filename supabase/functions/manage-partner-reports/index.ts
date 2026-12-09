@@ -6,6 +6,7 @@ import { computePartnerMetrics } from "../_shared/partnerMonthlyMetrics.ts";
 import { companySignal, visitPath } from "../_shared/snitcherSignals.ts";
 import { loadSignalInputs } from "../_shared/signalInputs.ts";
 import { buildBasicTeaserStats, renderBasicTeaserHtml, DEFAULT_TEASER_BENEFITS, type BasicTeaserStats } from "./basicTeaser.ts";
+import { handleWrapped } from "./wrapped.ts";
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
 
 // Test/preview mails may only go to the site's own mailboxes, never arbitrary recipients.
@@ -579,12 +580,21 @@ serve(async (req) => {
         isCronJob = typeof secret === "string" && secret.length > 0 && secret === provided;
       }
     }
-    if (!isCronJob && !(await verifyJWT(token || "", JWT_SECRET, action === "partner_monthly_stats"))) {
+    if (!isCronJob && !(await verifyJWT(token || "", JWT_SECRET, (action === "partner_monthly_stats" || String(action).startsWith("wrapped_"))))) {
       return new Response(JSON.stringify({ error: "Ogiltig session" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
+
+    if (String(action).startsWith("wrapped_")) {
+      try {
+        const result = await handleWrapped(supabase, action, data);
+        return new Response(JSON.stringify(result), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      } catch (error) {
+        return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Kunde inte skapa rapporten." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
 
     switch (action) {
       case "list": {

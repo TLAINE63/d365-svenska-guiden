@@ -666,6 +666,13 @@
       "when": 1796757518172,
       "tag": "0094_buyer_saved_state_plan_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1796810849910,
+      "tag": "0095_wrapped_report_contacts",
+      "breakpoints": true
     }
   ]
 }
