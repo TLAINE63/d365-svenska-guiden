@@ -249,7 +249,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
             Endast publicerade partners
           </label>
           <div className="ml-auto text-sm text-muted-foreground">
-            {filteredExplore.length} partners • {totalCompanies} företag totalt
+            {filteredExplore.length} partners • {totalCompanies} identifierade företag totalt
           </div>
         </div>
 
@@ -260,7 +260,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
             <p className="font-medium text-foreground">Inga Snitcher-data hittades för perioden {exploreStart} → {exploreEnd}.</p>
             <p>Möjliga orsaker:</p>
             <ul className="text-left max-w-md mx-auto list-disc pl-5 space-y-1">
-              <li>Inga identifierade företagsbesök på partnerprofiler under perioden.</li>
+              <li>Inga identifierade företag på partnerprofiler under perioden.</li>
               <li>Snitcher-synken har inte körts ännu, klicka <strong>Synka Snitcher</strong> i sektionen nedan.</li>
               <li>Slutdatumet ligger före senaste synkade session.</li>
             </ul>
@@ -293,7 +293,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
                       {!p.is_featured && <Badge variant="outline" className="text-xs">ej publicerad</Badge>}
                       <span className="text-xs text-muted-foreground">/partner/{p.partner_slug}</span>
                     </div>
-                    <Badge>{p.companies.length} företag</Badge>
+                    <Badge>{p.companies.length} identifierade företag</Badge>
                   </button>
                   {isOpen && (
                     <div className="border-t divide-y">
@@ -439,7 +439,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
             <ul className="list-disc pl-4 space-y-1">
               <li>Profilvisningar och klick från d365.se egen mätning</li>
               <li>Exponering i filter, på branschsidor och i Partnernytt</li>
-              <li>Identifierade besökande företag via Snitcher</li>
+              <li>Identifierade företag via Snitcher</li>
               <li>Redaktionellt innehåll (changelog, nästa period) från inställningarna nedan</li>
             </ul>
             <ul className="list-disc pl-4 space-y-1">
@@ -476,7 +476,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
                     <span className="text-xs text-muted-foreground">{d.period_start} → {d.period_end}</span>
                   </div>
                   <div className="text-sm text-muted-foreground truncate">
-                    {d.recipient_email || <em>saknar mottagare</em>} • {d.companies?.length || 0} företag
+                    {d.recipient_email || <em>saknar mottagare</em>} • {d.companies?.length || 0} identifierade företag
                     {d.error_message && <span className="text-destructive ml-2">⚠ {d.error_message}</span>}
                   </div>
                 </div>
@@ -525,7 +525,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Företag i rapporten ({viewing.companies?.length || 0})</label>
+                  <label className="text-sm font-medium mb-2 block">Identifierade företag i rapporten ({viewing.companies?.length || 0})</label>
                   <div className="space-y-1 max-h-72 overflow-y-auto border rounded p-2">
                     {(viewing.companies || []).map((c: any) => {
                       const excluded = viewing.excluded_organisation_uuids?.includes(c.organisation_uuid);
@@ -637,7 +637,7 @@ export default function AdminPartnerReportsTab({ token }: { token: string | null
         </AccordionItem>
         <AccordionItem value="companies" className="border-b-0 px-4">
           <AccordionTrigger className="text-sm">
-            Företag som besökt partnerprofiler
+            Identifierade företag som besökt partnerprofiler
             <Badge variant="outline" className="ml-2 font-normal">namnen skickas aldrig</Badge>
           </AccordionTrigger>
           <AccordionContent>{exploreSection}</AccordionContent>
@@ -693,7 +693,7 @@ function MonthlyStatsReportCard({ token }: { token: string | null }) {
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
           Texterna nedan sparas globalt och bakas in i alla rapportutkast som genereras ovan – tillsammans med trafiksiffror,
-          "Var ni syntes" och anonymiserade besökande företag. Kontaktperson: {THOMAS_EMAIL}.
+          "Var ni syntes" och anonymiserade identifierade företag. Kontaktperson: {THOMAS_EMAIL}.
         </p>
 
         <div>

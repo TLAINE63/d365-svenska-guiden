@@ -584,19 +584,19 @@ function buildHtml(stats: PartnerStats, currentLabel: string, previousLabel: str
       <td style="padding:12px 14px;border-bottom:1px solid #eef0f3;font-size:13px;text-align:right;white-space:nowrap">${delta(cur, prev)}</td>
     </tr>`;
 
-  // "Vilka tittade" bullets
+  // "Identifierade företag" bullets
   const bullets: string[] = [];
   if (identifiedCompanies > 0) {
     const top2 = industryBreakdown.slice(0, 2);
     const industryStr = top2.length
       ? `, varav ${top2.map((b) => `${b.count} inom ${esc(b.industry)}`).join(" och ")}`
       : "";
-    bullets.push(`<strong>${identifiedCompanies}</strong> identifierade företag besökte er profil${industryStr}.`);
+    bullets.push(`Identifierade företag som besökte er profil: <strong>${identifiedCompanies}</strong>${industryStr}.`);
     if (activeEvaluators > 0) {
-      bullets.push(`<strong>${activeEvaluators}</strong> av dessa besökte även behovsanalysen, kravspecifikationen eller jämförelsevyn – vilket brukar indikera aktiv utvärdering.`);
+      bullets.push(`Identifierade företag som även besökte verktygssidor: <strong>${activeEvaluators}</strong>. De besökte behovsanalysen, kravspecifikationen eller jämförelsevyn, vilket brukar indikera aktiv utvärdering.`);
     }
   } else {
-    bullets.push(`Under perioden kunde inga företag identifieras bland besökarna på er profil. Det är inte ovanligt – mobil- och privattrafik förblir anonym.`);
+    bullets.push(`Identifierade företag som besökte er profil: <strong>0</strong>. Det är inte ovanligt – mobil- och privattrafik förblir anonym.`);
   }
   if (topEntryPath) {
     bullets.push(`Vanligaste vägen in till er profil: <strong>${esc(topEntryPath)}</strong>.`);
@@ -804,17 +804,24 @@ function buildHtml(stats: PartnerStats, currentLabel: string, previousLabel: str
             Kontaktförfrågningar skickas till er i realtid via e-post. Raden ovan är summan för perioden.
           </p>
 
-          <!-- Vilka tittade -->
-          <h2 style="margin:28px 0 8px;font-size:18px;color:#0f172a">Vilka tittade</h2>
-          <p style="margin:0 0 10px;color:#64748b;font-size:13px;line-height:1.55">
-             Aggregerad bild av samtyckta och senast synkroniserade företagsbesökare på er profil under perioden. Vi lämnar aldrig ut enskilda företagsnamn: köpare ska kunna researcha ostört.
+          <!-- Identifierade företag -->
+          <h2 style="margin:28px 0 8px;font-size:18px;color:#0f172a">Identifierade företag</h2>
+          <p style="margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.55">
+             Identifierade företag är besökare vars företag vi har kunnat känna igen, efter samtycke. Övriga besök är anonyma och räknas bara i siffrorna ovan. Vi lämnar aldrig ut enskilda företagsnamn: köpare ska kunna researcha ostört.
           </p>
+          <table role="presentation" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 12px">
+            <tr><td style="padding:16px 18px;background:#0f2540;border-radius:8px">
+              <div style="font-size:11px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.6px">Identifierade företag</div>
+              <div style="font-size:32px;font-weight:700;color:#ffffff;line-height:1.15;margin-top:4px">${identifiedCompanies}</div>
+              <div style="font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.5">besökte er profil på d365.se under perioden</div>
+            </td></tr>
+          </table>
           <ul style="margin:6px 0 0 0;padding-left:20px;color:#334155;font-size:14px">
             ${bulletsHtml}
           </ul>
           ${identifiedCompanies > 0 ? `
           <p style="margin:12px 0 0;padding:10px 12px;background:#fff7ed;border-left:3px solid #ea580c;border-radius:4px;color:#7c2d12;font-size:13px;line-height:1.5">
-            Vill ni ha en aggregerad genomgång av branscher och storlekar bland besökarna? Svara på detta mejl.
+            Vill ni ha en aggregerad genomgång av branscher och storlekar bland de identifierade företagen? Svara på detta mejl.
           </p>` : ""}
 
           <!-- Partner Performance -->

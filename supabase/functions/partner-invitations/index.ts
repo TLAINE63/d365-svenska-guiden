@@ -107,7 +107,7 @@ function salesPitchSiteStatsHtml(): string {
 }
 
 function salesPitchSnitcherHtml(): string {
-  return imageBlockHtml("Identifierade besökande företag", SNITCHER_SNIP_URL, "Identifierade besökande företag");
+  return imageBlockHtml("Identifierade företag", SNITCHER_SNIP_URL, "Identifierade företag");
 }
 
 // JWT verification for admin operations

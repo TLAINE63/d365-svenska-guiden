@@ -943,9 +943,10 @@ export function renderCompanyBlockHtml(stats: DraftStats | null): string {
   const rows = stats?.companyBlock || [];
   if (!rows.length) {
     return `
-      <h2 style="margin:26px 0 8px;font-size:17px;color:#0f172a">Vilka typer av företag som besökt er profil</h2>
-      <p style="margin:0;color:#64748b;font-size:13px">Inga identifierade företagsbesök under perioden.</p>`;
+      <h2 style="margin:26px 0 8px;font-size:17px;color:#0f172a">Identifierade företag</h2>
+      <p style="margin:0;color:#64748b;font-size:13px">Identifierade företag som besökte er profil under perioden: <strong>0</strong>. Övriga besök är anonyma.</p>`;
   }
+  const total = rows.reduce((s, r) => s + r.companies, 0);
   const body = rows.map(r => `
     <tr>
       <td style="padding:10px 14px;border-bottom:1px solid #eef0f3;font-size:14px;color:#0f172a">${esc(r.industry)}</td>
@@ -955,15 +956,22 @@ export function renderCompanyBlockHtml(stats: DraftStats | null): string {
     </tr>`).join("");
 
   return `
-      <h2 style="margin:26px 0 8px;font-size:17px;color:#0f172a">Vilka typer av företag som besökt er profil</h2>
+      <h2 style="margin:26px 0 8px;font-size:17px;color:#0f172a">Identifierade företag</h2>
+      <table role="presentation" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 12px">
+      <tr><td style="padding:16px 18px;background:#0f2540;border-radius:8px">
+        <div style="font-size:11px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.6px">Identifierade företag</div>
+        <div style="font-size:32px;font-weight:700;color:#ffffff;line-height:1.15;margin-top:4px">${total}</div>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.5">besökte er profil på d365.se under perioden</div>
+      </td></tr>
+    </table>
       <p style="margin:0 0 12px;color:#64748b;font-size:12px;line-height:1.55">
-        Redovisningen är anonymiserad. Vi lämnar aldrig ut företagsnamn, domän, ort eller besöksdatum – endast bransch, grovt storleksintervall och antal besök. Kombinationer med färre än två företag redovisas som "Övriga branscher".
+        Identifierade företag är besökare vars företag vi har kunnat känna igen. Övriga besök är anonyma. Redovisningen är anonymiserad. Vi lämnar aldrig ut företagsnamn, domän, ort eller besöksdatum – endast bransch, grovt storleksintervall och antal besök. Kombinationer med färre än två företag redovisas som "Övriga branscher".
       </p>
       <table width="100%" style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
         <thead><tr style="background:#f8fafc">
           <th style="padding:9px 14px;text-align:left;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px">Bransch</th>
           <th style="padding:9px 14px;text-align:left;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px">Storlek</th>
-          <th style="padding:9px 14px;text-align:right;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px">Företag</th>
+          <th style="padding:9px 14px;text-align:right;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px">Identifierade företag</th>
           <th style="padding:9px 14px;text-align:right;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px">Besök</th>
         </tr></thead>
         <tbody>${body}</tbody>
@@ -1023,7 +1031,7 @@ export function renderVisibilityHtml(stats: DraftStats | null): string {
     items.push(`Vanligaste vägen in till er profil: <strong>${esc(stats.topEntryPath)}</strong>.`);
   }
   if (stats.activeEvaluators > 0) {
-    items.push(`<strong>${stats.activeEvaluators}</strong> av besökarna tittade även på behovsanalysen, kravspecifikationen eller jämförelsevyn – ofta ett tecken på aktiv utvärdering.`);
+    items.push(`<strong>${stats.activeEvaluators}</strong> identifierade företag tittade även på behovsanalysen, kravspecifikationen eller jämförelsevyn, ofta ett tecken på aktiv utvärdering.`);
   }
   for (const p of stats.industryPagesListed || []) {
     items.push(`Branschguiden för <strong>${esc(p.name)}</strong> – ${p.views} visningar med ert kort under perioden.`);

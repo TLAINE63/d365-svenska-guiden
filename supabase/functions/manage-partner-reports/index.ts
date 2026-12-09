@@ -530,7 +530,7 @@ async function generateDrafts(supabase: any, opts: { period_start?: string; peri
     const exposure = (c.guideListingViews ?? 0) + c.compareViews + c.industryListingViews + (c.otherListingViews ?? 0);
     const intro = `Här är er månadsrapport för ${periodLabel}. Under perioden hade er profil på d365.se ${c.profileVisits} visningar, ni syntes ${exposure} gånger i listor, filter och jämförelser och ${c.contactRequests ?? 0} kontaktförfrågningar förmedlades till er.` +
       (companies.length > 0
-        ? ` Besökande företag redovisas anonymiserat med bransch och grovt storleksintervall.`
+        ? ` Identifierade företag: ${companies.length}, redovisade anonymiserat med bransch och grovt storleksintervall.`
         : ``);
 
 
@@ -1600,7 +1600,7 @@ serve(async (req) => {
         const intro = `Här kommer er totalrapport för hela perioden sedan ni publicerades på d365.se (${periodLabel}). ` +
           `Under perioden har er profil haft ${c.profileVisits} visningar och ni har visats ${exposure} gånger i partnerguiden, jämförelsevyn och branschlistor.` +
           (companies.length > 0
-            ? ` Vi har dessutom identifierat ${companies.length} företag som besökt er profil – redovisade anonymiserat med bransch och storlek.`
+            ? ` Identifierade företag som besökt er profil: ${companies.length}, redovisade anonymiserat med bransch och storlek.`
             : ``);
 
         const html = await renderDraftEmail(supabase, {

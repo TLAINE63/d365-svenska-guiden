@@ -513,11 +513,11 @@ export default function AdminSalesPitchV2Tab({ token, onSessionExpired }: Props)
   ${renderBoxes(boxes)}`;
 
     const companiesHtml = companies.length
-      ? `<h3 style="margin:24px 0 10px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-weight:700">Identifierade besökande företag (${companies.length})</h3>
+      ? `<h3 style="margin:24px 0 10px;font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-weight:700">Identifierade företag (${companies.length})</h3>
          <ul style="margin:0;padding-left:20px;color:#334155;font-size:13px;line-height:1.7">
            ${companies.map((c: any) => `<li>${esc(c.name)}</li>`).join("")}
          </ul>`
-      : `<p style="margin:24px 0 0;color:#64748b;font-size:13px">Identifierade besökande företag: inga matchningar från Snitcher.</p>`;
+      : `<p style="margin:24px 0 0;color:#64748b;font-size:13px">Identifierade företag: inga matchningar från Snitcher.</p>`;
 
     return `
 <div style="margin:32px 0 0;padding:24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
@@ -632,8 +632,8 @@ export default function AdminSalesPitchV2Tab({ token, onSessionExpired }: Props)
   const buildSnitcherCompaniesHtml = (_summary?: any): string => {
     return `
 <div style="margin:24px 0 0">
-  <div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:10px">Identifierade besökande företag</div>
-  <img src="${SNITCHER_IMG_URL}" alt="Identifierade besökande företag" style="display:block;width:100%;max-width:600px;height:auto;border:1px solid #e2e8f0;border-radius:10px" />
+  <div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:10px">Identifierade företag</div>
+  <img src="${SNITCHER_IMG_URL}" alt="Identifierade företag" style="display:block;width:100%;max-width:600px;height:auto;border:1px solid #e2e8f0;border-radius:10px" />
 </div>`;
   };
 
@@ -1077,7 +1077,7 @@ export default function AdminSalesPitchV2Tab({ token, onSessionExpired }: Props)
                 </div>
                 <div>
                   <Label htmlFor={`body-${k}`}>
-                    Brödtext (använd <code className="text-xs">[NAMN]</code> för mottagarens kontaktnamn{k === "published" ? <>, <code className="text-xs">{"{{INVITATION_LINK}}"}</code> för unik profileringslänk</> : null}, <code className="text-xs">{"{{PDF_LINK}}"}</code> för länk till partneravtalet (PDF), <code className="text-xs">{"{{SITE_STATS}}"}</code> för 8-rutors statistikblock, <code className="text-xs">{"{{SNITCHER_COMPANIES}}"}</code> för identifierade besökande företag)
+                    Brödtext (använd <code className="text-xs">[NAMN]</code> för mottagarens kontaktnamn{k === "published" ? <>, <code className="text-xs">{"{{INVITATION_LINK}}"}</code> för unik profileringslänk</> : null}, <code className="text-xs">{"{{PDF_LINK}}"}</code> för länk till partneravtalet (PDF), <code className="text-xs">{"{{SITE_STATS}}"}</code> för 8-rutors statistikblock, <code className="text-xs">{"{{SNITCHER_COMPANIES}}"}</code> för identifierade företag)
                   </Label>
                   {activeTab === k && (
                     <div className="flex flex-wrap gap-2 my-2">

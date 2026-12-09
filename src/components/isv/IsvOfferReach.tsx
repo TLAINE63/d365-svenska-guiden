@@ -36,7 +36,7 @@ export default function IsvOfferReach({ currentVendorSlug }: { currentVendorSlug
   const traffic = [
     { value: fmt(pulse.uniqueVisitors), label: 'unika besökare' },
     { value: fmt(pulse.pageViews), label: 'sidvisningar' },
-    { value: fmt(pulse.companies), label: 'identifierade besökande företag' },
+    { value: fmt(pulse.companies), label: 'identifierade företag' },
   ];
   const catalogue = [
     { value: fmt(solutions.length), label: 'registrerade tilläggslösningar' },

@@ -404,7 +404,7 @@ async function buildSummary(
     .sort((a, b) => b.count - a.count)
     .slice(0, 8);
 
-  // ── Identifierade besökande företag (90d) ───────────────────────────
+  // ── Identifierade företag (90d) ───────────────────────────
   const relatedPaths = relatedPathsFor(partner);
   const profilePath = `/partner/${partner.slug}`;
   const { data: companyRows } = await supabase
@@ -530,7 +530,7 @@ async function buildSummary(
     }
   } else {
     lines.push("");
-    lines.push("IDENTIFIERADE FÖRETAG: Inga identifierade besökande företag för denna partner senaste 90 dagarna.");
+    lines.push("IDENTIFIERADE FÖRETAG: Inga identifierade företag för denna partner senaste 90 dagarna.");
   }
 
   if (recentNews.length) {
@@ -619,7 +619,7 @@ ${topFilterContexts.length ? `
 ${topFilterContexts.map((c) => `<li>${esc(c.label)} – ${c.count}</li>`).join("")}
 </ul>` : ""}
 
-<h2 style="font-size:14px;text-transform:uppercase;letter-spacing:0.5px;color:#475569;margin:22px 0 8px">Identifierade besökande företag (90d)${maskCompanyNames ? ' <span style="color:#94a3b8;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0">(företagsnamn maskerade)</span>' : ""}</h2>
+<h2 style="font-size:14px;text-transform:uppercase;letter-spacing:0.5px;color:#475569;margin:22px 0 8px">Identifierade företag (90d)${maskCompanyNames ? ' <span style="color:#94a3b8;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0">(företagsnamn maskerade)</span>' : ""}</h2>
 ${identifiedCompanies.length ? `
 <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
 <thead><tr style="background:#f8fafc">
