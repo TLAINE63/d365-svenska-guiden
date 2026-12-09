@@ -243,7 +243,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
   const businessSummary = visible.verksamhet && (
     <section aria-labelledby="plan-business-summary" className={`${panel} border-l-4 border-l-accent`} data-plan-chosen>
       <p className={eyebrow}>Era val hittills</p>
-      <h2 id="plan-business-summary" className="mt-1.5 text-xl font-semibold text-foreground">Det här har ni valt</h2>
+      <h2 id="plan-business-summary" className="mt-1.5 text-xl font-semibold text-foreground">Det här har du valt</h2>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground print:hidden">Uppgifterna kommer från era egna val och svar på d365.se, till exempel i Behovsguiden eller en kalkyl. De används för att visa innehåll som passar. Stämmer de inte längre, eller gällde de en annan verksamhet? Ändra dem eller börja om från början.</p>
       {chosen.length > 0
         ? <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
