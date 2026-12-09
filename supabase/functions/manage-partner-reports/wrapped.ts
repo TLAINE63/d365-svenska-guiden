@@ -5,9 +5,10 @@ import { computePartnerBuckets } from '../_shared/partnerMonthlyMetrics.ts';
 import { visitorKey } from '../_shared/siteTraffic.ts';
 import { allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
+import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
 
 const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email().max(255).transform(v=>v.toLowerCase()), audience: z.enum(['partner','isv','microsoft','csp','other']) });
-const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem']), partner_slug: z.string().max(120).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
+const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem']), partner_slug: z.string().max(120).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
 // Paginate every source. A long Wrapped must not silently stop at the API's first 1,000 rows.
 async function all(db: any, table: string, columns: string, time?: string, start?: string, until?: string) {
   const out: any[] = [];
@@ -73,9 +74,10 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   const ownIdentified = partner ? identifiedSummary(identified,partner.slug) : null;
   const metric = partnerData?.periods.get('wrapped')?.get(partner?.slug);
   const report: WrappedReport = {
-    title: input.kind==='total' ? `Totalrapport, ${partner.name}` : `d365.se - WRAPPED${partner ? ', '+partner.name : ''}`,
+    title: wrappedTheme(input.theme).heading && partner ? `Slutrapport från d365.se, ${partner.name}` : input.kind==='total' ? `Totalrapport, ${partner.name}` : `d365.se - WRAPPED${partner ? ', '+partner.name : ''}`,
+    theme:input.theme,
     kind:input.kind,start:range.start,end:range.end,createdAt:now,partnerName:partner?.name,
-    intro:input.intro || (partner ? `Här kommer er sammanfattning från d365.se för perioden ${range.start} till ${range.end}.` : `Här är en sammanfattning av aktiviteten på d365.se under perioden ${range.start} till ${range.end}.`),
+    intro:input.intro || (partner && input.theme==='avslut' ? `Här kommer er sista sammanfattning från d365.se, för perioden ${range.start} till ${range.end}.` : partner ? `Här kommer er sammanfattning från d365.se för perioden ${range.start} till ${range.end}.` : `Här är en sammanfattning av aktiviteten på d365.se under perioden ${range.start} till ${range.end}.`),
     site: {pageviews:traffic.length,visitors:ids.size,identified:siteIdentified.count,partners:registry.count || 0,verified:(registry.data || []).filter((p:any)=>p.information_status==='verified' && p.information_verified_at).length,solutions:solutions.count || 0},
     ...(partner ? {partner:{profileViews:metric?.profileViews || 0,listed:metric?.listed || 0,matched:metric?.matched || 0,compared:metric?.compared || 0,saved:metric?.saved || 0,websiteClicks:metric?.websiteClicks || 0,identified:ownIdentified?.count || 0}} : {}),
     products:appPageviews(traffic),industries:ownIdentified?.industries || siteIdentified.industries,
@@ -106,7 +108,7 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
     const {data:existing,error:readError}=await db.from('email_send_log').select('status,template_name').eq('id',input.request_id).maybeSingle();
     if (readError) throw new Error('Kunde inte kontrollera tidigare utskick.');
     if(existing) return {ok:existing.status==='sent',status:existing.status,repeated:true};
-    const {error:claimError}=await db.from('email_send_log').insert({id:input.request_id,recipient_email:to.join(', '),template_name:'wrapped_report',subject:report.title,status:'pending',metadata:{kind:input.kind,partner_slug:input.partner_slug || null,start:report.start,end:report.end,test:action==='wrapped_send_test'}});
+    const {error:claimError}=await db.from('email_send_log').insert({id:input.request_id,recipient_email:to.join(', '),template_name:'wrapped_report',subject:report.title,status:'pending',metadata:{kind:input.kind,theme:input.theme,partner_slug:input.partner_slug || null,start:report.start,end:report.end,test:action==='wrapped_send_test'}});
     if(claimError) throw new Error('Utskicket har redan påbörjats. Kontrollera utskicksloggen.');
     const key=Deno.env.get('RESEND_API_KEY');
     if(!key) { await db.from('email_send_log').update({status:'failed',error_message:'Mail service unavailable'}).eq('id',input.request_id); throw new Error('Mejltjänsten är inte tillgänglig.'); }

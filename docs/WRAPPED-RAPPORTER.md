@@ -23,3 +23,6 @@ Redaktion > Statistik & synlighet > Wrapped & Rapporter.
 - Faktisk inkorgsmottagning, Outlook/Gmail-rendering och öppning/redigering av EML i Thomas eget mejlprogram.
 - Skarpt partnerutskick kräver separat godkännande. Samma tjänstanrop användes för internt test men externa mottagare har inte kontaktats.
 - Redaktionens nya flik måste publiceras för att nå d365.se; rapportfunktion och privat tabell är redan aktiva.
+
+## Teman (2026-12-09)
+Temat väljs i Redaktionen per utskick: Standard, Vinter, Vår, Sommar, Höst, Lucia, Jul, Nyår och Avslutning. Temat ändrar färger, rubrikrad och hälsning. Avslutning ger rubriken Slutrapport, perioden sedan publicering och ett tack för samarbetet före signaturen. Siffrorna påverkas aldrig. Temana ligger i `supabase/functions/manage-partner-reports/wrappedThemes.ts`.

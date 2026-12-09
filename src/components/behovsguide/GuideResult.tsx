@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Pencil, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,19 +64,23 @@ export default function GuideResult({ result: r, answers, partnerUrl, canDeepen,
   const title = r.kind === "product" && r.title.startsWith("Dynamics 365 ")
     ? r.mainProducts.map((p, i) => <span key={p}>{i > 0 && " eller "}<span className="whitespace-nowrap">Dynamics&nbsp;365</span> <span className="sm:whitespace-nowrap">{PRODUCT_LABEL[p]}</span></span>)
     : nowrapBrand(r.title);
+  // Länken Se och ändra era svar överst på sidan öppnar listan med svaren.
+  const [openAnswers, setOpenAnswers] = useState(false);
+  useEffect(() => {
+    const sync = () => { if (window.location.hash === "#era-svar") setOpenAnswers(true); };
+    sync(); window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   return (
     <section aria-labelledby="resultat-h" data-testid="guide-result">
-      <p className="text-sm font-medium text-accent mb-2">Behovsguiden</p>
-      <h1 id="resultat-h" className="text-2xl sm:text-[28px] font-semibold text-foreground">Er rekommenderade väg framåt</h1>
-
-      <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+      <div className="plan2027-card rounded-xl border border-border border-l-4 border-l-primary bg-card p-5 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent" data-testid="guide-strength">{r.kind === "not_now" ? "Huvudbudskap" : STRENGTH_LABEL[r.strength]}</p>
         <p className="mt-1 text-xl sm:text-2xl font-semibold text-foreground text-balance" data-testid="guide-title">{title}</p>
         {r.message && <p className="mt-3 text-[15px] leading-relaxed text-foreground">{nowrapBrand(r.message)}</p>}
         {r.kind !== "not_now" && <p className="mt-2 text-sm text-muted-foreground">{nowrapBrand(r.strengthNote)}</p>}
         {r.messageLinks.length > 0 && <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">{r.messageLinks.map((l) => <li key={l.label}><GuideA link={l} /> <ArrowRight className="inline h-3.5 w-3.5 align-[-2px] text-primary" aria-hidden /></li>)}</ul>}
         {canDeepen && (
-          <Button className="mt-4" variant="outline" onClick={onDeepen}>Gör rekommendationen säkrare, cirka 3 minuter <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+          <Button className="mt-4 h-auto min-h-10 whitespace-normal text-left" variant="outline" onClick={onDeepen}>Gör rekommendationen säkrare, cirka 3 minuter <ArrowRight className="h-4 w-4" aria-hidden /></Button>
         )}
       </div>
 
@@ -136,7 +141,7 @@ export default function GuideResult({ result: r, answers, partnerUrl, canDeepen,
         />
       </div>
 
-      <details className="mt-6 rounded-lg border border-border bg-card p-4">
+      <details id="era-svar" className="mt-6 scroll-mt-28 rounded-lg border border-border bg-card p-4" open={openAnswers} onToggle={(e) => setOpenAnswers((e.target as HTMLDetailsElement).open)}>
         <summary className="cursor-pointer text-sm font-semibold text-foreground">Era svar</summary>
         <dl className="mt-3 divide-y divide-border text-sm">
           {answers.map((row) => (

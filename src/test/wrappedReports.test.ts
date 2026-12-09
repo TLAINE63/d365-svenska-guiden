@@ -33,3 +33,28 @@ describe('Wrapped, identifierade företag och faktiska mätpunkter',()=>{
   it('fem företag kan visas som branschaggregat',()=>expect(identifiedSummary(Array.from({length:5},(_,i)=>visit(String(i),'/crm/'))).industries).toEqual([{label:'Tillverkning',count:5}]));
   it('sidvisningar är inte påstådda produktval',()=>expect(appPageviews([{page_path:'/businesscentral/'},{page_path:'/d365sales/?x=1'},{page_path:'/crm/'}])).toEqual([{label:'Business\u00a0Central',count:1},{label:'Sales',count:1}]));
 });
+
+import { renderWrapped } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+import { suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
+describe('Wrapped, teman',()=>{
+  const report={title:'Test',start:'2026-01-01',end:'2026-12-09',createdAt:'2026-12-09T10:00:00Z',intro:'Hej',kind:'partner' as const,partnerName:'Exempelpartner',site:{pageviews:1,visitors:1,identified:1,partners:1,verified:1,solutions:1},products:[],industries:[]};
+  it('föreslår Lucia fram till 13 december, sedan jul och nyår',()=>{
+    expect(suggestedTheme('2026-12-09')).toBe('lucia');
+    expect(suggestedTheme('2026-12-20')).toBe('jul');
+    expect(suggestedTheme('2026-12-30')).toBe('nyar');
+  });
+  it('föreslår årstiden övriga månader',()=>expect(['2026-02-10','2026-04-10','2026-07-10','2026-10-10'].map(suggestedTheme)).toEqual(['vinter','var','sommar','host']));
+  it('ett okänt tema ger standardutseendet',()=>expect(wrappedTheme('finns-inte').id).toBe('standard'));
+  it('avslutningstemat blir en slutrapport med tack för samarbetet',()=>{
+    const html=renderWrapped({...report,theme:'avslut'});
+    expect(html).toContain('SLUTRAPPORT');
+    expect(html).toContain('sista statistikrapport');
+  });
+  it('standardtemat har ingen avslutningstext eller säsongshälsning',()=>{
+    const html=renderWrapped(report);
+    expect(html).toContain('WRAPPED');
+    expect(html).not.toContain('sista statistikrapport');
+    expect(html).not.toContain('God jul');
+  });
+  it('jultemat lägger till hälsningen utan att ändra siffrorna',()=>expect(renderWrapped({...report,theme:'jul'})).toContain('God jul och gott nytt år'));
+});

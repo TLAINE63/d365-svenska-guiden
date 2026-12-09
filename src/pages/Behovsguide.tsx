@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { useToolResultSignal } from "@/hooks/useToolResultSignal";
@@ -34,13 +35,24 @@ import { DEFAULT_RULES, parseGuideRules } from "@/lib/behovsguide/rules";
 import { CONFIRMED_INDUSTRY_NOTE, industryFromParam, knownFromAnswers, knownFromPlan, PLAN_INDUSTRY_NOTE, SUGGESTED_INDUSTRY_NOTE } from "@/lib/behovsguide/prefill";
 
 const STORAGE_KEY = "d365_behovsguide_v2";
-type Mode = "start" | "questions" | "result" | "deep";
-interface Stored { version: string; answers: Answers; known: string[] }
+/** Sätts när guiden används i den här sessionen, så att frågan om att fortsätta eller börja om bara ställs vid ett nytt besök. */
+const SESSION_KEY = "d365_behovsguide_active";
+type Mode = "start" | "resume" | "questions" | "result" | "deep";
+interface Stored { version: string; answers: Answers; known: string[]; savedAt?: string }
+const todayIso = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+const markActive = () => { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* guiden fungerar utan lagring */ } };
+const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const CARD = "plan2027-card rounded-xl border border-border bg-card p-5 sm:p-8";
+const STEPS = [
+  { title: "Svara på några korta frågor", text: "Sex steg om vad ni vill göra, ert nuläge och er verksamhet. Vet ni inte, väljer ni Vet inte." },
+  { title: "Få en första bedömning", text: "Guiden visar vilken väg som verkar passa, varför och vilka alternativ som finns." },
+  { title: "Gå vidare när ni vill", text: "Mejla resultatet till er själva, spara det i Min plan eller ändra svaren. Ni kan alltid börja om." },
+];
 
 const load = (): Stored | null => {
   try {
     const v = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
-    return v && v.version === GUIDE_VERSION && v.answers && typeof v.answers === "object" ? { version: v.version, answers: v.answers, known: Array.isArray(v.known) ? v.known : [] } : null;
+    return v && v.version === GUIDE_VERSION && v.answers && typeof v.answers === "object" ? { version: v.version, answers: v.answers, known: Array.isArray(v.known) ? v.known : [], savedAt: typeof v.savedAt === "string" ? v.savedAt : undefined } : null;
   } catch { return null; }
 };
 
@@ -62,6 +74,9 @@ export default function Behovsguide() {
   const [deepCursor, setDeepCursor] = useState(0);
   const [preset, setPreset] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Dagen då svaren senast ändrades, så att den som kommer tillbaka ser hur gamla de är.
+  const [savedAt, setSavedAt] = useState<string | undefined>();
+  const [confirmRestart, setConfirmRestart] = useState(false);
   const fromResult = useRef(false);
   // Uppgifterna om nuläge och företag från en avbruten körning, så att de inte efterfrågas igen.
   const previous = useRef<Answers>({});
@@ -88,16 +103,20 @@ export default function Behovsguide() {
   useEffect(() => {
     const stored = load();
     if (stored && Object.keys(stored.answers).length) {
-      setAnswers(stored.answers); setKnown(stored.known);
-      if (level1Done(stored.answers)) setMode("result");
+      setAnswers(stored.answers); setKnown(stored.known); setSavedAt(stored.savedAt);
+      let active = false;
+      try { active = sessionStorage.getItem(SESSION_KEY) === "1"; } catch { /* ignore */ }
+      // Vid ett nytt besök får besökaren först välja mellan att fortsätta och att börja om.
+      if (!active) setMode("resume");
+      else if (level1Done(stored.answers)) setMode("result");
       else { setMode("questions"); setCursor(firstOpenScreen(stored.answers)); }
     }
     setLoaded(true);
   }, []);
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: GUIDE_VERSION, answers, known } satisfies Stored)); } catch { /* guiden fungerar utan lagring */ }
-  }, [answers, known, loaded]);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: GUIDE_VERSION, answers, known, savedAt } satisfies Stored)); } catch { /* guiden fungerar utan lagring */ }
+  }, [answers, known, savedAt, loaded]);
 
   const screens = useMemo(() => screensFor(answers), [answers]);
   const pos = Math.min(cursor, screens.length - 1);
@@ -140,7 +159,7 @@ export default function Behovsguide() {
     recordTool({ tool: "behovsguide-svar", label: "Behovsguiden, era svar", ...(industry ? { industry } : {}), values: stated });
   }, [resultKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (id: string, value: string[]) => { setKnown((k) => k.filter((x) => x !== id)); setAnswers((a) => pruneAnswers({ ...a, [id]: value })); };
+  const set = (id: string, value: string[]) => { markActive(); setSavedAt(todayIso()); setKnown((k) => k.filter((x) => x !== id)); setAnswers((a) => pruneAnswers({ ...a, [id]: value })); };
   const one = (id: string) => answers[id]?.[0];
 
   /** Kända svar från Min plan och tidigare körning, för fält som inte redan är besvarade. */
@@ -156,15 +175,22 @@ export default function Behovsguide() {
     const base: Answers = card ? { ...(card.g1 ? { g1: [card.g1] } : {}), g2: [card.g2], ...(card.erpScope ? { erpScope: card.erpScope } : {}), ...(card.crmScope ? { crmScope: card.crmScope } : {}) } : {};
     const next = withKnown(base, previous.current);
     trackSystemval("guide_started");
+    markActive(); setSavedAt(todayIso());
     setAnswers(next.answers); setKnown(next.known); setPreset(!!card?.g1);
     // Guiden börjar på första skärm som inte redan är besvarad. Kända svar visas och bekräftas på sin skärm.
     const screensNow = screensFor(next.answers);
     const open = screensNow.findIndex((s) => !screenComplete(base, s.id));
     setCursor(open === -1 ? 0 : open); setMode("questions");
   };
+  // Börja om tömmer alla svar i guiden, även uppgifterna om nuläge och företag. Det som sparats i Min plan ligger kvar.
   const restart = () => {
-    previous.current = knownFromAnswers(answers);
-    setAnswers({}); setKnown([]); setPreset(false); setCursor(0); setDeepCursor(0); setMode("start");
+    previous.current = {};
+    markActive();
+    setAnswers({}); setKnown([]); setSavedAt(undefined); setPreset(false); setCursor(0); setDeepCursor(0); setConfirmRestart(false); setMode("start");
+  };
+  const resume = () => {
+    markActive();
+    if (level1Done(answers)) setMode("result"); else { setCursor(firstOpenScreen(answers)); setMode("questions"); }
   };
   const forward = () => {
     if (!screen || !screenComplete(answers, screen.id)) return;
@@ -221,40 +247,107 @@ export default function Behovsguide() {
         canonicalPath="/kom-igang/"
       />
       <Navbar />
-      <main className="flex-1 pt-32 sm:pt-36 pb-16">
-        <div className="container mx-auto w-full max-w-6xl px-4 sm:px-6">
-          {mode === "start" && (
-            <section aria-labelledby="guide-start-h">
-              <p className="text-sm font-medium text-accent mb-2">Behovsguiden</p>
-              <h1 id="guide-start-h" className="text-3xl sm:text-4xl font-semibold text-foreground text-balance">Vad vill ni få hjälp med?</h1>
-              <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Svara på några frågor om er verksamhet och ert nuläge, så får ni en första bedömning av vilken väg som passar. Ni behöver inte känna till Microsofts produkter.</p>
-              <Button size="lg" className="mt-6" onClick={() => start()}>Starta behovsguiden, cirka 3 minuter <ArrowRight className="h-4 w-4" aria-hidden /></Button>
-              <p className="mt-2 text-sm text-muted-foreground">Ingen inloggning och ingen e-postadress krävs för att få resultatet.</p>
+      <main className="nav-offset flex-1">
+        <div className="plan2027 min-h-full pb-16" data-guide-mode={mode}>
+          <div className="plan2027-header">
+            <div className={`${WRAP} py-8 sm:py-10`}>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">{mode === "resume" ? "Behovsguiden · välkommen tillbaka" : mode === "deep" ? "Behovsguiden · fördjupning" : "Behovsguiden"}</p>
+              {mode === "start" && <>
+                <h1 id="guide-start-h" className="mt-2 text-3xl font-semibold leading-tight text-balance sm:text-4xl">Vad vill ni få hjälp med?</h1>
+                <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Svara på några frågor om er verksamhet och ert nuläge, så får ni en första bedömning av vilken väg som passar. Ni behöver inte känna till Microsofts produkter.</p>
+                <Button size="lg" className="mt-6 h-auto min-h-11 whitespace-normal" onClick={() => start()}>Starta behovsguiden, cirka 3 minuter <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+                <p className="mt-3 text-sm text-muted-foreground">Ingen inloggning och ingen e-postadress krävs för att få resultatet.</p>
+              </>}
+              {mode === "resume" && <>
+                <h1 id="guide-resume-h" className="mt-2 text-3xl font-semibold leading-tight text-balance sm:text-4xl">Ni har använt Behovsguiden tidigare</h1>
+                <p className="mt-3 max-w-2xl text-lg text-muted-foreground">Era tidigare svar{savedAt ? ` från ${savedAt}` : ""} finns sparade i den här webbläsaren. Välj om ni vill fortsätta med dem eller börja om med tomma svar.</p>
+              </>}
+              {mode === "questions" && screen && <>
+                <h1 id="guide-screen-h" className="mt-2 text-2xl font-semibold leading-tight text-balance sm:text-3xl">{screen.title}</h1>
+                <div className="mt-5 max-w-xl">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Steg {pos + 1} av {screens.length < 4 ? 6 : screens.length}</span><button type="button" className="inline-flex items-center gap-1.5 font-semibold text-foreground underline-offset-4 hover:underline" onClick={() => setConfirmRestart(true)}><RotateCcw className="h-3.5 w-3.5" aria-hidden />Börja om</button></div>
+                  <Progress value={((pos + 1) / (screens.length < 4 ? 6 : screens.length)) * 100} className="mt-2 h-1.5 bg-foreground/15" aria-label="Förlopp" />
+                </div>
+              </>}
+              {mode === "deep" && deepQs.length > 0 && <>
+                <h1 id="guide-deep-h" className="mt-2 text-2xl font-semibold leading-tight text-balance sm:text-3xl">Gör rekommendationen säkrare</h1>
+                <div className="mt-5 max-w-xl">
+                  <div className="text-xs text-muted-foreground">Steg {deepCursor + 1} av {deep.length}</div>
+                  <Progress value={((deepCursor + 1) / deep.length) * 100} className="mt-2 h-1.5 bg-foreground/15" aria-label="Förlopp" />
+                </div>
+              </>}
+              {mode === "result" && result && <>
+                <h1 id="resultat-h" className="mt-2 text-2xl font-semibold leading-tight text-balance sm:text-3xl">Er rekommenderade väg framåt</h1>
+                <p className="mt-3 max-w-2xl text-muted-foreground">Bedömningen bygger på era egna svar{savedAt ? `, senast ändrade ${savedAt}` : ""}. Stämmer de inte längre kan ni ändra dem eller börja om.</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Button asChild variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/10 hover:text-foreground"><a href="#era-svar">Se och ändra era svar</a></Button>
+                  <Button variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/10 hover:text-foreground" onClick={() => setConfirmRestart(true)}><RotateCcw className="h-4 w-4" aria-hidden />Börja om</Button>
+                </div>
+              </>}
+            </div>
+          </div>
 
-              <h2 className="mt-10 text-xl font-semibold text-foreground">Eller börja med ett verksamhetsområde</h2>
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                {NEED_CARDS.map((card) => (
-                  <button key={card.key} type="button" onClick={() => start(card)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <span className="font-medium text-foreground">{card.label}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                  </button>
+          <div className={`${WRAP} pt-8 sm:pt-10`}>
+          {mode === "start" && (
+            <section aria-labelledby="guide-start-h" className="space-y-10">
+              <ol className="grid gap-4 sm:grid-cols-3">
+                {STEPS.map((s, i) => (
+                  <li key={s.title} className={`${CARD} sm:p-6`}>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 text-sm font-bold text-accent" aria-hidden>{i + 1}</span>
+                    <p className="mt-3 font-semibold text-foreground">{s.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+                  </li>
                 ))}
+              </ol>
+              <div>
+                <h2 className="text-xl font-semibold text-foreground">Eller börja med ett verksamhetsområde</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {NEED_CARDS.map((card) => (
+                    <button key={card.key} type="button" onClick={() => start(card)} className="plan2027-card flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4 text-left transition-colors hover:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      <span className="font-medium text-foreground">{card.label}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {mode === "resume" && (
+            <section aria-labelledby="guide-resume-h" data-testid="guide-resume" className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
+              <div className={CARD}>
+                <h2 className="text-xl font-semibold text-foreground">Så här svarade ni</h2>
+                {done && result
+                  ? <p className="mt-2 text-sm text-muted-foreground">Guiden föreslog då: <span className="font-semibold text-foreground">{nowrapBrand(result.title)}</span>.</p>
+                  : <p className="mt-2 text-sm text-muted-foreground">Ni blev inte klara förra gången. Svaren nedan är de ni hann ge.</p>}
+                <dl className="mt-4 divide-y divide-border text-sm">
+                  {answerRows.map((row) => (
+                    <div key={row.label} className="py-2.5"><dt className="text-muted-foreground">{row.label}</dt><dd className="font-medium text-foreground">{nowrapBrand(row.value)}</dd></div>
+                  ))}
+                </dl>
+              </div>
+              <div className={`${CARD} space-y-6`}>
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">{done ? "Fortsätt med era tidigare svar" : "Fortsätt där ni slutade"}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{done ? "Ni ser resultatet igen och kan ändra enskilda svar." : "Ni fortsätter på första frågan som saknar svar."}</p>
+                  <Button className="mt-3 h-auto min-h-10 whitespace-normal" onClick={resume}>{done ? "Visa resultatet igen" : "Fortsätt guiden"} <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+                </div>
+                <div className="border-t border-border pt-6">
+                  <h2 className="text-lg font-semibold text-foreground">Börja om med tomma svar</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">Passar om svaren gavs i all hast, gällde en annan verksamhet eller om läget har ändrats. De tidigare svaren i guiden tas bort.</p>
+                  <Button variant="outline" className="mt-3 h-auto min-h-10 whitespace-normal" onClick={restart}><RotateCcw className="h-4 w-4" aria-hidden />Börja om från början</Button>
+                </div>
               </div>
             </section>
           )}
 
           {mode === "questions" && screen && (
-            <section aria-labelledby="guide-screen-h">
-              <div className="mb-5">
-                <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Behovsguiden</span><span>Steg {pos + 1} av {screens.length < 4 ? 6 : screens.length}</span></div>
-                <Progress value={((pos + 1) / (screens.length < 4 ? 6 : screens.length)) * 100} className="mt-1.5 h-1.5" aria-label="Förlopp" />
-              </div>
+            <section aria-labelledby="guide-screen-h" className={CARD}>
               {presetText && (
                 <p className="mb-5 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm text-foreground" data-testid="guide-preset">
-                  Vi har valt: <span className="font-medium">{presetText}</span>.{" "}
+                  Ni har valt: <span className="font-medium">{presetText}</span>.{" "}
                   <button type="button" className="font-medium text-primary underline underline-offset-4" onClick={() => { setPreset(false); setCursor(0); }}>Ändra</button>
                 </p>
               )}
-              <h1 id="guide-screen-h" className="text-2xl sm:text-[28px] font-semibold text-foreground text-balance mb-5">{screen.title}</h1>
 
               {screen.id === "s1" && <>
                 <Choice id="g1" label="Vad vill ni framför allt göra?" options={G1} value={answers.g1 ?? []} onChange={(v) => set("g1", v)} />
@@ -310,19 +403,13 @@ export default function Behovsguide() {
                 <Button onClick={forward} disabled={!screenComplete(answers, screen.id)}>
                   {pos + 1 >= screens.length && screens.length >= 4 ? "Visa resultatet" : "Fortsätt"} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Button>
-                <Button variant="ghost" onClick={restart}><RotateCcw className="h-4 w-4 mr-1" aria-hidden />Börja om</Button>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">Svaren sparas i den här webbläsaren medan ni går vidare.</p>
             </section>
           )}
 
           {mode === "deep" && deepQs.length > 0 && (
-            <section aria-labelledby="guide-deep-h">
-              <div className="mb-5">
-                <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Fördjupning</span><span>Steg {deepCursor + 1} av {deep.length}</span></div>
-                <Progress value={((deepCursor + 1) / deep.length) * 100} className="mt-1.5 h-1.5" aria-label="Förlopp" />
-              </div>
-              <h1 id="guide-deep-h" className="text-2xl sm:text-[28px] font-semibold text-foreground text-balance mb-5">Gör rekommendationen säkrare</h1>
+            <section aria-labelledby="guide-deep-h" className={CARD}>
               {deepQs.map((q) => <Choice key={q.id} id={q.id} label={q.text} multi={q.type === "multi"} options={q.options} value={answers[q.id] ?? []} onChange={(v) => set(q.id, v)} />)}
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button variant="outline" onClick={() => (deepCursor === 0 ? setMode("result") : setDeepCursor(deepCursor - 1))}><ArrowLeft className="h-4 w-4 mr-1" aria-hidden />Tillbaka</Button>
@@ -339,7 +426,7 @@ export default function Behovsguide() {
               canDeepen={deep.length > 0 && !result.deepDone}
               onDeepen={() => { trackSystemval("deep_started"); setDeepCursor(0); setMode("deep"); }}
               onEdit={(i) => { fromResult.current = true; setCursor(i); setMode("questions"); }}
-              onRestart={restart}
+              onRestart={() => setConfirmRestart(true)}
               onNext={(kind) => {
                 trackFunnelEvent({ event_type: "engagement", event_name: "behovsguide_next_step", metadata: { tool: "behovsguide", kind, track: trackKey(result) } });
                 if (kind === "plan") trackSystemval("plan_started");
@@ -349,7 +436,20 @@ export default function Behovsguide() {
           )}
           {/* Texten nedan gör att sidans första fråga finns i den förrenderade sidan för sökmotorer och kontroller. */}
           {mode === "start" && <p className="mt-10 text-sm text-muted-foreground">{nowrapBrand("Guiden börjar med två frågor: Vad vill ni framför allt göra? Vad handlar det om? Sedan frågar vi om omfattning, nuläge, er verksamhet och varför ni tittar på det här nu.")}</p>}
+          </div>
         </div>
+        <AlertDialog open={confirmRestart} onOpenChange={setConfirmRestart}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Börja om med tomma svar?</AlertDialogTitle>
+              <AlertDialogDescription>Alla era svar i Behovsguiden tas bort och ni börjar på första frågan. Det ni har sparat i Min plan ligger kvar. Det går inte att ångra.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Avbryt, behåll svaren</AlertDialogCancel>
+              <AlertDialogAction data-testid="guide-restart-confirm" onClick={restart}>Ta bort svaren och börja om</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
       <Footer />
     </div>

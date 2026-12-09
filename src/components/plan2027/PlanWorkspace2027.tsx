@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, Building2, FileText, Plus, RotateCcw, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { SYSTEM_NAMES } from "@/components/plan/PlanWorkspace";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import {
@@ -15,7 +16,7 @@ import { PLAN_VIEWS, type PlanActions, type PlanSystemView, type PlanView, type 
 const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const sel = "min-h-10 w-full max-w-full rounded-md border border-input bg-card px-2 py-1.5 text-base text-foreground sm:text-sm";
 const quiet = "text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";
-const panel = "rounded-xl border border-border bg-card p-5 sm:p-6 print:border-0 print:p-0";
+const panel = "plan2027-card rounded-xl border border-border bg-card p-5 sm:p-6 print:border-0 print:p-0";
 const h2 = "text-xl font-semibold text-foreground sm:text-2xl";
 const eyebrow = "text-[11px] font-bold uppercase tracking-[0.18em] text-accent";
 const cardGrid = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 print:block print:space-y-1";
@@ -112,6 +113,8 @@ function ArtifactRow({ artifact: a, initiatives, onLink, onRemove, className = "
     </li>
   );
 }
+
+const ADD_ICON: Record<string, ReactNode> = { verksamhet: <Building2 className="h-5 w-5" />, initiativ: <Target className="h-5 w-5" />, sparat: <Bookmark className="h-5 w-5" />, underlag: <FileText className="h-5 w-5" /> };
 
 const EXPLORE = [
   { to: "/affarssystem/", title: "Affärssystem (ERP)", text: "Business Central och Finance & Supply Chain Management." },
@@ -231,26 +234,36 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     </div>
   );
 
+  // Sammanfattningen säger att uppgifterna är besökarens egna val, inte ett påstående om vems verksamhet det gäller.
+  const chosen = [
+    facts.industry && { key: "bransch", title: "Vald bransch", value: facts.industry, note: "" },
+    facts.size && { key: "storlek", title: "Vald storlek", value: facts.size, note: "" },
+    ...systemList.map(({ entry: s, name }) => ({ key: s.id, title: `${label(CATEGORY, s.category)} som används idag`, value: name, note: systemLine(s) })),
+  ].filter(Boolean) as { key: string; title: string; value: string; note: string }[];
   const businessSummary = visible.verksamhet && (
-    <section aria-labelledby="plan-business-summary" className={panel}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="plan-business-summary" className="text-lg font-semibold text-foreground">Er verksamhet</h2>
-        <Link to={href("verksamhet")} className={quiet}>Visa och komplettera</Link>
+    <section aria-labelledby="plan-business-summary" className={`${panel} border-l-4 border-l-accent`} data-plan-chosen>
+      <p className={eyebrow}>Era val hittills</p>
+      <h2 id="plan-business-summary" className="mt-1.5 text-xl font-semibold text-foreground">Det här har ni valt</h2>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground print:hidden">Uppgifterna kommer från era egna val och svar på d365.se, till exempel i Behovsguiden eller en kalkyl. De används för att visa innehåll som passar. Stämmer de inte längre, eller gällde de en annan verksamhet? Ändra dem eller börja om från början.</p>
+      {chosen.length > 0
+        ? <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {chosen.map((c) => <div key={c.key} className="rounded-lg bg-muted/60 p-4 print:p-0">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.title}</dt>
+              <dd className="mt-1 font-semibold text-foreground">{nowrapBrand(c.value)}</dd>
+              {c.note && <dd className="mt-1 text-xs text-muted-foreground">{c.note}</dd>}
+            </div>)}
+          </dl>
+        : <p className="mt-3 text-sm text-foreground">Ni har svarat på frågor om verksamheten.</p>}
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 print:hidden">
+        <Button asChild variant="outline" size="sm"><Link to={href("verksamhet")}>Visa och ändra valen<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+        <button type="button" className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-foreground underline-offset-4 hover:underline" onClick={() => setConfirmClear(true)}><RotateCcw className="h-4 w-4" aria-hidden="true" />Börja om från början</button>
       </div>
-      {hasFacts && <p className="mt-2 text-sm text-foreground">{[facts.industry, facts.size].filter(Boolean).join(" · ")}</p>}
-      {systemList.length > 0 && <ul className="mt-3 space-y-2">
-        {systemList.map(({ entry: s, name }) => <li key={s.id} className="text-sm">
-          <span className="font-semibold text-foreground">{nowrapBrand(name)}</span>
-          <span className="text-muted-foreground"> · {label(CATEGORY, s.category)}, används idag{systemLine(s) ? ` · ${systemLine(s)}` : ""}</span>
-        </li>)}
-      </ul>}
-      {!hasFacts && systemList.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Ni har svarat på frågor om verksamheten.</p>}
     </section>
   );
 
   // Vägar in till de delar som ännu är tomma, så att en dold flik aldrig blir en återvändsgränd.
   const missing = [
-    !visible.verksamhet && { key: "verksamhet", to: href("verksamhet"), title: "Er verksamhet och era system", text: "Ange bransch, storlek och vad ni använder idag." },
+    !visible.verksamhet && { key: "verksamhet", to: href("verksamhet"), title: "Bransch, storlek och nuvarande system", text: "Ange vilken verksamhet planen gäller och vad som används idag." },
     !visible.initiativ && items.length === 0 && { key: "initiativ", to: href("initiativ"), title: "Skapa ett initiativ", text: "Samla allt som hör till en och samma fråga." },
     !visible.sparat && { key: "sparat", to: "/kunskapscenter/dynamics-365-tillagg/", title: "Spara produkter och partners", text: "Tryck på Spara i Min plan på en produkt- eller partnersida." },
     !visible.underlag && { key: "underlag", to: "/kom-igang/", title: "Spara ett beslutsunderlag", text: "Resultat från Behovsguiden, en kalkyl eller en kravspecifikation." },
@@ -259,9 +272,10 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
     <section aria-labelledby="ov-add" className="print:hidden" data-plan-add>
       <h2 id="ov-add" className="text-lg font-semibold text-foreground">Komplettera när ni vill</h2>
       <p className="mt-1 text-sm text-muted-foreground">Inget av detta behövs för att använda planen.</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className={`mt-4 grid gap-4 sm:grid-cols-2 ${missing.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         {missing.map((m) => <li key={m.key}>
-          <Link to={m.to} data-plan-add-link={m.key} className="group flex h-full flex-col rounded-lg border border-dashed border-border p-4 transition-colors hover:border-foreground/40">
+          <Link to={m.to} data-plan-add-link={m.key} className="plan2027-card group flex h-full flex-col rounded-xl border border-border bg-card p-5 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">{ADD_ICON[m.key]}</span>
             <span className="font-semibold text-foreground">{m.title}</span>
             <span className="mt-1 text-sm text-muted-foreground">{m.text}</span>
             <ArrowRight className="mt-3 h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -353,8 +367,8 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
   const businessView = (
     <div data-plan-view="verksamhet" className="space-y-6">
       <section aria-labelledby="plan-facts" className={panel}>
-        <h2 id="plan-facts" className={h2}>Min verksamhet</h2>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground print:hidden">Allt här är frivilligt. Uppgifterna används för att visa relevant innehåll för er och delas inte utan att ni själva väljer det.</p>
+        <h2 id="plan-facts" className={h2}>Era val och svar</h2>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground print:hidden">Det här har ni själva valt eller svarat på d365.se, till exempel i Behovsguiden eller en kalkyl. Ändra det som inte stämmer. Allt är frivilligt och delas inte utan att ni själva väljer det.</p>
         {businessSlot
           ? <div className="mt-5">{businessSlot}</div>
           : <>
@@ -492,6 +506,15 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
         <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">{artifacts.slice(0, 2).map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} />)}</ul>
       </section>}
       {addMore}
+      <details className={`${panel} print:hidden`} data-plan-howto>
+        <summary className="cursor-pointer font-semibold text-foreground">Hur fungerar Min plan?</summary>
+        <ul className="mt-3 max-w-3xl list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+          <li>Planen visar bara det ni själva har valt, svarat eller sparat på d365.se. Inget läggs till automatiskt.</li>
+          <li>Att spara något kontaktar ingen. Ni bestämmer själva om och när någon får se ert underlag.</li>
+          <li>Ni kan ändra eller ta bort varje uppgift för sig, eller tömma hela planen med Börja om från början.</li>
+          <li>Planen sparas i den här webbläsaren. Kommer ni tillbaka senare finns den kvar tills ni tömmer den.</li>
+        </ul>
+      </details>
       {overviewSlot}
     </div>
   );
@@ -512,9 +535,12 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
             <p className="mt-2 max-w-xl text-muted-foreground print:hidden">Samla era behov, alternativ och beslutsunderlag. Fortsätt när det passar er.</p>
             <p className="mt-1 hidden text-sm text-muted-foreground print:block">Utskriven från d365.se {today}. Planen innehåller det ni själva har sparat och svarat.</p>
           </div>
-          {counts.length > 1 && <dl className="flex gap-6 sm:gap-8 print:hidden" aria-label="Planens innehåll">
-            {counts.map((c) => <div key={c.text}><dd className="text-3xl font-semibold leading-none">{c.n}</dd><dt className="mt-1.5 text-xs text-muted-foreground"><Link to={c.to} className="underline-offset-4 hover:underline">{c.text}</Link></dt></div>)}
-          </dl>}
+          <div className="flex flex-col items-start gap-5 sm:items-end print:hidden">
+            {counts.length > 1 && <dl className="flex gap-6 sm:gap-8" aria-label="Planens innehåll">
+              {counts.map((c) => <div key={c.text}><dd className="text-3xl font-semibold leading-none">{c.n}</dd><dt className="mt-1.5 text-xs text-muted-foreground"><Link to={c.to} className="underline-offset-4 hover:underline">{c.text}</Link></dt></div>)}
+            </dl>}
+            {started && <button type="button" data-plan-restart onClick={() => setConfirmClear(true)} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><RotateCcw className="h-4 w-4" aria-hidden="true" />Börja om från början</button>}
+          </div>
         </div>
         {!intro && tabs.length > 1 && <nav aria-label="Planens delar" className={`${WRAP} print:hidden`}>
           <ul className="-mx-1 flex gap-1 overflow-x-auto">
@@ -540,12 +566,32 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
           <div className="max-w-xl text-muted-foreground">{accountSlot ?? <p>Planen sparas i den här webbläsaren. Vill ni fortsätta på en annan enhet kan ni <Link to="/konto/" className="font-semibold text-foreground underline underline-offset-4">skapa ett konto</Link>. Det är frivilligt.</p>}</div>
           <div className="flex flex-wrap items-center gap-4">
             <Button type="button" variant="outline" size="sm" onClick={print}>Skriv ut eller spara som PDF</Button>
-            {confirmClear
-              ? <span className="flex flex-wrap items-center gap-3"><span className="text-foreground">Ta bort allt i planen? Det går inte att ångra.</span><Button type="button" size="sm" variant="destructive" onClick={() => { actions.clear(); setConfirmClear(false); }}>Ja, rensa</Button><button type="button" className={quiet} onClick={() => setConfirmClear(false)}>Avbryt</button></span>
-              : <button type="button" className={quiet} onClick={() => setConfirmClear(true)}>Rensa planen</button>}
           </div>
         </footer>}
       </div>
+      <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Börja om från början?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <p>Då töms hela planen och ni börjar med ett tomt blad:</p>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>era val av bransch, storlek och nuvarande system</li>
+                  <li>era svar i Behovsguiden och andra verktyg</li>
+                  <li>sparade produkter, tillägg och partners</li>
+                  <li>initiativ och sparade underlag</li>
+                </ul>
+                <p>Är ni inloggade töms även kopian på ert konto. Det går inte att ångra. Vill ni ha kvar en kopia kan ni först skriva ut planen eller spara den som PDF.</p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Avbryt, behåll planen</AlertDialogCancel>
+            <AlertDialogAction data-plan-restart-confirm onClick={() => actions.clear()}>Töm planen och börja om</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import type { PlanFacts } from "@/lib/plan2027/previewScenarios";
 export type PlanView = "oversikt" | "verksamhet" | "initiativ" | "sparat" | "underlag";
 export const PLAN_VIEWS: { value: PlanView; label: string }[] = [
   { value: "oversikt", label: "Översikt" },
-  { value: "verksamhet", label: "Min verksamhet" },
+  { value: "verksamhet", label: "Era val och svar" },
   { value: "initiativ", label: "Initiativ" },
   { value: "sparat", label: "Sparat" },
   { value: "underlag", label: "Underlag" },

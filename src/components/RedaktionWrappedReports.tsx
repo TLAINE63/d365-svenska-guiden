@@ -13,6 +13,7 @@ import { Eye, Send, Mail, Download, Plus, Pencil, Trash2, Loader2, Building2, Ar
 import { toast } from 'sonner';
 import { wrappedContactSchema, emailDraft, downloadReport } from '@/lib/wrappedReports';
 import type { WrappedReport } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 
 type Kind = 'partner' | 'total' | 'ecosystem';
 type Recipient = { email: string; name: string; company: string; partner_slug: string | null; source: string; audience: string };
@@ -28,6 +29,8 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
   const [kind,setKind]=useState<Kind>('partner');
   const [partner,setPartner]=useState('');
   const [period,setPeriod]=useState('year');
+  const [theme,setTheme]=useState('standard');
+  const suggestion=wrappedTheme(suggestedTheme(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})));
   const [start,setStart]=useState('');const [end,setEnd]=useState('');
   const [intro,setIntro]=useState('');const [search,setSearch]=useState('');
   const [selected,setSelected]=useState<string[]>([]);
@@ -56,7 +59,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
     try {setContext(await invoke('wrapped_context'));} catch(e) {toast.error(e instanceof Error?e.message:'Kunde inte läsa kontakterna.');} finally {setLoading(false);}
   }
   useEffect(()=>{void reload();},[token]);
-  useEffect(()=>{setPreview(null);request.current=null;},[kind,partner,period,start,end,intro]);
+  useEffect(()=>{setPreview(null);request.current=null;},[kind,partner,period,start,end,intro,theme]);
   const recipients=useMemo(()=>{
     const list=kind==='ecosystem' ? [...context.recipients,...context.external.map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}))] : context.recipients.filter(r=>r.partner_slug===partner);
     const unique=new Map<string,Recipient>();for(const r of list) if(!unique.has(r.email)) unique.set(r.email,r);
@@ -66,7 +69,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
   const visible=recipients.filter(r=>`${r.company} ${r.name} ${r.email}`.toLowerCase().includes(search.toLowerCase()));
   const selectedEmails=selected.filter(e=>recipients.some(r=>r.email===e));
   const canPreview=kind==='ecosystem'||Boolean(partner);
-  const payload=()=>({kind,partner_slug:kind==='ecosystem'?undefined:partner,period,start:start||undefined,end:end||undefined,intro});
+  const payload=()=>({kind,partner_slug:kind==='ecosystem'?undefined:partner,period,start:start||undefined,end:end||undefined,intro,theme});
   const toggle=(email:string,checked:boolean)=>setSelected(s=>checked?[...new Set([...s,email])]:s.filter(v=>v!==email));
   async function run(action:string) {
     setBusy(action);
@@ -101,12 +104,16 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
       <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>setContactsView(!contactsView)}>{contactsView?<ArrowLeft className="mr-2 h-4 w-4"/>:<Building2 className="mr-2 h-4 w-4"/>}{contactsView?'Till rapporterna':'Företag & kontakter'}</Button><Button onClick={newContact}><Plus className="mr-2 h-4 w-4"/>Lägg till kontakt</Button></div>
     </div>
     {contactsView ? <div className="space-y-4"><Input aria-label="Sök externa kontakter" placeholder="Sök företag, person eller e-post" value={contactSearch} onChange={e=>setContactSearch(e.target.value)}/>{context.external.filter(c=>`${c.company_name} ${c.contact_name} ${c.email}`.toLowerCase().includes(contactSearch.toLowerCase())).map(c=><div key={c.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3"><div className="min-w-0"><div className="font-semibold">{c.company_name} <span className="text-xs text-muted-foreground font-normal">{audiences[c.audience]}</span></div><div className="text-sm text-muted-foreground break-all">{c.contact_name}{c.contact_name?' · ':''}{c.email}</div></div><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label={`Redigera ${c.contact_name||c.company_name}`} onClick={()=>{setEditId(c.id);setContactForm(c);setShowContact(true);}}><Pencil className="h-4 w-4"/></Button><Button variant="ghost" size="icon" aria-label={`Ta bort ${c.contact_name||c.company_name}`} onClick={()=>setDeleteContact(c)}><Trash2 className="h-4 w-4"/></Button></div></div>)}{!context.external.length&&<p className="text-muted-foreground py-8">Inga externa kontakter registrerade.</p>}</div> : <>
-      <Tabs value={kind} onValueChange={v=>{setKind(v as Kind);setPeriod(v==='total'?'since':'year');}}><TabsList className="h-auto flex-wrap"><TabsTrigger value="partner">Partner-Wrapped</TabsTrigger><TabsTrigger value="total">Totalrapport</TabsTrigger><TabsTrigger value="ecosystem">Ekosystem-Wrapped</TabsTrigger></TabsList></Tabs>
+      <Tabs value={kind} onValueChange={v=>{setKind(v as Kind);setPeriod(v==='total'?'since':'year');if(v==='ecosystem'&&theme==='avslut')setTheme('standard');}}><TabsList className="h-auto flex-wrap"><TabsTrigger value="partner">Partner-Wrapped</TabsTrigger><TabsTrigger value="total">Totalrapport</TabsTrigger><TabsTrigger value="ecosystem">Ekosystem-Wrapped</TabsTrigger></TabsList></Tabs>
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="space-y-5">
           {kind!=='ecosystem'&&<div className="space-y-2"><Label htmlFor="wrapped-partner">Partner</Label><select id="wrapped-partner" className={selectClass} value={partner} onChange={e=>setPartner(e.target.value)}><option value="">Välj partner…</option>{context.partners.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></div>}
           <div className="space-y-2"><Label htmlFor="wrapped-period">Period</Label><select id="wrapped-period" className={selectClass} value={period} onChange={e=>setPeriod(e.target.value)}><option value="quarter">Senaste tre månaderna</option><option value="half">Senaste sex månaderna</option><option value="year">Senaste tolv månaderna</option><option value="since">{kind==='ecosystem'?'Sedan första registrerade besöket':'Sedan publicering'}</option><option value="custom">Egen period / avtalsavslut</option></select></div>
           {period==='custom'&&<div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="wrapped-start">Från</Label><Input id="wrapped-start" type="date" value={start} onChange={e=>setStart(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="wrapped-end">Till</Label><Input id="wrapped-end" type="date" value={end} onChange={e=>setEnd(e.target.value)}/></div></div>}
+          <fieldset className="space-y-2"><legend className="text-sm font-medium">Tema</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Tema">{WRAPPED_THEMES.filter(t=>t.id!=='avslut'||kind!=='ecosystem').map(t=><button key={t.id} type="button" role="radio" aria-checked={theme===t.id} title={t.when} onClick={()=>{setTheme(t.id);if(t.id==='avslut'&&kind==='partner')setPeriod('since');}} className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-left text-sm transition-colors ${theme===t.id?'border-foreground bg-muted font-semibold':'border-input hover:border-foreground/40'}`}><span aria-hidden className="h-5 w-5 shrink-0 rounded-full border border-border" style={{background:`linear-gradient(135deg, ${t.header} 0 60%, ${t.accent} 60% 100%)`}}/><span className="min-w-0 leading-tight">{t.label}</span></button>)}</div>
+            <p className="text-xs text-muted-foreground">{wrappedTheme(theme).when}.{suggestion.id!==theme&&<> Förslag för idag: <button type="button" className="font-semibold text-foreground underline underline-offset-4" onClick={()=>setTheme(suggestion.id)}>{suggestion.label}</button>.</>}{theme==='avslut'&&' Rapporten får rubriken Slutrapport och ett tack för samarbetet före din signatur.'}</p>
+          </fieldset>
           <div className="space-y-2"><Label htmlFor="wrapped-intro">Personlig hälsning</Label><Textarea id="wrapped-intro" maxLength={3000} rows={5} value={intro} onChange={e=>setIntro(e.target.value)} placeholder="Hej! Här kommer en sammanfattning av perioden på d365.se."/></div>
           <div className="flex flex-wrap gap-2"><Button disabled={!canPreview||Boolean(busy)} onClick={()=>run('wrapped_preview')}>{busy==='wrapped_preview'?<Loader2 className="h-4 w-4 mr-2 animate-spin"/>:<Eye className="h-4 w-4 mr-2"/>}Förhandsgranska</Button><Button variant="outline" disabled={!preview||Boolean(busy)} onClick={()=>run('wrapped_send_test')}><Mail className="h-4 w-4 mr-2"/>Mejla test till mig</Button></div>
           {preview&&<div className="border-t border-border pt-4 text-sm text-muted-foreground">Period: {preview.report.start} till {preview.report.end}<br/>Identifierade företag: {preview.report.partner?.identified??preview.report.site.identified}<br/><Button variant="link" className="px-0" onClick={()=>setShowPreview(true)}>Öppna rapporten igen</Button></div>}
