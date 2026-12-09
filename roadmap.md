@@ -2,7 +2,8 @@
 - [x] Min plan: "Det här har ni valt" i stället för "Er verksamhet", förklaring av varifrån uppgifterna kommer, synlig Börja om från början med bekräftelse, kort med skugga och ikoner. Provat på dator och mobil.
 - [x] Behovsguiden: välkomstvy vid återbesök med tidigare svar och datum, Börja om i varje steg och på resultatet, mörkblå inledning och kort. Provat på dator och mobil.
 - [x] Wrapped: nio teman (standard, fyra årstider, Lucia, jul, nyår, avslutning med Slutrapport) valbara i Redaktionen. Provat inloggad i förhandsgranskningen.
-- [ ] Väntar på Thomas: om temana ska ha egna bilder överst i mejlet (frågan ställd), och publicering.
+- [x] Wrapped: egen stämningsbild överst för varje tema, färgerna som reserv (Thomas val).
+- [ ] Väntar på Thomas: publicering, och att se bilderna i ett testmejl i eget mejlprogram.
 
 ## Tilläggskatalog och ISV-profilering (Thomas 2026-12-09)
 - [x] Produktsidan: Leverantörsinfo och Partners och återförsäljare som två delar.

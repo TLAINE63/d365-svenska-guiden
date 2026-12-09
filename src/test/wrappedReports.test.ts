@@ -35,7 +35,7 @@ describe('Wrapped, identifierade företag och faktiska mätpunkter',()=>{
 });
 
 import { renderWrapped } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
-import { suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
+import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 describe('Wrapped, teman',()=>{
   const report={title:'Test',start:'2026-01-01',end:'2026-12-09',createdAt:'2026-12-09T10:00:00Z',intro:'Hej',kind:'partner' as const,partnerName:'Exempelpartner',site:{pageviews:1,visitors:1,identified:1,partners:1,verified:1,solutions:1},products:[],industries:[]};
   it('föreslår Lucia fram till 13 december, sedan jul och nyår',()=>{
@@ -55,6 +55,10 @@ describe('Wrapped, teman',()=>{
     expect(html).toContain('WRAPPED');
     expect(html).not.toContain('sista statistikrapport');
     expect(html).not.toContain('God jul');
+  });
+  it('varje tema har en egen bild och mejlet hämtar den från d365.se',()=>{
+    expect(new Set(WRAPPED_THEMES.map(t=>t.image)).size).toBe(WRAPPED_THEMES.length);
+    for(const t of WRAPPED_THEMES) expect(renderWrapped({...report,theme:t.id})).toContain(`src="https://d365.se${t.image}"`);
   });
   it('jultemat lägger till hälsningen utan att ändra siffrorna',()=>expect(renderWrapped({...report,theme:'jul'})).toContain('God jul och gott nytt år'));
 });

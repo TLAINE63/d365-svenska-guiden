@@ -26,3 +26,4 @@ Redaktion > Statistik & synlighet > Wrapped & Rapporter.
 
 ## Teman (2026-12-09)
 Temat väljs i Redaktionen per utskick: Standard, Vinter, Vår, Sommar, Höst, Lucia, Jul, Nyår och Avslutning. Temat ändrar färger, rubrikrad och hälsning. Avslutning ger rubriken Slutrapport, perioden sedan publicering och ett tack för samarbetet före signaturen. Siffrorna påverkas aldrig. Temana ligger i `supabase/functions/manage-partner-reports/wrappedThemes.ts`.
+Varje tema har en egen textfri bild överst (1280 x 640, pekare i `src/assets/wrapped/`), som mejlet hämtar från d365.se; temats färger syns när bilder blockeras.
