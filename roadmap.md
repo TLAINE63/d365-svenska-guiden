@@ -1,6 +1,6 @@
 ## Partnerkort och publicering (Thomas 2026-12-09)
 - [x] Prio 1: gemensam varumärkesinledning på partnerkort, bibehåll produktuppgifter, åtgärder och neutrala urval. 21 tester godkända; dator och mobil kontrollerade med verkliga partneruppgifter.
-- [ ] Prio 2: publicera partnerkort och befintliga ISV-bild/video-funktioner, verifiera skarp visning.
+- [x] Prio 2: publicerat på d365.se 2026-12-09; partnerkort, laddade bilder och profillänk verifierade skarpt samt de fem temakorten hos Truvio, XMReality och 4PS. ISV-uppladdning behöver fortfarande verkligt leverantörsmaterial.
 
 ## Security & Data Integrity 2027 (2026-12-08)
 - [x] Del A till E åtgärdade, driftsatta och provade skarpt; rapport: docs/SECURITY-DATA-INTEGRITY-2027.md.

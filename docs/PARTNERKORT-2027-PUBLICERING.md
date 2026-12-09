@@ -24,4 +24,4 @@ Thomas prioritering: partnerkort först, därefter publicering tillsammans med r
 Safari, fysiska telefoner och skärmläsare har inte provats. ISV-bild/video-funktionen har befintliga godkända tester men ingen verklig leverantörsuppladdning eller inskickning har skapats vid denna publicering.
 
 ## Publicering
-Publicering och skarp kontroll dokumenteras efter begäran om uppdatering av d365.se.
+Publicering begärd och skarp visning bekräftad 2026-12-09. Partnersökningen med Business Central visar 13 varumärkeskort och två reservkort. NAB Solutions bild och logotyp laddas korrekt och profillänken öppnar /partner/nab-solutions/business-central/. ISV-leverantörssidorna visar två temakort för Truvio, två för XMReality och ett för 4PS. Tidigare färdigställd bild/video-visning ingår i samma publicerade version; inga testbilder eller videolänkar har lagts i registret.
