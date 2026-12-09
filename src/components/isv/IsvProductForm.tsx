@@ -250,7 +250,7 @@ export default function IsvProductForm({ form, setForm, isNew = false, hideConta
           <CardDescription>Vilka Dynamics&nbsp;365-partners är återförsäljare av produkten? De visas på produktens sida och på partnerns profil under respektive produkt.</CardDescription>
         </CardHeader>
         <CardContent>
-          <IsvPartnerPicker value={form.partner_slugs} onChange={(partner_slugs) => setForm({ ...form, partner_slugs })} />
+          <IsvPartnerPicker value={form.partner_slugs} products={form.products} onChange={(partner_slugs) => setForm({ ...form, partner_slugs })} />
         </CardContent>
       </Card>
 

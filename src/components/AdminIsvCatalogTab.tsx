@@ -19,6 +19,7 @@ import AdminIsvNewSolutions from "@/components/AdminIsvNewSolutions";
 import AdminIsvStatusPanel from "@/components/AdminIsvStatusPanel";
 import IsvFreshnessCard from "@/components/IsvFreshnessCard";
 import IsvStatsCard from "@/components/IsvStatsCard";
+import IsvProfileLauncher from "@/components/isv/IsvProfileLauncher";
 
 interface Props {
   token: string | null;
@@ -201,6 +202,7 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
 
   return (
     <div className="space-y-6">
+      <IsvProfileLauncher token={token} onSessionExpired={onSessionExpired} />
       <AdminIsvInvitationsTab
         token={token}
         onSessionExpired={onSessionExpired}
@@ -496,6 +498,7 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
                 <div className="mt-2">
                   <IsvPartnerPicker
                     value={editing.partner_slugs}
+                    products={editing.products}
                     onChange={(partner_slugs) => setEditing({ ...editing, partner_slugs })}
                   />
                 </div>

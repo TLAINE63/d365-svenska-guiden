@@ -1,11 +1,12 @@
 import ContextualCta from "@/components/ContextualCta";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import BcIsvCatalog from "@/components/BcIsvCatalog";
 import { BadgeCheck, Layers, ShieldCheck } from "lucide-react";
 import { ISV_PRODUCTS } from "@/data/isvProfileOptions";
+import { CE_APPS } from "@/data/bcIsvSolutions";
 
 /**
  * Gemensam tilläggskatalog för hela Dynamics 365 (inte bara Business Central).
@@ -17,6 +18,11 @@ const D365TillaggKatalog = () => {
   const preselected = requested
     .map((p) => ISV_PRODUCTS.find((o) => o.toLowerCase() === p.trim().toLowerCase()))
     .filter((p): p is string => Boolean(p));
+  // Ett menyval som "Tillägg för Business Central" avgränsar hela sidan till det systemet.
+  const allCrm = preselected.length > 1 && preselected.every((p) => (CE_APPS as readonly string[]).includes(p));
+  const H1_NAME: Record<string, string> = { "Business Central": "Business\u00A0Central", "Finance & Supply Chain Management": "Finance & Supply\u00A0Chain" };
+  const nameOf = (p: string) => H1_NAME[p] || p;
+  const scopeName = preselected.length === 1 ? nameOf(preselected[0]) : allCrm ? "CRM" : preselected.map(nameOf).join(", ");
   const solutionId = params.get("losning") || params.get("solution") || undefined;
   const defaultQuery = params.get("q") || params.get("sok") || "";
   const defaultCategories = params
@@ -43,16 +49,21 @@ const D365TillaggKatalog = () => {
 
       <main className="plan-premium pb-16">
         <section className="plan-opening">
-          <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-28 sm:pt-36 pb-12 sm:pb-16">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-28 sm:pt-32 pb-9 sm:pb-11">
             <p className="plan-eyebrow mb-3">ISV-katalog · Microsoft&nbsp;Dynamics&nbsp;365</p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
-              Tilläggslösningar för <span className="whitespace-nowrap">Dynamics&nbsp;365</span>
+              Tilläggslösningar för {scopeName || <span className="whitespace-nowrap">Dynamics&nbsp;365</span>}
             </h1>
             <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
               Lösningar som kompletterar <span className="whitespace-nowrap">Dynamics&nbsp;365</span>, från fakturahantering och
-              WMS till EDI, lokalisering och branschpaket. Välj ert system, vad ni behöver lösa och gärna bransch eller leverantör.
+              WMS till EDI, lokalisering och branschpaket. {scopeName ? <>Här visas bara tillägg för {scopeName}.</> : "Sök direkt på produkt eller leverantör, eller välj system och behov."}
             </p>
-            <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-foreground">
+            {scopeName && (
+              <p className="mt-3 text-sm">
+                <Link to="/kunskapscenter/dynamics-365-tillagg/" className="font-semibold underline underline-offset-4">Visa tillägg för alla <span className="whitespace-nowrap">Dynamics&nbsp;365</span>-system</Link>
+              </p>
+            )}
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-foreground">
               {[
                 [Layers, "Sorterat per system och behov"],
                 [BadgeCheck, "Informationsstatus på varje lösning"],
@@ -70,7 +81,7 @@ const D365TillaggKatalog = () => {
           <BcIsvCatalog
             key={params.toString()}
             showProductFilter
-            defaultProducts={preselected}
+            lockedProducts={preselected}
             openSolutionId={solutionId}
             defaultQuery={defaultQuery}
             defaultCategories={defaultCategories}

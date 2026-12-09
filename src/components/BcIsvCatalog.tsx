@@ -186,14 +186,14 @@ function FilterRow<T extends string>({
 }
 
 /** Återförsäljare/partners som ISV:n själv angett (slugs mot partnerdatabasen). */
-export const IsvResellers = ({ slugs, products }: { slugs: string[]; products?: string[] }) => {
+export const IsvResellers = ({ slugs, products, headingAs: H = "h4" }: { slugs: string[]; products?: string[]; headingAs?: "h3" | "h4" }) => {
   const destination = isvPartnerDestination(products);
   const { data: partners = [] } = useAllPartnerNames();
   const { data: basicPartners = [] } = useBasicPartners();
   if (!slugs.length) {
     return (
       <section>
-        <h4 className="font-semibold text-foreground mb-1">Registrerade produktpartners</h4>
+        <H className="font-semibold text-foreground mb-1">Registrerade produktpartners</H>
         <p className="text-sm text-muted-foreground">
           Inga produktpartners är registrerade hos d365.se för den här produkten. Det betyder inte att produkten saknar återförsäljare. Söker ni en partner som kan hjälpa er att införa tillägget?{" "}
           <Link to={destination.to} className="text-primary underline underline-offset-2">
@@ -206,15 +206,15 @@ export const IsvResellers = ({ slugs, products }: { slugs: string[]; products?: 
   const names = slugs.map((slug) => partners.find((p) => p.slug === slug) || { slug, name: slug, is_featured: false });
   return (
     <section>
-      <h4 className="font-semibold text-foreground mb-1">Registrerade produktpartners</h4>
-      <div className="flex flex-wrap gap-1.5">
+      <H className="font-semibold text-foreground mb-1">Registrerade produktpartners</H>
+      <div className={`flex flex-wrap ${H === "h3" ? "gap-2.5 mt-3" : "gap-1.5"}`}>
         {names.map((p) => {
           const basicPartner = basicPartners.find((partner) => partner.slug === p.slug);
           const profileUrl = p.is_featured
             ? `/partner/${p.slug}/`
             : basicPartner ? `/basic/${basicPartner.slug}/` : null;
           const badge = (
-            <Badge variant="outline" className="text-[11px] bg-muted/50 text-foreground border-border">
+            <Badge variant="outline" className={`${H === "h3" ? "text-sm px-3 py-1.5" : "text-[11px]"} bg-muted/50 text-foreground border-border`}>
               {basicPartner && !p.is_featured ? basicPartner.name : p.name}
             </Badge>
           );
@@ -529,6 +529,8 @@ interface BcIsvCatalogProps {
   defaultCeApps?: string[];
   /** Förvald leverantör (exakt namn). */
   defaultVendor?: string;
+  /** Katalogen visar bara dessa produkter (t.ex. menyvalet Tillägg för Business Central); övriga system erbjuds inte som val. */
+  lockedProducts?: string[];
 }
 
 const slugify = (v: string) =>
@@ -542,6 +544,7 @@ const BcIsvCatalog = ({
   defaultCategories = [],
   defaultCeApps = [],
   defaultVendor = "",
+  lockedProducts = [],
 }: BcIsvCatalogProps = {}) => {
   const [cats, setCats] = useState<Set<string>>(new Set(defaultCategories));
   const [ceSel, setCeSel] = useState<Set<CeApp>>(
@@ -557,8 +560,8 @@ const BcIsvCatalog = ({
   const [groupByVendor, setGroupByVendor] = useState(false);
   const [open, setOpen] = useState<IsvSolution | null>(null);
   const [autoOpened, setAutoOpened] = useState(false);
-  // "Endast verifierade lösningar" är förvalt (Thomas 2026-11-03); besökaren kan visa alla.
-  const [statusSel, setStatusSel] = useState<Set<IsvInformationStatus>>(new Set(defaultVendor || defaultQuery ? [] : ["verified"]));
+  // Alla lösningar visas från start (Thomas 2026-12-09); verifierade syns på sina kort och kan väljas under Fler filter.
+  const [statusSel, setStatusSel] = useState<Set<IsvInformationStatus>>(new Set());
   const [helpFor, setHelpFor] = useState<IsvSolution | null>(null);
 
   const toggle = <T,>(set: Set<T>, setter: (s: Set<T>) => void) => (v: T) => {
@@ -584,11 +587,17 @@ const BcIsvCatalog = ({
 
   // När produktfiltret visas är defaultProducts bara ett förval, inte en hård avgränsning.
   const scoped = useMemo(() => {
+    if (lockedProducts.length) return BC_ISV_SOLUTIONS.filter((s) => solutionProducts(s).some((p) => lockedProducts.includes(p)));
     if (showProductFilter || !defaultProducts.length) return BC_ISV_SOLUTIONS;
     return BC_ISV_SOLUTIONS.filter((s) =>
       solutionProducts(s).some((p) => defaultProducts.includes(p))
     );
-  }, [BC_ISV_SOLUTIONS, defaultProducts, showProductFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [BC_ISV_SOLUTIONS, defaultProducts, showProductFilter, lockedProducts.join("|")]);
+  const showSystemStep = showProductFilter && lockedProducts.length !== 1;
+  const productGroups = lockedProducts.length
+    ? ISV_PRODUCT_GROUPS.map((g) => ({ ...g, collapsed: false, products: g.products.filter((p) => lockedProducts.includes(p)) })).filter((g) => g.products.length)
+    : ISV_PRODUCT_GROUPS;
 
   // Filteralternativ byggs från det som faktiskt finns i katalogen.
   const options = useMemo(() => {
@@ -777,7 +786,7 @@ const BcIsvCatalog = ({
     focus.size +
     kinds.size +
     ceSel.size +
-    (showProductFilter ? products.size : 0) +
+    (showSystemStep ? products.size : 0) +
     statusSel.size +
     (vendorSel ? 1 : 0) +
     (query.trim() ? 1 : 0);
@@ -806,7 +815,7 @@ const BcIsvCatalog = ({
               Hitta rätt tillägg
             </span>
             <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Välj ert system, beskriv vad ni behöver lösa och avgränsa gärna på bransch.
+              Sök direkt på produkt eller leverantör, eller välj vad ni behöver lösa.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs shrink-0">
@@ -827,13 +836,34 @@ const BcIsvCatalog = ({
         </div>
 
         <div className="space-y-6">
-          {showProductFilter && (
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Sök tillägg"
+                placeholder="Sök produkt, leverantör eller behov, t.ex. Document Capture, Continia eller e-faktura"
+                className="w-full pl-11 pr-10 py-3.5 text-base rounded-xl shadow-sm border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Rensa sökning"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          {showSystemStep && (
             <section aria-labelledby="isv-step-system">
               <h3 id="isv-step-system" className="text-sm font-semibold text-foreground mb-3">
-                1. Välj ert system
+                Ert system
               </h3>
               <div className="space-y-3">
-                {ISV_PRODUCT_GROUPS.filter((g) => !g.collapsed || showMoreApps || g.products.some((p) => products.has(p))).map((g) => (
+                {productGroups.filter((g) => !g.collapsed || showMoreApps || g.products.some((p) => products.has(p))).map((g) => (
                   <div key={g.label} className="flex flex-col md:flex-row md:items-start gap-2 md:gap-5">
                     <span className="md:w-40 shrink-0 pt-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
                       {g.label}
@@ -876,9 +906,9 @@ const BcIsvCatalog = ({
                         : "bg-background text-muted-foreground border-border hover:border-primary/40"
                     }`}
                   >
-                    Visa alla tillägg ({facetCounts.prodAll})
+                    {lockedProducts.length ? "Alla" : "Visa alla tillägg"} ({facetCounts.prodAll})
                   </button>
-                  {!showMoreApps && (
+                  {!showMoreApps && !lockedProducts.length && (
                     <button
                       type="button"
                       onClick={() => setShowMoreApps(true)}
@@ -891,32 +921,10 @@ const BcIsvCatalog = ({
               </div>
             </section>
           )}
-
-          <section aria-labelledby="isv-step-need" className={showProductFilter ? "pt-5 border-t border-border/60" : ""}>
+          <section aria-labelledby="isv-step-need" className={showSystemStep ? "pt-5 border-t border-border/60" : ""}>
             <h3 id="isv-step-need" className="text-sm font-semibold text-foreground mb-3">
-              {showProductFilter ? "2. " : ""}Vad behöver ni lösa?
+              Vad behöver ni lösa?
             </h3>
-            <div className="relative mb-3">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Sök tillägg"
-                placeholder="T.ex. e-faktura, WMS, telefoni, kalkyl eller leverantörsnamn…"
-                className="w-full pl-9 pr-9 py-2.5 text-sm rounded-md border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Rensa sökning"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
             <FilterRow
               label="Behov"
               options={showMoreNeeds ? [...needs.top, ...needs.rest] : needs.top}
@@ -958,22 +966,15 @@ const BcIsvCatalog = ({
                 />
               </div>
             )}
-            <div className="mt-4">
-              <FilterRow
-                label="Lösningstyp"
-                options={ISV_SOLUTION_KINDS}
-                selected={kinds}
-                onToggle={toggle(kinds, setKinds)}
-                onClear={() => setKinds(new Set())}
-                labelFor={(k) => ISV_SOLUTION_KIND_LABEL[k]}
-                countFor={(k) => facetCounts.kind.get(k) || 0}
-              />
-            </div>
           </section>
-
-          <section aria-labelledby="isv-step-industry" className="pt-5 border-t border-border/60">
+          <details className="pt-5 border-t border-border/60 group" open={kinds.size + industries.size + (vendorSel ? 1 : 0) + deliveries.size + focus.size + ceSel.size + statusSel.size > 0 || undefined}>
+            <summary className="cursor-pointer text-sm font-semibold text-foreground list-none inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 hover:border-primary/40">
+              Fler filter <span className="font-normal text-muted-foreground">(bransch, leverantör, lösningstyp, leveransform)</span>
+            </summary>
+            <div className="space-y-6 mt-5">
+          <section aria-labelledby="isv-step-industry">
             <h3 id="isv-step-industry" className="text-sm font-semibold text-foreground mb-1">
-              {showProductFilter ? "3. " : ""}Bransch, om det hjälper <span className="font-normal text-muted-foreground">(valfritt)</span>
+              Bransch
             </h3>
             <p className="text-xs text-muted-foreground mb-3">
               Generella lösningar, som e-faktura eller e-signering, är ofta inte märkta med bransch. Välj bransch bara om ni vill avgränsa.
@@ -988,10 +989,9 @@ const BcIsvCatalog = ({
               countFor={(n) => facetCounts.ind.get(n) || 0}
             />
           </section>
-
-          <section aria-labelledby="isv-step-vendor" className="pt-5 border-t border-border/60">
+          <section aria-labelledby="isv-step-vendor">
             <h3 id="isv-step-vendor" className="text-sm font-semibold text-foreground mb-1">
-              {showProductFilter ? "4. " : ""}Leverantör <span className="font-normal text-muted-foreground">(valfritt)</span>
+              Leverantör
             </h3>
             <p className="text-xs text-muted-foreground mb-3">
               Många leverantörer har flera tillägg. Välj en leverantör för att se alla deras lösningar.
@@ -1024,12 +1024,17 @@ const BcIsvCatalog = ({
               )}
             </div>
           </section>
-
-          <details className="pt-5 border-t border-border/60 group" open={deliveries.size + focus.size + ceSel.size > 0 || undefined}>
-            <summary className="cursor-pointer text-sm font-semibold text-foreground list-none">
-              Fler filter <span className="font-normal text-muted-foreground">(leveransform, område, CE-applikation)</span>
-            </summary>
-            <div className="space-y-5 mt-4">
+            <div>
+              <FilterRow
+                label="Lösningstyp"
+                options={ISV_SOLUTION_KINDS}
+                selected={kinds}
+                onToggle={toggle(kinds, setKinds)}
+                onClear={() => setKinds(new Set())}
+                labelFor={(k) => ISV_SOLUTION_KIND_LABEL[k]}
+                countFor={(k) => facetCounts.kind.get(k) || 0}
+              />
+            </div>
               <FilterRow
                 label="Leveransform"
                 options={options.deliveries}
@@ -1056,9 +1061,6 @@ const BcIsvCatalog = ({
                   labelFor={(a) => CE_APP_LABEL[a]}
                 />
               )}
-            </div>
-          </details>
-
           {/* Enda statusfiltret för köpare: endast verifierade av d365.se. Ändrar bara urvalet, aldrig ordningen. */}
           <label className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium cursor-pointer">
             <input
@@ -1069,6 +1071,8 @@ const BcIsvCatalog = ({
             />
             Endast lösningar verifierade av d365.se
           </label>
+            </div>
+          </details>
         </div>
 
         {vendorGroups.length > 0 && (

@@ -1,3 +1,9 @@
+## Tilläggskatalog och ISV-profilering (Thomas 2026-12-09)
+- [x] Produktsidan: Leverantörsinfo och Partners och återförsäljare som två delar.
+- [x] Katalogen: inget förvalt verifieringsfilter, sök överst, färre filtersteg, systemvyer för Business Central, Finance & Supply Chain och CRM.
+- [x] Profilering: återförsäljarlistan följer produkten som profileras (testad).
+- [x] Redaktionen: lista "Profilera ISV" som öppnar leverantörens eller produktens profilering. Inte provad som inloggad redaktör.
+
 ## Partnerkort och publicering (Thomas 2026-12-09)
 - [x] Prio 1: gemensam varumärkesinledning på partnerkort, bibehåll produktuppgifter, åtgärder och neutrala urval. 21 tester godkända; dator och mobil kontrollerade med verkliga partneruppgifter.
 - [x] Prio 2: publicerat på d365.se 2026-12-09; partnerkort, laddade bilder och profillänk verifierade skarpt samt de fem temakorten hos Truvio, XMReality och 4PS. ISV-uppladdning behöver fortfarande verkligt leverantörsmaterial.

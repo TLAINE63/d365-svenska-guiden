@@ -5,12 +5,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Search, X } from "lucide-react";
 import { useAllPartnerNames } from "@/hooks/useAllPartnerNames";
-import { PRODUCT_FILTER_GROUP, type ProductFilterKey } from "@/lib/productFilterGroup";
+import { PRODUCT_FILTER_GROUP, appsToProductFilterKeys, type ProductFilterKey } from "@/lib/productFilterGroup";
 
 interface Props {
   /** Valda partners (slugs) */
   value: string[];
   onChange: (slugs: string[]) => void;
+  /** Produktens Dynamics 365-produkter; listan visar då bara partners inom de områdena tills man väljer annat. */
+  products?: string[];
 }
 
 const PRODUCT_KEYS = Object.keys(PRODUCT_FILTER_GROUP) as ProductFilterKey[];
@@ -26,10 +28,14 @@ const SHORT_LABEL: Record<ProductFilterKey, string> = {
  * Väljare för vilka svenska återförsäljare/partners som säljer/implementerar en ISV-lösning.
  * Sökbar lista med filter per Dynamics 365-produktområde.
  */
-export default function IsvPartnerPicker({ value, onChange }: Props) {
+export default function IsvPartnerPicker({ value, onChange, products = [] }: Props) {
   const { data: partners = [], isLoading } = useAllPartnerNames();
   const [search, setSearch] = useState("");
-  const [productKey, setProductKey] = useState<ProductFilterKey | null>(null);
+  // Eget val vinner; annars följer filtret den produkt som profileras just nu.
+  const [manual, setManual] = useState<ProductFilterKey | "all" | null>(null);
+  const derived = useMemo(() => appsToProductFilterKeys(products), [products]);
+  const activeKeys: ProductFilterKey[] = manual === "all" ? [] : manual ? [manual] : derived;
+  const followsProduct = manual === null && derived.length > 0;
 
   const toggle = (slug: string) =>
     onChange(value.includes(slug) ? value.filter((s) => s !== slug) : [...value, slug]);
@@ -38,12 +44,13 @@ export default function IsvPartnerPicker({ value, onChange }: Props) {
     const q = search.trim().toLowerCase();
     return partners
       .filter((p) => (q ? p.name.toLowerCase().includes(q) : true))
-      .filter((p) => (productKey ? !!p.product_filters?.[productKey] : true))
+      .filter((p) => (activeKeys.length ? activeKeys.some((k) => !!p.product_filters?.[k]) : true))
       .sort((a, b) => {
         if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
         return a.name.localeCompare(b.name, "sv");
       });
-  }, [partners, search, productKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partners, search, activeKeys.join(",")]);
 
   const selectedNames = useMemo(
     () =>
@@ -58,25 +65,36 @@ export default function IsvPartnerPicker({ value, onChange }: Props) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {PRODUCT_KEYS.map((key) => {
-          const active = productKey === key;
+          const active = activeKeys.includes(key);
           return (
             <Button
               key={key}
               type="button"
               size="sm"
               variant={active ? "default" : "outline"}
-              onClick={() => setProductKey(active ? null : key)}
+              aria-pressed={active}
+              onClick={() => setManual(active && activeKeys.length === 1 ? "all" : key)}
             >
               {SHORT_LABEL[key]}
             </Button>
           );
         })}
-        {productKey && (
-          <Button type="button" size="sm" variant="ghost" onClick={() => setProductKey(null)}>
-            Rensa filter
+        {activeKeys.length > 0 && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setManual("all")}>
+            Visa alla partners
+          </Button>
+        )}
+        {manual !== null && derived.length > 0 && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setManual(null)}>
+            Följ produktens område
           </Button>
         )}
       </div>
+      {followsProduct && (
+        <p className="text-xs text-muted-foreground">
+          Listan visar partners inom {derived.map((k) => SHORT_LABEL[k]).join(" och ")}, eftersom produkten är byggd för det området.
+        </p>
+      )}
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -122,7 +140,7 @@ export default function IsvPartnerPicker({ value, onChange }: Props) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        {value.length} valda partners av {partners.length} kartlagda.
+        {value.length} valda partners. {filtered.length} av {partners.length} kartlagda visas.
       </p>
     </div>
   );
