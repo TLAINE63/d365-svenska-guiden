@@ -1,4 +1,9 @@
 import ContactPortrait from "@/components/partner/ContactPortrait";
+import { Helmet } from "react-helmet-async";
+import { PB_FONT_HREF, PartnerBrandCard, resolvePartnerBrand } from "@/components/partner-brand";
+import { d365PartnerBrand } from "@/lib/partnerBrandModel";
+import VerifiedPartnerBadge from "@/components/VerifiedPartnerBadge";
+import { episodesForPartner } from "@/data/d365Inside";
 import { useState, type MouseEventHandler } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Building2, Check, ExternalLink, Globe2, Mail, MapPin, Puzzle, Star, Users } from "lucide-react";
@@ -8,7 +13,6 @@ import { hasDatedVerification } from "@/lib/publicationLevel";
 import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
 import { useIsvSolutions } from "@/hooks/useIsvSolutions";
 import { resoldProductsFor } from "@/components/isv/PartnerResoldIsvProducts";
-import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import RelatedPartyBadge from "@/components/RelatedPartyBadge";
 import PartnerRequestDialog from "@/components/PartnerRequestDialog";
 import { displayApplicationName, getApplicationIcon, normalizeApplications, sortApplications } from "@/lib/applicationLabels";
@@ -69,6 +73,7 @@ export default function PremiumPartnerCard({
 
   const pf = active ? filters[active] : undefined;
   const productLabel = active ? PREMIUM_PRODUCT_LABELS[active] : null;
+  const brand = resolvePartnerBrand(d365PartnerBrand(partner));
 
   const industries = (pf?.industries?.length ? pf.industries : partner.industries || []) as string[];
   const segment = targetSegment(pf?.companySize);
@@ -107,14 +112,20 @@ export default function PremiumPartnerCard({
   return (
     <article
       data-premium-partner-card
-      className="premium-partner-card group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background text-foreground transition-transform duration-300 hover:-translate-y-1"
+      data-brand-tier={brand.isFallback ? "premium-fallback" : "premium-brand"}
+      className="partner-brand-list-card group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1"
     >
-      <PartnerCardHeader
-        partner={partner}
-        verified={hasDatedVerification(partner)}
-        to={profileUrl}
-        onClick={onProfileClick}
-        className="border-b border-border px-6 py-5"
+      <Helmet><link rel="stylesheet" href={PB_FONT_HREF} /></Helmet>
+      <PartnerBrandCard
+        brand={brand}
+        variant="opening"
+        href={profileUrl}
+        linkAs={Link}
+        onProfileClick={onProfileClick}
+        badge={<>
+          {hasDatedVerification(partner) && <VerifiedPartnerBadge className="!border-[color:var(--bh-line)] !bg-[var(--bh-bg)] !text-[color:var(--bh-fg)]" />}
+          {episodesForPartner(partner.slug).length > 0 && <span data-inside-badge className="mt-2 block text-xs text-[color:var(--bh-soft)]">Videointervju</span>}
+        </>}
       />
 
       <div className="flex flex-1 flex-col px-6 pb-6 pt-4">

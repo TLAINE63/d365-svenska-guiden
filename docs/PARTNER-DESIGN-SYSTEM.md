@@ -11,7 +11,7 @@ Den befintliga partnerpresentationen är inte omritad. Allt nedan är avläst ur
 | Komponent | Fil | Status |
 |---|---|---|
 | PartnerBrandHeroCompact | `src/components/partner/PartnerBrandHeroCompact.tsx` | Originalet. Används av alla publicerade Premiumprofiler. Oförändrat utseende. |
-| PartnerBrandCard | `src/components/partner-brand/PartnerBrandCard.tsx` | Ny. Kompakt partnerkort. Används inte på någon publicerad sida. |
+| PartnerBrandCard | `src/components/partner-brand/PartnerBrandCard.tsx` | Godkänd för Premiumlistor 2026-12-09. Varianten opening bäddar in profilens identitet i befintliga kort; produktuppgifter och åtgärder bevaras. |
 | PartnerBrandCompare | `src/components/partner-brand/PartnerBrandCompare.tsx` | Ny. Varumärkeshuvud per partner i en jämförelse. Används inte på någon publicerad sida. |
 | PartnerBrandNewsletter | `src/components/partner-brand/partnerBrandNewsletter.ts` | Ny. Partnerblock som e-postkod. Skickar ingenting. |
 
@@ -71,7 +71,7 @@ Varumärkes- och produktnamn radbryts aldrig (`nowrapBrand`): Microsoft Dynamics
 
 - Med platta (standard): 56 px hög, vit bakgrund (`bg-white`) eller nästan svart (`bg-neutral-900`) när logotypen är gjord för mörk bakgrund (`logo_dark_bg`), 6 px fyllnad, 6 px hörnradie, lätt skugga. Logotypen ryms inom 104 px bredd på mobil och 160 px från 640 px. Uppmätt hos NAB: 104 × 44 px på mobil, 160 × 44 px i övrigt.
 - Utan platta (fri logotyp med genomskinlig bakgrund): 64 px hög, direkt på bakgrundsfärgen.
-- Placering: till vänster om namnet, 16 px emellan, lodrätt centrerad.
+- Placering: profilinledningen har logotypen till vänster; kortet har namnet till vänster och logotypen till höger.
 - I kortet är plattan 44 px hög, i jämförelsen 40 px, i månadsbrevet 40 px (52 px utan platta).
 - Logotypen hämtas nedskalad (`optimizedLogo`, 480 px i inledningen, 320 px i kort och jämförelse). SVG lämnas orörd.
 
@@ -159,7 +159,7 @@ Föreslagen utökning, inte genomförd: d365.se publicerar en skrivskyddad fil `
 ## 13. Kräver separat godkännande
 
 1. Publicera varumärkesdatan för de andra sajterna (filen ovan, eller en ny publik vy om datan först flyttas till databasen).
-2. Ta de nya delarna i bruk på publicerade sidor på d365.se (partnerlistor, jämförelsen). I dag används de bara i förhandsvisningen.
+2. Partnerlistorna godkändes av Thomas 2026-12-09 och använder PartnerBrandCard opening via PremiumPartnerCard. Jämförelsen kräver fortfarande separat godkännande.
 3. Lägga partnerblocket i månadsbrevet. Brevets partneravsnitt kommer i dag färdiga från CRM; blocket behöver dessutom JPG- eller PNG-versioner av partnerbilderna.
 4. Införandet i businesscentral.se och d365guide.com, som görs i respektive projekt med överföringspaketet.
 5. Typsnitt på d365guide.com: varumärkesytorna behöver Sora och Manrope, som sajten inte laddar i dag.

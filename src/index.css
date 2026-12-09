@@ -608,6 +608,16 @@ All colors MUST be HSL.
 .premium-partner-card [data-partner-logo-tile="dark"] { color: hsl(var(--premium-logo-light)); }
 .premium-partner-card [data-partner-card-header]:hover h3 { color: hsl(var(--foreground)); }
 
+/* Partner Design System list openings; shared light content keeps actions consistent. */
+.partner-brand-list-card {
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.06), 0 20px 40px -28px hsl(var(--foreground) / 0.22);
+}
+.partner-brand-list-card :is(h2, h3, h4) { font-family: 'Sora', 'Manrope', ui-sans-serif, system-ui, sans-serif; }
+.partner-brand-logo { background: hsl(var(--premium-logo-light, 0 0% 100%)); }
+.partner-brand-logo[data-brand-logo-tone="dark"] { background: hsl(var(--premium-logo-dark, 222 47% 6%)); }
+.partner-brand-illustration { background: hsl(var(--premium-logo-dark, 222 47% 6%) / 0.65); color: hsl(var(--premium-logo-light, 0 0% 100%)); }
+
 /* Scoped partner opening, independent of basic profiles and list cards.
    Min D365-plan (.plan-premium) shares the same approved premium palette. */
 .partner-profile-premium, .plan-premium, .isv-product-premium {

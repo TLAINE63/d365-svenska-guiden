@@ -1,3 +1,7 @@
+## Partnerkort och publicering (Thomas 2026-12-09)
+- [x] Prio 1: gemensam varumärkesinledning på partnerkort, bibehåll produktuppgifter, åtgärder och neutrala urval. 21 tester godkända; dator och mobil kontrollerade med verkliga partneruppgifter.
+- [ ] Prio 2: publicera partnerkort och befintliga ISV-bild/video-funktioner, verifiera skarp visning.
+
 ## Security & Data Integrity 2027 (2026-12-08)
 - [x] Del A till E åtgärdade, driftsatta och provade skarpt; rapport: docs/SECURITY-DATA-INTEGRITY-2027.md.
 - [ ] Väntar på Thomas: svar om preliminära produktuppgifter ska visas publikt (Del F), besked om exportnyckeln (för kort för att godtas av exporterna, ingen rotation gjord), och ny fördjupad säkerhetsgenomgång efter publiceringen.
