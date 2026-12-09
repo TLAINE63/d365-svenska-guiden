@@ -6,6 +6,9 @@ import { visitorKey } from '../_shared/siteTraffic.ts';
 import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange, vendorPath } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
+import { insightArea, marketInsight, INSIGHT_AREAS } from './marketInsightModel.ts';
+import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pageStage.ts';
+import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
 
 const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email().max(255).transform(v=>v.toLowerCase()), audience: z.enum(['partner','isv','microsoft','csp','other']) });
 const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
@@ -103,6 +106,36 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   };
   return { report, html:renderWrapped(report) };
 }
+const insightInput = z.object({ period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), comments: z.record(z.string().regex(/^(1[0-3]|[1-9])$/), z.string().trim().max(2000)).default({}) });
+const ERP_APPS = ['Business Central','Finance','Supply Chain Management','F&SCM'], CRM_APPS = ['Sales','Customer Insights (Marketing)','Customer Service','Contact Center','Field Service'];
+/** D365 Market Insight: read-only, one model for the web report and the short mail. Nothing is stored or sent. */
+async function buildInsight(db: any, input: z.infer<typeof insightInput>) {
+  const first = await db.from('visitor_analytics').select('visited_at').order('visited_at',{ascending:true}).limit(1);
+  if (first.error) throw new Error('Kunde inte läsa periodens början.');
+  const now = new Date().toISOString();
+  const range = reportRange(input.period,now.slice(0,10),first.data?.[0]?.visited_at,input.start,input.end);
+  const since = `${range.start}T00:00:00Z`;
+  const [traffic, events, identified, partners, solutions, stageRules] = await Promise.all([
+    all(db,'visitor_analytics','id,page_path,session_id,ip_anonymized,visited_at,stage,is_internal,user_agent,geo_country_code','visited_at',since,range.until),
+    all(db,'partner_tracking_events','id,event_name,session_id,created_at','created_at',since,range.until),
+    all(db,'snitcher_visits','id,organisation_uuid,company_domain,company_name,company_industry,visited_urls,session_started_at','session_started_at',since,range.until),
+    db.from('partners').select('id,applications,ai_profile,information_status,information_verified_at').eq('is_featured',true),
+    db.from('isv_solutions').select('id',{count:'exact',head:true}).eq('is_published',true),
+    db.from('page_stage_rules').select('pattern,stage,priority,active'),
+  ]);
+  if (partners.error || solutions.error || stageRules.error) throw new Error('Kunde inte läsa registerantal.');
+  const rules = sortStageRules(stageRules.data?.length ? stageRules.data : DEFAULT_STAGE_RULES);
+  const model = marketInsight(traffic, events, range.start, range.end, p => stageForPath(rules, p));
+  const list = partners.data || [];
+  const has = (apps: string[]) => list.filter((p: any) => (p.applications || []).some((a: string) => apps.includes(a))).length;
+  const extras = {
+    title: `D365 Market Insight, ${range.start} till ${range.end}`, createdAt: now, comments: input.comments,
+    identified: { site: identifiedSummary(identified).count, areas: Object.fromEntries(INSIGHT_AREAS.map(a => [a.key, identifiedSummary(identified, p => insightArea(p)?.area === a.key).count])) },
+    registry: { partners: list.length, verified: list.filter((p: any) => p.information_status==='verified' && p.information_verified_at).length, solutions: solutions.count || 0, byArea: [{ label: 'ERP', count: has(ERP_APPS) }, { label: 'CRM & Customer Experience', count: has(CRM_APPS) }].filter(r => r.count > 0) },
+  };
+  const intro = input.intro || `Här kommer de viktigaste insikterna ur D365 Market Insight för perioden ${range.start} till ${range.end}.`;
+  return { title: extras.title, model, html: renderMarketInsight(model, extras), mailHtml: renderMarketInsightMail(model, extras, intro) };
+}
 export async function handleWrapped(db: any, action: string, raw: any): Promise<unknown> {
   if (action==='wrapped_context') { const c=await recipientContext(db); const {blocked,...visible}=c; return visible; }
   if (action==='wrapped_contact_save') {
@@ -112,6 +145,7 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
     return {ok:true,id:data.id};
   }
   if (action==='wrapped_contact_delete') { const id=z.string().uuid().parse(raw.id); const {error}=await db.from('wrapped_report_contacts').delete().eq('id',id); if(error) throw new Error('Kontakten kunde inte tas bort.'); return {ok:true}; }
+  if (action==='wrapped_insight') return await buildInsight(db, insightInput.parse(raw));
   const input=reportInput.parse(raw);
   if (action==='wrapped_preview') return await build(db,input);
   if (action==='wrapped_send_test' || action==='wrapped_send') {

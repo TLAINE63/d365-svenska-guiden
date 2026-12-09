@@ -13,9 +13,10 @@ import { Eye, Send, Mail, Download, Plus, Pencil, Trash2, Loader2, Building2, Ar
 import { toast } from 'sonner';
 import { wrappedContactSchema, emailDraft, downloadReport } from '@/lib/wrappedReports';
 import type { WrappedReport } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+import RedaktionMarketInsight from '@/components/RedaktionMarketInsight';
 import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 
-type Kind = 'partner' | 'total' | 'ecosystem' | 'isv';
+type Kind = 'partner' | 'total' | 'ecosystem' | 'isv' | 'insight';
 type Recipient = { email: string; name: string; company: string; partner_slug: string | null; vendor_slug?: string; source: string; audience: string };
 type Contact = { id: string; company_name: string; contact_name: string; email: string; audience: 'partner' | 'isv' | 'microsoft' | 'csp' | 'other' };
 type Context = { vendors: { name: string; slug: string }[]; partners: { name: string; slug: string; published_at: string }[]; recipients: Recipient[]; external: Contact[] };
@@ -30,7 +31,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
   const [partner,setPartner]=useState('');
   const [vendor,setVendor]=useState('');
   // Ecosystem and ISV reports go out as a mail draft from Thomas's own mail client, never from the app.
-  const external=kind==='ecosystem'||kind==='isv';
+  const external=kind==='ecosystem'||kind==='isv'||kind==='insight';
   const [period,setPeriod]=useState('year');
   const [theme,setTheme]=useState('standard');
   const suggestion=wrappedTheme(suggestedTheme(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})));
@@ -65,7 +66,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
   useEffect(()=>{setPreview(null);request.current=null;},[kind,partner,vendor,period,start,end,intro,theme]);
   const recipients=useMemo(()=>{
     const extern=(only?:string)=>context.external.filter(c=>!only||c.audience===only).map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}));
-    const list=kind==='isv' ? [...context.recipients.filter(r=>r.vendor_slug&&(!vendor||r.vendor_slug===vendor)),...extern('isv')] : kind==='ecosystem' ? [...context.recipients,...context.external.map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}))] : context.recipients.filter(r=>r.partner_slug===partner);
+    const list=kind==='isv' ? [...context.recipients.filter(r=>r.vendor_slug&&(!vendor||r.vendor_slug===vendor)),...extern('isv')] : kind==='ecosystem'||kind==='insight' ? [...context.recipients,...context.external.map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}))] : context.recipients.filter(r=>r.partner_slug===partner);
     const unique=new Map<string,Recipient>();for(const r of list) if(!unique.has(r.email)) unique.set(r.email,r);
     return [...unique.values()];
   },[context,kind,partner,vendor]);
@@ -108,8 +109,8 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
       <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>setContactsView(!contactsView)}>{contactsView?<ArrowLeft className="mr-2 h-4 w-4"/>:<Building2 className="mr-2 h-4 w-4"/>}{contactsView?'Till rapporterna':'Företag & kontakter'}</Button><Button onClick={newContact}><Plus className="mr-2 h-4 w-4"/>Lägg till kontakt</Button></div>
     </div>
     {contactsView ? <div className="space-y-4"><Input aria-label="Sök externa kontakter" placeholder="Sök företag, person eller e-post" value={contactSearch} onChange={e=>setContactSearch(e.target.value)}/>{context.external.filter(c=>`${c.company_name} ${c.contact_name} ${c.email}`.toLowerCase().includes(contactSearch.toLowerCase())).map(c=><div key={c.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3"><div className="min-w-0"><div className="font-semibold">{c.company_name} <span className="text-xs text-muted-foreground font-normal">{audiences[c.audience]}</span></div><div className="text-sm text-muted-foreground break-all">{c.contact_name}{c.contact_name?' · ':''}{c.email}</div></div><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label={`Redigera ${c.contact_name||c.company_name}`} onClick={()=>{setEditId(c.id);setContactForm(c);setShowContact(true);}}><Pencil className="h-4 w-4"/></Button><Button variant="ghost" size="icon" aria-label={`Ta bort ${c.contact_name||c.company_name}`} onClick={()=>setDeleteContact(c)}><Trash2 className="h-4 w-4"/></Button></div></div>)}{!context.external.length&&<p className="text-muted-foreground py-8">Inga externa kontakter registrerade.</p>}</div> : <>
-      <Tabs value={kind} onValueChange={v=>{setKind(v as Kind);setPeriod(v==='total'?'since':'year');if((v==='ecosystem'||v==='isv')&&theme==='avslut')setTheme('standard');}}><TabsList className="h-auto flex-wrap"><TabsTrigger value="partner">Partner-Wrapped</TabsTrigger><TabsTrigger value="total">Totalrapport</TabsTrigger><TabsTrigger value="ecosystem">Ekosystem-Wrapped</TabsTrigger><TabsTrigger value="isv">ISV-Wrapped</TabsTrigger></TabsList></Tabs>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <Tabs value={kind} onValueChange={v=>{setKind(v as Kind);setPeriod(v==='total'?'since':'year');if((v==='ecosystem'||v==='isv')&&theme==='avslut')setTheme('standard');}}><TabsList className="h-auto flex-wrap"><TabsTrigger value="partner">Partner-Wrapped</TabsTrigger><TabsTrigger value="total">Totalrapport</TabsTrigger><TabsTrigger value="ecosystem">Ekosystem-Wrapped</TabsTrigger><TabsTrigger value="isv">ISV-Wrapped</TabsTrigger><TabsTrigger value="insight">Market Insight</TabsTrigger></TabsList></Tabs>
+      {kind==='insight' ? <RedaktionMarketInsight invoke={invoke} recipients={recipients}/> : <div className="grid gap-8 lg:grid-cols-2">
         <div className="space-y-5">
           {kind==='isv'&&<div className="space-y-2"><Label htmlFor="wrapped-vendor">Leverantör (ISV)</Label><select id="wrapped-vendor" className={selectClass} value={vendor} onChange={e=>setVendor(e.target.value)}><option value="">Alla tilläggslösningar, ingen enskild leverantör</option>{context.vendors.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')).map(v=><option key={v.slug} value={v.slug}>{v.name}</option>)}</select><p className="text-xs text-muted-foreground">Med en vald leverantör visas även besöken på leverantörens egna produktsidor.</p></div>}
           {!external&&<div className="space-y-2"><Label htmlFor="wrapped-partner">Partner</Label><select id="wrapped-partner" className={selectClass} value={partner} onChange={e=>setPartner(e.target.value)}><option value="">Välj partner…</option>{context.partners.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></div>}
@@ -132,7 +133,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
             <Button variant="outline" disabled={!preview||!selectedEmails.length||Boolean(busy)} onClick={()=>{if(!preview)return;downloadReport(emailDraft(preview.html,preview.report.title,selectedEmails,external),'d365-wrapped.eml','message/rfc822');}}><Download className="mr-2 h-4 w-4"/>Hämta mejlunderlag</Button>
           </div>
         </div>
-      </div>
+      </div>}
     </>}
     <Dialog open={showPreview} onOpenChange={setShowPreview}><DialogContent className="max-w-3xl"><DialogHeader><DialogTitle>{preview?.report.title||'Rapport'}</DialogTitle></DialogHeader><iframe title="Wrapped förhandsgranskning" sandbox="" srcDoc={preview?.html} className="w-full h-[65vh] border border-border rounded-md bg-background"/></DialogContent></Dialog>
     <Dialog open={showContact} onOpenChange={setShowContact}><DialogContent><DialogHeader><DialogTitle>{editId?'Redigera kontakt':'Lägg till företag & kontaktperson'}</DialogTitle></DialogHeader><form className="space-y-4" onSubmit={e=>{e.preventDefault();void saveContact();}}><div className="space-y-2"><Label htmlFor="wrapped-company">Företag</Label><Input id="wrapped-company" required maxLength={160} value={contactForm.company_name} onChange={e=>setContactForm({...contactForm,company_name:e.target.value})}/></div><div className="space-y-2"><Label htmlFor="wrapped-name">Kontaktperson</Label><Input id="wrapped-name" maxLength={120} value={contactForm.contact_name} onChange={e=>setContactForm({...contactForm,contact_name:e.target.value})}/></div><div className="space-y-2"><Label htmlFor="wrapped-email">E-post</Label><Input id="wrapped-email" type="email" required maxLength={255} value={contactForm.email} onChange={e=>setContactForm({...contactForm,email:e.target.value})}/></div><div className="space-y-2"><Label htmlFor="wrapped-audience">Mottagartyp</Label><select id="wrapped-audience" className={selectClass} value={contactForm.audience} onChange={e=>setContactForm({...contactForm,audience:e.target.value as Contact['audience']})}>{Object.entries(audiences).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select></div><Button type="submit" disabled={Boolean(busy)}>{busy==='save'&&<Loader2 className="mr-2 h-4 w-4 animate-spin"/>}Spara kontakt</Button></form></DialogContent></Dialog>

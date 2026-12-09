@@ -28,3 +28,11 @@ Redaktion > Statistik & synlighet > Wrapped & Rapporter.
 ## Teman (2026-12-09)
 Temat väljs i Redaktionen per utskick: Standard, Vinter, Vår, Sommar, Höst, Lucia, Jul, Nyår och Avslutning. Temat ändrar färger, rubrikrad och hälsning. Avslutning ger rubriken Slutrapport, perioden sedan publicering och ett tack för samarbetet före signaturen. Siffrorna påverkas aldrig. Temana ligger i `supabase/functions/manage-partner-reports/wrappedThemes.ts`.
 Varje tema har en egen textfri bild överst (1280 x 640, pekare i `src/assets/wrapped/`), som mejlet hämtar från d365.se; temats färger syns när bilder blockeras.
+
+## D365 Market Insight (2026-12-09)
+Fliken Market Insight under Wrapped & Rapporter bygger marknadsrapporten för hela ekosystemet från aktuella data (åtgärd `wrapped_insight`, endast läsning). En modell (`marketInsightModel.ts`) ger alla diagram, tabeller och insiktsmeningar; `marketInsightReport.ts` ger hela rapporten (webb, A4-utskrift) och det korta mejlet.
+- Urval: intern trafik, partneradministration och känd robottrafik räknas bort och redovisas i kapitel 2.
+- Lösningsområden avgörs av sidlistor i modellen (direkt: produkt- och områdessidor, indirekt: artiklar och guider), aldrig av ord i partnernamn. Äldre adresser räknas till sin nuvarande sida och får dagens stadium.
+- Grupper under fem besökaridentiteter visas aldrig som siffra, och enskilda partnerprofiler finns aldrig i listor.
+- Fast utseende utan säsongsteman. Ingenting sparas eller skickas från appen; en godkänd version bevaras som hämtad fil.
+- Inte mätbart i dag: nedladdade rapporter, sparade planer och verktygsaktiviteter per lösningsområde (sessionerna går inte att koppla till sidbesöken).

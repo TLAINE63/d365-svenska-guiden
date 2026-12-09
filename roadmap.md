@@ -764,4 +764,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 - [ ] Wrapped: kontroll av mejlunderlag i Thomas eget mejlprogram och skarpt partnerutskick (väntar på Thomas, ingen partner mejlas utan separat godkännande).
 - [x] ISV-Wrapped (2026-12-09): besök på tilläggslösningar, månadstrend, per system och valfri leverantörs egna produktsidor; går ut som mejlunderlag.
+- [x] D365 Market Insight, etapp 3 (2026-12-09): förhandsvisning av huvudrapporten med 13 kapitel i Redaktionen (flik Market Insight), verkliga data, utskrift/PDF, rapportfil och kort mejlunderlag med rapporten bifogad. Inget publicerat eller skickat.
+- [ ] D365 Market Insight: utkast, granskning, godkännande och arkiv i Redaktionen kräver en ny tabell (väntar på Thomas godkännande); tills dess bevaras en godkänd version som hämtad fil.
+- [ ] D365 Market Insight: specialversioner per område (ERP, CRM, AI, ISV) byggs inte förrän huvudrapporten är godkänd.
 - [ ] Wrapped: fler grafer i partnerrapporten (köpresan, trender) och rättad besökarsiffra ("per dag, summerat"), väntar på Thomas besked.
