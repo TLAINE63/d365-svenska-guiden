@@ -11,7 +11,7 @@ import { checkImageUpload, decodeBase64 } from "../_shared/imageUpload.ts";
 const DELIVERY = ["native_isv", "external_saas", "integration_layer", "industry_solution"];
 const GEO = ["Sverige", "Norden", "Europa", "Global"];
 const PRODUCT_FIELDS =
-  "solution_id, name, vendor, vendor_slug, category, short_description, what, when_fits, use_cases, combos, products, industry_focus, partner_slugs, vendor_website, delivery_model, geo, is_published, information_status, product_gallery, product_features, integration_evidence, partner_evidence";
+  "solution_id, name, vendor, vendor_slug, category, short_description, what, when_fits, use_cases, combos, products, industry_focus, partner_slugs, vendor_website, delivery_model, geo, is_published, information_status, product_gallery, product_features, integration_evidence, partner_evidence, demo_video_url";
 
 const pick = (v: unknown, allowed: string[]) => (typeof v === "string" && allowed.includes(v) ? v : null);
 const url = (v: unknown) => {
@@ -108,7 +108,9 @@ serve(async (req) => {
           .eq("solution_id", invitation.solution_id)
           .maybeSingle();
         const submission = (submissions || []).find((s) => s.kind === "solution_update") || null;
-        return json({ invitation, override: override || null, submission }, 200, corsHeaders);
+        // Produktens nuvarande bilder och video följer med, så att ett nytt inskick inte tömmer dem av misstag.
+        const { data: media } = await supabase.from("isv_solutions").select("product_gallery, product_features, demo_video_url").eq("solution_id", invitation.solution_id).maybeSingle();
+        return json({ invitation, override: override || null, submission, media: media || null }, 200, corsHeaders);
       }
 
       const [{ data: vendor }, { data: internal }, { data: products }] = await Promise.all([
@@ -132,6 +134,20 @@ serve(async (req) => {
     if (req.method === "POST") {
       const body = await req.json();
       // Bilduppladdning (logotyp eller säljarfoto): sparas i lagringen, länken följer med inskicket.
+      // Produktbild: skärmbild eller produktfoto som leverantören laddar upp. Visas först när redaktionen godkänt inskicket.
+      if (body?.upload === "product_image") {
+        const b64 = String(body?.data || "");
+        if (b64.length > 5_600_000) return json({ error: "Bilden får vara högst 4 MB" }, 400, corsHeaders);
+        const bytes = decodeBase64(b64);
+        if (!bytes) return json({ error: "Ogiltig bild" }, 400, corsHeaders);
+        const image = checkImageUpload(bytes, body?.content_type, { allow: ["png", "jpg", "webp"], maxBytes: 4 * 1024 * 1024 });
+        if (!image.ok) return json({ error: `Produktbilden måste vara PNG, JPG eller WebP. ${image.error}` }, 400, corsHeaders);
+        const path = `isv-profil/${invitation.vendor_slug || invitation.solution_id}/produktbild-${crypto.randomUUID().slice(0, 8)}.${image.kind}`;
+        const { error: upErr } = await supabase.storage.from("partner-documents").upload(path, bytes, { contentType: image.contentType, upsert: false });
+        if (upErr) { console.error("isv-profile upload", upErr); return json({ error: "Kunde inte ladda upp bilden" }, 400, corsHeaders); }
+        const { data: pub } = supabase.storage.from("partner-documents").getPublicUrl(path);
+        return json({ url: pub.publicUrl }, 200, corsHeaders);
+      }
       if (body?.upload === "logo" || body?.upload === "photo") {
         if (!isVendor && body.upload !== "photo") return json({ error: "Logotyp laddas upp i leverantörsprofilen" }, 400, corsHeaders);
         const b64 = String(body?.data || "");

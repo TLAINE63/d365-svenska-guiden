@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Package, Building2, Handshake } from "lucide-react";
+import { useRef, useState } from "react";
+import { Package, Building2, Handshake, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ISV_PRODUCTS, ISV_INDUSTRIES } from "@/data/isvProfileOptions";
 import IsvPartnerPicker from "@/components/IsvPartnerPicker";
 
@@ -14,6 +16,8 @@ export const DELIVERY_OPTIONS: { value: string; label: string }[] = [
   { value: "integration_layer", label: "Integrationsplattform/koppling" },
   { value: "industry_solution", label: "Branschlösning" },
 ];
+/** Samma tak som servern tillämpar på produktbilder. */
+export const GALLERY_MAX = 12;
 export const GEO_OPTIONS = ["Sverige", "Norden", "Europa", "Global"];
 
 export interface ProductFormState {
@@ -40,6 +44,7 @@ export interface ProductFormState {
   confirm_information: boolean;
   request_publication: boolean;
   product_gallery?: { url: string; caption: string }[];
+  demo_video_url?: string;
   product_features?: { title: string; text: string }[];
   integration_evidence?: { application: string; statement: string; sourceUrl: string; reviewed: boolean }[];
   partner_evidence?: { partnerSlug: string; statement: string; sourceUrl: string; reviewed: boolean }[];
@@ -81,19 +86,77 @@ interface Props {
   categories?: string[];
   /** Laddar upp säljarens foto och returnerar bildens adress. */
   onUploadPhoto?: (file: File) => Promise<string | null>;
+  /** Laddar upp en produktbild och returnerar bildens adress. */
+  onUploadImage?: (file: File) => Promise<string | null>;
 }
 
 /** Produktformuläret i leverantörens självservice. Inget publiceras utan redaktionens granskning. */
-export default function IsvProductForm({ form, setForm, isNew = false, hideContact = false, categories = [], onUploadPhoto }: Props) {
+export default function IsvProductForm({ form, setForm, isNew = false, hideContact = false, categories = [], onUploadPhoto, onUploadImage }: Props) {
   const toggle = (key: "products" | "industries" | "geo", value: string) =>
     setForm({ ...form, [key]: form[key].includes(value) ? form[key].filter((v) => v !== value) : [...form[key], value] });
   const sel = "w-full h-10 rounded-md border border-input bg-background px-3 text-sm";
+  const gallery = form.product_gallery || [];
+  const [uploading, setUploading] = useState(false);
+  // Uppladdningen tar tid: skriv alltid till det senaste formulärläget så att inget annat fält tappas.
+  const latest = useRef(form);
+  latest.current = form;
+  const setGallery = (product_gallery: { url: string; caption: string }[]) => setForm({ ...latest.current, product_gallery });
+  const addImages = async (files: FileList | null) => {
+    if (!files?.length || !onUploadImage) return;
+    setUploading(true);
+    try {
+      for (const file of Array.from(files)) {
+        const current = latest.current.product_gallery || [];
+        if (current.length >= GALLERY_MAX) break;
+        const url = await onUploadImage(file);
+        if (url) {
+          const next = { ...latest.current, product_gallery: [...(latest.current.product_gallery || []), { url, caption: "" }] };
+          latest.current = next;
+          setForm(next);
+        }
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Produktmaterial och dokumentation</h2>
-        <div><Label htmlFor="vendor-gallery">Produktbilder, en per rad: https://bildadress | bildtext</Label><Textarea id="vendor-gallery" value={(form.product_gallery || []).map(i => `${i.url} | ${i.caption}`).join('\n')} onChange={e => setForm({ ...form, product_gallery: toLines(e.target.value).map(l => { const [url, ...caption] = l.split('|'); return { url: url.trim(), caption: caption.join('|').trim() }; }) })} /></div>
+        <div>
+          <p className="text-sm font-medium">Produktbilder</p>
+          <p className="mt-1 text-sm text-muted-foreground">Ladda upp skärmbilder eller produktbilder (PNG, JPG eller WebP, högst 4 MB per bild, upp till {GALLERY_MAX} bilder). Den första bilden visas på produktkortet. Bilderna visas för besökare när redaktionen har godkänt dem och produkten har ISV Presence.</p>
+          {gallery.length > 0 && (
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {gallery.map((img, n) => (
+                <li key={img.url} className="rounded-md border border-border p-3">
+                  <img src={img.url} alt={img.caption || `Produktbild ${n + 1}`} className="aspect-video w-full rounded bg-muted object-contain" />
+                  {n === 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">Visas på produktkortet</p>}
+                  <Label htmlFor={`vendor-gallery-caption-${n}`} className="mt-2 block">Bildtext (valfritt)</Label>
+                  <Input id={`vendor-gallery-caption-${n}`} value={img.caption} maxLength={300} onChange={(e) => setGallery(gallery.map((g, k) => (k === n ? { ...g, caption: e.target.value } : g)))} />
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {n > 0 && <Button type="button" variant="outline" size="sm" onClick={() => setGallery([img, ...gallery.filter((_, k) => k !== n)])}>Visa först</Button>}
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setGallery(gallery.filter((_, k) => k !== n))}><Trash2 className="h-4 w-4" />Ta bort</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {onUploadImage && gallery.length < GALLERY_MAX && (
+            <div className="mt-3">
+              <Label htmlFor="vendor-gallery-upload">Lägg till bilder</Label>
+              <Input id="vendor-gallery-upload" type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(e) => { addImages(e.target.files); e.target.value = ""; }} />
+              {uploading && <p className="mt-1 text-xs text-muted-foreground">Laddar upp…</p>}
+            </div>
+          )}
+        </div>
+        <div>
+          <Label htmlFor="vendor-video">Kort videodemo (länk)</Label>
+          <Input id="vendor-video" type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" maxLength={500} value={form.demo_video_url || ""} onChange={(e) => setForm({ ...form, demo_video_url: e.target.value })} />
+          <p className="mt-1 text-sm text-muted-foreground">Klistra in en länk som börjar med https://, gärna en demo på högst ett par minuter. YouTube-filmer spelas direkt på produktsidan, andra länkar visas som en knapp. Produktkortet märks med Videodemo.</p>
+          {form.demo_video_url?.trim() && !/^https:\/\/\S+$/i.test(form.demo_video_url.trim()) && <p role="alert" className="mt-1 text-sm text-destructive">Länken måste börja med https://</p>}
+        </div>
         <div><Label htmlFor="vendor-features">Funktioner, en per rad: rubrik | beskrivning</Label><Textarea id="vendor-features" value={(form.product_features || []).map(i => `${i.title} | ${i.text}`).join('\n')} onChange={e => setForm({ ...form, product_features: toLines(e.target.value).map(l => { const [title, ...text] = l.split('|'); return { title: title.trim(), text: text.join('|').trim() }; }) })} /></div>
         <div><Label htmlFor="vendor-integration">Integrationsdokumentation, en per rad: applikation | vad som styrks | https://källa</Label><Textarea id="vendor-integration" value={(form.integration_evidence || []).map(i => `${i.application} | ${i.statement} | ${i.sourceUrl}`).join('\n')} onChange={e => setForm({ ...form, integration_evidence: toLines(e.target.value).map(l => { const [application = '', statement = '', sourceUrl = ''] = l.split('|').map(v => v.trim()); return { application, statement, sourceUrl, reviewed: false }; }) })} /></div>
         <div><Label htmlFor="vendor-partner-evidence">Partnerdokumentation, en per rad: partnerns adressnamn | relation | https://källa</Label><Textarea id="vendor-partner-evidence" value={(form.partner_evidence || []).map(i => `${i.partnerSlug} | ${i.statement} | ${i.sourceUrl}`).join('\n')} onChange={e => setForm({ ...form, partner_evidence: toLines(e.target.value).map(l => { const [partnerSlug = '', statement = '', sourceUrl = ''] = l.split('|').map(v => v.trim()); return { partnerSlug, statement, sourceUrl, reviewed: false }; }) })} /></div>

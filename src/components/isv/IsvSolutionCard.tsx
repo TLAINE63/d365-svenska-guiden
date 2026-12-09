@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, Check, Globe2, Handshake, Users } from "lucide-react";
+import { ArrowRight, Building2, Check, Globe2, Handshake, Images, Play, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SaveToPlanButton from "@/components/plan/SaveToPlanButton";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
@@ -11,6 +11,7 @@ import { standardIndustriesFor } from "@/lib/isvIndustries";
 import { matchVerifiedPartner, type FeaturedPartnerLite } from "@/lib/isvVisibility";
 import {
   isvCardLogo,
+  isvCardMedia,
   isvCardModelLabels,
   isvCardProducts,
   isvCardTier,
@@ -66,6 +67,15 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
   const useCases = (s.useCases || []).slice(0, 3);
   const initials = s.vendor.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const Heading = heading as "h3";
+  // Leverantörens egna produktbilder och videodemo: samma regel som produktsidan (kräver ISV Presence).
+  const media = isvCardMedia(example ? { ...s, hasPresence: true } : s);
+  const mediaChip = "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-foreground";
+  const mediaChips = (media.hasVideo || media.imageCount > 0) && (
+    <ul className="flex flex-wrap gap-1.5" aria-label="Produktmaterial">
+      {media.hasVideo && <li className={mediaChip}><Play className="h-3 w-3 text-accent" aria-hidden="true" />Videodemo</li>}
+      {media.imageCount > 0 && <li className={mediaChip}><Images className="h-3 w-3 text-accent" aria-hidden="true" />{media.imageCount} {media.imageCount === 1 ? "produktbild" : "produktbilder"}</li>}
+    </ul>
+  );
   const label = `${ISV_CARD_CTA}: ${s.name}`;
 
   const tile = (size: string) => (
@@ -110,6 +120,7 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
         </div>
         {s.shortDescription && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{nowrapBrand(s.shortDescription)}</p>}
         <div className="mt-3">{appPills}</div>
+        {mediaChips && <div className="mt-2">{mediaChips}</div>}
         {partnerCount > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><Users className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />{registeredProductPartnersLabel(partnerCount)}</p>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
           {status}
@@ -128,12 +139,21 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
   return (
     <article data-isv-solution-card="full" data-tier={tier} {...brandProps} className={shell}>
       {stripe}
-      {brand && <div aria-hidden className="relative h-28 shrink-0">
+      {media.image ? (
+        <div data-isv-card-media className={`relative shrink-0 border-b border-border bg-card ${brand ? "mt-1" : ""}`}>
+          <img src={media.image.url} alt={media.image.caption || `${s.name}, produktbild`} loading="lazy" className="aspect-video w-full object-cover object-top" />
+          {media.hasVideo && <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-foreground"><Play className="h-3.5 w-3.5 text-accent" aria-hidden="true" />Videodemo</span>}
+          {media.imageCount > 1 && <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-foreground"><Images className="h-3.5 w-3.5 text-accent" aria-hidden="true" />{media.imageCount} bilder</span>}
+        </div>
+      ) : example && !brand ? (
+        <div className="m-4 mb-0 flex aspect-[16/6] shrink-0 items-center justify-center rounded border border-dashed border-border p-3 text-center text-xs text-muted-foreground">Här visas er produktbild och märkningen Videodemo</div>
+      ) : null}
+      {brand && !media.image && <div aria-hidden className="relative h-28 shrink-0">
         <img src={brand.image.url} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: brand.image.position }} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--bh-bg) 60%, transparent) 72%, var(--bh-bg) 100%)" }} />
         <span className="absolute right-2 top-3 rounded bg-background/60 px-1.5 py-0.5 text-[11px] leading-tight text-foreground">Illustrationsbild</span>
       </div>}
-      <div className={`flex items-start justify-between gap-4 border-b border-border px-6 ${brand ? "pb-5 pt-2" : "py-5"}`}>
+      <div className={`flex items-start justify-between gap-4 border-b border-border px-6 ${brand && !media.image ? "pb-5 pt-2" : "py-5"}`}>
         <div className="min-w-0 flex-1">
           <Heading className="break-words text-xl font-bold leading-tight text-foreground" data-heading>{s.name}</Heading>
           <p className="mt-1.5 text-sm text-muted-foreground">av {s.vendor}</p>
@@ -148,6 +168,8 @@ export default function IsvSolutionCard({ solution: s, variant = "full", vendor,
         </ul>
 
         {s.shortDescription && <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-foreground">{nowrapBrand(s.shortDescription)}</p>}
+
+        {!media.image && mediaChips && <div className="mb-4">{mediaChips}</div>}
 
         {useCases.length > 0 && (
           <div className="mb-4">

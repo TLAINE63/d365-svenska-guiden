@@ -70,3 +70,24 @@ export function isvProductContexts(s: IsvSolution, partners: FeaturedPartnerLite
     partners: [...new Set(s.partnerSlugs || [])].filter((slug) => featured.has(slug)).map((slug) => ({ slug, name: featured.get(slug)! })),
   };
 }
+
+export interface IsvCardMedia {
+  /** Första godkända produktbilden. */
+  image?: { url: string; caption: string };
+  imageCount: number;
+  hasVideo: boolean;
+}
+
+/**
+ * Produktbild och videodemo på kortet. Följer produktsidans regel: leverantörens eget material
+ * visas bara med produktens egen ISV Presence, och bara som https-adresser. Påverkar aldrig ordning eller urval.
+ */
+export function isvCardMedia(s: Pick<IsvSolution, "hasPresence" | "productGallery" | "demoVideoUrl">): IsvCardMedia {
+  if (s.hasPresence !== true) return { imageCount: 0, hasVideo: false };
+  const images = (s.productGallery || []).filter((i) => httpsUrl(i?.url));
+  return {
+    image: images[0] ? { url: images[0].url, caption: images[0].caption || "" } : undefined,
+    imageCount: images.length,
+    hasVideo: !!httpsUrl(s.demoVideoUrl),
+  };
+}

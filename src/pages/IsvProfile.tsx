@@ -64,8 +64,9 @@ const fromSource = (src: Row | null | undefined, fallback: Partial<ProductFormSt
         sales_contact_email: src.payload?.sales_contact_email || src.sales_contact_email || "",
         sales_contact_phone: src.payload?.sales_contact_phone || src.sales_contact_phone || "",
         sales_contact_photo_url: src.payload?.sales_contact_photo_url || "",
-        product_gallery: src.product_gallery || src.payload?.product_gallery || [],
-        product_features: src.product_features || src.payload?.product_features || [],
+        product_gallery: src.payload?.product_gallery || src.product_gallery || [],
+        demo_video_url: src.payload && "demo_video_url" in src.payload ? src.payload.demo_video_url || "" : src.demo_video_url || "",
+        product_features: src.payload?.product_features || src.product_features || [],
         integration_evidence: src.integration_evidence || src.payload?.integration_evidence || [],
         partner_evidence: src.partner_evidence || src.payload?.partner_evidence || [],
       }
@@ -128,7 +129,8 @@ export default function IsvProfile() {
         setSubmissions(data.submissions || []);
       } else {
         const src = data.submission || data.override;
-        setForm(fromSource(src, { contact_email: data.invitation?.email || "" }));
+        // Bilder och video hämtas från produkten när inget tidigare inskick finns.
+        setForm(fromSource(src ? { ...(data.media || {}), ...src } : data.media, { contact_email: data.invitation?.email || "" }));
       }
     } catch (e) {
       setError((e as Error).message);
@@ -192,9 +194,10 @@ export default function IsvProfile() {
     }
   };
 
-  const uploadFile = async (kind: "logo" | "photo", file: File): Promise<string | null> => {
+  const uploadFile = async (kind: "logo" | "photo" | "product_image", file: File): Promise<string | null> => {
     if (!token) return null;
-    if (file.size > 2 * 1024 * 1024) { toast.error("Bilden får vara högst 2 MB"); return null; }
+    const maxMb = kind === "product_image" ? 4 : 2;
+    if (file.size > maxMb * 1024 * 1024) { toast.error(`Bilden får vara högst ${maxMb} MB`); return null; }
     setUploading(kind);
     try {
       const data = await new Promise<string>((resolve, reject) => {
@@ -246,7 +249,7 @@ export default function IsvProfile() {
           d365.se kartlägger tillägg och ISV-lösningar för Microsoft Dynamics&nbsp;365 på den svenska marknaden. Fyll i med era egna ord, redaktionen granskar innan något publiceras.
         </p>
       </div>
-      <IsvProductForm onUploadPhoto={(f) => uploadFile("photo", f)} form={form} setForm={setForm} isNew={isNew} hideContact={isVendor} categories={CATEGORIES as string[]} />
+      <IsvProductForm onUploadPhoto={(f) => uploadFile("photo", f)} onUploadImage={(f) => uploadFile("product_image", f)} form={form} setForm={setForm} isNew={isNew} hideContact={isVendor} categories={CATEGORIES as string[]} />
       {honeypotInput}
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={submitProduct} disabled={!productFormValid(form, isNew) || saving}>
