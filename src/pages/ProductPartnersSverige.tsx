@@ -220,9 +220,9 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
                     <tr key={p.id} className="group block border-b border-border p-4 align-top transition-colors last:border-b-0 hover:bg-secondary/40 md:table-row md:p-0">
                       <th scope="row" className="block pb-3 font-semibold md:table-cell md:px-5 md:py-5 md:align-middle">
                         <Link to={`/partner/${p.slug}/`} className="flex items-center gap-3.5 text-base text-foreground underline-offset-4 hover:text-primary">
-                          <span className="flex h-12 w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2 shadow-sm">
+                          <span className="flex h-12 w-24 shrink-0 items-center justify-center">
                             {p.logo_url
-                              ? <img src={optimizedLogo(p.logo_url, 192)} alt="" loading="lazy" className="max-h-8 max-w-full object-contain" />
+                              ? <img src={optimizedLogo(p.logo_url, 192)} alt="" loading="lazy" className="max-h-10 max-w-full object-contain" />
                               : <span aria-hidden="true" className="text-lg font-bold text-foreground">{p.name.charAt(0)}</span>}
                           </span>
                           <span className="min-w-0">
