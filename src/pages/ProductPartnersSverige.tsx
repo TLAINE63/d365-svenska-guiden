@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { BreadcrumbSchema, FAQSchema } from "@/components/StructuredData";
 import { resolvePriceTokens } from "@/lib/productPriceFormat";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import ContextualCta from "@/components/ContextualCta";
 import partnerDataJson from "@/data/partnerData.json";
 import basicRoutes from "@/data/basicPartnerRoutes.json";
@@ -23,6 +23,9 @@ import {
   type ProductPartnersSverigeConfig,
 } from "@/data/productPartnersSverige";
 import ProductBasicPartnersSection from "@/components/partner/ProductBasicPartnersSection";
+import { usePartners } from "@/hooks/usePartners";
+import { useNeutralOrder } from "@/hooks/useNeutralOrder";
+import { employeeRangeText } from "@/lib/segmentRange";
 
 /** Applikationer som grundprofilerna matchas mot per produktsida. */
 const BASIC_APPS_BY_PRODUCT: Record<string, string[]> = {
@@ -43,8 +46,8 @@ function isSwedenPartner(p: any, productKey: string): boolean {
   return geo.includes("Sverige") || geo.includes("Norden");
 }
 
-function partnersForConfig(cfg: ProductPartnersSverigeConfig) {
-  const featured = (partnerDataJson as any[]).filter((p) => p.is_featured !== false);
+function partnersForConfig(cfg: ProductPartnersSverigeConfig, source: any[]) {
+  const featured = source.filter((p) => p.is_featured !== false);
   if (cfg.productKey === "ai") {
     return featured
       .filter((p) => {
@@ -79,7 +82,13 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
   const cfg = findProductPartnersSverigeConfig(slug);
   if (!cfg) return <Navigate to="/alla-d365-partners/" replace />;
 
-  const partners = useMemo(() => partnersForConfig(cfg), [cfg]);
+  // Aktuella uppgifter hämtas direkt från registret; byggets kopia visas tills de laddats,
+  // så en ändring i profilen (t.ex. nya kontorsorter) syns utan ny publicering.
+  const { data: livePartners } = usePartners();
+  const source = livePartners?.length ? (livePartners as any[]) : (partnerDataJson as any[]);
+  const basePartners = useMemo(() => partnersForConfig(cfg, source), [cfg, source]);
+  // Neutral ordning: slumpas per besök, aldrig efter avtal eller bokstav.
+  const partners = useNeutralOrder(basePartners);
   // Grundprofiler saknar AI-data, därför visas de inte på AI-sidan.
   const basicApplications = useMemo(() => BASIC_APPS_BY_PRODUCT[cfg.productKey] ?? [], [cfg.productKey]);
   const canonical = `/${cfg.slug}/`;
@@ -107,8 +116,16 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
   };
   const rows = partners.map((p: any) => {
     const facts = getPartnerSelectionFacts(p, cfg.productKey === "ai" ? null : cfg.productKey);
-    const get = (l: string) => facts.find((f) => f.label === l)?.value || MISSING_TEXT;
-    return { p, cities: (p.office_cities || []).join(", ") || MISSING_TEXT, industries: get("Bransch"), size: get("Typisk kundstorlek") };
+    const get = (l: string) => facts.find((f) => f.label === l)?.value || "";
+    const pf = p.product_filters || {};
+    const scoped = cfg.productKey === "crm" ? [pf.sales, pf.service] : cfg.productKey === "ai" ? Object.values(pf) : [pf[cfg.productKey]];
+    const sizes = scoped.flatMap((f: any) => f?.companySize || []);
+    return {
+      p,
+      cities: ((p.office_cities || []) as string[]).filter(Boolean),
+      industries: get("Bransch").split("; ").filter(Boolean),
+      size: employeeRangeText(sizes) || get("Typisk kundstorlek"),
+    };
   });
 
   const breadcrumbs = [
@@ -181,29 +198,72 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
         )}
 
         {rows.length > 0 && (
-          <section className="py-8 sm:py-10 border-b border-border">
+          <section className="py-8 sm:py-12 border-b border-border">
             <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-              <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">Jämförelse i korthet</h2>
-              <div className="max-w-full overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-foreground">Jämförelse i korthet</h2>
+              <p className="mt-2 mb-5 text-sm text-muted-foreground">
+                Partnerns egna registrerade uppgifter. Ordningen slumpas för varje besök.
+              </p>
+              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_24px_48px_-32px_hsl(var(--foreground)/0.3)]">
+                <table className="block w-full border-collapse text-left text-sm md:table">
                   <caption className="sr-only">{cfg.h1}: orter, branscher, typisk kundstorlek och profiltyp</caption>
-                  <thead><tr className="border-b border-border bg-muted"><th scope="col" className="p-2 sm:p-3">Partner</th><th scope="col" className="p-2 sm:p-3">Orter</th><th scope="col" className="p-2 sm:p-3">Branscher</th><th scope="col" className="p-2 sm:p-3">Typisk kundstorlek</th><th scope="col" className="p-2 sm:p-3">Profiltyp</th></tr></thead>
-                  <tbody>{rows.map(({ p, cities, industries, size }) => (
-                    <tr key={p.id} className="border-b border-border align-top">
-                      <th scope="row" className="p-2 sm:p-3 font-semibold">
-                        <Link to={`/partner/${p.slug}/`} className="flex items-center gap-3 text-foreground hover:text-primary underline-offset-4 hover:underline">
-                          {p.logo_url && (
-                            <span className="flex h-9 w-16 shrink-0 items-center justify-center rounded-md border border-border bg-card p-1">
-                              <img src={optimizedLogo(p.logo_url, 128)} alt="" loading="lazy" className="max-h-7 max-w-full object-contain" />
+                  <thead className="premium-table-head hidden md:table-header-group">
+                    <tr className="bg-background text-xs font-semibold uppercase tracking-wider text-foreground">
+                      <th scope="col" className="px-5 py-3.5">Partner</th>
+                      <th scope="col" className="px-4 py-3.5">Orter</th>
+                      <th scope="col" className="px-4 py-3.5">Branscher</th>
+                      <th scope="col" className="px-4 py-3.5">Typisk kundstorlek</th>
+                      <th scope="col" className="px-5 py-3.5">Profiltyp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="block md:table-row-group">{rows.map(({ p, cities, industries, size }) => (
+                    <tr key={p.id} className="group block border-b border-border p-4 align-top transition-colors last:border-b-0 hover:bg-secondary/40 md:table-row md:p-0">
+                      <th scope="row" className="block pb-3 font-semibold md:table-cell md:px-5 md:py-5 md:align-middle">
+                        <Link to={`/partner/${p.slug}/`} className="flex items-center gap-3.5 text-base text-foreground underline-offset-4 hover:text-primary">
+                          <span className="flex h-12 w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2 shadow-sm">
+                            {p.logo_url
+                              ? <img src={optimizedLogo(p.logo_url, 192)} alt="" loading="lazy" className="max-h-8 max-w-full object-contain" />
+                              : <span aria-hidden="true" className="text-lg font-bold text-foreground">{p.name.charAt(0)}</span>}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block leading-snug">{p.name}</span>
+                            <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
+                              Visa profil <ArrowRight className="h-3 w-3" aria-hidden="true" />
                             </span>
-                          )}
-                          {p.name}
+                          </span>
                         </Link>
                       </th>
-                      <td className="p-2 sm:p-3 text-muted-foreground">{cities}</td>
-                      <td className="p-2 sm:p-3 text-muted-foreground">{nowrapBrand(industries)}</td>
-                      <td className="p-2 sm:p-3 text-muted-foreground">{size}</td>
-                      <td className="p-2 sm:p-3 text-muted-foreground">Verifierad</td>
+                      <td className="block py-1.5 md:table-cell md:px-4 md:py-5">
+                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Orter</span>
+                        {cities.length ? (
+                          <ul className="flex flex-wrap gap-1.5">
+                            {cities.map((c) => (
+                              <li key={c} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium text-foreground">
+                                <MapPin className="h-3 w-3 text-muted-foreground" aria-hidden="true" />{c}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : <span className="text-muted-foreground">{MISSING_TEXT}</span>}
+                      </td>
+                      <td className="block py-1.5 md:table-cell md:px-4 md:py-5">
+                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Branscher</span>
+                        {industries.length ? (
+                          <ul className="flex flex-wrap gap-1.5">
+                            {industries.map((i) => (
+                              <li key={i} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-foreground">{nowrapBrand(i)}</li>
+                            ))}
+                          </ul>
+                        ) : <span className="text-muted-foreground">{MISSING_TEXT}</span>}
+                      </td>
+                      <td className="block py-1.5 text-foreground md:table-cell md:px-4 md:py-5">
+                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">Typisk kundstorlek</span>
+                        {size ? <span className="inline-block first-letter:uppercase lg:whitespace-nowrap">{size}</span> : <span className="text-muted-foreground">{MISSING_TEXT}</span>}
+                      </td>
+                      <td className="block pt-2 md:table-cell md:px-5 md:py-5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-foreground">
+                          <BadgeCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />Verifierad
+                        </span>
+                      </td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -220,7 +280,7 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
               {partners.length} {partners.length === 1 ? "partner" : "partners"} att jämföra
             </h2>
-            <WhyTheseResults order="alphabetical" criteria={[cfg.productLabel]} explanation={cfg.productKey === "ai" ? "Dessa partners har registrerade AI-förmågor och uppgifter om svensk närvaro. Registrerad förmåga är inte ett bevis för varje enskilt AI-användningsfall." : undefined} className="mb-5" />
+            <WhyTheseResults order="neutral" criteria={[cfg.productLabel]} explanation={cfg.productKey === "ai" ? "Dessa partners har registrerade AI-förmågor och uppgifter om svensk närvaro. Registrerad förmåga är inte ett bevis för varje enskilt AI-användningsfall." : undefined} className="mb-5" />
             {partners.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Vi har ännu inte profilerat någon partner med denna inriktning.{" "}

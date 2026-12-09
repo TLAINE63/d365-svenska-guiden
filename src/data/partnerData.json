@@ -4690,7 +4690,7 @@
           "1.000-4.999",
           ">5.000"
         ],
-        "contactName": "",
+        "contactName": "Laith Al-hashimi",
         "swedenCities": [],
         "swedenRegions": [],
         "aiCapabilities": [],
@@ -4746,7 +4746,7 @@
           "1.000-4.999",
           ">5.000"
         ],
-        "contactName": "",
+        "contactName": "Laith Al-Hashimi",
         "swedenCities": [],
         "swedenRegions": [],
         "aiCapabilities": [],
@@ -4783,12 +4783,15 @@
     "is_featured": true,
     "customer_examples": [],
     "office_cities": [
-      "Stockholm"
+      "Stockholm",
+      "Dubai",
+      "Madrid",
+      "New York"
     ],
     "map_url": "https://www.google.com/maps/search/?api=1&query=Sirocco+Group+Stockholm",
     "youtube_video_id": null,
     "created_at": "2026-01-12T08:56:40.330682+00:00",
-    "updated_at": "2026-11-27T11:57:31.493287+00:00",
+    "updated_at": "2026-12-09T08:39:02.29813+00:00",
     "industry_pitches": [
       {
         "text": "Sirocco Group bistår företag inom livsmedels- och processindustrin med att utveckla och implementera digitala lösningar som möter branschens specifika krav. Med fokus på CRM och digital transformation, använder de Microsoft Dynamics 365 Sales, Customer Insights, Customer Service, Field Service och Project Operations för att optimera processer. Detta inkluderar hantering av kundrelationer, personal på fältet samt service, vilket kan vara relevant för företag med komplexa distributionskedjor eller servicebehov. Partnern har erfarenhet av att anpassa dessa applikationer för att stödja effektivare interaktioner med kunder och partners, samt för att strömlinjeforma interna arbetsflöden. Målet är att bidra till ökad effektivitet och förbättrad service inom en konkurrensutsatt bransch.",
@@ -4819,7 +4822,7 @@
     ],
     "implementations_per_app": {},
     "ai_summary": "Sirocco Group är en Dynamics 365 Customer Engagement-partner med fokus på Sales, Customer Insights, Customer Service, Field Service, Contact Center och Project Operations. Dokumenterad erfarenhet finns bland annat inom tillverkning och livsmedels-/processindustri.",
-    "ai_summary_generated_at": "2026-06-29T16:19:26.402+00:00",
+    "ai_summary_generated_at": "2026-12-09T08:39:02.001+00:00",
     "ai_profile": {
       "use_cases": [
         "data-quality",
@@ -4859,7 +4862,7 @@
       "ai_experience_summary_generated_at": "2026-07-03T14:03:45.262Z"
     },
     "extended_content": "Sirocco Group är en internationell Microsoft Dynamics 365 CRM-specialist grundad 2008 i Sverige, med huvudkontor i Stockholm och närvaro i Mellanöstern, Iberiska halvön, Italien och USA. Bolaget har cirka 100 medarbetare globalt varav hälften är Microsoft-certifierade, med över 100 certifieringar i mer än 20 kategorier. Sirocco har genomfört över 300 kundprojekt och mer än 150 Microsoft-projekt sedan starten, vilket ger en solid erfarenhetsbas.\n\nAktiva produktområden: Dynamics 365 Customer Engagement utgör kärnan – Sales, Customer Service, Customer Insights (Marketing), Field Service, Project Operations och Commerce. Power Platform (Power BI, Power Apps, Power Automate, Power Virtual Agents) är starkt integrerat i erbjudandet. Bolaget har även certifieringar inom Finance & Operations och Azure. Sirocco profilerar sig tydligt som CRM-specialist snarare än ERP-partner och arbetar köparsidigt – de hjälper kunder avgöra om Dynamics är rätt val.\n\nTydliga styrkor: Lång erfarenhet (sedan 2008) med bred internationell närvaro, stark certifieringsgrad (50% av personalen Microsoft-certifierad), agil implementeringsmetodik med SAFe-ramverk, AI-mognad klassad som \"Etablerad\" med fokus på Power Platform-automation, Azure AI och AI-readiness. Dokumenterad branschbredd: tillverkning, fastighet/bostäder, försvar, energi, retail, telekom, finans och logistik.\n\nRäckvidd och segment: Levererar i Sverige och Norden med internationell kapacitet. Passar medelstora till större företag (100–4 999 anställda) inom framför allt livsmedels-/processindustri och tillverkningsindustri enligt d365.se-profilen. Kan stödja internationella utrullningar tack vare global närvaro.\n\nPassar bäst: Tillverknings- och livsmedelsföretag som behöver Dynamics 365 Sales och Customer Insights, organisationer som vill ha en erfaren CRM-specialist med agil metodik, företag med internationella ambitioner där partnern kan följa med ut, samt verksamheter som prioriterar AI-mognad och automation i CRM-processerna. Mindre lämplig för företag som primärt söker ERP-lösning (Business Central/F&SCM), små företag under 100 anställda, eller organisationer som vill ha en lokal \"enbart Sverige\"-partner utan internationell komplexitet.\n\nJämförelsegrupp: Andra CRM-/CE-specialister som Point Taken, Sundet CRM och B3 Elevate, samt större generalister med stark CE-kompetens som Fellowmind, NAB Solutions och Nexer.",
-    "extended_content_updated_at": "2026-08-18T15:02:07.964+00:00",
+    "extended_content_updated_at": "2026-12-09T08:39:02.001+00:00",
     "partner_size_tier": 3,
     "partner_size_tier_needs_review": true,
     "ai_summary_full": "Sirocco är främst relevant för medelstora och större organisationer som behöver utveckla sälj-, marknads-, service- och fältserviceprocesser i Dynamics 365. d365.se anger 100–4 999 anställda och Norden som huvudsaklig profil.\nPartnerns egna källor visar även erfarenhet från bland annat fastighet, försvar, energi och retail. AI-kompetensen är kopplad till kundinsikter, automation, Power Platform och Azure AI samt AI-stöd i CRM- och serviceprocesser.",
@@ -4887,8 +4890,7 @@
     ],
     "extended_competencies": {
       "copilot_ai": "documented_delivery",
-      "power_platform": "documented_delivery",
-      "copilot_studio_agents": null
+      "power_platform": "documented_delivery"
     },
     "team_size_per_app": {},
     "key_differentiators": [

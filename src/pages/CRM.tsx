@@ -9,6 +9,7 @@ import GuidePartnerPicks from "@/components/guide/GuidePartnerPicks";
 import BasicProfilesDirectory from "@/components/BasicProfilesDirectory";
 import SourcesAndMethod from "@/components/SourcesAndMethod";
 import WhyTheseResults from "@/components/WhyTheseResults";
+import { useNeutralOrder } from "@/hooks/useNeutralOrder";
 import FitModel from "@/components/FitModel";
 import EditorialAssessment from "@/components/EditorialAssessment";
 import ContextualCta from "@/components/ContextualCta";
@@ -200,6 +201,8 @@ const CRM = () => {
  
  return filtered.sort((a, b) => a.name.localeCompare(b.name, 'sv'));
  }, [partners, selectedIndustry, selectedGeography, selectedCompanySize, selectedRevenue]);
+  // Neutral ordning: slumpas per besök, aldrig efter avtal eller bokstav.
+  const crmOrdered = useNeutralOrder(crmPartners);
   usePartnerImpressions("partner_list_impression", crmPartners, { surface: "product-crm" });
 
  // Get available industries for CRM partners
@@ -780,9 +783,9 @@ const CRM = () => {
  )}
 
  {selectedIndustry && <IndustryIsvPicker industry={selectedIndustry} product={selectedApplications.length ? selectedApplications : CRM_APPS} selectedId={isvChoice?.id ?? null} onSelect={setIsvChoice} />}
- <WhyTheseResults order="alphabetical" criteria={[selectedApplications.length ? selectedApplications.join(", ") : "Sales / Customer Service / Field Service", selectedIndustry, selectedGeography]} className="mb-6" />
+ <WhyTheseResults order="neutral" criteria={[selectedApplications.length ? selectedApplications.join(", ") : "Sales / Customer Service / Field Service", selectedIndustry, selectedGeography]} className="mb-6" />
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
- {prioritizeResellers(crmPartners, isvChoice).map((partner, index) => (
+ {prioritizeResellers(crmOrdered, isvChoice).map((partner, index) => (
 <div key={partner.slug} className="flex flex-col gap-2">
 {isResellerOf(partner.slug, isvChoice) && <Badge variant="secondary" className="self-start">Återförsäljare av {isvChoice?.name}</Badge>}
 <IndustryVerifiedPartnerCard

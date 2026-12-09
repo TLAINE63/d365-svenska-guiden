@@ -5,6 +5,7 @@ import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import { usePartners } from "@/hooks/usePartners";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
 import { usePartnerImpressions } from "@/hooks/usePartnerImpressions";
+import { useNeutralOrder } from "@/hooks/useNeutralOrder";
 
 interface Props {
   industry: string;
@@ -19,7 +20,7 @@ interface Props {
 const IndustryPartnerListInline = ({ industry }: Props) => {
   const { data: partners, isLoading } = usePartners();
 
-  const matching = useMemo(
+  const matchingBase = useMemo(
     () =>
       (partners || [])
         .filter((p) => p.is_featured === true)
@@ -27,6 +28,7 @@ const IndustryPartnerListInline = ({ industry }: Props) => {
         .sort((a, b) => a.name.localeCompare(b.name, "sv")),
     [partners, industry],
   );
+  const matching = useNeutralOrder(matchingBase);
 
   // Nivå 1 – exponering: partners som listas i branschguiden i Kunskapscentret.
   usePartnerImpressions(
@@ -47,7 +49,7 @@ const IndustryPartnerListInline = ({ industry }: Props) => {
       <p className="mb-5 text-sm text-muted-foreground">
         Dessa partners har registrerad branschinriktning inom {industry.toLowerCase()}.
       </p>
-      <WhyTheseResults order="alphabetical" criteria={[industry]} className="mb-5" />
+      <WhyTheseResults order="neutral" criteria={[industry]} className="mb-5" />
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {matching.map((p) => (
           <li key={p.id} className="rounded-lg border border-border bg-card p-3">

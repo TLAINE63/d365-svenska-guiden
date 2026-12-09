@@ -7,6 +7,9 @@ import { usePartners } from "@/hooks/usePartners";
 import { trackPartnerEvent } from "@/utils/trackPartnerEvent";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import type { PartnerGuide } from "@/data/partnerGuides";
+import { useNeutralOrder } from "@/hooks/useNeutralOrder";
+
+const NO_PARTNERS: never[] = [];
 
 interface Props {
   guide: PartnerGuide;
@@ -33,7 +36,9 @@ const intro = (p: {
  * Guiden kan därmed peka direkt till en enskild partner.
  */
 const GuidePartnerSpotlight = ({ guide, className = "" }: Props) => {
-  const { data: partners, isLoading } = usePartners();
+  const { data: loaded, isLoading } = usePartners();
+  // Neutral ordning: vilka sex som visas slumpas per besök.
+  const partners = useNeutralOrder(loaded ?? NO_PARTNERS);
 
   if (isLoading || !partners?.length) return null;
 
@@ -59,7 +64,7 @@ const GuidePartnerSpotlight = ({ guide, className = "" }: Props) => {
         partnerns egen webbplats.
       </p>
 
-      <WhyTheseResults order="alphabetical" criteria={guide.apps} explanation={`Dessa partners har verifierade profiler inom guidens produktområde. Här visas de första ${shown.length} i alfabetisk ordning, inte de högst rankade eller de enda relevanta partnerna.`} className="mb-5" />
+      <WhyTheseResults order="neutral" criteria={guide.apps} explanation={`Dessa partners har verifierade profiler inom guidens produktområde. Här visas ${shown.length} av dem. Vilka som visas slumpas för varje besök, det är inte de högst rankade eller de enda relevanta partnerna.`} className="mb-5" />
       <ul className="grid gap-4 sm:grid-cols-2">
         {shown.map((p) => (
           <li
