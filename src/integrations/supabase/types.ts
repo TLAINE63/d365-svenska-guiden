@@ -2798,6 +2798,61 @@ export type Database = {
           },
         ]
       }
+      market_insight_reports: {
+        Row: {
+          approved_at: string | null
+          comments: NonNullable<Json>
+          created_at: string
+          html: string
+          id: string
+          intro: string
+          mail_html: string
+          note: string
+          period: string
+          period_end: string
+          period_start: string
+          status: string
+          summary: NonNullable<Json>
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          comments?: NonNullable<Json>
+          created_at?: string
+          html: string
+          id?: string
+          intro?: string
+          mail_html: string
+          note?: string
+          period: string
+          period_end: string
+          period_start: string
+          status?: string
+          summary?: NonNullable<Json>
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          comments?: NonNullable<Json>
+          created_at?: string
+          html?: string
+          id?: string
+          intro?: string
+          mail_html?: string
+          note?: string
+          period?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          summary?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       market_report_stats: {
         Row: {
           created_at: string

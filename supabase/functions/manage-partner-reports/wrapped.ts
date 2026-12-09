@@ -6,7 +6,7 @@ import { visitorKey } from '../_shared/siteTraffic.ts';
 import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange, vendorPath } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
-import { insightArea, marketInsight, INSIGHT_AREAS } from './marketInsightModel.ts';
+import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock } from './marketInsightModel.ts';
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pageStage.ts';
 import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
 
@@ -108,7 +108,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
 }
 const insightInput = z.object({ period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), comments: z.record(z.string().regex(/^(1[0-3]|[1-9])$/), z.string().trim().max(2000)).default({}) });
 const ERP_APPS = ['Business Central','Finance','Supply Chain Management','F&SCM'], CRM_APPS = ['Sales','Customer Insights (Marketing)','Customer Service','Contact Center','Field Service'];
-/** D365 Market Insight: read-only, one model for the web report and the short mail. Nothing is stored or sent. */
+/** D365 Market Insight: one model for the web report and the short mail. Reads only; the archive actions store the result, nothing is sent. */
 async function buildInsight(db: any, input: z.infer<typeof insightInput>) {
   const first = await db.from('visitor_analytics').select('visited_at').order('visited_at',{ascending:true}).limit(1);
   if (first.error) throw new Error('Kunde inte läsa periodens början.');
@@ -146,6 +146,25 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
   }
   if (action==='wrapped_contact_delete') { const id=z.string().uuid().parse(raw.id); const {error}=await db.from('wrapped_report_contacts').delete().eq('id',id); if(error) throw new Error('Kontakten kunde inte tas bort.'); return {ok:true}; }
   if (action==='wrapped_insight') return await buildInsight(db, insightInput.parse(raw));
+  if (action==='wrapped_insight_list') {
+    const {data,error}=await db.from('market_insight_reports').select('id,title,period_start,period_end,status,summary,note,created_at,approved_at').order('created_at',{ascending:false}).limit(100);
+    if(error) throw new Error('Kunde inte läsa arkivet.'); return {reports:data || []};
+  }
+  if (action==='wrapped_insight_save') {
+    const input=insightInput.parse(raw), note=z.string().trim().max(300).default('').parse(raw.note);
+    const built=await buildInsight(db,input); const d=built.model.data;
+    const {data,error}=await db.from('market_insight_reports').insert({title:built.title,period:input.period,period_start:built.model.start,period_end:built.model.end,intro:input.intro,comments:input.comments,html:built.html,mail_html:built.mailHtml,note,summary:{pageviews:d.pageviews,visitors:d.visitors,internal:d.internal,bots:d.bots}}).select('id').single();
+    if(error) throw new Error('Rapporten kunde inte sparas.'); return {ok:true,id:data.id};
+  }
+  if (action==='wrapped_insight_open' || action==='wrapped_insight_approve' || action==='wrapped_insight_delete') {
+    const id=z.string().uuid().parse(raw.id);
+    const {data:row,error}=await db.from('market_insight_reports').select('*').eq('id',id).maybeSingle();
+    if(error || !row) throw new Error('Rapporten finns inte i arkivet.');
+    if (action==='wrapped_insight_open') return {report:row};
+    const blocked=insightArchiveBlock(row.status, action==='wrapped_insight_approve' ? 'approve' : 'delete'); if(blocked) throw new Error(blocked);
+    const q = action==='wrapped_insight_approve' ? db.from('market_insight_reports').update({status:'approved'}).eq('id',id) : db.from('market_insight_reports').delete().eq('id',id);
+    const done=await q; if(done.error) throw new Error('Ändringen kunde inte sparas.'); return {ok:true};
+  }
   const input=reportInput.parse(raw);
   if (action==='wrapped_preview') return await build(db,input);
   if (action==='wrapped_send_test' || action==='wrapped_send') {

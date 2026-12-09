@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insightArea, insightPath, marketInsight, type InsightRow } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
+import { insightArchiveBlock, insightArea, insightPath, marketInsight, type InsightRow } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
 import { insightHighlights, renderMarketInsight, renderMarketInsightMail } from '../../supabase/functions/manage-partner-reports/marketInsightReport';
 import { emailDraft } from '@/lib/wrappedReports';
 
@@ -83,5 +83,16 @@ describe('Market Insight: rapporten', () => {
     expect(draft).toContain('Bcc: a@example.com');
     expect(draft).toContain('multipart/mixed');
     expect(draft).toContain('Content-Disposition: attachment; filename="rapport.html"');
+  });
+});
+
+describe('Market Insight-arkivet', () => {
+  it('låter ett utkast godkännas och tas bort', () => {
+    expect(insightArchiveBlock('draft', 'approve')).toBe('');
+    expect(insightArchiveBlock('draft', 'delete')).toBe('');
+  });
+  it('låser en godkänd rapport mot borttagning och ny godkännande', () => {
+    expect(insightArchiveBlock('approved', 'delete')).toContain('kan inte tas bort');
+    expect(insightArchiveBlock('approved', 'approve')).toContain('redan godkänd');
   });
 });

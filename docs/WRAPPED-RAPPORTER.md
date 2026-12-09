@@ -36,3 +36,6 @@ Fliken Market Insight under Wrapped & Rapporter bygger marknadsrapporten för he
 - Grupper under fem besökaridentiteter visas aldrig som siffra, och enskilda partnerprofiler finns aldrig i listor.
 - Fast utseende utan säsongsteman. Ingenting sparas eller skickas från appen; en godkänd version bevaras som hämtad fil.
 - Inte mätbart i dag: nedladdade rapporter, sparade planer och verktygsaktiviteter per lösningsområde (sessionerna går inte att koppla till sidbesöken).
+
+### Arkiv (2026-12-09)
+Förhandsvisningen kan sparas som utkast i `market_insight_reports` (åtgärder `wrapped_insight_save`, `wrapped_insight_list`, `wrapped_insight_open`, `wrapped_insight_approve`, `wrapped_insight_delete`). Ett utkast sparas med siffrorna som gällde när det skapades. En godkänd rapport är låst av en databastrigger och kan varken ändras eller tas bort.

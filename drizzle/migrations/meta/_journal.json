@@ -673,6 +673,13 @@
       "when": 1796810849910,
       "tag": "0095_wrapped_report_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796823020111,
+      "tag": "0096_market_insight_reports",
+      "breakpoints": true
     }
   ]
 }

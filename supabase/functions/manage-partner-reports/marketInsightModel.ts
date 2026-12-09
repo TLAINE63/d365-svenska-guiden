@@ -151,3 +151,9 @@ export function marketInsight(rows: InsightRow[], events: InsightEvent[], start:
   };
 }
 export type MarketInsight = ReturnType<typeof marketInsight>;
+
+/** Archive rule: an approved report is the version of record, so it can be neither changed nor removed. Returns the reason, or '' when allowed. */
+export function insightArchiveBlock(status: string, action: 'approve' | 'delete'): string {
+  if (status !== 'approved') return '';
+  return action === 'approve' ? 'Rapporten är redan godkänd.' : 'En godkänd rapport kan inte tas bort. Den ligger kvar i arkivet som den godkändes.';
+}
