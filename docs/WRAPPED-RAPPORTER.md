@@ -3,6 +3,7 @@
 Redaktion > Statistik & synlighet > Wrapped & Rapporter.
 
 - Partner-Wrapped och Totalrapport visar egna partneraggregat och sajtens totalsiffror. Ekosystem-Wrapped saknar privata partnersiffror.
+- ISV-Wrapped visar besöken på sidor om tilläggslösningar (katalogen, guiderna, produkt- och leverantörssidorna), månadstrend och fördelning per system. Med vald leverantör tillkommer besöken på leverantörens egna sidor. Skickas som mejlunderlag, aldrig direkt från Redaktionen.
 - Perioder: senaste tre, sex eller tolv månaderna, sedan publicering / första registrerade besöket och egna datum för exempelvis ett avslutat avtal.
 - Registrerade avtalskontakter, profilkontakter, aktiva partnerprenumeranter och aktiva rapportmottagare hämtas från befintliga källor. Direktutskick kräver samma partnerkoppling och ny kontroll av avregistrering/spärrning. Mottagarna visas före bekräftelse och delar Till-rad endast inom partnern.
 - Externa företag/personer har ett privat adressregister utan publika profiler eller nyhetsbrevsregistrering. Externa rapporter hämtas som EML-mejlunderlag för eget mejlprogram (Thomas val); externa adresser ligger i Bcc för att inte avslöjas för varandra. Ingen automatisk extern kampanj eller kall appmejlning.

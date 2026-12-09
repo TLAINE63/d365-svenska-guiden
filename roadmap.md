@@ -763,3 +763,5 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Kontrollera riktiga rapportdata, perioder, integritet och kontaktflöde.
 
 - [ ] Wrapped: kontroll av mejlunderlag i Thomas eget mejlprogram och skarpt partnerutskick (väntar på Thomas, ingen partner mejlas utan separat godkännande).
+- [x] ISV-Wrapped (2026-12-09): besök på tilläggslösningar, månadstrend, per system och valfri leverantörs egna produktsidor; går ut som mejlunderlag.
+- [ ] Wrapped: fler grafer i partnerrapporten (köpresan, trender) och rättad besökarsiffra ("per dag, summerat"), väntar på Thomas besked.

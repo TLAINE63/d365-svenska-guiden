@@ -3,12 +3,12 @@ import { Resend } from '../_shared/branded-resend.ts';
 import { EMAIL_FROM, EMAIL_OWNER } from '../_shared/email-branding.ts';
 import { computePartnerBuckets } from '../_shared/partnerMonthlyMetrics.ts';
 import { visitorKey } from '../_shared/siteTraffic.ts';
-import { allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange } from './wrappedModel.ts';
+import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange, vendorPath } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
 
 const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email().max(255).transform(v=>v.toLowerCase()), audience: z.enum(['partner','isv','microsoft','csp','other']) });
-const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem']), partner_slug: z.string().max(120).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
+const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
 // Paginate every source. A long Wrapped must not silently stop at the API's first 1,000 rows.
 async function all(db: any, table: string, columns: string, time?: string, start?: string, until?: string) {
   const out: any[] = [];
@@ -23,16 +23,19 @@ async function all(db: any, table: string, columns: string, time?: string, start
   return out;
 }
 async function recipientContext(db: any) {
-  const [partners, subscribers, saved, external, suppressed] = await Promise.all([
+  const [partners, subscribers, saved, external, suppressed, vendors, vendorInternal, vendorContacts] = await Promise.all([
     all(db, 'partners', 'id,slug,name,email,contact_person,admin_contact_name,admin_contact_email,published_at,created_at'),
     all(db, 'newsletter_subscribers', 'id,email,first_name,last_name,company,partner_slug,list,status,contact_optout,audience'),
     all(db, 'report_recipients', 'id,email,contact_name,partner_slug,is_active'),
     all(db, 'wrapped_report_contacts', '*'),
     all(db, 'suppressed_emails', 'id,email'),
+    all(db, 'isv_vendors', 'id,slug,name'),
+    all(db, 'isv_vendor_internal', 'vendor_slug,contact_name,contact_email', 'vendor_slug'),
+    all(db, 'isv_vendor_contacts', 'id,vendor_slug,contact_name,contact_email'),
   ]);
   const blocked = normalizeEmails([...suppressed.map(r=>r.email), ...subscribers.filter(r=>r.contact_optout || r.status === 'avregistrerad').map(r=>r.email), ...saved.filter(r=>!r.is_active).map(r=>r.email)]);
   const deny = new Set(blocked);
-  const recipients: { email: string; name: string; company: string; partner_slug: string | null; source: string; audience: string }[] = [];
+  const recipients: { email: string; name: string; company: string; partner_slug: string | null; vendor_slug?: string; source: string; audience: string }[] = [];
   const add = (email: string | null, name: string, company: string, slug: string | null, source: string, audience: string) => {
     const parsed = z.string().email().safeParse(email?.trim().toLowerCase());
     if (!parsed.success || deny.has(parsed.data)) return;
@@ -45,16 +48,29 @@ async function recipientContext(db: any) {
   }
   for (const s of subscribers) if (s.status==='aktiv' && !s.contact_optout && s.list==='partner') add(s.email,[s.first_name,s.last_name].filter(Boolean).join(' '),s.company,s.partner_slug,'Partnerlistan',s.audience || 'partner');
   for (const s of saved) if (s.is_active) add(s.email,s.contact_name,partners.find(p=>p.slug===s.partner_slug)?.name,s.partner_slug,'Rapportmottagare','partner');
-  return { partners:partners.map(p=>({slug:p.slug,name:p.name,published_at:p.published_at || p.created_at})), recipients, external, blocked };
+  // ISV vendor contacts: listed for the mail draft only, never sent from the app.
+  for (const c of [...vendorInternal, ...vendorContacts]) {
+    const parsed = z.string().email().safeParse(c.contact_email?.trim().toLowerCase());
+    if (!parsed.success || deny.has(parsed.data) || recipients.some(r=>r.email===parsed.data && r.vendor_slug===c.vendor_slug)) continue;
+    recipients.push({ email:parsed.data,name:c.contact_name || '',company:vendors.find(v=>v.slug===c.vendor_slug)?.name || '',partner_slug:null,vendor_slug:c.vendor_slug,source:'Leverantörskontakt',audience:'isv' });
+  }
+  return { vendors:vendors.map(v=>({slug:v.slug,name:v.name})), partners:partners.map(p=>({slug:p.slug,name:p.name,published_at:p.published_at || p.created_at})), recipients, external, blocked };
 }
 async function build(db: any, input: z.infer<typeof reportInput>) {
   let partner: any = null;
-  if (input.kind !== 'ecosystem') {
+  if (input.kind === 'partner' || input.kind === 'total') {
     if (!input.partner_slug) throw new Error('Välj en partner.');
     const r = await db.from('partners').select('id,slug,name,published_at,created_at').eq('slug',input.partner_slug).single();
     if (r.error || !r.data) throw new Error('Partnern hittades inte.');
     partner = r.data;
   }
+  let vendor: any = null;
+  if (input.kind === 'isv' && input.vendor_slug) {
+    const r = await db.from('isv_vendors').select('slug,name').eq('slug',input.vendor_slug).maybeSingle();
+    if (r.error || !r.data) throw new Error('Leverantören hittades inte.');
+    vendor = r.data;
+  }
+  const addons = input.kind === 'isv' ? (await all(db,'isv_solutions','id,solution_id,vendor_slug,name,products,is_published')).filter(s=>s.is_published) : [];
   const first = await db.from('visitor_analytics').select('visited_at').order('visited_at',{ascending:true}).limit(1);
   if (first.error) throw new Error('Kunde inte läsa periodens början.');
   const now = new Date().toISOString();
@@ -73,14 +89,17 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   const siteIdentified = identifiedSummary(identified);
   const ownIdentified = partner ? identifiedSummary(identified,partner.slug) : null;
   const metric = partnerData?.periods.get('wrapped')?.get(partner?.slug);
+  const addon = input.kind === 'isv' ? addonSummary(traffic,addons,vendor?.slug) : null;
+  const addonIdentified = addon ? identifiedSummary(identified,addonPath) : null;
   const report: WrappedReport = {
-    title: wrappedTheme(input.theme).heading && partner ? `Slutrapport från d365.se, ${partner.name}` : input.kind==='total' ? `Totalrapport, ${partner.name}` : `d365.se - WRAPPED${partner ? ', '+partner.name : ''}`,
+    title: wrappedTheme(input.theme).heading && partner ? `Slutrapport från d365.se, ${partner.name}` : input.kind==='total' ? `Totalrapport, ${partner.name}` : input.kind==='isv' ? `d365.se - WRAPPED, ${vendor?.name || 'Tilläggslösningar'}` : `d365.se - WRAPPED${partner ? ', '+partner.name : ''}`,
     theme:input.theme,
-    kind:input.kind,start:range.start,end:range.end,createdAt:now,partnerName:partner?.name,
-    intro:input.intro || (partner && input.theme==='avslut' ? `Här kommer er sista sammanfattning från d365.se, för perioden ${range.start} till ${range.end}.` : partner ? `Här kommer er sammanfattning från d365.se för perioden ${range.start} till ${range.end}.` : `Här är en sammanfattning av aktiviteten på d365.se under perioden ${range.start} till ${range.end}.`),
+    kind:input.kind,start:range.start,end:range.end,createdAt:now,partnerName:partner?.name || vendor?.name,
+    intro:input.intro || (addon ? `Här kommer en sammanfattning av hur besökarna på d365.se har använt sidorna om tilläggslösningar under perioden ${range.start} till ${range.end}.` : partner && input.theme==='avslut' ? `Här kommer er sista sammanfattning från d365.se, för perioden ${range.start} till ${range.end}.` : partner ? `Här kommer er sammanfattning från d365.se för perioden ${range.start} till ${range.end}.` : `Här är en sammanfattning av aktiviteten på d365.se under perioden ${range.start} till ${range.end}.`),
     site: {pageviews:traffic.length,visitors:ids.size,identified:siteIdentified.count,partners:registry.count || 0,verified:(registry.data || []).filter((p:any)=>p.information_status==='verified' && p.information_verified_at).length,solutions:solutions.count || 0},
     ...(partner ? {partner:{profileViews:metric?.profileViews || 0,listed:metric?.listed || 0,matched:metric?.matched || 0,compared:metric?.compared || 0,saved:metric?.saved || 0,websiteClicks:metric?.websiteClicks || 0,identified:ownIdentified?.count || 0}} : {}),
-    products:appPageviews(traffic),industries:ownIdentified?.industries || siteIdentified.industries,
+    ...(addon && addonIdentified ? {isv:{...addon,identified:addonIdentified.count,...(addon.own ? {own:{...addon.own,identified:identifiedSummary(identified,vendorPath(addons,vendor.slug)).count}} : {})}} : {}),
+    products:appPageviews(traffic),industries:addonIdentified?.industries || ownIdentified?.industries || siteIdentified.industries,
   };
   return { report, html:renderWrapped(report) };
 }
@@ -99,7 +118,7 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
     const requested=input.recipients;
     let to=[EMAIL_OWNER];
     if (action==='wrapped_send') {
-      if (input.kind==='ecosystem') throw new Error('Externa Wrapped skickas från ditt eget mejlprogram eller en separat marknadsutskickstjänst.');
+      if (input.kind==='ecosystem' || input.kind==='isv') throw new Error('Externa Wrapped skickas från ditt eget mejlprogram eller en separat marknadsutskickstjänst.');
       const c=await recipientContext(db);
       to=allowedPartnerRecipients(requested,c.recipients.filter(r=>r.partner_slug===input.partner_slug).map(r=>r.email),c.blocked);
     }
@@ -108,7 +127,7 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
     const {data:existing,error:readError}=await db.from('email_send_log').select('status,template_name').eq('id',input.request_id).maybeSingle();
     if (readError) throw new Error('Kunde inte kontrollera tidigare utskick.');
     if(existing) return {ok:existing.status==='sent',status:existing.status,repeated:true};
-    const {error:claimError}=await db.from('email_send_log').insert({id:input.request_id,recipient_email:to.join(', '),template_name:'wrapped_report',subject:report.title,status:'pending',metadata:{kind:input.kind,theme:input.theme,partner_slug:input.partner_slug || null,start:report.start,end:report.end,test:action==='wrapped_send_test'}});
+    const {error:claimError}=await db.from('email_send_log').insert({id:input.request_id,recipient_email:to.join(', '),template_name:'wrapped_report',subject:report.title,status:'pending',metadata:{kind:input.kind,theme:input.theme,partner_slug:input.partner_slug || null,vendor_slug:input.vendor_slug || null,start:report.start,end:report.end,test:action==='wrapped_send_test'}});
     if(claimError) throw new Error('Utskicket har redan påbörjats. Kontrollera utskicksloggen.');
     const key=Deno.env.get('RESEND_API_KEY');
     if(!key) { await db.from('email_send_log').update({status:'failed',error_message:'Mail service unavailable'}).eq('id',input.request_id); throw new Error('Mejltjänsten är inte tillgänglig.'); }

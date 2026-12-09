@@ -62,3 +62,31 @@ describe('Wrapped, teman',()=>{
   });
   it('jultemat lägger till hälsningen utan att ändra siffrorna',()=>expect(renderWrapped({...report,theme:'jul'})).toContain('God jul och gott nytt år'));
 });
+
+import { addonPath, addonSummary, vendorPath } from '../../supabase/functions/manage-partner-reports/wrappedModel';
+describe('ISV-Wrapped, besök på tilläggslösningar',()=>{
+  const sols=[{solution_id:'egen',vendor_slug:'vi',name:'Egen produkt',products:['Business Central']},{solution_id:'annan',vendor_slug:'de',name:'Annan produkt',products:['Sales']}];
+  const hit=(page_path:string,ip:string,visited_at='2026-11-02T10:00:00Z')=>({page_path,ip_anonymized:ip,session_id:null,visited_at});
+  const traffic=[hit('/kunskapscenter/dynamics-365-tillagg/?produkt=Sales','1'),hit('/isv/produkt/egen/','1','2026-12-01T10:00:00Z'),hit('/isv/produkt/annan/','2'),hit('/isv/leverantor/vi/','2'),hit('/crm/','3'),hit('/crm/','3','2026-11-03T10:00:00Z')];
+  it('katalogen, guiderna, produkt- och leverantörssidorna räknas som tilläggssidor, inte ISV-programmet',()=>expect(['/kunskapscenter/dynamics-365-tillagg/','/business-central/tillagg/ehandel','/isv/produkt/x','/isv/leverantor/y','/isvprogram/','/crm/'].map(addonPath)).toEqual([true,true,true,true,false,false]));
+  it('en besökare räknas en gång för hela perioden, även över flera dagar',()=>expect(addonSummary(traffic,sols).visitors).toBe(3));
+  it('lyfter fram besökarna på tilläggslösningar skilt från övriga',()=>{
+    const s=addonSummary(traffic,sols);
+    expect([s.addonVisitors,s.addonViews,s.productViews,s.catalogViews]).toEqual([2,4,2,2]);
+    expect(s.months).toEqual([{label:'2026-11',count:3},{label:'2026-12',count:1}]);
+  });
+  it('leverantören ser bara sina egna produktsidor, aldrig en annan leverantörs',()=>{
+    const own=addonSummary(traffic,sols,'vi').own;
+    expect(own).toEqual({productViews:1,vendorViews:1,visitors:2,products:[{label:'Egen produkt',count:1}]});
+    expect(vendorPath(sols,'vi')('/isv/produkt/annan/')).toBe(false);
+  });
+  it('utan vald leverantör finns inga leverantörssiffror i rapporten',()=>expect(addonSummary(traffic,sols).own).toBeUndefined());
+  it('identifierade företag kan avgränsas till tilläggssidorna',()=>expect(identifiedSummary([{organisation_uuid:'a',visited_urls:[{url:'/isv/produkt/egen/'}]},{organisation_uuid:'b',visited_urls:[{url:'/crm/'}]}],addonPath).count).toBe(1));
+  it('ISV-rapporten visar tilläggsbesöken och inga partnersiffror',()=>{
+    const html=renderWrapped({title:'T',start:'2026-01-01',end:'2026-12-09',createdAt:'2026-12-09T10:00:00Z',intro:'Hej',kind:'isv',site:{pageviews:6,visitors:0,identified:1,partners:1,verified:1,solutions:2},products:[],industries:[],isv:{...addonSummary(traffic,sols),own:undefined,identified:1}});
+    expect(html).toContain('Besökare som tittat på tilläggslösningar');
+    expect(html).toContain('67 procent');
+    expect(html).not.toContain('Ert avtryck');
+    expect(html).not.toContain('Era tilläggslösningar');
+  });
+});

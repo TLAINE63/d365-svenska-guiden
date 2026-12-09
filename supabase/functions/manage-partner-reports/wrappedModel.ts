@@ -1,5 +1,5 @@
 /** Pure Wrapped rules. Public report models contain aggregates only. */
-export type WrappedKind = 'partner' | 'total' | 'ecosystem';
+export type WrappedKind = 'partner' | 'total' | 'ecosystem' | 'isv';
 export type WrappedPeriod = 'quarter' | 'half' | 'year' | 'since' | 'custom';
 export function reportRange(period: WrappedPeriod, today: string, published?: string | null, customStart?: string, customEnd?: string) {
   const now = new Date(`${today}T00:00:00Z`);
@@ -34,11 +34,13 @@ const ownUrl = (raw: string): string | null => {
     return ['d365.se', 'www.d365.se'].includes(u.hostname) ? u.pathname.replace(/\/$/, '') || '/' : null;
   } catch { return null; }
 };
-export function identifiedSummary(rows: { organisation_uuid?: string; company_domain?: string; company_name?: string; company_industry?: string; visited_urls?: unknown[] }[], slug?: string) {
+/** `scope` narrows to one partner profile (slug) or to any page test, such as the add-on pages. */
+export function identifiedSummary(rows: { organisation_uuid?: string; company_domain?: string; company_name?: string; company_industry?: string; visited_urls?: unknown[] }[], scope?: string | ((path: string) => boolean)) {
+  const slug = scope;
   const companies = new Map<string, string>();
   for (const r of rows) {
     const paths = (r.visited_urls || []).map(u => ownUrl(typeof u === 'string' ? u : String((u as { url?: string })?.url || ''))).filter(Boolean);
-    if (!paths.some(p => slug ? p === `/partner/${slug}` || p?.startsWith(`/partner/${slug}/`) : Boolean(p))) continue;
+    if (!paths.some(p => typeof scope === 'function' ? scope(p as string) : slug ? p === `/partner/${slug}` || p?.startsWith(`/partner/${slug}/`) : Boolean(p))) continue;
     const key = r.organisation_uuid || r.company_domain?.toLowerCase() || r.company_name?.toLowerCase();
     if (key) companies.set(key, r.company_industry || '');
   }
@@ -57,4 +59,43 @@ export const WRAPPED_PRODUCTS = [
 ];
 export function appPageviews(rows: { page_path: string }[]) {
   return WRAPPED_PRODUCTS.map(app => ({ label: app.label, count: rows.filter(r => app.paths.includes(r.page_path.split(/[?#]/)[0].replace(/\/$/, ''))).length })).filter(r => r.count > 0).sort((a,b) => b.count - a.count);
+}
+
+/** ISV Wrapped: pages about add-on solutions (catalogue, guides, product and vendor pages). */
+const cleanPath = (raw: string) => raw.split(/[?#]/)[0].replace(/\/$/, '') || '/';
+const productId = (raw: string) => cleanPath(raw).match(/^\/isv\/produkt\/([^/]+)$/)?.[1];
+export const addonPath = (raw: string) => { const p = cleanPath(raw); return /^\/isv\/(produkt|leverantor)\/[^/]+/.test(p) || p.includes('tillagg'); };
+export type AddonSolution = { solution_id: string; vendor_slug: string | null; name: string; products: string[] | null };
+/** A vendor's own pages: its vendor page and the product pages of its own solutions, never another vendor's. */
+export function vendorPath(solutions: AddonSolution[], slug: string) {
+  const own = new Set(solutions.filter(s => s.vendor_slug === slug).map(s => s.solution_id));
+  return (raw: string) => cleanPath(raw) === `/isv/leverantor/${slug}` || own.has(productId(raw) || '');
+}
+export function addonSummary(rows: { page_path: string; session_id: string | null; ip_anonymized: string | null; visited_at: string }[], solutions: AddonSolution[], vendorSlug?: string) {
+  const who = (r: { ip_anonymized: string | null; session_id: string | null }) => r.ip_anonymized && r.ip_anonymized !== 'unknown' ? r.ip_anonymized : r.session_id;
+  const byId = new Map(solutions.map(s => [s.solution_id, s]));
+  const isOwn = vendorSlug ? vendorPath(solutions, vendorSlug) : null;
+  const all = new Set<string>(), addon = new Set<string>(), ownVisitors = new Set<string>();
+  const months = new Map<string, number>(), systems = new Map<string, number>(), ownProducts = new Map<string, number>();
+  let addonViews = 0, productViews = 0, ownProductViews = 0, ownVendorViews = 0;
+  const bump = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) || 0) + 1);
+  for (const r of rows) {
+    const id = who(r);
+    if (id) all.add(id);
+    if (!addonPath(r.page_path)) continue;
+    addonViews++; if (id) addon.add(id);
+    bump(months, r.visited_at.slice(0, 7));
+    const pid = productId(r.page_path);
+    if (pid) { productViews++; for (const sys of byId.get(pid)?.products || []) bump(systems, sys.replace(/ /g, '\u00a0')); }
+    if (isOwn?.(r.page_path)) {
+      if (id) ownVisitors.add(id);
+      if (pid) { ownProductViews++; bump(ownProducts, byId.get(pid)?.name || pid); } else ownVendorViews++;
+    }
+  }
+  const list = (m: Map<string, number>) => [...m.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
+  return {
+    visitors: all.size, addonVisitors: addon.size, addonViews, productViews, catalogViews: addonViews - productViews,
+    months: [...months.entries()].sort().map(([label, count]) => ({ label, count })), systems: list(systems).slice(0, 8),
+    ...(vendorSlug ? { own: { productViews: ownProductViews, vendorViews: ownVendorViews, visitors: ownVisitors.size, products: list(ownProducts).slice(0, 10) } } : {}),
+  };
 }
