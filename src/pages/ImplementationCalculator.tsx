@@ -599,6 +599,15 @@ export default function ImplementationCalculator() {
                     </ul>
                   </div>
 
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* PDF, nästa steg och sparade kalkyler ligger centrerat under kalkylen i stället för i den smala högerspalten. */}
+          <div className="container mx-auto mt-10 max-w-3xl space-y-6 px-4 sm:px-6" data-calculator-followup>
+            <Card>
+              <CardContent className="space-y-5 pt-6">
                   <div className="rounded-lg border border-border p-3 space-y-3">
                     <div>
                       <h3 className="text-sm font-semibold text-foreground">
@@ -608,6 +617,7 @@ export default function ImplementationCalculator() {
                         Frivilligt – fyll i det du vill ha med överst i PDF:en.
                       </p>
                     </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
                       <Label htmlFor="pdf-company" className="text-xs">Företagsnamn</Label>
                       <Input
@@ -637,6 +647,7 @@ export default function ImplementationCalculator() {
                         placeholder="T.ex. ERP-projekt 2026"
                         maxLength={80}
                       />
+                    </div>
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="pdf-notes" className="text-xs">Egen notering</Label>
@@ -690,7 +701,7 @@ export default function ImplementationCalculator() {
                     </ol>
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
 
                     <Button asChild size="lg">
                       <Link to="/behovsanalys/">
@@ -705,11 +716,8 @@ export default function ImplementationCalculator() {
                       <Link to="/kostnad/">Läs mer om vad Dynamics 365 kostar</Link>
                     </Button>
                   </div>
-
-
-
-                </CardContent>
-              </Card>
+              </CardContent>
+            </Card>
 
               <CalculatorDrafts
                 inputs={{
@@ -761,7 +769,6 @@ export default function ImplementationCalculator() {
                 }}
                 priceLookup={priceLookup}
               />
-            </div>
           </div>
         </section>
 

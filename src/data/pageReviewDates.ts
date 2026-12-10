@@ -369,7 +369,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/d365contactcenter/": "2026-12-06",
   "/affarssystem/": "2026-12-10",
   "/kostnad/": "2026-12-06",
-  "/implementationskalkylator/": "2026-12-06",
+  "/implementationskalkylator/": "2026-12-10",
   "/verksamhetsvardering/": "2026-12-04",
   "/priser/": "2026-12-06",
   "/upphandlingsguiden/": "2026-12-06",
