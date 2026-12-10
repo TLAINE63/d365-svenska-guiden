@@ -168,7 +168,7 @@ const NavTillBusinessCentral = () => {
         {/* Hero */}
         <section ref={heroRef} className="page-top pb-12 sm:pb-16 bg-muted/30 border-b border-border">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-4xl mx-auto">
+            <div>
               <nav aria-label="Brödsmulor" className="mb-6 text-sm text-muted-foreground">
                 <ol className="flex flex-wrap items-center gap-1">
                   <li><Link to="/" className="hover:text-foreground">Hem</Link></li>
@@ -178,7 +178,7 @@ const NavTillBusinessCentral = () => {
                   <li aria-current="page" className="text-foreground">NAV till Business Central</li>
                 </ol>
               </nav>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+              <h1 className="max-w-4xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
                 Navision och Dynamics NAV till Business Central: uppgradera, migrera eller börja om?
               </h1>
               <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-3xl">
@@ -186,7 +186,7 @@ const NavTillBusinessCentral = () => {
                 ert företag, vad som kan göra migreringen komplex och vad ni bör undersöka innan ni begär offert.
               </p>
               <KeyTakeaways
-                className="mt-6 max-w-3xl"
+                className="mt-6"
                 partnersAnchor="guide-partners"
                 items={[
                   "Det finns tre vägar: teknisk uppgradering, migrering av data till en ny standardnära lösning eller att börja om helt.",
@@ -224,7 +224,7 @@ const NavTillBusinessCentral = () => {
         {/* Tre vägar */}
         <section className="py-14 sm:py-16">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-5xl mx-auto">
+            <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
                 Tre vägar från Navision och Dynamics NAV till Business Central
               </h2>
@@ -284,7 +284,7 @@ const NavTillBusinessCentral = () => {
         {/* Testsektion */}
         <section id={TEST_ID} className="py-14 sm:py-16 bg-muted/30 border-y border-border scroll-mt-24">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto">
+            <div className="split-row">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
                 Test: Vilken väg från NAV till Business Central passar ert företag?
               </h2>
@@ -302,7 +302,7 @@ const NavTillBusinessCentral = () => {
         {/* Fördjupning */}
         <article className="py-14 sm:py-16">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto space-y-14">
+            <div className="text-page space-y-14">
               <section>
                 <h2 className="text-2xl font-bold text-foreground">
                   Ska ni uppgradera NAV eller implementera Business Central på nytt?
