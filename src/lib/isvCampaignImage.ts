@@ -18,9 +18,9 @@ async function fonts() {
 }
 /** Färgerna läses från premiumdesignens egna stilregler så att bilden följer sidan. */
 function palette() {
-  const el = document.createElement('div'); el.className = 'isv-product-premium isv-product-opening'; el.style.display = 'none'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.className = 'isv-product-premium isv-product-opening isv-campaign-opening'; el.style.display = 'none'; document.body.appendChild(el);
   const cs = getComputedStyle(el); const v = (n: string, alpha?: number) => `hsl(${cs.getPropertyValue(n).trim()}${alpha == null ? '' : ` / ${alpha}`})`;
-  const p = { bg: v('--background'), fg: v('--foreground'), muted: v('--muted-foreground'), border: v('--border'), accent: v('--accent'), primary: v('--primary'), tile: v('--profile-logo-surface'), panel: v('--secondary') };
+  const p = { bg: v('--background'), fg: v('--foreground'), muted: v('--muted-foreground'), border: v('--border'), accent: v('--accent'), primary: v('--primary'), primaryFg: v('--primary-foreground'), tile: v('--profile-logo-surface'), panel: v('--secondary') };
   el.remove(); return p;
 }
 function loadImage(url: string): Promise<HTMLImageElement | null> {
@@ -89,7 +89,7 @@ export async function renderCampaignImage(input: CampaignImageInput): Promise<Bl
 
   // Knapp och avsändare.
   ctx.font = '600 23px Manrope, sans-serif'; const label = 'Utforska lösningen  →'; const bw = ctx.measureText(label).width + 56;
-  rounded(ctx, X, 524, bw, 58, 8); ctx.fillStyle = c.primary; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(label, X + 28, 561);
+  rounded(ctx, X, 524, bw, 58, 8); ctx.fillStyle = c.primary; ctx.fill(); ctx.fillStyle = c.primaryFg; ctx.fillText(label, X + 28, 561);
   ctx.font = '600 24px Sora, sans-serif'; ctx.fillStyle = c.muted; ctx.textAlign = 'right'; ctx.fillText('d365.se', W - X, 561); ctx.textAlign = 'left';
 
   return await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Bilden kunde inte skapas'))), 'image/png'));
