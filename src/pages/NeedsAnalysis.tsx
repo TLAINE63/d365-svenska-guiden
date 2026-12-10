@@ -3524,7 +3524,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
       case 5:
         return (
           <div className="space-y-6">
-            <p className="text-muted-foreground">Var bedriver du din verksamhet?</p>
+            <p className="text-muted-foreground">Var bedriver ni er verksamhet?</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {geographyOptions.map((option) => (
                 <SelectionCard

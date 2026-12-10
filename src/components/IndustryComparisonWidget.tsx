@@ -366,21 +366,6 @@ const IndustryComparisonWidget = () => {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-[hsl(250_50%_40%)] dark:text-[hsl(250_50%_70%)] mb-2">Talar för Finance & Supply Chain Management (F&O)</div>
-                {forFscm.length ? (
-                  <ul className="space-y-1.5">
-                    {forFscm.map(d => (
-                      <li key={d.label} className="text-xs bg-secondary/40 border border-border rounded p-2 leading-snug">
-                        <div className="font-semibold text-card-foreground">{d.label}: {d.choice}</div>
-                        <div className="text-muted-foreground mt-0.5">{d.why}</div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="text-xs text-muted-foreground">Inget i dina svar driver mot Finance & Supply Chain Management (F&O).</div>
-                )}
-              </div>
-              <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-[hsl(210_60%_35%)] dark:text-[hsl(210_60%_70%)] mb-2">Talar för Business Central</div>
                 {forBc.length ? (
                   <ul className="space-y-1.5">
@@ -393,6 +378,21 @@ const IndustryComparisonWidget = () => {
                   </ul>
                 ) : (
                   <div className="text-xs text-muted-foreground">Inget i dina svar driver mot Business Central.</div>
+                )}
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[hsl(250_50%_40%)] dark:text-[hsl(250_50%_70%)] mb-2">Talar för Finance & Supply Chain Management (F&O)</div>
+                {forFscm.length ? (
+                  <ul className="space-y-1.5">
+                    {forFscm.map(d => (
+                      <li key={d.label} className="text-xs bg-secondary/40 border border-border rounded p-2 leading-snug">
+                        <div className="font-semibold text-card-foreground">{d.label}: {d.choice}</div>
+                        <div className="text-muted-foreground mt-0.5">{d.why}</div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="text-xs text-muted-foreground">Inget i dina svar driver mot Finance & Supply Chain Management (F&O).</div>
                 )}
               </div>
             </div>
