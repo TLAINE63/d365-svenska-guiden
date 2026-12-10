@@ -1,6 +1,7 @@
 import WhyTheseResults from "@/components/WhyTheseResults";
 import PartnerSelectionFacts from "@/components/partner/PartnerSelectionFacts";
 import { useMemo } from "react";
+import PartnerCard from "@/components/PartnerCard";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import { usePartners } from "@/hooks/usePartners";
 import { collectPartnerIndustries } from "@/lib/partnerIndustries";
@@ -50,12 +51,18 @@ const IndustryPartnerListInline = ({ industry }: Props) => {
         Dessa partners har registrerad branschinriktning inom {industry.toLowerCase()}.
       </p>
       <WhyTheseResults order="neutral" criteria={[industry]} className="mb-5" />
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {matching.map((p) => (
+          p.is_featured === true ? (
+            <li key={p.id} className="h-full">
+              <PartnerCard partner={p} profileUrl={`/partner/${p.slug}/`} highlightedIndustry={industry} />
+            </li>
+          ) : (
           <li key={p.id} className="rounded-lg border border-border bg-card p-3">
             <PartnerCardHeader partner={p} to={`/partner/${p.slug}/`} compact className="-mx-3 -mt-3 mb-3 w-auto border-b border-border p-3" />
             <PartnerSelectionFacts partner={p} />
           </li>
+          )
         ))}
       </ul>
     </section>

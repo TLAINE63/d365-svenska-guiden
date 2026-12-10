@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, Loader2, FileText, RotateCcw, Sparkles } from "lucide-react";
 import { allIndustries } from "@/data/partners";
 import { getSizeMatchBonus } from "@/hooks/usePartnerFilters";
+import PartnerCard from "@/components/PartnerCard";
 import PartnerCardSummary from "@/components/partner/PartnerCardSummary";
 
 // Product icons
@@ -704,6 +705,27 @@ const KomIgang = () => {
                       </div>
                       {matchedPartners.map((partner) => {
                         const aiMatch = getAiMatch(partner.id);
+                        if (partner.is_featured === true && partner.slug) {
+                          return (
+                            <div key={partner.id} className="space-y-3">
+                              {aiMatch?.matchReason && (
+                                <p className="text-sm text-muted-foreground">{aiMatch.matchReason}</p>
+                              )}
+                              <PartnerCard
+                                partner={partner}
+                                profileUrl={`/partner/${partner.slug}/`}
+                                productKey={altProductKey}
+                                highlightedProduct={selectedApp ? applicationFilterLabel(selectedApp) : undefined}
+                                highlightedIndustry={answers.industry || undefined}
+                              />
+                              <PartnerDecisionActions
+                                partner={{ slug: partner.slug, name: partner.name }}
+                                product={selectedApp}
+                                industry={answers.industry}
+                              />
+                            </div>
+                          );
+                        }
                         return (
                           <div key={partner.id} className="relative rounded border-2 p-5 transition-all border-border bg-card">
                             <div className="flex items-start gap-4">

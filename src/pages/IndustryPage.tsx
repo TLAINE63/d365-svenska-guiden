@@ -24,6 +24,7 @@ import SEOHead from "@/components/SEOHead";
 import { BreadcrumbSchema, FAQSchema, ArticleSchema } from "@/components/StructuredData";
 
 import PartnerBasicCard from "@/components/partner/PartnerBasicCard";
+import PartnerCard from "@/components/PartnerCard";
 import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
 import { useBasicPartners } from "@/hooks/useBasicPartners";
 import { filterBasicPartners } from "@/lib/basicPartnerMatch";
@@ -793,7 +794,7 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
    ) : (
     <>
     <WhyTheseResults className="mb-4" criteria={[industryName, ...selected.map(key => PRODUCT_FILTERS.find(f => f.key === key)?.label)]} />
-     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+     <ul className="grid grid-cols-1 lg:grid-cols-2 gap-6">
        {matchingPartners.map((p) => {
           const partner = p as import("@/hooks/usePartners").DatabasePartner;
           const selectedProductKeys = Array.from(
@@ -806,12 +807,22 @@ const IndustryPage = ({ initialPartners }: IndustryPageProps = {}) => {
               : null;
          return (
            <li key={partner.id}>
-              <IndustryVerifiedPartnerCard
-                partner={partner}
-                industry={industryName}
-                productKey={selectedProductKey}
-                productLabel={selectedProductLabel}
-              />
+              {partner.is_featured === true ? (
+                <PartnerCard
+                  partner={partner}
+                  profileUrl={`/partner/${partner.slug}/`}
+                  productKey={selectedProductKey}
+                  highlightedProduct={selectedProductLabel || undefined}
+                  highlightedIndustry={industryName}
+                />
+              ) : (
+                <IndustryVerifiedPartnerCard
+                  partner={partner}
+                  industry={industryName}
+                  productKey={selectedProductKey}
+                  productLabel={selectedProductLabel}
+                />
+              )}
           </li>
         );
       })}

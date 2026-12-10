@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { usePartners } from "@/hooks/usePartners";
 import { trackPartnerEvent } from "@/utils/trackPartnerEvent";
+import PartnerCard from "@/components/PartnerCard";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import type { PartnerGuide } from "@/data/partnerGuides";
 import { useNeutralOrder } from "@/hooks/useNeutralOrder";
@@ -65,8 +66,12 @@ const GuidePartnerSpotlight = ({ guide, className = "" }: Props) => {
       </p>
 
       <WhyTheseResults order="neutral" criteria={guide.apps} explanation={`Dessa partners har verifierade profiler inom guidens produktområde. Här visas ${shown.length} av dem. Vilka som visas slumpas för varje besök, det är inte de högst rankade eller de enda relevanta partnerna.`} className="mb-5" />
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {shown.map((p) => (
+      <ul className="grid gap-6 lg:grid-cols-2">
+        {shown.map((p) => p.is_featured === true ? (
+          <li key={p.id ?? p.slug} className="h-full">
+            <PartnerCard partner={p} profileUrl={`/partner/${p.slug}/`} />
+          </li>
+        ) : (
           <li
             key={p.id ?? p.slug}
             className="flex flex-col rounded-lg border border-border bg-card p-4"

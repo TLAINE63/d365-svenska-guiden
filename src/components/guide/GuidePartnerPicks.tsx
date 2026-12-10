@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink, Users } from "lucide-react";
 import { usePartners } from "@/hooks/usePartners";
+import PartnerCard from "@/components/PartnerCard";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import ShortlistButton from "@/components/ShortlistButton";
 import { partnerWebsiteUrl } from "@/lib/track";
@@ -73,9 +74,16 @@ const GuidePartnerPicks = ({ id = "guide-partners", heading, intro, groups, page
               {partners.length === 0 ? (
                 <p className="text-sm text-muted-foreground mb-4">Vi kan hjälpa er vidare. Se hela partnerlistan eller kontakta oss.</p>
               ) : (
-                <ul className={`grid gap-3 mb-4 ${groups.length > 1 ? "" : "sm:grid-cols-3"}`}>
+                <ul className={`grid gap-6 mb-4 ${groups.length > 1 ? "" : "lg:grid-cols-2"}`}>
                   {partners.map((p) => {
                     const url = partnerWebsiteUrl(p.website);
+                    if (p.is_featured === true) {
+                      return (
+                        <li key={p.slug} className="h-full">
+                          <PartnerCard partner={p} profileUrl={`/partner/${p.slug}/`} productKey={g.key as "bc" | "fsc" | "crm" | "sales" | "service"} highlightedProduct={g.label} />
+                        </li>
+                      );
+                    }
                     return (
                       <li key={p.slug} className="rounded-md border border-border p-3">
                         <PartnerCardHeader partner={p} to={`/partner/${p.slug}/`} compact className="-mx-3 -mt-3 w-auto border-b border-border p-3" />
