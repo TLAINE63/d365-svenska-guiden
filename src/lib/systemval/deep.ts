@@ -336,7 +336,7 @@ export function evaluateDeep(picture: SolutionPicture, state: DialogState, erp: 
   const p0 = picture.primary[0]?.id;
   const PARTNERS: Partial<Record<SolutionId, string>> = { bc: "/business-central-partners-sverige/", fscm: "/finance-supply-chain-partners-sverige/", finance: "/finance-supply-chain-partners-sverige/", scm: "/finance-supply-chain-partners-sverige/" };
   if (picture.comparePrimary) nextStep = { kind: "compare", label: "Jämför Business Central och Finance & Supply Chain Management", href: "/affarssystem/" };
-  else if (add.length >= 2) nextStep = { kind: "addons", label: "Utforska relevanta tilläggslösningar", href: "/kunskapscenter/dynamics-365-tillagg/" };
+  else if (add.length >= 2) nextStep = { kind: "addons", label: "Utforska relevanta tilläggslösningar", href: "/tillagg/" };
   else if ((stage === "procuring" || stage === "decided") && open.length <= 1) nextStep = { kind: "partners", label: "Hitta partners som passar behovet", href: (p0 && PARTNERS[p0]) || "/alla-d365-partners/" };
   else nextStep = { kind: "plan", label: "Skapa Min D365-plan", href: "/underlag/" };
 

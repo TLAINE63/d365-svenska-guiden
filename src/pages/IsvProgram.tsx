@@ -172,7 +172,7 @@ const IsvProgram = () => {
             <p className="max-w-3xl text-muted-foreground mb-6">ISV Presence innebär inte garanterade leads. Eventuell förmedling och kommersiella villkor diskuteras separat och påverkar aldrig katalogordningen eller rekommendationerna.</p>
             
             <div className="flex flex-wrap gap-3">
-              <Button asChild variant="outline"><Link to="/kunskapscenter/dynamics-365-tillagg/">Se tilläggskatalogen<ArrowRight className="w-4 h-4 ml-2" /></Link></Button>
+              <Button asChild variant="outline"><Link to="/tillagg/">Se tilläggskatalogen<ArrowRight className="w-4 h-4 ml-2" /></Link></Button>
             </div>
           </div>
         </section>
@@ -189,7 +189,7 @@ const IsvProgram = () => {
               ))}
             </Accordion>
             <p className="mt-8 text-sm text-muted-foreground">
-              Se katalogen: <Link to="/kunskapscenter/dynamics-365-tillagg/" className="text-primary underline underline-offset-2">Tilläggslösningar för <span className="whitespace-nowrap">Dynamics 365</span></Link>. Partner? Se <Link to="/partnerprogram/" className="text-primary underline underline-offset-2">Partnerprogram</Link>.
+              Se katalogen: <Link to="/tillagg/" className="text-primary underline underline-offset-2">Tilläggslösningar för <span className="whitespace-nowrap">Dynamics 365</span></Link>. Partner? Se <Link to="/partnerprogram/" className="text-primary underline underline-offset-2">Partnerprogram</Link>.
             </p>
           </div>
         </section>

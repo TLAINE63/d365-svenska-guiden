@@ -1,3 +1,4 @@
+import { isvCatalogPath } from "@/lib/isvCatalogPaths";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Puzzle, ArrowRight, HelpCircle } from "lucide-react";
@@ -42,7 +43,6 @@ const EXAMPLES_PER_AREA = 4;
 
 interface Area { need: IsvBuyerNeed; count: number; categories: string[]; example: IsvSolution; more: IsvSolution[] }
 
-const catalogBase = "/kunskapscenter/dynamics-365-tillagg/";
 
 const ProductIsvSection = ({
   product,
@@ -95,9 +95,9 @@ const ProductIsvSection = ({
 
   if (areas.length === 0) return null;
 
-  const productUrl = `${catalogBase}?produkt=${encodeURIComponent(product)}`;
+  const productUrl = isvCatalogPath([product]);
   const areaUrl = (a: Area) =>
-    `${productUrl}${a.categories.map((c) => `&kategori=${encodeURIComponent(c)}`).join("")}`;
+    `${productUrl}${productUrl.includes("?") ? "&" : "?"}${a.categories.map((c) => `kategori=${encodeURIComponent(c)}`).join("&")}`;
   const solutionUrl = (s: IsvSolution) => `/isv/produkt/${encodeURIComponent(s.id)}/`;
 
   return (

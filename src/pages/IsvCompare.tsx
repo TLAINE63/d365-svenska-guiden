@@ -15,7 +15,7 @@ const IsvCompare = () => {
   const BC_ISV_SOLUTIONS = useIsvSolutions();
 
   if (!comparison) {
-    return <Navigate to="/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central" replace />;
+    return <Navigate to="/tillagg/business-central/" replace />;
   }
 
   const solutions = comparison.solutionIds

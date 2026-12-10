@@ -123,7 +123,7 @@ const JAMFOR = compare("Jämför alternativ", "Dynamics 365 sida vid sida med an
 const PARTNER = tool("Hitta relevanta partners", "Filtrera på produkt, bransch och behov.", "/valjdynamics365partner/");
 const JAMFOR_PARTNERS = compare("Jämför partners", "Ställ upp till tre partners sida vid sida.", "/jamfor-partners/");
 const KOMPETENS: NextStepOption = { kind: "tool", label: "Hitta rätt kompetens", text: "Välj om ni söker en partner eller en specifik expert eller konsult.", opensCompetenceChoice: true, ctaType: "journey", conversionType: "journey", recipient: "none" };
-const TILLAGG = info("Tilläggslösningar", "Tillägg och ISV-lösningar för Dynamics 365, med informationsstatus.", "/kunskapscenter/dynamics-365-tillagg/");
+const TILLAGG = info("Tilläggslösningar", "Tillägg och ISV-lösningar för Dynamics 365, med informationsstatus.", "/tillagg/");
 const UPPHANDLING = info("Så jämför ni offerter", "Vad partnerns offert bör visa och hur ni jämför den.", "/upphandlingsguiden/");
 
 const tpl = (buyerStage: BuyerStage, intentType: IntentType, context: string, steps: NextStepOption[]): NextStepPage => ({ buyerStage, intentType, context, steps });

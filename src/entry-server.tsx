@@ -1,3 +1,4 @@
+import { ISV_CATALOG_SCOPES } from '@/lib/isvCatalogPaths';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import Partnerprogram from './pages/Partnerprogram';
@@ -363,15 +364,22 @@ export const routes: PrerenderRoute[] = [
     },
   },
   {
-    path: '/kunskapscenter/dynamics-365-tillagg',
-    priority: '0.7',
+    path: '/tillagg',
+    priority: '0.8',
     changefreq: 'weekly' as const,
     meta: {
       title: 'Dynamics 365-tillägg: katalog över ISV-lösningar',
       description:
-        'Katalog över ISV- och tilläggslösningar för Dynamics 365 – Business Central, Finance & Supply Chain Management (F&O), Sales, Customer Service med flera. Filtrera på produkt, kategori och bransch.',
+        'Katalog över ISV- och tilläggslösningar för Dynamics 365: Business Central, Finance & Supply Chain Management (F&O), Sales, Customer Service med flera. Sök på produkt, leverantör eller behov.',
     },
   },
+  // Systemvyerna har egna rena adresser (Thomas 2026-12-10), tidigare ?produkt=.
+  ...ISV_CATALOG_SCOPES.map((s) => ({
+    path: `/tillagg/${s.slug}`,
+    priority: '0.7',
+    changefreq: 'weekly' as const,
+    meta: { title: s.title, description: s.description },
+  })),
   ...CE_CATEGORY_PAGES.map((p) => ({
     path: `/customer-engagement/tillagg/${p.slug}`,
     priority: '0.6',
@@ -776,7 +784,8 @@ export function render(url: string) {
               <Route path="/d365contactcenter/roi-kalkylator" element={<ProductRoiPage productKey="contact-center" />} />
               <Route path="/beslutsmognad" element={<Beslutsmognadsindex />} />
               <Route path="/verksamhetsvardering" element={<BusinessValuePage />} />
-              <Route path="/kunskapscenter/dynamics-365-tillagg" element={<D365TillaggKatalog />} />
+              <Route path="/tillagg" element={<D365TillaggKatalog />} />
+              <Route path="/tillagg/:system" element={<D365TillaggKatalog />} />
               <Route path="/customer-engagement/tillagg/:kategori" element={<CeIsvCategoryPage />} />
               <Route path="/business-central/tillagg/:kategori" element={<BcIsvCategoryPage />} />
               <Route path="/partnernytt" element={<Partnernytt />} />

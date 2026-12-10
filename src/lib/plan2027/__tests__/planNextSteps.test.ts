@@ -28,6 +28,6 @@ describe("nästa steg i Min D365-plan", () => {
 
   it("håller initiativ isär: ett initiativs innehåll styr inte ett annats steg", () => {
     expect(steps("flera-initiativ", "init-ai").map((s) => s.to)).toEqual(["/ai/exempel/", "/ai/"]);
-    expect(steps("flera-initiativ", "init-budget").map((s) => s.to)).toEqual(["/valjdynamics365partner/", "/kunskapscenter/dynamics-365-tillagg/"]);
+    expect(steps("flera-initiativ", "init-budget").map((s) => s.to)).toEqual(["/valjdynamics365partner/", "/tillagg/"]);
   });
 });

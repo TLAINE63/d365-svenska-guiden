@@ -28,7 +28,7 @@ const tools = [
   { icon: Calculator, title: "Vad kostar det?", text: "Räkna på licenser och införande.", to: "/kostnad/", entryId: "cost" },
   { icon: UserSearch, title: "Hitta expert eller konsult", text: "Hitta kompetens för ert uppdrag.", to: "/kompetens/", entryId: "expert" },
   { icon: Sparkles, title: "Fråga d365.se", text: "Digitala svar om lösningar och möjligheter.", to: "/fraga/", entryId: "ask" },
-  { icon: Puzzle, title: "Tillägg och appar", text: "Utforska lösningar som kompletterar systemet.", to: "/kunskapscenter/dynamics-365-tillagg/", entryId: "isv" },
+  { icon: Puzzle, title: "Tillägg och appar", text: "Utforska lösningar som kompletterar systemet.", to: "/tillagg/", entryId: "isv" },
   { icon: ArrowLeftRight, title: "Jämför partners", text: "Jämför partners sida vid sida.", to: "/jamfor-partners/", entryId: "compare" },
 ];
 

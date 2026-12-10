@@ -162,7 +162,7 @@ export default function SmartSearch() {
             alternatives={[
               { label: "Vad kostar det?", to: "/kostnad/" },
               { label: "Hitta relevanta partners", to: "/valjdynamics365partner/" },
-              { label: "Tilläggslösningar", to: "/kunskapscenter/dynamics-365-tillagg/" },
+              { label: "Tilläggslösningar", to: "/tillagg/" },
             ]}
             context="Sök utan säkert svar"
           />

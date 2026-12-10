@@ -498,6 +498,18 @@
     "existing_customer_context": false
   },
   {
+    "pattern": "/tillagg/",
+    "stage": "5",
+    "priority": 832,
+    "existing_customer_context": false
+  },
+  {
+    "pattern": "/tillagg/*",
+    "stage": "5",
+    "priority": 834,
+    "existing_customer_context": false
+  },
+  {
     "pattern": "/kunskapscenter/businesscentral/tillagg-*",
     "stage": "5",
     "priority": 840,

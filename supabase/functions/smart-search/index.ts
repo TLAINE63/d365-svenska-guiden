@@ -36,7 +36,7 @@ const ROUTES = [
   { path: '/kunskapscenter', label: 'Kunskapscenter – artiklar, fördjupningar, events' },
   { path: '/events', label: 'Events och webbinarier' },
   { path: '/qa', label: 'Frågor & svar (FAQ)' },
-  { path: '/kunskapscenter/dynamics-365-tillagg', label: 'ISV- och tilläggskatalog – appar som kompletterar Dynamics 365 (fakturahantering, WMS, EDI, lokalisering, e-handel, CPQ m.m.)' },
+  { path: '/tillagg', label: 'ISV- och tilläggskatalog – appar som kompletterar Dynamics 365 (fakturahantering, WMS, EDI, lokalisering, e-handel, CPQ m.m.)' },
   { path: '/kontakt', label: 'Kontakta oss / rådgivare' },
   ...COMPETENCE_ROUTES,
 ];
@@ -222,7 +222,7 @@ Returnera JSON:
     const fixPath = (path: string, label?: string): string | null => {
       if (!path || typeof path !== 'string') return null;
       if (validRoutes.has(path)) return path;
-      // ISV-djuplänk: /kunskapscenter/dynamics-365-tillagg?losning=<id>
+      // ISV-djuplänk: /tillagg?losning=<id>
       const [base, qs] = path.split('?');
       if (validRoutes.has(base)) return qs ? `${base}?${qs}` : base;
       if (path.startsWith('/partner/')) {

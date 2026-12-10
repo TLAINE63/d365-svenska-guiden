@@ -499,11 +499,13 @@ const AppShell = () => {
           {/* Topical hubs – explicit slugs (registered before the generic 2-segment article route) */}
           <Route path="/kunskapscenter/business-central" element={<KunskapscenterHub slug="business-central" />} />
           <Route path="/kunskapscenter/business-central-tillagg" element={<KunskapscenterHub slug="business-central-tillagg" />} />
-          <Route path="/kunskapscenter/business-central-tillagg/katalog" element={<RedirectTo to="/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central" />} />
-          <Route path="/kunskapscenter/dynamics-365-tillagg" element={<D365TillaggKatalog />} />
-          <Route path="/customer-engagement/tillagg" element={<RedirectTo to="/kunskapscenter/dynamics-365-tillagg/?ce=Sales" />} />
+          <Route path="/kunskapscenter/business-central-tillagg/katalog" element={<RedirectTo to="/tillagg/business-central/" />} />
+          <Route path="/tillagg" element={<D365TillaggKatalog />} />
+          <Route path="/tillagg/:system" element={<D365TillaggKatalog />} />
+          <Route path="/kunskapscenter/dynamics-365-tillagg" element={<RedirectTo to="/tillagg/" />} />
+          <Route path="/customer-engagement/tillagg" element={<RedirectTo to="/tillagg/?ce=Sales" />} />
           <Route path="/customer-engagement/tillagg/:kategori" element={<CeIsvCategoryPage />} />
-          <Route path="/business-central/tillagg" element={<RedirectTo to="/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central" />} />
+          <Route path="/business-central/tillagg" element={<RedirectTo to="/tillagg/business-central/" />} />
           <Route path="/business-central/tillagg/:kategori" element={<BcIsvCategoryPage />} />
 
           <Route path="/kunskapscenter/finance-supply-chain" element={<KunskapscenterHub slug="finance-supply-chain" />} />

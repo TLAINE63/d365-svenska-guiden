@@ -27,7 +27,7 @@ type NavMenu = { label: string; groups: NavGroup[]; /** Rad över hela menybredd
 const SYSTEMKOLLEN: NavLinkItem[] = SYSTEMKOLLEN_PUBLISHED ? [{ label: "Systemkollen", path: "/systemkollen/" }] : [];
 const PARTNER_SEARCH = "/valjdynamics365partner/";
 
-const ISV = "/kunskapscenter/dynamics-365-tillagg/";
+const ISV = "/tillagg/";
 
 /** Huvudnavigation (6 block): ERP | CRM | Branscher | Tilläggslösningar | Guider & verktyg | Partners & kompetens.
  *  Inom varje meny: orientera → applikationer/fördjupning → partner. ERP och CRM har samma struktur. */
@@ -129,9 +129,9 @@ export const MENUS: NavMenu[] = [
         heading: "Hitta tillägg efter behov",
         items: [
           { label: "Sök bland 200+ tilläggslösningar", path: ISV, strong: true },
-          { label: "Tillägg för Business Central", path: `${ISV}?produkt=Business%20Central` },
-          { label: "Tillägg för Finance & Supply Chain", path: `${ISV}?produkt=Finance%20%26%20Supply%20Chain%20Management` },
-          { label: "Tillägg för CRM (Customer Engagement)", path: `${ISV}?produkt=${encodeURIComponent("Sales,Customer Insights (Marketing),Customer Service,Field Service,Contact Center")}` },
+          { label: "Tillägg för Business Central", path: `${ISV}business-central/` },
+          { label: "Tillägg för Finance & Supply Chain", path: `${ISV}finance-supply-chain/` },
+          { label: "Tillägg för CRM (Customer Engagement)", path: `${ISV}crm/` },
         ],
       },
     ],

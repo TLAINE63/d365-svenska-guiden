@@ -80,7 +80,7 @@ export function evaluateReadiness(path: PathInput, a: ReadinessInput): Readiness
   const basis = dims.map((d) => `${DIM_LABEL[d]}: ${STATE_TEXT[v[d]]}.`);
   const fixes = [...no, ...unknown, ...partly].map((d) => FIX[d]);
   const compare: ReadinessStep = { label: "Jämför med Copilot och agenter som redan finns i Dynamics 365", href: "/copilot/" };
-  const isv: ReadinessStep = { label: "Se om ett färdigt tillägg redan löser behovet", href: "/kunskapscenter/dynamics-365-tillagg/" };
+  const isv: ReadinessStep = { label: "Se om ett färdigt tillägg redan löser behovet", href: "/tillagg/" };
   const advisory: ReadinessStep = { label: "Boka ett kostnadsfritt 20-minuterssamtal för en personlig bedömning", advisory: true };
 
   let nextSteps: ReadinessStep[];

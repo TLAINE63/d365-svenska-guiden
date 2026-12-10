@@ -76,7 +76,7 @@ const CeIsvSection = ({ limit = 12, className = "" }: Props) => {
             </p>
           </div>
           <Link
-            to="/kunskapscenter/dynamics-365-tillagg/?ce=Sales,Customer%20Insights%20(Marketing),Customer%20Service,Field%20Service,Contact%20Center"
+            to="/tillagg/?ce=Sales,Customer%20Insights%20(Marketing),Customer%20Service,Field%20Service,Contact%20Center"
             className="inline-flex items-center gap-2 shrink-0 px-5 py-2.5 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition"
           >
             Se alla tillägg för Customer Engagement
@@ -88,7 +88,7 @@ const CeIsvSection = ({ limit = 12, className = "" }: Props) => {
           {shown.map((s) => (
             <Link
               key={s.id}
-              to={`/kunskapscenter/dynamics-365-tillagg/?losning=${encodeURIComponent(s.id)}`}
+              to={`/tillagg/?losning=${encodeURIComponent(s.id)}`}
               className="group block rounded-lg border border-border bg-card p-5 hover:border-primary/50 hover:shadow-sm transition"
             >
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">

@@ -9,7 +9,7 @@ import { isVendorVerified, matchVerifiedPartner, type FeaturedPartnerLite } from
 import partnerData from "@/data/partnerData.json";
 
 const partners = partnerData as FeaturedPartnerLite[];
-const catalogue = "/kunskapscenter/dynamics-365-tillagg/";
+const catalogue = "/tillagg/";
 const brandText = (text: string) => text.replace(/Microsoft\s+Dynamics\s+365/g, "Microsoft\u00a0Dynamics\u00a0365").replace(/Dynamics\s+365/g, "Dynamics\u00a0365");
 type Entry = { id: string; name: string; subtitle: string; verified: boolean; description: string; url: string; rows: { label: string; value: string }[] };
 

@@ -455,7 +455,7 @@ const IndustryComparisonWidget = () => {
                         </li>
                       ))}
                     </ul>
-                    <a href="/kunskapscenter/dynamics-365-tillagg/?produkt=Finance%20%26%20Supply%20Chain%20Management" className="inline-block text-xs font-semibold text-[hsl(250_50%_35%)] dark:text-[hsl(250_50%_75%)] hover:underline mt-1">
+                    <a href="/tillagg/finance-supply-chain/" className="inline-block text-xs font-semibold text-[hsl(250_50%_35%)] dark:text-[hsl(250_50%_75%)] hover:underline mt-1">
                       Öppna hela ISV-katalogen ↗
                     </a>
                   </div>

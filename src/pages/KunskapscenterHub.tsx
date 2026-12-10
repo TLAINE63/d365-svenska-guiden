@@ -140,7 +140,7 @@ const KunskapscenterHub = ({ slug }: Props) => {
                   finns nu samlade i den gemensamma tilläggskatalogen.
                 </p>
                 <Link
-                  to="/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central"
+                  to="/tillagg/business-central/"
                   className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90"
                 >
                   Öppna tilläggskatalogen →

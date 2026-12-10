@@ -85,7 +85,7 @@ export function appendIsvAddonsPage(
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
   const note = `Urvalet kommer från d365.se:s tilläggskatalog och är redaktionellt. Katalog: ${
-    opts.catalogUrl || "https://d365.se/kunskapscenter/dynamics-365-tillagg/"
+    opts.catalogUrl || "https://d365.se/tillagg/"
   }`;
   doc.text(doc.splitTextToSize(note, contentW), margin, y + 4);
 }

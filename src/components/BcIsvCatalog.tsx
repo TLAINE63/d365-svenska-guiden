@@ -807,55 +807,35 @@ const BcIsvCatalog = ({
 
   return (
     <div>
-      {/* Editorial filter module */}
-      <div className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_hsl(var(--foreground)/0.04),0_22px_48px_-28px_hsl(var(--foreground)/0.22)] py-8 px-6 md:px-10 mb-10">
-        <div className="flex items-baseline justify-between mb-6">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary block mb-1.5">
-              Hitta rätt tillägg
-            </span>
-            <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Sök direkt på produkt eller leverantör, eller välj vad ni behöver lösa.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 text-xs shrink-0">
-            <span className="text-muted-foreground hidden sm:inline">
-              <strong className="text-foreground text-sm font-semibold">{filtered.length}</strong>
-              <span className="text-muted-foreground"> / {scoped.length}</span>
-            </span>
-            {activeCount > 0 && (
-              <button
-                type="button"
-                onClick={clearAll}
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 font-medium"
-              >
-                <X className="w-3.5 h-3.5" /> Rensa
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Sök tillägg"
-                placeholder="Sök produkt, leverantör eller behov, t.ex. Document Capture, Continia eller e-faktura"
-                className="w-full pl-11 pr-10 py-3.5 text-base rounded-xl shadow-sm border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Rensa sökning"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+      {/* Sök och filter */}
+      <div className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_hsl(var(--foreground)/0.04),0_22px_48px_-28px_hsl(var(--foreground)/0.22)] py-7 px-5 sm:py-9 sm:px-8 md:px-10 mb-8">
+        <div className="space-y-7">
+            <div>
+              <label htmlFor="isv-search" className="mb-3 block text-lg font-semibold text-foreground sm:text-xl">
+                Sök tillägg eller leverantör
+              </label>
+              <div className="relative">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                <input
+                  id="isv-search"
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Produkt, leverantör eller behov"
+                  className="w-full rounded-2xl border-2 border-border bg-background py-4 pl-14 pr-12 text-base text-foreground shadow-sm placeholder:text-muted-foreground focus:border-foreground/60 focus:outline-none focus:ring-4 focus:ring-primary/15 sm:text-lg"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Rensa sökning"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+              <p className="mt-2.5 text-sm text-muted-foreground">Till exempel Document Capture, Continia eller e-faktura.</p>
             </div>
           {showSystemStep && (
             <section aria-labelledby="isv-step-system">
@@ -925,20 +905,34 @@ const BcIsvCatalog = ({
             <h3 id="isv-step-need" className="text-sm font-semibold text-foreground mb-3">
               Vad behöver ni lösa?
             </h3>
-            <FilterRow
-              label="Behov"
-              options={showMoreNeeds ? [...needs.top, ...needs.rest] : needs.top}
-              selected={selectedNeeds}
-              onToggle={toggleNeed}
-              onClear={() => setCats(new Set())}
-              labelFor={(id) => ISV_BUYER_NEEDS.find((n) => n.id === id)?.label || id}
-              countFor={needCount}
-            />
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {(showMoreNeeds ? [...needs.top, ...needs.rest] : needs.top).map((id) => {
+                const active = selectedNeeds.has(id);
+                const count = needCount(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => toggleNeed(id)}
+                    disabled={count === 0 && !active}
+                    aria-pressed={active}
+                    className={`flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      active
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border bg-background text-foreground hover:border-foreground/50 hover:bg-muted/50"
+                    }`}
+                  >
+                    <span>{ISV_BUYER_NEEDS.find((n) => n.id === id)?.label || id}</span>
+                    <span className={`shrink-0 text-xs font-medium tabular-nums ${active ? "opacity-70" : "text-muted-foreground"}`}>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
             {needs.rest.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowMoreNeeds((v) => !v)}
-                className="mt-2 md:ml-[7.25rem] text-xs font-medium text-primary hover:underline"
+                className="mt-3 text-sm font-semibold text-foreground underline underline-offset-4 hover:text-primary"
               >
                 {showMoreNeeds ? "Visa färre behov" : `Fler behov (${needs.rest.length})`}
               </button>
@@ -967,7 +961,7 @@ const BcIsvCatalog = ({
               </div>
             )}
           </section>
-          <details className="pt-5 border-t border-border/60 group" open={kinds.size + industries.size + (vendorSel ? 1 : 0) + deliveries.size + focus.size + ceSel.size + statusSel.size > 0 || undefined}>
+          <details className="pt-6 border-t border-border/60 group" open={kinds.size + industries.size + (vendorSel ? 1 : 0) + deliveries.size + focus.size + ceSel.size + statusSel.size > 0 || undefined}>
             <summary className="cursor-pointer text-sm font-semibold text-foreground list-none inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 hover:border-primary/40">
               Fler filter <span className="font-normal text-muted-foreground">(bransch, leverantör, lösningstyp, leveransform)</span>
             </summary>
@@ -1075,9 +1069,15 @@ const BcIsvCatalog = ({
           </details>
         </div>
 
-        {vendorGroups.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-border/60">
-            <label className="inline-flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+      </div>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="text-lg font-semibold text-foreground" aria-live="polite">
+          {filtered.length === scoped.length ? `${scoped.length} tilläggslösningar` : `${filtered.length} av ${scoped.length} tilläggslösningar`}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          {vendorGroups.length > 0 && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-muted-foreground">
               <input
                 type="checkbox"
                 checked={groupByVendor}
@@ -1086,8 +1086,13 @@ const BcIsvCatalog = ({
               />
               Gruppera per leverantör
             </label>
-          </div>
-        )}
+          )}
+          {activeCount > 0 && (
+            <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 font-semibold text-foreground underline underline-offset-4 hover:text-primary">
+              <X className="h-4 w-4" aria-hidden="true" /> Rensa alla val
+            </button>
+          )}
+        </div>
       </div>
 
       {filtered.length === 0 ? (

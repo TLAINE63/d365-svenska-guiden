@@ -62,7 +62,7 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     related: "behov",
     nextSteps: [
       { label: "Gör en behovsanalys", to: "/kom-igang/" },
-      { label: "Se tilläggslösningar", to: "/kunskapscenter/dynamics-365-tillagg/" },
+      { label: "Se tilläggslösningar", to: "/tillagg/" },
     ],
   },
   {

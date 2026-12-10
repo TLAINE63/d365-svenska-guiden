@@ -94,7 +94,8 @@ describe("Legacy URL-redirects – fullständig täckning", () => {
     });
 
     it("har JS-fallback location.replace", () => {
-      expect(html).toContain(`window.location.replace(${JSON.stringify(target)})`);
+      // Med keepQuery följer frågedelen med efter målet, därför jämförs inledningen.
+      expect(html).toContain(`window.location.replace(${JSON.stringify(target)}`);
     });
 
     it("SPA-router navigerar till canonical path", () => {

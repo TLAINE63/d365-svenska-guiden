@@ -119,7 +119,7 @@ const ADD_ICON: Record<string, ReactNode> = { verksamhet: <Building2 className="
 const EXPLORE = [
   { to: "/affarssystem/", title: "Affärssystem (ERP)", text: "Business Central och Finance & Supply Chain Management." },
   { to: "/crm/", title: "CRM-lösningar", text: "Säljstöd, marknadsföring och kundservice." },
-  { to: "/kunskapscenter/dynamics-365-tillagg/", title: "Tilläggslösningar", text: "Katalogen över kompletterande produkter." },
+  { to: "/tillagg/", title: "Tilläggslösningar", text: "Katalogen över kompletterande produkter." },
   { to: "/valjdynamics365partner/", title: "Partners", text: "Sök efter produkt, bransch och storlek." },
 ];
 
@@ -265,7 +265,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
   const missing = [
     !visible.verksamhet && { key: "verksamhet", to: href("verksamhet"), title: "Bransch, storlek och nuvarande system", text: "Ange vilken verksamhet planen gäller och vad som används idag." },
     !visible.initiativ && items.length === 0 && { key: "initiativ", to: href("initiativ"), title: "Skapa ett initiativ", text: "Samla allt som hör till en och samma fråga." },
-    !visible.sparat && { key: "sparat", to: "/kunskapscenter/dynamics-365-tillagg/", title: "Spara produkter och partners", text: "Tryck på Spara i Min plan på en produkt- eller partnersida." },
+    !visible.sparat && { key: "sparat", to: "/tillagg/", title: "Spara produkter och partners", text: "Tryck på Spara i Min plan på en produkt- eller partnersida." },
     !visible.underlag && { key: "underlag", to: "/kom-igang/", title: "Spara ett beslutsunderlag", text: "Resultat från Behovsguiden, en kalkyl eller en kravspecifikation." },
   ].filter(Boolean) as { key: string; to: string | { search: string }; title: string; text: string }[];
   const addMore = missing.length > 0 && (
@@ -337,7 +337,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
           <h3 className="text-lg font-semibold text-foreground">Era sparade partneralternativ</h3>
           <ul className={`${cardGrid} mt-4`}>{partners.map((x) => card(x, true))}</ul>
         </section>}
-        {own.length === 0 && <p className={`${panel} text-sm text-muted-foreground print:hidden`}>Inga alternativ är kopplade till initiativet än. {plan.items.length > 0 ? <>Under <Link to={href("sparat")} className="font-semibold text-foreground underline underline-offset-4">Sparat</Link> väljer ni vilka som hör hit. </> : null}Nya alternativ sparar ni från <Link to="/kunskapscenter/dynamics-365-tillagg/" className="font-semibold text-foreground underline underline-offset-4">produktsidorna</Link> och <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partnersidorna</Link>.</p>}
+        {own.length === 0 && <p className={`${panel} text-sm text-muted-foreground print:hidden`}>Inga alternativ är kopplade till initiativet än. {plan.items.length > 0 ? <>Under <Link to={href("sparat")} className="font-semibold text-foreground underline underline-offset-4">Sparat</Link> väljer ni vilka som hör hit. </> : null}Nya alternativ sparar ni från <Link to="/tillagg/" className="font-semibold text-foreground underline underline-offset-4">produktsidorna</Link> och <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partnersidorna</Link>.</p>}
         {docs.length > 0 && <section aria-label={`Underlag i ${i.title}`}>
           <h3 className="text-lg font-semibold text-foreground">Era beslutsunderlag</h3>
           <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card print:border-0">{docs.map((a) => <ArtifactRow key={a.id} artifact={a} initiatives={plan.initiatives} onLink={(ids) => actions.linkArtifact(a.id, ids)} />)}</ul>
@@ -442,7 +442,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
           {g.kind === "partner" && partnersSlot && <div className="mt-4 print:hidden">{partnersSlot}</div>}
         </section>;
       })}
-      {items.length === 0 && legacyItems.length === 0 && <p className={`${panel} text-sm text-muted-foreground`}>Inget är sparat än. Använd knappen Spara i Min plan på en <Link to="/affarssystem/" className="font-semibold text-foreground underline underline-offset-4">produkt</Link>, en <Link to="/kunskapscenter/dynamics-365-tillagg/" className="font-semibold text-foreground underline underline-offset-4">tilläggsprodukt</Link> eller en <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partner</Link>.</p>}
+      {items.length === 0 && legacyItems.length === 0 && <p className={`${panel} text-sm text-muted-foreground`}>Inget är sparat än. Använd knappen Spara i Min plan på en <Link to="/affarssystem/" className="font-semibold text-foreground underline underline-offset-4">produkt</Link>, en <Link to="/tillagg/" className="font-semibold text-foreground underline underline-offset-4">tilläggsprodukt</Link> eller en <Link to="/valjdynamics365partner/" className="font-semibold text-foreground underline underline-offset-4">partner</Link>.</p>}
     </div>
   );
 

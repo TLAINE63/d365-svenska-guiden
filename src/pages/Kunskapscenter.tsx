@@ -393,7 +393,7 @@ const TOOL_SHORTCUTS: { label: string; to: string; icon: typeof Compass }[] = [
  { label: "Behovsguiden", to: "/kom-igang/", icon: Compass },
  { label: "Kostnadskalkyl", to: "/kostnad/", icon: Database },
  { label: "Kravspecifikation", to: "/kravspecifikation/", icon: FileText },
- { label: "Tilläggskatalog", to: "/kunskapscenter/dynamics-365-tillagg/", icon: Sparkles },
+ { label: "Tilläggskatalog", to: "/tillagg/", icon: Sparkles },
  { label: "Hitta partner", to: "/valjdynamics365partner/", icon: Users },
  { label: "Jämför partners", to: "/jamfor-partners/", icon: Scale },
 ];

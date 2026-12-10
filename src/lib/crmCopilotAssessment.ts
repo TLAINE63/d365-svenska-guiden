@@ -170,7 +170,7 @@ export function assess(a: Answers): AssessmentResult {
     [{ label: "AI och Copilot i Dynamics\u00A0365", to: "/ai/" }]));
   if (needsIntegration) add(P("integration", is(a, "integration", "advanced") ? "Kartlägg integrations-, ISV- och branschkrav" : ((is(a, "integration", "basic") || is(a, "goal", "erp")) ? "Kartlägg kopplingen till affärssystemet (ERP)" : "Kartlägg kopplingarna till andra system"),
     "En viktig fråga inför beslutet är vilken information som ska flöda mellan försäljning och affärssystem, och om tillägg (ISV) behövs.",
-    [{ label: "Tilläggslösningar (ISV) för Sales", to: "/kunskapscenter/dynamics-365-tillagg/?ce=Sales" }]));
+    [{ label: "Tilläggslösningar (ISV) för Sales", to: "/tillagg/?ce=Sales" }]));
   if (is(a, "maturity", "no_owner") || is(a, "friction", "process") || is(a, "friction", "data") || is(a, "goal", "adoption")) add(P("change", "Se över ägarskap, arbetssätt och datakvalitet",
     "Det kan vara relevant att utse en ägare, enas om processen och se över datakvaliteten. AI-funktioner ger sällan tillförlitliga svar på ofullständig kunddata.",
     [{ label: "Kravspecifikation för Sales", to: "/kravspecifikation-sales/" }]));

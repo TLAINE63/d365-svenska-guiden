@@ -196,7 +196,7 @@ const AiExempelDetalj = () => {
               sections={[{ key: "ai_case", label: "AI-exemplet ni vill diskutera", lines: [ex.title, `Applikation: ${app.label}`, `Arbetsmoment: ${ex.userGoal}`] }]}
               metadata={{ topic: "ai_improvement", case_type: "ImprovementProject", product: ex.application }} submitEvent="ai_case_requested" />
             <div className="mt-4 flex flex-wrap gap-4 text-sm">
-              <Link to="/kunskapscenter/dynamics-365-tillagg/" className="text-primary underline">Jämför tilläggslösningar</Link>
+              <Link to="/tillagg/" className="text-primary underline">Jämför tilläggslösningar</Link>
               <Link to="/kompetens/" className="text-primary underline">Hitta specialistkompetens</Link>
             </div>
           </section>

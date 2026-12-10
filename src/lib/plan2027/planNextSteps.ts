@@ -15,7 +15,7 @@ const STEP = {
   compare: { id: "compare", label: "Jämför partners i kortlistan", description: "Ställ era sparade partners sida vid sida.", to: "/jamfor-partners/" },
   reqErp: { id: "requirements", label: "Komplettera krav", description: "Bygg en kravspecifikation att utgå från i dialogen med leverantörer.", to: "/kravspecifikation/" },
   reqSales: { id: "requirements", label: "Komplettera krav", description: "Bygg en kravspecifikation för säljstöd att utgå från i dialogen med leverantörer.", to: "/kravspecifikation-sales/" },
-  addons: { id: "addons", label: "Utforska tilläggslösningar", description: "Bläddra i katalogen efter behov, produkt och bransch.", to: "/kunskapscenter/dynamics-365-tillagg/" },
+  addons: { id: "addons", label: "Utforska tilläggslösningar", description: "Bläddra i katalogen efter behov, produkt och bransch.", to: "/tillagg/" },
   aiExamples: { id: "ai-examples", label: "Se exempel på AI i Dynamics 365", description: "Verifierade exempel på vad som går att göra idag.", to: "/ai/exempel/" },
   ai: { id: "ai", label: "Läs om AI och agenter", description: "En orientering om Copilot och agenter i affärssystem och CRM.", to: "/ai/" },
   existing: { id: "existing", label: "Se vägar för befintliga kunder", description: "Sex vanliga situationer för er som redan använder Dynamics.", to: "/befintlig-kund/" },

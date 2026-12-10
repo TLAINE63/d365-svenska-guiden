@@ -27,6 +27,8 @@ export type LegacyRedirect = {
   to: string;
   /** Documented intent – 301 (permanent) for renamed canonical URLs. */
   intendedStatus: 301 | 308;
+  /** Behåller frågedelen (?losning=, ?kategori=, ?produkt=) vid direktbesök, så att djuplänkar överlever flytten. */
+  keepQuery?: boolean;
 };
 
 export const LEGACY_REDIRECTS: LegacyRedirect[] = [
@@ -68,6 +70,9 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
   { from: "/basic/dynamicskonsult",     to: "/valjdynamics365partner/", intendedStatus: 301 },
   // Konsultguiden konkurrerade med partnerväljaren om samma sökningar (beslut 2026-10-30).
   { from: "/dynamicskonsult",           to: "/valjdynamics365partner/", intendedStatus: 301 },
+
+  // Tilläggskatalogen flyttad till egen huvudadress (Thomas 2026-12-10); /tillagg/ flyttar ?produkt= till systemvyns adress.
+  { from: "/kunskapscenter/dynamics-365-tillagg", to: "/tillagg/", intendedStatus: 301, keepQuery: true },
 
   // Branscher (gammalt namn)
   { from: "/branschlosningar",          to: "/branscher",           intendedStatus: 301 },
@@ -186,7 +191,7 @@ export function buildRedirectHtml(redirect: LegacyRedirect): string {
     // Fallback för användare där meta-refresh inte triggar (sällsynt). Körs
     // efter att Googlebot redan tolkat meta-refresh som 301-ekvivalent, så
     // det räknas inte längre som en sekundär redirect i renderingen.
-    setTimeout(function(){ window.location.replace(${JSON.stringify(targetPath)}); }, 50);
+    ${redirect.keepQuery ? `window.location.replace(${JSON.stringify(targetPath)} + window.location.search + window.location.hash);` : `setTimeout(function(){ window.location.replace(${JSON.stringify(targetPath)}); }, 50);`}
   </script>
 </body>
 </html>

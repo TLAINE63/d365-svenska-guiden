@@ -28,22 +28,22 @@ interface Props {
 const catalogUrl = (scope: IsvScope) => {
   switch (scope) {
     case "bc":
-      return "/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central";
+      return "/tillagg/business-central/";
     case "fscm":
     case "erp":
-      return "/kunskapscenter/dynamics-365-tillagg/?produkt=Finance%20%26%20Supply%20Chain%20Management";
+      return "/tillagg/finance-supply-chain/";
     case "sales":
-      return "/kunskapscenter/dynamics-365-tillagg/?ce=Sales";
+      return "/tillagg/?ce=Sales";
     case "customer-insights":
-      return "/kunskapscenter/dynamics-365-tillagg/?ce=Customer%20Insights%20(Marketing)";
+      return "/tillagg/?ce=Customer%20Insights%20(Marketing)";
     case "customer-service":
-      return "/kunskapscenter/dynamics-365-tillagg/?ce=Customer%20Service";
+      return "/tillagg/?ce=Customer%20Service";
     case "field-service":
-      return "/kunskapscenter/dynamics-365-tillagg/?ce=Field%20Service";
+      return "/tillagg/?ce=Field%20Service";
     case "contact-center":
-      return "/kunskapscenter/dynamics-365-tillagg/?ce=Contact%20Center";
+      return "/tillagg/?ce=Contact%20Center";
     default:
-      return "/kunskapscenter/dynamics-365-tillagg/";
+      return "/tillagg/";
   }
 };
 

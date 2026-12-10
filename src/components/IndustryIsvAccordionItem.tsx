@@ -54,7 +54,7 @@ export default function IndustryIsvAccordionItem({ industrySlug, industryName }:
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 pb-4">
           {shown.map((s) => <IsvSolutionCard key={s.id} solution={s} variant="compact" vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} />)}
         </div>
-        <Link to="/kunskapscenter/dynamics-365-tillagg/" className="inline-block text-sm font-semibold text-primary pb-4">Se hela tilläggskatalogen</Link>
+        <Link to="/tillagg/" className="inline-block text-sm font-semibold text-primary pb-4">Se hela tilläggskatalogen</Link>
       </AccordionContent>
     </AccordionItem>
   );

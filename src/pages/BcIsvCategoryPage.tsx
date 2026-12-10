@@ -29,9 +29,9 @@ const BcIsvCategoryPage = () => {
       .sort((a, b) => a.name.localeCompare(b.name, "sv"));
   }, [all, page]);
 
-  if (!page) return <Navigate to="/kunskapscenter/dynamics-365-tillagg/" replace />;
+  if (!page) return <Navigate to="/tillagg/" replace />;
 
-  const catalogHref = `/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central&kategori=${page.categories
+  const catalogHref = `/tillagg/business-central/?kategori=${page.categories
     .map(encodeURIComponent)
     .join(",")}`;
 
@@ -53,7 +53,7 @@ const BcIsvCategoryPage = () => {
       <main className="page-top pb-16">
         <div className="container mx-auto px-4 max-w-6xl">
           <Link
-            to="/kunskapscenter/dynamics-365-tillagg/"
+            to="/tillagg/"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
           >
             <ArrowLeft className="w-4 h-4" /> Till tilläggskatalogen
@@ -117,7 +117,7 @@ const BcIsvCategoryPage = () => {
                 {solutions.map((s) => (
                   <Link
                     key={s.id}
-                    to={`/kunskapscenter/dynamics-365-tillagg/?losning=${encodeURIComponent(s.id)}`}
+                    to={`/tillagg/?losning=${encodeURIComponent(s.id)}`}
                     className="group block rounded-lg border border-border bg-card p-5 hover:border-primary/50 transition"
                   >
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">

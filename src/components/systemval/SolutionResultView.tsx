@@ -166,7 +166,7 @@ export default function SolutionResultView({ picture: p, result: r, erp, answers
         <div className="rounded-xl border border-border bg-card p-4">
           <h2 className={`${H2} flex items-center gap-2`}><Puzzle className="h-4 w-4 text-accent" aria-hidden />Tillägg kan behöva utvärderas</h2>
           <p className="mt-1 text-sm text-muted-foreground">Era behov inom {p.addOn.areas.join(", ")} kan innebära att standardfunktionaliteten behöver kompletteras.</p>
-          <Link to="/kunskapscenter/dynamics-365-tillagg/" className="mt-2 inline-flex items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link to="/tillagg/" className="mt-2 inline-flex items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
             Så fungerar tillägg till Dynamics&nbsp;365<ArrowRight className="h-3.5 w-3.5 ml-1" />
           </Link>
         </div>

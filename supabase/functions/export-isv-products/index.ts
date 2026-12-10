@@ -7,7 +7,7 @@ import { exportHeaders as baseHeaders, toCsv } from "../_shared/demandExport.ts"
 import { domainOf, dynamicsProducts, integrationType } from "./mapping.ts";
 
 const COLUMNS = ["isv_slug", "isv_name", "isv_domain", "level", "paying", "gtm", "app_slug", "app_name", "category", "dynamics_products", "integration_type", "promoted", "app_url", "resellers", "linked_partner_slug", "company_key"];
-const APP_URL = "https://d365.se/kunskapscenter/dynamics-365-tillagg/?losning=";
+const APP_URL = "https://d365.se/tillagg/?losning=";
 const GTM = new Set(["direkt", "partner", "hybrid"]);
 
 // deno-lint-ignore no-explicit-any

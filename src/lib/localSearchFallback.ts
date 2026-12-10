@@ -39,7 +39,7 @@ export function localSearch(query: string): FallbackResult | null {
 
   const isvs = BC_ISV_SOLUTIONS.filter((s) => hit(s.name) || hit(s.vendor)).slice(0, 4);
   const isvLinks = isvs.map((s) => ({
-    path: `/kunskapscenter/dynamics-365-tillagg/?q=${encodeURIComponent(s.name)}`,
+    path: `/tillagg/?q=${encodeURIComponent(s.name)}`,
     label: `${s.name} (${s.vendor})`,
   }));
 

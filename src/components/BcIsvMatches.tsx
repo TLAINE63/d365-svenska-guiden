@@ -4,7 +4,7 @@ import { Puzzle, ArrowRight } from "lucide-react";
 import { useIsvSolutions } from "@/hooks/useIsvSolutions";
 import { matchBcIsvAreas } from "@/lib/bcIsvMatches";
 
-const base = "/kunskapscenter/dynamics-365-tillagg/?produkt=Business%20Central";
+const base = "/tillagg/business-central/";
 
 /** Exempel ur tilläggskatalogen för testets tilläggsbehov. Visas bara när katalogen har träffar. */
 const BcIsvMatches = ({ areas }: { areas: string[] }) => {
@@ -27,7 +27,7 @@ const BcIsvMatches = ({ areas }: { areas: string[] }) => {
             <ul className="mt-2 space-y-2">
               {m.solutions.map((s) => (
                 <li key={s.id} className="text-sm">
-                  <Link to={`${base}&losning=${encodeURIComponent(s.id)}`} className="font-medium text-foreground hover:text-primary hover:underline underline-offset-4">
+                  <Link to={`${base}?losning=${encodeURIComponent(s.id)}`} className="font-medium text-foreground hover:text-primary hover:underline underline-offset-4">
                     {s.name}
                   </Link>
                   <span className="text-muted-foreground"> · {s.vendor}</span>
@@ -35,7 +35,7 @@ const BcIsvMatches = ({ areas }: { areas: string[] }) => {
                 </li>
               ))}
             </ul>
-            <Link to={`${base}${m.categories.map((c) => `&kategori=${encodeURIComponent(c)}`).join("")}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary mt-3">
+            <Link to={`${base}?${m.categories.map((c) => `kategori=${encodeURIComponent(c)}`).join("&")}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary mt-3">
               Se fler i katalogen <ArrowRight className="w-3.5 h-3.5" aria-hidden />
             </Link>
           </article>

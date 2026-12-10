@@ -139,7 +139,7 @@ export default function SolutionPathChoice({ sourcePage, areas = [] }: Props) {
             <p className="text-sm font-medium text-foreground">Vill ni ha en personlig bedömning?</p>
             <p className="text-sm text-muted-foreground">Ett kostnadsfritt samtal på 20 minuter med d365.se. Inget skickas till någon partner.</p>
             <Button variant="outline" className="mt-3 h-auto whitespace-normal" onClick={() => setOpen(true)}>{readiness ? "Diskutera ert AI-case i 20 minuter" : "Få hjälp att avgränsa alternativen"} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Button>
-            {readiness && <div className="mt-3 flex flex-wrap gap-4 text-sm"><Link to="/kunskapscenter/dynamics-365-tillagg/" className="text-primary underline">Jämför tilläggslösningar</Link><Link to="/kompetens/" className="text-primary underline">Hitta specialistkompetens</Link></div>}
+            {readiness && <div className="mt-3 flex flex-wrap gap-4 text-sm"><Link to="/tillagg/" className="text-primary underline">Jämför tilläggslösningar</Link><Link to="/kompetens/" className="text-primary underline">Hitta specialistkompetens</Link></div>}
           </div>
         </div>
       )}

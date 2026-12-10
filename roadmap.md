@@ -773,3 +773,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] ISV-katalogen ombyggd till fyra vyer med en samlad vy per leverantör (leverantör, produkter, innehåll per produkt). Kontrollerad inloggad med Aimplan, utan att ändra nivå eller verifiering.
 - [ ] Utökade textfält för leverantör och tilläggsprodukt (rubrik, ingress, fördelar, målgrupp) som delas av Redaktionen och profileringslänken. Nästa steg enligt Thomas ordning.
 - [ ] Aimplan: nivå ISV Presence och Premiumprodukt sätts av Thomas i Redaktionen.
+
+## Tilläggskatalogen: adresser och premiumdesign (Thomas 2026-12-10)
+- [x] Ny huvudadress /tillagg/ med egna adresser för Business Central, Finance & Supply Chain och CRM; gamla adresser leder vidare och alla interna länkar är bytta.
+- [x] Mörkblå öppning med systemflikar, större sökruta, behov som valrutor och träffrad ovanför korten. Kontrollerad på dator och mobil.
+- [ ] Publicering behövs snarast: sökfunktionen och AI-svaren länkar redan till /tillagg/, som finns på den publicerade sajten först efter publicering.

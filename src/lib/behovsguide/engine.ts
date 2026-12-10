@@ -291,7 +291,7 @@ function strengthOf(a: Answers, rules: GuideRules, main: DeepQuestion["module"] 
 const HREF = {
   beslutsmognad: "/beslutsmognad/", upphandling: "/upphandlingsguiden/", kostnad: "/kostnad/", kravspec: "/kravspecifikation/", partners: "/valjdynamics365partner/",
   jamforPartners: "/jamfor-partners/", secondOpinion: "/second-opinion/", bytaPartner: "/guider/byta-dynamics-partner/", optimera: "/guider/optimera-dynamics-365/",
-  nav: "/nav-till-business-central/", aiReadiness: "/ai-readiness/", aiKunskap: "/kunskapscenter/copilot/", tillagg: "/kunskapscenter/dynamics-365-tillagg/",
+  nav: "/nav-till-business-central/", aiReadiness: "/ai-readiness/", aiKunskap: "/kunskapscenter/copilot/", tillagg: "/tillagg/",
   aiPartners: "/dynamics-365-ai-copilot-partners-sverige/",
 };
 export const GUIDE_LINKS = HREF;

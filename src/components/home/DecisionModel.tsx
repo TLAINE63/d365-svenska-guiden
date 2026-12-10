@@ -27,7 +27,7 @@ export const DIRECT_ENTRIES: { icon: LucideIcon; label: string; to: string; entr
   { icon: Calculator, label: "Vad kostar det?", to: "/kostnad/", entryId: "cost" },
   { icon: Users, label: "Hitta och jämför partners", to: "/valjdynamics365partner/", entryId: "partners" },
   { icon: UserSearch, label: "Hitta expert eller konsult", to: "/kompetens/", entryId: "expert" },
-  { icon: Puzzle, label: "Hitta tilläggslösningar", to: "/kunskapscenter/dynamics-365-tillagg/", entryId: "isv" },
+  { icon: Puzzle, label: "Hitta tilläggslösningar", to: "/tillagg/", entryId: "isv" },
   { icon: Sparkles, label: "Utforska AI och agenter", to: "/ai/", entryId: "ai" },
   // Öppnar valet av behovsanalys (affärssystem, CRM eller kundservice); länken är reserv utan JavaScript.
   { icon: ListChecks, label: "Kartlägg era behov", to: "/upphandlingsguiden/", entryId: "needs", needsAnalysis: true },

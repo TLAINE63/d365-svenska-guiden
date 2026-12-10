@@ -37,7 +37,7 @@ describe("Direktingångarna Vet ni redan vad ni söker?", () => {
       ["cost", "/kostnad/"],
       ["partners", "/valjdynamics365partner/"],
       ["expert", "/kompetens/"],
-      ["isv", "/kunskapscenter/dynamics-365-tillagg/"],
+      ["isv", "/tillagg/"],
       ["ai", "/ai/"],
       ["needs", "/upphandlingsguiden/"],
     ]);

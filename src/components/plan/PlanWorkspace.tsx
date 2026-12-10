@@ -279,7 +279,7 @@ export default function PlanWorkspace() {
       <p className="mt-1 text-sm text-muted-foreground">Produkter, tilläggsprodukter och partners ni har sparat utan att koppla dem till ett initiativ. Kortlistan för jämförelse och förfrågan rymmer tre partners, men ni kan spara fler.</p>
       {unsorted.length > 0
         ? <ul className="mt-3 divide-y divide-border rounded-xl border border-border">{unsorted.map((i) => <ItemRow key={i.id} item={i} initiatives={initiatives} kortlistaFull={kortlistaFull} />)}</ul>
-        : <p className="mt-2 text-sm text-muted-foreground">Inget sparat här ännu. Använd knappen Spara i Min plan på en <Link to="/affarssystem/" className="text-primary hover:underline">produkt</Link>, en <Link to="/kunskapscenter/dynamics-365-tillagg/" className="text-primary hover:underline">tilläggsprodukt</Link> eller en <Link to="/valjdynamics365partner/" className="text-primary hover:underline">partner</Link>.</p>}
+        : <p className="mt-2 text-sm text-muted-foreground">Inget sparat här ännu. Använd knappen Spara i Min plan på en <Link to="/affarssystem/" className="text-primary hover:underline">produkt</Link>, en <Link to="/tillagg/" className="text-primary hover:underline">tilläggsprodukt</Link> eller en <Link to="/valjdynamics365partner/" className="text-primary hover:underline">partner</Link>.</p>}
 
       {artifacts.length > 0 && <>
         <h3 className={`${h3} mt-8 border-t border-border pt-6`}>Sparade underlag</h3>
