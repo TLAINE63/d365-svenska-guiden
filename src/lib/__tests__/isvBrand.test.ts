@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { hexToHslTriplet, isvBrandTheme } from "@/lib/isvBrand";
+import { hexToHslTriplet, isvBrandTheme, isvCampaignTheme } from "@/lib/isvBrand";
+import { PB_FALLBACK_COLORS } from "@/components/partner-brand/brandVars";
+import { INDUSTRY_IMAGES_LARGE } from "@/data/industryImages";
 import { ISV_BRAND_LIVE } from "@/data/isvBrandThemes";
 
 describe("ISV Brand Theme", () => {
@@ -22,5 +24,19 @@ describe("ISV Brand Theme", () => {
   it("räknar om hexfärger till sajtens färgformat", () => {
     expect(hexToHslTriplet("#ffffff")).toBe("0 0% 100%");
     expect(hexToHslTriplet("#00172d")).toBe("209 100% 9%");
+  });
+  it("kampanjexemplet använder godkänt leverantörstema", () => {
+    expect(isvCampaignTheme({ vendorSlug: "truvio" }, false, ["truvio"]).colors.background).toBe("#400685");
+  });
+  it("kampanjexemplet visar aldrig ett ej godkänt tema utanför förhandsvisningen", () => {
+    expect(isvCampaignTheme({ vendorSlug: "truvio" }, false, []).colors).toEqual(PB_FALLBACK_COLORS);
+  });
+  it("leverantör utan tema får mörkblått med en befintlig illustrationsbild", () => {
+    const t = isvCampaignTheme({ vendorSlug: "aimplan", category: "Budgeting & Forecasting" }, false, []);
+    expect(t.colors).toEqual(PB_FALLBACK_COLORS);
+    expect(Object.values(INDUSTRY_IMAGES_LARGE)).toContain(t.image.url);
+  });
+  it("produktens egen bransch väljer bilden före behovsområdet", () => {
+    expect(isvCampaignTheme({ vendorSlug: "x", category: "Finance", industries: ["bygg-entreprenad"] }, false, []).image.url).toBe(INDUSTRY_IMAGES_LARGE["bygg-entreprenad"]);
   });
 });

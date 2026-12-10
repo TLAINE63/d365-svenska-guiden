@@ -15,7 +15,7 @@ import { nowrapBrand } from '@/lib/nowrapBrand';
 import partnerData from '@/data/partnerData.json';
 import type { IsvSolution } from '@/data/bcIsvSolutions';
 import IsvBrandHero from '@/components/isv/IsvBrandHero';
-import { useIsvBrand } from '@/lib/isvBrand';
+import { useIsvBrand, useIsvCampaignTheme } from '@/lib/isvBrand';
 
 /** Tom yta i ett exempel: visar var leverantörens eget material hamnar, utan påhittat innehåll. */
 function Slot({ label, className = '' }: { label: string; className?: string }) {
@@ -49,7 +49,9 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
   const Title = example ? 'h2' : 'h1';
   const Sub = example ? 'h3' : 'h2';
   const section = 'max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16';
-  const brand = useIsvBrand(vendor.slug, true);
+  const ownBrand = useIsvBrand(vendor.slug, true);
+  const campaignBrand = useIsvCampaignTheme({ vendorSlug: vendor.slug, category: products[0]?.category, industries: products.flatMap((p) => [...(p.industryFocus ?? []), ...(p.industries ?? [])]) });
+  const brand = example ? campaignBrand : ownBrand;
 
   return (
     <div className="isv-product-premium bg-background text-foreground" data-isv-vendor-profile={vendor.slug}>

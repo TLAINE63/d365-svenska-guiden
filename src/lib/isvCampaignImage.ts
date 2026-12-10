@@ -1,11 +1,14 @@
 import { categoryLabelSv } from '@/lib/isvCategoryLabels';
+import { isvCampaignTheme } from '@/lib/isvBrand';
+import { PB_ACCENT_SPLIT, PB_FOREGROUND, PB_LINE_MIX, PB_SOFT_MIX, mixHex } from '@/components/partner-brand/brandVars';
+import type { IsvBrandTheme } from '@/data/isvBrandThemes';
 
 /**
- * Kampanjbild för ISV Presence (1200 × 630): produktens inledning i samma färger och typsnitt som
- * produktsidans premiumdesign, ritad i webbläsaren ur registrets uppgifter. Inget lagras och inga
+ * Kampanjbild för ISV Presence (1200 × 630): produktens Presence-inledning med leverantörens godkända tema
+ * eller mörkblått med illustrationsbild (isvCampaignTheme), samma som erbjudandesidan, ritad i webbläsaren ur registrets uppgifter. Inget lagras och inga
  * kontaktuppgifter eller administrationselement finns med. Bilden märks alltid som exempel.
  */
-export interface CampaignImageInput { vendor: string; product: string; category?: string; description?: string | null; apps: string[]; logoUrl?: string | null }
+export interface CampaignImageInput { vendor: string; vendorSlug?: string | null; theme?: IsvBrandTheme; product: string; category?: string; description?: string | null; apps: string[]; logoUrl?: string | null }
 export const CAMPAIGN_IMAGE_SIZE = { width: 1200, height: 630 };
 export const CAMPAIGN_IMAGE_LABEL = 'Exempel på er presentation med ISV Presence';
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap';
@@ -16,12 +19,10 @@ async function fonts() {
   }
   await Promise.all(['600 60px Sora', '400 28px Manrope', '500 22px Manrope', '600 22px Manrope', '700 20px Manrope'].map((f) => document.fonts.load(f).catch(() => undefined)));
 }
-/** Färgerna läses från premiumdesignens egna stilregler så att bilden följer sidan. */
-function palette() {
-  const el = document.createElement('div'); el.className = 'isv-product-premium isv-product-opening isv-campaign-opening'; el.style.display = 'none'; document.body.appendChild(el);
-  const cs = getComputedStyle(el); const v = (n: string, alpha?: number) => `hsl(${cs.getPropertyValue(n).trim()}${alpha == null ? '' : ` / ${alpha}`})`;
-  const p = { bg: v('--background'), fg: v('--foreground'), muted: v('--muted-foreground'), border: v('--border'), accent: v('--accent'), primary: v('--primary'), primaryFg: v('--primary-foreground'), tile: v('--profile-logo-surface'), panel: v('--secondary') };
-  el.remove(); return p;
+/** Huvudknappens färger läses från sajtens egna stilregler, så knappen behåller d365.se:s färg. */
+function buttonColors() {
+  const cs = getComputedStyle(document.documentElement); const v = (n: string) => `hsl(${cs.getPropertyValue(n).trim()})`;
+  return { primary: v('--primary'), primaryFg: v('--primary-foreground') };
 }
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((done) => { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => done(img); img.onerror = () => done(null); img.src = url; });
@@ -43,54 +44,66 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
 
 export async function renderCampaignImage(input: CampaignImageInput): Promise<Blob> {
   await fonts();
-  const { width: W, height: H } = CAMPAIGN_IMAGE_SIZE; const c = palette();
+  const { width: W, height: H } = CAMPAIGN_IMAGE_SIZE;
+  const theme = input.theme ?? isvCampaignTheme({ vendorSlug: input.vendorSlug, category: input.category });
+  const { colors } = theme; const bg = colors.background; const fg = PB_FOREGROUND[colors.tone];
+  const soft = mixHex(fg, bg, PB_SOFT_MIX), line = mixHex(fg, bg, PB_LINE_MIX); const btn = buttonColors();
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas saknas');
-  ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = c.primary; ctx.fillRect(0, H - 10, W, 10);
-  const X = 72; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-  // Överst: sammanhang till vänster, exempelmärkning till höger.
-  ctx.font = '700 20px Manrope, sans-serif'; ctx.fillStyle = c.accent; ctx.fillText('D365.SE  ·  TILLÄGGSLÖSNINGAR', X, 82);
-  ctx.font = '600 19px Manrope, sans-serif'; const lw = ctx.measureText(CAMPAIGN_IMAGE_LABEL).width + 36;
-  rounded(ctx, W - X - lw, 52, lw, 44, 22); ctx.fillStyle = c.panel; ctx.fill(); ctx.strokeStyle = c.border; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = c.fg; ctx.fillText(CAMPAIGN_IMAGE_LABEL, W - X - lw + 18, 81);
-
-  // Logotypruta: registrerad logotyp, annars leverantörens namn.
-  const tile = { x: X, y: 138, w: 208, h: 138 };
-  rounded(ctx, tile.x, tile.y, tile.w, tile.h, 10); ctx.fillStyle = c.tile; ctx.fill();
-  const logo = input.logoUrl ? await loadImage(input.logoUrl) : null; let drawn = false;
-  if (logo) { try { const s = Math.min((tile.w - 40) / logo.width, (tile.h - 36) / logo.height); const w = logo.width * s, h = logo.height * s; ctx.drawImage(logo, tile.x + (tile.w - w) / 2, tile.y + (tile.h - h) / 2, w, h); canvas.toDataURL(); drawn = true; } catch { drawn = false; } }
-  if (!drawn) {
-    if (logo) { rounded(ctx, tile.x, tile.y, tile.w, tile.h, 10); ctx.fillStyle = c.tile; ctx.fill(); }
-    ctx.fillStyle = c.bg; ctx.textAlign = 'center'; let size = 28; let lines: string[] = [];
-    do { ctx.font = `600 ${size}px Sora, sans-serif`; lines = wrap(ctx, input.vendor, tile.w - 32, 3); size -= 2; } while (size > 16 && lines.some((l) => ctx.measureText(l).width > tile.w - 32));
-    const lh = (size + 2) * 1.25; lines.forEach((l, i) => ctx.fillText(l, tile.x + tile.w / 2, tile.y + tile.h / 2 - ((lines.length - 1) * lh) / 2 + i * lh + size / 3));
-    ctx.textAlign = 'left';
+  // Illustrationsbilden till höger, tonad mot bakgrunden som i produktsidans inledning.
+  const IW = Math.round(W * 0.46), IX = W - IW;
+  const photo = await loadImage(theme.image.url);
+  if (photo) {
+    const [px, py] = (theme.image.position ?? '50% 50%').split(' ').map((v) => (parseFloat(v) || 50) / 100);
+    const s = Math.max(IW / photo.width, H / photo.height); const sw = IW / s, sh = H / s;
+    ctx.drawImage(photo, (photo.width - sw) * px, (photo.height - sh) * (py ?? 0.5), sw, sh, IX, 0, IW, H);
+    const g = ctx.createLinearGradient(IX, 0, W, 0);
+    g.addColorStop(0, bg); g.addColorStop(0.26, `${bg}99`); g.addColorStop(0.62, `${bg}1f`); g.addColorStop(1, `${bg}00`);
+    ctx.fillStyle = g; ctx.fillRect(IX, 0, IW, H);
+    ctx.font = '500 15px Manrope, sans-serif'; const tag = 'Illustrationsbild'; const tw0 = ctx.measureText(tag).width + 16;
+    rounded(ctx, W - 16 - tw0, H - 42, tw0, 26, 4); ctx.fillStyle = 'rgba(15, 23, 42, 0.6)'; ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(tag, W - 8 - tw0, H - 24);
   }
+  // Toppstreck i primär- och sekundärfärg, som Premiumpartnernas inledning.
+  ctx.fillStyle = colors.primary; ctx.fillRect(0, 0, W * PB_ACCENT_SPLIT / 100, 8);
+  ctx.fillStyle = colors.secondary; ctx.fillRect(W * PB_ACCENT_SPLIT / 100, 0, W, 8);
 
-  // Leverantör, kategori och produktnamn.
-  const tx = tile.x + tile.w + 36, tw = W - X - tx;
-  ctx.font = '500 23px Manrope, sans-serif'; ctx.fillStyle = c.muted;
-  ctx.fillText(wrap(ctx, [input.vendor, input.category ? categoryLabelSv(input.category) : ''].filter(Boolean).join(' · '), tw, 1)[0] ?? '', tx, 168);
-  let size = 60; let name: string[] = [];
-  do { ctx.font = `600 ${size}px Sora, sans-serif`; name = wrap(ctx, input.product, tw, 2); size -= 4; } while (size > 30 && (name.length > 1 && size > 40 || name.some((l) => l.endsWith('…'))));
-  size += 4; ctx.font = `600 ${size}px Sora, sans-serif`; name = wrap(ctx, input.product, tw, 2); ctx.fillStyle = c.fg;
-  const top = name.length === 1 ? 238 : 218; name.forEach((l, i) => ctx.fillText(l, tx, top + i * size * 1.12));
+  const X = 64, TW = IX - X + 40; ctx.textBaseline = 'alphabetic';
+  // Exempelmärkning överst.
+  ctx.font = '600 18px Manrope, sans-serif'; const lw = ctx.measureText(CAMPAIGN_IMAGE_LABEL).width + 32;
+  rounded(ctx, X, 44, lw, 40, 20); ctx.fillStyle = mixHex(fg, bg, 12); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = fg; ctx.fillText(CAMPAIGN_IMAGE_LABEL, X + 16, 70);
+
+  // Logotyp (bara registrerad) bredvid leverantör, kategori och produktnamn.
+  let tx = X; const logo = input.logoUrl ? await loadImage(input.logoUrl) : null;
+  if (logo) {
+    try {
+      const th = 84, s = Math.min(150 / logo.width, (th - 18) / logo.height), w = logo.width * s, h = logo.height * s, bw = Math.max(th, w + 20);
+      rounded(ctx, X, 120, bw, th, 8); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.drawImage(logo, X + (bw - w) / 2, 120 + (th - h) / 2, w, h); canvas.toDataURL(); tx = X + bw + 22;
+    } catch { tx = X; }
+  }
+  const nameW = TW - (tx - X);
+  ctx.font = '500 20px Manrope, sans-serif'; ctx.fillStyle = soft;
+  ctx.fillText(wrap(ctx, [input.vendor, input.category ? categoryLabelSv(input.category) : ''].filter(Boolean).join(' · '), nameW, 1)[0] ?? '', tx, 140);
+  let size = 56; let name: string[] = [];
+  do { ctx.font = `600 ${size}px Sora, sans-serif`; name = wrap(ctx, input.product, nameW, 2); size -= 4; } while (size > 30 && (name.length > 1 && size > 40 || name.some((l) => l.endsWith('…'))));
+  size += 4; ctx.font = `600 ${size}px Sora, sans-serif`; name = wrap(ctx, input.product, nameW, 2); ctx.fillStyle = fg;
+  name.forEach((l, i) => ctx.fillText(l, tx, 194 + i * size * 1.1));
+  let y = 194 + (name.length - 1) * size * 1.1 + 56;
 
   // Beskrivning ur registret.
-  let y = 334;
-  if (input.description?.trim()) { ctx.font = '400 27px Manrope, sans-serif'; ctx.fillStyle = c.fg; for (const l of wrap(ctx, input.description, W - 2 * X, 3)) { ctx.fillText(l, X, y); y += 39; } }
-  y = Math.max(y + 6, 388);
+  if (input.description?.trim()) { ctx.font = '400 24px Manrope, sans-serif'; ctx.fillStyle = soft; for (const l of wrap(ctx, input.description, TW, 3)) { ctx.fillText(l, X, y); y += 34; } }
+  y = Math.max(y + 8, 360);
 
-  // Dynamics 365-appar som rutor.
-  ctx.font = '500 21px Manrope, sans-serif'; let px = X; const apps = input.apps.slice(0, 5);
-  for (const app of apps) { const w = ctx.measureText(app).width + 32; if (px + w > W - X) break; rounded(ctx, px, y, w, 44, 6); ctx.strokeStyle = c.border; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = c.fg; ctx.fillText(app, px + 16, y + 29); px += w + 12; }
+  // Dynamics 365-appar som piller.
+  ctx.font = '500 18px Manrope, sans-serif'; let px = X;
+  for (const app of input.apps.slice(0, 5)) { const w = ctx.measureText(app).width + 28; if (px + w > X + TW) break; rounded(ctx, px, y, w, 38, 19); ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = fg; ctx.fillText(app, px + 14, y + 25); px += w + 10; }
 
-  // Knapp och avsändare.
-  ctx.font = '600 23px Manrope, sans-serif'; const label = 'Utforska lösningen  →'; const bw = ctx.measureText(label).width + 56;
-  rounded(ctx, X, 524, bw, 58, 8); ctx.fillStyle = c.primary; ctx.fill(); ctx.fillStyle = c.primaryFg; ctx.fillText(label, X + 28, 561);
-  ctx.font = '600 24px Sora, sans-serif'; ctx.fillStyle = c.muted; ctx.textAlign = 'right'; ctx.fillText('d365.se', W - X, 561); ctx.textAlign = 'left';
+  // Knapp i d365.se:s färg och avsändare.
+  ctx.font = '600 22px Manrope, sans-serif'; const label = 'Utforska lösningen  →'; const bw = ctx.measureText(label).width + 52;
+  rounded(ctx, X, 528, bw, 56, 8); ctx.fillStyle = btn.primary; ctx.fill(); ctx.fillStyle = btn.primaryFg; ctx.fillText(label, X + 26, 564);
+  ctx.font = '600 22px Sora, sans-serif'; ctx.fillStyle = soft; ctx.fillText('d365.se', X + bw + 28, 564);
 
   return await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('Bilden kunde inte skapas'))), 'image/png'));
 }

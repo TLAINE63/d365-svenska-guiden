@@ -22,7 +22,7 @@ import { categoryLabelSv } from '@/lib/isvCategoryLabels';
 import { vendorOfficeText } from '@/lib/isvVendorOffice';
 import type { IsvSolution } from '@/data/bcIsvSolutions';
 import IsvBrandHero from '@/components/isv/IsvBrandHero';
-import { useIsvBrand } from '@/lib/isvBrand';
+import { useIsvBrand, useIsvCampaignTheme } from '@/lib/isvBrand';
 const PlanContactDialog = lazy(() => import('@/components/plan/PlanContactDialog'));
 const countries: Record<string, string> = { SE: 'Sverige', NO: 'Norge', DK: 'Danmark', FI: 'Finland', IS: 'Island' };
 
@@ -64,7 +64,10 @@ export default function IsvProductPresentation({ solution, example }: { solution
   const Title = example ? 'h2' : 'h1';
   // I exemplet visas knapparna som de ser ut, men de går inte att använda.
   const inert = example ? { 'aria-hidden': true, style: { pointerEvents: 'none' as const } } : {};
-  const brand = useIsvBrand(s.vendorSlug, premium);
+  const ownBrand = useIsvBrand(s.vendorSlug, premium);
+  const campaignBrand = useIsvCampaignTheme({ vendorSlug: s.vendorSlug, category: s.category, industries: [...(s.industryFocus ?? []), ...(s.industries ?? [])] });
+  // I erbjudandet visas alltid Presence-inledningen: eget godkänt tema, annars mörkblått med illustrationsbild.
+  const brand = example ? campaignBrand : ownBrand;
   return <div className={`${premium ? 'isv-product-premium' : 'isv-product-standard'} bg-background text-foreground`}>
       <Helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" /></Helmet>
       {brand ? <IsvBrandHero theme={brand} titleAs={Title} eyebrow={`${s.vendor} · ${categoryLabelSv(s.category)}`} title={s.name} logo={logo} headline={s.shortDescription}

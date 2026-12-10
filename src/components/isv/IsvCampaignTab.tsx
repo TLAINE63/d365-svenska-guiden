@@ -77,7 +77,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
   const leadOf = (r: CampaignRow) => r.products.find((p) => p.id === lead[r.vendor_slug]) ?? r.products[0];
   const urlOf = (r: CampaignRow) => { const p = leadOf(r); const base = isvOfferUrl(r.offer!.token); return p && p.id !== r.products[0]?.id ? `${base}?produkt=${encodeURIComponent(p.id)}` : base; };
   const subjectOf = (r: CampaignRow) => (CAMPAIGN_SUBJECTS.find((s) => s.id === subject) ?? CAMPAIGN_SUBJECTS[0]).build({ product: leadOf(r)?.name ?? r.vendor_name, company: r.vendor_name });
-  const imageOf = (r: CampaignRow) => { const p = leadOf(r); return renderCampaignImage({ vendor: r.vendor_name, product: p?.name ?? r.vendor_name, category: p?.category, description: p?.short_description, apps: p?.apps ?? [], logoUrl: r.logo_url }); };
+  const imageOf = (r: CampaignRow) => { const p = leadOf(r); return renderCampaignImage({ vendor: r.vendor_name, vendorSlug: r.vendor_slug, product: p?.name ?? r.vendor_name, category: p?.category, description: p?.short_description, apps: p?.apps ?? [], logoUrl: r.logo_url }); };
   const copy = async (text: string, done: string) => { try { await navigator.clipboard.writeText(text); toast.success(done); } catch { toast.error("Kunde inte kopiera. Markera och kopiera texten själv."); } };
 
   async function copyEmail(r: CampaignRow, to?: { name: string | null }) {

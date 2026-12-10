@@ -1,6 +1,9 @@
 import { createContext, useContext, type CSSProperties } from "react";
 import { ISV_BRAND_LIVE, ISV_BRAND_THEMES, type IsvBrandTheme } from "@/data/isvBrandThemes";
-import { PB_FOREGROUND, mixHex, partnerBrandVars } from "@/components/partner-brand/brandVars";
+import { PB_FALLBACK_COLORS, PB_FOREGROUND, mixHex, partnerBrandVars } from "@/components/partner-brand/brandVars";
+import { INDUSTRY_IMAGES_LARGE } from "@/data/industryImages";
+import { needForCategory } from "@/lib/isvBuyerNeeds";
+import { standardIndustriesFor } from "@/lib/isvIndustries";
 import type { PartnerBrandColors } from "@/components/partner-brand/types";
 
 /** Sant bara inuti förhandsvisningen: där visas även teman som ännu inte är godkända. */
@@ -48,4 +51,35 @@ export function isvBrandCardVars(colors: PartnerBrandColors): CSSProperties {
     "--muted": t(mixHex(fg, bg, 10)), "--muted-foreground": t(mixHex(fg, bg, 78)),
     "--border": t(mixHex(fg, bg, 24)), "--accent": t(colors.primary),
   } as CSSProperties;
+}
+
+/**
+ * Illustrationsbild per behovsområde för kampanjexempel utan eget leverantörstema.
+ * Bilderna är sajtens befintliga branschillustrationer, så inga nya bilder om leverantören tas fram.
+ */
+const CAMPAIGN_IMAGE_BY_NEED: Record<string, string> = {
+  ekonomi: "finans-forsakring", lager: "logistik-transport", handel: "retail-ehandel", projekt: "tillverkning",
+  rapportering: "konsulttjanster", dokument: "konsulttjanster", salj: "konsulttjanster", marknad: "media-publishing",
+  kundservice: "telekom-it-tjanster", falt: "energi-utilities", bransch: "tillverkning", data: "telekom-it-tjanster", ovrigt: "utbildning",
+};
+
+/**
+ * Temat i det personliga ISV Presence-erbjudandet och kampanjbilden: leverantörens godkända tema,
+ * annars d365.se:s mörkblå reservfärger med en branschillustration (produktens egen bransch först,
+ * annars behovsområdet). Exemplet visar alltid Presence-utseendet; publika statusar ändras inte.
+ */
+export function isvCampaignTheme(input: { vendorSlug?: string | null; category?: string | null; industries?: (string | null | undefined)[] }, preview = false, live: string[] = ISV_BRAND_LIVE): IsvBrandTheme {
+  const own = isvBrandTheme(input.vendorSlug, true, preview, live);
+  if (own) return own;
+  const need = needForCategory(input.category ?? "");
+  const industry = standardIndustriesFor(input.industries ?? []).find((i) => INDUSTRY_IMAGES_LARGE[i.slug]);
+  const slug = industry?.slug ?? CAMPAIGN_IMAGE_BY_NEED[need.id] ?? "konsulttjanster";
+  return {
+    colors: PB_FALLBACK_COLORS,
+    image: { url: INDUSTRY_IMAGES_LARGE[slug], alt: industry ? `Illustration av en verksamhet inom ${industry.name.toLowerCase()}` : `Illustration för ${need.label.toLowerCase()}`, position: "50% 40%" },
+  };
+}
+
+export function useIsvCampaignTheme(input: { vendorSlug?: string | null; category?: string | null; industries?: (string | null | undefined)[] }): IsvBrandTheme {
+  return isvCampaignTheme(input, useContext(IsvBrandPreviewContext));
 }
