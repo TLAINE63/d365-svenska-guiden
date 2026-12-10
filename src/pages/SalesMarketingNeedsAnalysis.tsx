@@ -23,6 +23,7 @@ import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Users, Megaphone, Target, Building2, Sparkles, FileText, CheckCircle2 } from "lucide-react";
 // jsPDF is dynamically imported when needed to reduce initial bundle size
 import SelectionCard from "@/components/SelectionCard";
+import AnalysisResultView from "@/components/needs-analysis/AnalysisResultView";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/SEOHead";
@@ -3182,189 +3183,70 @@ const SalesMarketingNeedsAnalysis = () => {
  { icon: "🔍", label: "Analys av kundlivstidsvärde och churn-risk" },
  ],
  };
- const crmFocusItems = crmFocusMap[product] || crmFocusMap["Dynamics 365 Sales"];
+ const includesInsights = product.includes("Customer Insights");
+ const resultFocus = [
+ ...crmFocusMap["Dynamics 365 Sales"].slice(0, includesInsights ? 3 : 5),
+ ...(includesInsights ? crmFocusMap["Dynamics 365 Customer Insights"].slice(0, 3) : []),
+ ].map(f => f.label);
+ const resultProducts = includesInsights ? ["Dynamics 365 Sales", "Dynamics 365 Customer Insights"] : [product];
+ const resultPartners: { label: string; description: string }[] = [];
+ if (["500+", "250-999 anställda", "1.000-4.999 anställda", "Mer än 5.000 anställda"].includes(data.employees)) {
+ resultPartners.push({ label: "Erfarenhet av stora säljorganisationer", description: "Partner med erfarenhet av komplexa säljorganisationer och införanden i flera länder." });
+ } else {
+ resultPartners.push({ label: "Sales-specialist", description: "Partner som är van vid effektiva införanden av Dynamics 365 Sales för växande bolag." });
+ }
+ if (includesInsights) {
+ resultPartners.push({ label: "Customer Insights-specialist", description: "Partner med kompetens inom kunddata, segmentering och personaliserade kundresor." });
+ }
+ if ((data.integrationTypes || []).length >= 3 || data.integrationScope === "Omfattande och affärskritiskt") {
+ resultPartners.push({ label: "Integrationsspecialist", description: "Partner med stark kompetens i systemintegrationer och dataarkitektur för komplexa CRM-projekt." });
+ }
 
  return (
  <div className="space-y-6">
- <div className="bg-crm/5 border border-crm/20 rounded-lg p-4">
- <p className="text-sm text-crm font-medium">
- 🎯 Baserat på dina svar har vi sammanställt din kommersiella profil. Fyll i kontaktuppgifter längst ned för att ladda ner den fullständiga analysen som PDF.
- </p>
- </div>
-
-
- {/* Sammanfattning */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-blue-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">📄 Sammanfattning</h3>
- </div>
- <div className="p-5 bg-background grid grid-cols-1 sm:grid-cols-2 gap-3">
- {profileDimensions.map(({ label, value }) => (
- <div key={label} className="bg-muted/40 rounded-lg px-4 py-3">
- <p className="text-xs text-muted-foreground font-medium mb-0.5">{label}</p>
- <p className={`text-sm font-semibold ${valueColors[value] ?? "text-foreground"}`}>{value}</p>
- </div>
- ))}
- </div>
- </div>
-
- {/* Kommersiell mognad */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-emerald-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟩 Kommersiell mognad</h3>
- </div>
- <div className="p-5 bg-background space-y-3">
- <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Commercial Maturity Level</p>
- <div className="flex items-center gap-2">
- {[1, 2, 3, 4].map(i => (
- <span key={i} className={`text-2xl leading-none ${i <= maturityScore ? "text-emerald-500" : "text-muted-foreground/30"}`}>⬤</span>
- ))}
- </div>
- <p className="text-lg font-bold text-foreground">Nivå {maturityScore} – {maturityLabels[maturityScore]}</p>
- </div>
- </div>
-
- {/* Kommentar / Bedömning */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-slate-700 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🧠 Bedömning</h3>
- </div>
- <div className="p-5 bg-background space-y-4">
- <p className="text-sm text-foreground leading-relaxed">{maturityComment.text}</p>
- <p className="text-sm text-muted-foreground leading-relaxed">{assessmentIntro}</p>
- {assessmentPoints.length > 0 && (
- <ul className="space-y-2 pt-1">
- {assessmentPoints.map((point) => (
- <li key={point} className="flex items-center gap-2 text-sm text-foreground">
- <span className="w-1.5 h-1.5 rounded bg-crm flex-shrink-0" />
- {point}
- </li>
- ))}
- </ul>
- )}
- {showAiRiskWarning && (
- <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3">
- <span className="text-base mt-0.5">⚠️</span>
- <p className="text-xs text-foreground leading-snug">
- <strong>AI-ambition vs datamognad:</strong> Du har hög AI-ambition men kundinformationen är fortfarande spridd. En lyckad AI-satsning kräver att datagrunden konsolideras först.
- </p>
- </div>
- )}
- </div>
- </div>
-
- {/* Styrkor + Utvecklingsområden */}
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
- <div className="border rounded overflow-hidden ">
- <div className="bg-green-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟢 Styrkor</h3>
- </div>
- <ul className="p-5 space-y-2 bg-background">
- {maturityComment.strengths.map(s => (
- <li key={s} className="flex items-start gap-2 text-sm text-foreground">
- <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✔</span>
- {s}
- </li>
- ))}
- </ul>
- </div>
- <div className="border rounded overflow-hidden ">
- <div className="bg-amber-500 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟡 Utvecklingsområden</h3>
- </div>
- <ul className="p-5 space-y-2 bg-background">
- {maturityComment.gaps.map(g => (
- <li key={g} className="flex items-start gap-2 text-sm text-foreground">
- <span className="text-amber-500 font-bold flex-shrink-0 mt-0.5">–</span>
- {g}
- </li>
- ))}
- </ul>
- </div>
- </div>
-
- <div className="border-t border-border pt-2" />
-
- {/* Sammanställning av dina svar */}
- <div className="border rounded p-5 space-y-4 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-crm text-crm-foreground text-xs flex items-center justify-center font-bold">1</span>
- Sammanställning av dina svar
- </h3>
- <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
- <span className="text-3xl">📊</span>
- <div>
- <p className="text-sm font-semibold text-foreground">Vägledande Marknad &amp; Sälj-Analys</p>
- <p className="text-xs text-muted-foreground mt-1">
- Marknad och sälj är två sidor av samma kommersiella motor. I de flesta moderna affärsmodeller är båda lika viktiga – sälj utan marknadsföring tappar fart, och marknadsföring utan struktur i sälj ger sällan affär. Sammanställningen nedan beskriver var dina svar pekar utan att förorda en specifik produkt.
- </p>
- </div>
- </div>
- <p className="text-sm font-medium text-foreground">Dina svar visar att du framför allt behöver stöd för:</p>
- <div className="space-y-2">
- {crmFocusItems.map(focus => (
- <div key={focus.label} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-crm/5 border border-crm/10">
- <span className="text-lg flex-shrink-0">{focus.icon}</span>
- <p className="text-sm font-medium text-foreground">{focus.label}</p>
- </div>
- ))}
- </div>
- <div className="pt-2 border-t border-border">
- <p className="text-xs text-muted-foreground font-medium mb-3 uppercase tracking-wide">
- Bakom kulisserna lutar det mot
- </p>
- <div className="flex flex-wrap gap-2">
- <div className="flex items-center gap-2 px-3 py-1.5 rounded text-xs font-semibold border bg-crm/10 border-crm/30 text-crm">
- <span>💼</span>
- <span>{product}</span>
- </div>
- </div>
- <p className="text-xs text-muted-foreground mt-3 italic">
- Detta är en indikation – inte en rekommendation. Slutligt val av plattform och moduler bör göras tillsammans med en kvalificerad partner som kan väga in helheten.
- </p>
- {keyFactors[0] && (
- <p className="text-xs text-muted-foreground mt-3 italic border-l-2 border-crm/30 pl-3">
- "{keyFactors[0]}"
- </p>
- )}
- </div>
- </div>
-
- {/* Rekommenderad partnertyp */}
- <div className="border rounded p-5 space-y-3 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-crm text-crm-foreground text-xs flex items-center justify-center font-bold">2</span>
- Rekommenderad partnertyp
- </h3>
- {(() => {
- const partners: { icon: string; label: string; description: string }[] = [];
- if (product.includes("Sales")) {
- if (["500+", "250-999 anställda"].includes(data.employees)) {
- partners.push({ icon: "🏢", label: "Enterprise CRM-arkitekt", description: "Partner med erfarenhet av komplexa säljorganisationer och globala CRM-implementationer" });
- } else {
- partners.push({ icon: "⚡", label: "Sales-specialist", description: "Partner specialiserad på effektiva Dynamics 365 Sales-implementationer för tillväxtbolag" });
- }
- }
- if (product.includes("Customer Insights")) {
- partners.push({ icon: "🎯", label: "Customer Insights-specialist", description: "Partner med kompetens inom CDP, AI-segmentering och personaliserade kundresor" });
- }
- if ((data.integrationTypes || []).length >= 3 || data.integrationScope === "Omfattande och affärskritiskt") {
- partners.push({ icon: "🔗", label: "Integrationsspecialist", description: "Partner med stark kompetens i systemintegrationer och dataarkitektur för komplexa CRM-projekt" });
- }
- if (partners.length === 0) {
- partners.push({ icon: "⚡", label: "CRM-specialist", description: "Partner specialiserad på Dynamics 365 CRM-lösningar för er affärsmodell" });
- }
- return partners.map(p => (
- <div key={p.label} className="flex items-start gap-3 p-3 rounded-lg bg-muted/40">
- <span className="text-xl flex-shrink-0">{p.icon}</span>
- <div>
- <p className="text-sm font-semibold text-foreground">{p.label}</p>
- <p className="text-xs text-muted-foreground mt-0.5">{p.description}</p>
- </div>
- </div>
- ));
- })()}
- </div>
+ <AnalysisResultView
+ eyebrow="Vägledande analys för marknad och sälj"
+ title={`Kommersiell mognad nivå ${maturityScore} av 4: ${maturityLabels[maturityScore]}`}
+ lead={maturityComment.text}
+ level={maturityScore}
+ facts={profileDimensions}
+ sections={[
+ {
+ eyebrow: "Bedömning",
+ title: "Det här bör ni prioritera",
+ intro: assessmentIntro,
+ groups: [{ items: assessmentPoints }],
+ warning: showAiRiskWarning ? { title: "AI-ambition och datamognad", text: "Ni har hög AI-ambition men kundinformationen är fortfarande spridd. En lyckad AI-satsning kräver att datagrunden samlas först." } : undefined,
+ },
+ {
+ eyebrow: "Mognadsprofil",
+ title: "Styrkor och utvecklingsområden",
+ groups: [{ title: "Styrkor", items: maturityComment.strengths }, { title: "Utvecklingsområden", items: maturityComment.gaps }],
+ },
+ {
+ eyebrow: "Lösningsinriktning",
+ title: "Det här behöver ni stöd för",
+ intro: "Marknad och sälj är två sidor av samma kommersiella motor. Sammanställningen visar var era svar pekar utan att förorda en viss produkt.",
+ groups: [{ title: "Stöd ni behöver", items: resultFocus }, { title: "Det väger tyngst i era svar", items: keyFactors }],
+ chipsTitle: "Bakom kulisserna lutar det mot",
+ chips: resultProducts,
+ note: "Detta är en indikation, inte en rekommendation. Slutligt val av plattform och moduler bör göras tillsammans med en partner som kan väga in helheten.",
+ },
+ ...((data.aiUseCases || []).length > 0 || data.aiInterest ? [{
+ eyebrow: "AI och automation",
+ title: "Era prioriteringar för AI",
+ intro: data.aiInterest ? `Intresse: ${data.aiInterest}` : undefined,
+ groups: [{ title: "Användningsområden ni vill utforska", items: data.aiUseCases || [] }],
+ }] : []),
+ ]}
+ partners={resultPartners}
+ steps={[
+ { title: "Förankra bilden internt", text: "Skicka analysen som PDF till er själva och gå igenom den med berörda chefer innan ni går vidare." },
+ { title: "Gör en kravspecifikation", text: "Rangordna kraven så att alla partners svarar på samma underlag.", to: focus === "marketing" ? "/kravspecifikation-marketing/" : "/kravspecifikation-sales/", cta: "Skapa kravspecifikation" },
+ { title: "Räkna på kostnaden", text: "Få ett spann för licens, införande och förvaltning innan ni begär offerter.", to: "/kostnad/", cta: "Räkna på kostnaden" },
+ { title: "Jämför partners", text: "Välj två till tre partners med erfarenhet av er bransch och er storlek.", to: "/dynamics-365-crm-partners-sverige/", cta: "Se partners" },
+ ]}
+ />
 
  {/* Kontaktformulär */}
  <div className="border border-[hsl(var(--line-dark))] rounded overflow-hidden print:hidden">
@@ -3629,7 +3511,7 @@ const SalesMarketingNeedsAnalysis = () => {
  })}
  </div>
 
- <Card className="">
+ <Card className={currentStep === totalSteps ? "border-0 bg-transparent shadow-none" : ""}>
  <CardHeader className="bg-gradient-to-r from-[hsl(var(--cta-orange))]/10 to-[hsl(var(--cta-orange))]/5 border-b py-3">
  <div className="flex items-center gap-2">
  <StepIcon className="w-5 h-5 text-[hsl(var(--cta-orange))]" />
@@ -3638,7 +3520,7 @@ const SalesMarketingNeedsAnalysis = () => {
  </CardTitle>
  </div>
  </CardHeader>
- <CardContent className="pt-4">
+ <CardContent className={currentStep === totalSteps ? "p-0 pt-4" : "pt-4"}>
  <div className="analysis-form theme-crm">
  {renderStep()}
  </div>

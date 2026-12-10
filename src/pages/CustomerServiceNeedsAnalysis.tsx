@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Headphones, Wrench, Building2, BarChart3, Sparkles, CheckCircle2, Truck } from "lucide-react";
 import SelectionCard from "@/components/SelectionCard";
+import AnalysisResultView from "@/components/needs-analysis/AnalysisResultView";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/SEOHead";
@@ -1900,7 +1901,10 @@ const CustomerServiceNeedsAnalysis = () => {
  </div>
  </div>
 
- <div className="border-t pt-6">
+ <details className="rounded-lg border border-border bg-muted/30 p-4 open:bg-background">
+ <summary className="cursor-pointer text-base font-semibold text-foreground">Fördjupa (frivilligt): självständighet och kontrollpunkter</summary>
+ <div className="mt-6 space-y-6">
+ <div>
  <Label className="text-base font-semibold mb-1 block">Hur långt vill du att AI/agenter ska få agera?</Label>
  <p className="text-sm text-muted-foreground mb-3">AI och agenter kan effektivisera serviceflöden, men nyttan beror på datakvalitet, processer, integrationer, behörigheter och kontrollpunkter.</p>
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1918,6 +1922,8 @@ const CustomerServiceNeedsAnalysis = () => {
  ))}
  </div>
  </div>
+ </div>
+ </details>
  </div>
  );
 
@@ -1988,186 +1994,67 @@ const CustomerServiceNeedsAnalysis = () => {
  };
  const profile = profileMap2[data.serviceModel] || { label: data.serviceModel || "Ej valt", icon: "🎧", color: "text-primary" };
 
+ const focusLabels: Record<string, string[]> = {
+ "Dynamics 365 Customer Service": ["Central ärendehantering", "Samordning mellan kanaler", "AI-stöd för handläggare och kunskapsbas"],
+ "Dynamics 365 Field Service": ["Schemaläggning och mobilt teknikerstöd", "Uppkopplad utrustning och förebyggande underhåll", "Arbetsorder och reservdelshantering"],
+ "Dynamics 365 Contact Center": ["Flera kanaler och telefoni i samma flöde", "Styrning i realtid för teamledare", "AI-styrd fördelning av ärenden och chattbot"],
+ };
+ const resultFocus = Array.from(new Set(rec.products.slice(0, 3).flatMap(p => focusLabels[p.name] || []))).slice(0, 6);
+
  return (
  <div className="space-y-6">
- <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
- <p className="text-sm text-primary font-medium">🎯 Baserat på dina svar har vi sammanställt din kundserviceprofil. Fyll i kontaktuppgifter nedan för att ladda ner analysen som PDF.</p>
- </div>
-
-
- {/* SAMMANFATTNING */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-blue-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">📄 Sammanfattning</h3>
- </div>
- <div className="p-5 bg-background grid grid-cols-1 sm:grid-cols-2 gap-3">
- {[
- { label: "Serviceprofil", value: profile.label },
- { label: "Geografisk struktur", value: geoLabel2 },
+ <AnalysisResultView
+ eyebrow="Vägledande kundserviceanalys"
+ title={`Servicemognad nivå ${transformationLevel2} av 4: ${transformationLabels2[transformationLevel2]}`}
+ lead={transformationData.text}
+ level={transformationLevel2}
+ facts={[
+ { label: "Serviceprofil", value: profile.label, sub: "Er primära servicemodell" },
+ { label: "Servicekomplexitet", value: complexityLevel, sub: "Volym, länder, språk, avtal och produktlinjer" },
  { label: "Servicevolym", value: volumeLabel },
- { label: "Integrationer", value: integrationsList.length > 0 ? integrationsList.join(" + ") : "Ej angivet" },
- ].map(item => (
- <div key={item.label} className="bg-muted/40 rounded-lg px-4 py-3">
- <p className="text-xs text-muted-foreground font-medium mb-0.5">{item.label}</p>
- <p className="text-sm font-semibold text-foreground">{item.value}</p>
- </div>
- ))}
- </div>
- </div>
-
- {/* SERVICE TRANSFORMATION LEVEL */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-emerald-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟩 Servicemognad</h3>
- </div>
- <div className="p-5 bg-background space-y-3">
- <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Service Transformation Level</p>
- <div className="flex items-center gap-2">
- {[1, 2, 3, 4].map(i => (
- <span key={i} className={`text-2xl leading-none ${i <= transformationLevel2 ? "text-emerald-500" : "text-muted-foreground/30"}`}>⬤</span>
- ))}
- </div>
- <p className="text-lg font-bold text-foreground">Nivå {transformationLevel2} – {transformationLabels2[transformationLevel2]}</p>
- </div>
- </div>
-
- {/* KOMMENTAR */}
- <div className="border rounded overflow-hidden ">
- <div className="bg-slate-700 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🧠 Kommentar</h3>
- </div>
- <div className="p-5 bg-background">
- <p className="text-sm text-foreground leading-relaxed">{transformationData.text}</p>
- </div>
- </div>
-
- {/* STYRKOR + UTVECKLINGSOMRÅDEN */}
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
- <div className="border rounded overflow-hidden ">
- <div className="bg-green-600 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟢 Styrkor</h3>
- </div>
- <ul className="p-5 space-y-2 bg-background">
- {transformationData.strengths.map(s => (
- <li key={s} className="flex items-start gap-2 text-sm text-foreground">
- <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✔</span>{s}
- </li>
- ))}
- </ul>
- </div>
- <div className="border rounded overflow-hidden ">
- <div className="bg-amber-500 px-5 py-3">
- <h3 className="font-bold text-white text-sm tracking-wide">🟡 Utvecklingsområden</h3>
- </div>
- <ul className="p-5 space-y-2 bg-background">
- {transformationData.gaps.map(g => (
- <li key={g} className="flex items-start gap-2 text-sm text-foreground">
- <span className="text-amber-500 font-bold flex-shrink-0 mt-0.5">–</span>{g}
- </li>
- ))}
- </ul>
- </div>
- </div>
-
- <div className="border-t border-border pt-2" />
-
- {/* Kundserviceprofil */}
- <div className="border rounded p-5 space-y-3 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">1</span>Kundserviceprofil
- </h3>
- <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
- <span className="text-3xl">{profile.icon}</span>
- <div>
- <p className={`text-lg font-bold ${profile.color}`}>{profile.label}</p>
- <p className="text-xs text-muted-foreground">Primär service-modell baserat på dina svar</p>
- </div>
- </div>
- </div>
-
- {/* Servicekomplexitet */}
- <div className="border rounded p-5 space-y-3 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>Servicekomplexitet
- </h3>
- <div className={`inline-flex items-center gap-2 px-4 py-2 rounded border font-semibold text-sm ${complexityColor}`}>
- {complexityLevel === "Hög" ? "🔴" : complexityLevel === "Medel" ? "🟡" : "🟢"} {complexityLevel} komplexitet
- </div>
- <div className="space-y-1">
- <div className="flex justify-between text-xs text-muted-foreground"><span>Låg</span><span>Medel</span><span>Hög</span></div>
- <div className="w-full h-2 bg-muted rounded overflow-hidden">
- <div className={`h-full rounded transition-all ${complexityLevel === "Hög" ? "bg-red-500" : complexityLevel === "Medel" ? "bg-amber-500" : "bg-green-500"}`} style={{ width: `${complexityBar}%` }} />
- </div>
- </div>
- </div>
-
- {/* Rekommenderad lösningsinriktning */}
- <div className="border rounded p-5 space-y-4 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">3</span>Rekommenderad lösningsinriktning
- </h3>
- {rec.products.length > 0 ? (
- <>
- <div>
- <p className="text-sm font-medium text-foreground mb-3">Baserat på er kundserviceprofil rekommenderas en lösning med fokus på:</p>
- <div className="space-y-2">
- {(() => {
- const focusMap2: Record<string, { icon: string; label: string }[]> = {
- "Dynamics 365 Customer Service": [{ icon: "📋", label: "Central ärendehantering" }, { icon: "🔀", label: "Omnichannel och kanalsamordning" }, { icon: "🤖", label: "AI-assisterade kundservicemedarbetare och kunskapsbas" }],
- "Dynamics 365 Field Service": [{ icon: "🗓️", label: "Schemaläggning och mobilt teknikerstöd" }, { icon: "📡", label: "IoT och prediktivt underhåll" }, { icon: "🔧", label: "Arbetsorder och reservdelshantering" }],
- "Dynamics 365 Contact Center": [{ icon: "☎️", label: "Multikanalhantering och röstintegration" }, { icon: "📊", label: "Realtidsdashboard och supervisor-styrning" }, { icon: "🤖", label: "AI-driven ärenderouting och chattbot" }],
- };
- const seen2 = new Set<string>();
- return rec.products.slice(0, 3).flatMap(p => focusMap2[p.name] || []).filter(f => { if (seen2.has(f.label)) return false; seen2.add(f.label); return true; }).slice(0, 5).map(focus => (
- <div key={focus.label} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
- <span className="text-lg flex-shrink-0">{focus.icon}</span>
- <p className="text-sm font-medium text-foreground">{focus.label}</p>
- </div>
- ));
- })()}
- </div>
- </div>
- <div className="pt-2 border-t border-border">
- <p className="text-xs text-muted-foreground font-medium mb-3 uppercase tracking-wide">Bakom kulisserna lutar det mot</p>
- <div className="flex flex-wrap gap-2">
- {rec.products.slice(0, 3).map((product, i) => (
- <div key={product.name} className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-semibold border ${i === 0 ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-border text-muted-foreground"}`}>
- <span>{product.icon}</span><span>{product.name}</span>
- </div>
- ))}
- </div>
- {rec.products[0]?.reasons?.[0] && (
- <p className="text-xs text-muted-foreground mt-3 italic border-l-2 border-primary/30 pl-3">"{rec.products[0].reasons[0]}"</p>
- )}
- </div>
- </>
- ) : (
- <p className="text-sm text-muted-foreground">Fyll i fler steg för en fullständig rekommendation.</p>
- )}
- </div>
-
- {/* Rekommenderad partnertyp */}
- <div className="border rounded p-5 space-y-3 bg-background ">
- <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
- <span className="w-6 h-6 rounded bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">4</span>Rekommenderad partnertyp
- </h3>
- <div className="grid grid-cols-1 gap-3">
- {partnerTypes.map((pt) => (
- <div key={pt.label} className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/20">
- <span className="text-2xl flex-shrink-0">{pt.icon}</span>
- <div>
- <p className="font-semibold text-sm text-foreground">{pt.label}</p>
- <p className="text-xs text-muted-foreground mt-0.5">{pt.description}</p>
- </div>
- </div>
- ))}
- </div>
- </div>
+ { label: "Geografi", value: geoLabel2 },
+ ]}
+ sections={[
+ {
+ eyebrow: "Mognadsprofil",
+ title: "Styrkor och utvecklingsområden",
+ groups: [{ title: "Styrkor", items: transformationData.strengths }, { title: "Utvecklingsområden", items: transformationData.gaps }],
+ },
+ {
+ eyebrow: "Lösningsinriktning",
+ title: "Det här bör lösningen ha fokus på",
+ intro: rec.products.length > 0 ? undefined : "Fyll i fler steg för en fullständig rekommendation.",
+ groups: rec.products.length > 0 ? [{ title: "Fokusområden", items: resultFocus }, { title: "Det väger tyngst i era svar", items: (rec.products[0]?.reasons || []).slice(0, 5) }] : [],
+ chipsTitle: "Bakom kulisserna lutar det mot",
+ chips: rec.products.slice(0, 3).map(p => p.name),
+ note: rec.products.length > 0 ? "Detta är en indikation, inte en rekommendation. Slutligt val av appar bör göras tillsammans med en partner som kan väga in helheten." : undefined,
+ },
+ ...(integrationsList.length > 0 ? [{
+ eyebrow: "Systemlandskap",
+ title: "System som kundservice behöver samverka med",
+ intro: "Ta med integrationerna i kravspecifikationen. De styr ofta både tidplan och kostnad.",
+ chips: integrationsList,
+ }] : []),
+ ...((data.aiUseCases || []).length > 0 || data.aiAutonomy ? [{
+ eyebrow: "AI och automation",
+ title: "Era prioriteringar för AI",
+ intro: data.aiAutonomy ? `Så långt får AI och agenter agera: ${data.aiAutonomy}` : undefined,
+ groups: [{ title: "Användningsområden ni vill utforska", items: data.aiUseCases || [] }, { title: "Kontrollpunkter ni kräver", items: data.aiControls || [] }],
+ }] : []),
+ ]}
+ partners={partnerTypes.map(({ label, description }) => ({ label, description }))}
+ steps={[
+ { title: "Förankra bilden internt", text: "Skicka analysen som PDF till er själva och gå igenom den med berörda chefer innan ni går vidare." },
+ { title: "Gör en kravspecifikation", text: "Rangordna kraven så att alla partners svarar på samma underlag.", to: "/kravspecifikation-kundservice/", cta: "Skapa kravspecifikation" },
+ { title: "Räkna på kostnaden", text: "Få ett spann för licens, införande och förvaltning innan ni begär offerter.", to: "/kostnad/", cta: "Räkna på kostnaden" },
+ { title: "Jämför partners", text: "Välj två till tre partners med erfarenhet av er bransch och er storlek.", to: "/dynamics-365-crm-partners-sverige/", cta: "Se partners" },
+ ]}
+ />
 
  {/* APPENDIX */}
  <div className="border rounded overflow-hidden ">
  <div className="bg-muted px-5 py-3 border-b border-border">
- <h3 className="font-bold text-foreground text-sm tracking-wide">📎 Appendix – Dina svar</h3>
+ <h3 className="font-bold text-foreground text-sm tracking-wide">Bilaga: era svar</h3>
  </div>
  <div className="overflow-x-auto">
  <table className="w-full text-xs">
@@ -2258,7 +2145,7 @@ const CustomerServiceNeedsAnalysis = () => {
  {/* KONTAKTUPPGIFTER & LADDA NER */}
  <div className="border border-[hsl(var(--line-dark))] rounded overflow-hidden ">
  <div className="bg-[hsl(var(--hero-dark))] px-5 py-4">
- <h3 className="font-bold text-white text-base tracking-wide">📥 Ladda ner din analys som PDF</h3>
+ <h3 className="font-bold text-white text-base tracking-wide">Ladda ner analysen som PDF</h3>
  <p className="text-white/75 text-sm mt-1">Vi skickar PDF:en till din e-post och laddar även ner den direkt.</p>
  </div>
  <div className="p-6 bg-background space-y-5">
@@ -2380,7 +2267,7 @@ const CustomerServiceNeedsAnalysis = () => {
  })}
  </div>
 
- <Card className="">
+ <Card className={currentStep === totalSteps ? "border-0 bg-transparent shadow-none" : ""}>
  <CardHeader className="bg-gradient-to-r from-customer-service/10 to-customer-service/5 border-b py-3">
  <div className="flex items-center gap-2">
  <StepIcon className="w-5 h-5 text-customer-service" />
@@ -2392,7 +2279,7 @@ const CustomerServiceNeedsAnalysis = () => {
  )}
  </div>
  </CardHeader>
- <CardContent className="pt-4">
+ <CardContent className={currentStep === totalSteps ? "p-0 pt-4" : "pt-4"}>
  <div className="analysis-form theme-cs">
  {renderStep()}
  </div>

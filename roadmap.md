@@ -783,3 +783,5 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Inkludera interna besök och uteslut robotar i Wrapped och Market Insight.
 - [x] Visa novemberlanseringen även på öppna ISV-sidor och erbjudanden.
 - [x] Beräkningar testade, riktiga ISV-Wrapped och Market Insight förhandsgranskade inloggad utan utskick; lanseringstext kontrollerad på system-, produkt- och leverantörssidor samt mobil.
+- [x] Behovsanalyser, fylligare resultat i premiumdesign (Thomas 2026-12-10): ERP, CRM och kundservice klara; AI-steget kortat till tre frågor med övriga frågor hopfällda under "Fördjupa".
+- [ ] Behovsanalyser: PDF-rapporterna har kvar sin tidigare uppbyggnad; ses över om Thomas vill ha samma innehåll som den nya resultatvyn.

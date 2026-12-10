@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Building2, Globe, Boxes, Link2, Server, AlertTriangle, BarChart3, Sparkles, FileText, CheckCircle2, Layers, Shield, TrendingUp } from "lucide-react";
 import SelectionCard from "@/components/SelectionCard";
+import ErpAnalysisResult from "@/components/needs-analysis/ErpAnalysisResult";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import SEOHead from "@/components/SEOHead";
@@ -1957,6 +1958,9 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     const complexity = getComplexityScores();
     const aiMaturity = getAiMaturity();
     const deterministicAiNextSteps = getAiNextSteps();
+    // Mognadsnivån redovisas bara när fördjupningsfrågorna om data, processer eller riktlinjer är besvarade.
+    const hasAiDepth = Object.values(data.aiDataQuality || {}).some(Boolean) || Object.values(data.aiProcessMaturity || {}).some(Boolean) || !!data.aiGovernance;
+    const aiLevelLabel = hasAiDepth ? aiMaturity.level : "Ej bedömd";
 
     // ── Hämta köparsidig AI-tolkning (med fallback) ─────────────────────────
     let aiAnalysis: {
@@ -1999,7 +2003,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
         aiGovernance: data.aiGovernance,
         aiRisker: data.aiRisks,
         aiKommentar: data.aiDetails,
-        aiMognadsniva: aiMaturity.level,
+        aiMognadsniva: aiLevelLabel,
         aiMognadDataScore: aiMaturity.dataScore,
         aiMognadProcessScore: aiMaturity.processScore,
         aiRekommenderadeNastaStegDeterministiska: deterministicAiNextSteps,
@@ -2019,7 +2023,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
             isCloseCall: recommendation.isCloseCall,
             complexityLevel: complexity.complexityLevel,
             riskLevel: complexity.riskLevel,
-            aiMaturity: aiMaturity.level,
+            aiMaturity: aiLevelLabel,
             aiAmbitions: data.aiAmbitions,
             aiUseCases: data.aiUseCases,
             aiDataIssues: data.aiDataIssues,
@@ -2659,19 +2663,19 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
         "Hög": [40, 130, 90],
         "Avancerad": [60, 90, 170],
       };
-      const [mr, mg, mb] = mc[aiMaturity.level] || [120, 120, 120];
+      const [mr, mg, mb] = (hasAiDepth && mc[aiMaturity.level]) || [21, 36, 64];
       pdf.setFillColor(mr, mg, mb);
       pdf.roundedRect(margin, yPos, 70, 9, 2, 2, "F");
       pdf.setTextColor(255, 255, 255);
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "bold");
-      pdf.text(`AI-mognad: ${aiMaturity.level}`, margin + 4, yPos + 6);
+      pdf.text(hasAiDepth ? `AI-mognad: ${aiMaturity.level}` : `AI-intresse: ${data.aiInterest || "Ej angivet"}`.slice(0, 44), margin + 4, yPos + 6);
       yPos += 13;
 
       pdf.setTextColor(40, 40, 40);
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
-      const summaryLines = pdf.splitTextToSize(aiMaturity.summary, contentWidth);
+      const summaryLines = hasAiDepth ? pdf.splitTextToSize(aiMaturity.summary, contentWidth) : [];
       summaryLines.forEach((l: string) => { checkPage(6); pdf.text(l, margin, yPos); yPos += 5; });
       yPos += 3;
 
@@ -2690,7 +2694,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
       if (data.aiUseCases.length) {
         checkPage(12);
         pdf.setFont("helvetica", "bold");
-        pdf.text("Prioriterade AI-use cases:", margin, yPos); yPos += 5;
+        pdf.text("Intressanta AI-områden:", margin, yPos); yPos += 5;
         pdf.setFont("helvetica", "normal");
         const uc = pdf.splitTextToSize("- " + data.aiUseCases.join("\n- "), contentWidth - 4);
         uc.forEach((l: string) => { checkPage(6); pdf.text(l, margin + 2, yPos); yPos += 5; });
@@ -2997,9 +3001,9 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
 
     addAppendixSection("Steg 8 - AI, automation och beslutsstöd", [
       ["AI-intresse", data.aiInterest],
-      ["AI-mognadsnivå", aiMaturity.level],
+      ["AI-mognadsnivå", aiLevelLabel],
       ["Ambitioner", data.aiAmbitions.join(", ")],
-      ["Prioriterade use cases", data.aiUseCases.join(", ")],
+      ["Intressanta AI-områden", data.aiUseCases.join(", ")],
       ["Datakvalitet", dqStr || "Ej angivet"],
       ["Dataproblem", data.aiDataIssues.join(", ") || "Ej angivet"],
       ["Processmognad", pmStr || "Ej angivet"],
@@ -3686,12 +3690,12 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
         return (
           <div className="space-y-8">
             <p className="text-muted-foreground">
-              AI kan skapa stor nytta i ERP-processer, men värdet beror på tydliga mål, bra data, fungerande processer och rätt systemarkitektur. Svara på frågorna nedan för att bedöma var AI kan ge mest nytta och vad som behöver vara på plats först.
+              Tre korta frågor om vad ni vill uppnå med AI och automation. Svaren tas med i resultatet men avgör inte systemvalet. Den som vill kan fördjupa svaren längre ned.
             </p>
 
             {/* Översiktligt intresse */}
             <div>
-              <h3 className="text-lg font-semibold mb-2">Hur intresserade är du av AI i affärssystemet?</h3>
+              <h3 className="text-lg font-semibold mb-2">Hur intresserade är ni av AI i affärssystemet?</h3>
               <div className="grid grid-cols-1 gap-3">
                 {aiInterestOptions.map((option) => (
                   <SelectionCard
@@ -3707,12 +3711,9 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
 
             {/* Fråga 1 - Ambitioner */}
             <div>
-              <h3 className="text-lg font-semibold mb-1">Vad vill du främst uppnå med AI och automation?</h3>
+              <h3 className="text-lg font-semibold mb-1">Vad vill ni främst uppnå med AI och automation?</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Tänk på det affärsmässiga målet – inte tekniken. Vill du kapa tid i repetitiva flöden,
-                få bättre beslutsunderlag, höja servicekvaliteten eller helt enkelt börja förstå vad
-                AI kan göra för dig? Det går bra att välja flera; dina svar styr hur Copilot- och
-                agentscenarier prioriteras längre fram. <em>Flera val möjliga.</em>
+                Tänk på det affärsmässiga målet, inte tekniken. <em>Flera val möjliga.</em>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {aiAmbitionOptions.map((opt) => (
@@ -3726,173 +3727,173 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
               </div>
             </div>
 
-            {/* Fråga 2 - Prioriterade AI-use cases (grupperade) */}
+            {/* Fråga 2 - Intressanta AI-områden */}
             <div>
-              <h3 className="text-lg font-semibold mb-1">Vilka AI-områden är mest intressanta?</h3>
+              <h3 className="text-lg font-semibold mb-1">Vilka områden är mest intressanta för AI?</h3>
               <p className="text-sm text-muted-foreground mb-3">
-                Områdena är grupperade per funktion i Dynamics 365 – från Ekonomi och Supply chain till
-                Marknad, Service och de nya <strong>Copilot</strong>- och <strong>autonoma agenter</strong> som
-                Microsoft släpper. Välj allt som du redan idag ser ett konkret behov av, eller som du vill
-                utforska närmare. Det är okej att kryssa brett – syftet är att fånga intresse, inte att
-                lova en investering. <em>Flera val möjliga.</em>
-              </p>
-              <div className="space-y-5">
-                {aiUseCaseDomains.map((g) => (
-                  <div key={g.domain}>
-                    <h4 className="font-semibold text-sm mb-2 text-foreground/90">{g.domain}</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {g.items.map((it) => (
-                        <SelectionCard
-                          key={it}
-                          label={it}
-                          selected={data.aiUseCases.includes(it)}
-                          onClick={() => handleCheckboxChange("aiUseCases", it)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Fråga 3 - Datamognad */}
-            <div>
-              <h3 className="text-lg font-semibold mb-1">Hur bedömer du kvaliteten på din data idag?</h3>
-              <p className="text-sm text-muted-foreground mb-2">
-                Bedöm varje område utifrån fyra kriterier: <strong>komplett</strong> (inga viktiga fält saknas),
-                <strong> korrekt</strong> (stämmer med verkligheten), <strong>uppdaterad</strong> (aktuell, inte gammal)
-                och <strong>fri från dubbletter</strong> (ingen post finns flera gånger). AI och Copilot blir bara
-                så bra som datan de bygger på – därför vill vi få en ärlig bild av nuläget.
-              </p>
-              <div className="text-xs text-muted-foreground mb-3 space-y-0.5">
-                <div><strong>Bra</strong> – mestadels komplett, korrekt och uppdaterad. Få dubbletter.</div>
-                <div><strong>Blandad</strong> – fungerar i vardagen men har kända luckor, fel eller dubbletter.</div>
-                <div><strong>Bristfällig</strong> – stora luckor, mycket manuell rättning eller låg tilltro till datan.</div>
-                <div><strong>Vet ej</strong> – området finns men du har inte överblick över kvaliteten.</div>
-              </div>
-              <div className="space-y-3">
-                {aiDataAreas.map((area) => (
-                  <div key={area} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg border border-border/60 bg-card">
-                    <span className="text-sm font-medium">{area}</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {aiDataQualityScale.map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => updateAiDataQuality(area, v)}
-                          className={pillBtn(data.aiDataQuality[area] === v)}
-                        >
-                          {v}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-5">
-                <h4 className="font-semibold text-sm mb-1">Vilka dataproblem upplever du idag?</h4>
-                <p className="text-xs text-muted-foreground mb-2">
-                  Det här handlar inte om perfektion – de flesta verksamheter har någon form av dataskuld.
-                  Markera de problem som du känner igen dig i. Bilden hjälper oss att förstå vilka
-                  AI-scenarier som är realistiska att börja med och vilka som först kräver lite städning
-                  i grunddatan. <em>Flera val möjliga.</em>
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {aiDataIssueOptions.map((opt) => (
-                    <SelectionCard
-                      key={opt}
-                      label={opt}
-                      selected={data.aiDataIssues.includes(opt)}
-                      onClick={() => handleCheckboxChange("aiDataIssues", opt)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Fråga 4 - Processmognad */}
-            <div>
-              <h3 className="text-lg font-semibold mb-1">Hur mogna är dina processer för AI och automation?</h3>
-              <p className="text-sm text-muted-foreground mb-3">
-                Bedöm hur väl varje påstående stämmer för dig idag. Alla påståenden är formulerade så att
-                <strong> "Stämmer helt" är den starkaste utgångspunkten för AI och automation</strong> – inga "trick"-frågor.
-              </p>
-              <div className="space-y-3">
-                {aiProcessAreas.map((area) => (
-                  <div key={area} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg border border-border/60 bg-card">
-                    <span className="text-sm font-medium">{area}</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {aiProcessScale.map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => updateAiProcessMaturity(area, v)}
-                          className={pillBtn(data.aiProcessMaturity[area] === v)}
-                        >
-                          {v}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Fråga 5 - Governance & risk */}
-            <div>
-              <h3 className="text-lg font-semibold mb-1">Finns riktlinjer eller krav kopplade till AI-användning?</h3>
-              <p className="text-sm text-muted-foreground mb-3">
-                Många organisationer har ännu inte landat sin AI-policy. Vi vill veta var du står idag
-                – inte för att döma, utan för att kunna föreslå en lagom ambitionsnivå för governance,
-                säkerhet och regelefterlevnad (t.ex. EU AI Act, GDPR, branschkrav).
+                Välj de områden där ni ser ett behov eller vill utforska möjligheterna. <em>Flera val möjliga.</em>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {aiGovernanceOptions.map((opt) => (
+                {aiUseCaseDomains.map((g) => (
                   <SelectionCard
-                    key={opt}
-                    label={opt}
-                    selected={data.aiGovernance === opt}
-                    onClick={() => setData({ ...data, aiGovernance: opt })}
-                    type="radio"
+                    key={g.domain}
+                    label={g.domain}
+                    selected={data.aiUseCases.includes(g.domain)}
+                    onClick={() => handleCheckboxChange("aiUseCases", g.domain)}
                   />
                 ))}
               </div>
-              <div className="mt-5">
-                <h4 className="font-semibold text-sm mb-1">Vilka AI-risker eller frågor behöver hanteras?</h4>
-                <p className="text-xs text-muted-foreground mb-2">
-                  AI öppnar nya möjligheter – men också nya frågor kring datasäkerhet, sekretess,
-                  ansvarsfördelning och hur medarbetare uppfattar förändringen. Markera de områden du
-                  redan vet att du behöver hantera, eller där du vill ha extra stöd från en partner.
-                  <em> Flera val möjliga.</em>
+            </div>
+
+            {/* Fördjupning (frivillig) */}
+            <details className="rounded-lg border border-border bg-muted/30 p-4 open:bg-background">
+              <summary className="cursor-pointer text-base font-semibold text-foreground">
+                Fördjupa (frivilligt): data, processer, riktlinjer och risker
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Besvara de här frågorna om ni vill ha en bedömning av er AI-mognad i rapporten. De kan hoppas över.
+              </p>
+              <div className="mt-6 space-y-8">
+              {/* Fråga 3 - Datamognad */}
+              <div>
+                <h3 className="text-lg font-semibold mb-1">Hur bedömer du kvaliteten på din data idag?</h3>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Bedöm varje område utifrån fyra kriterier: <strong>komplett</strong> (inga viktiga fält saknas),
+                  <strong> korrekt</strong> (stämmer med verkligheten), <strong>uppdaterad</strong> (aktuell, inte gammal)
+                  och <strong>fri från dubbletter</strong> (ingen post finns flera gånger). AI och Copilot blir bara
+                  så bra som datan de bygger på – därför vill vi få en ärlig bild av nuläget.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {aiRiskOptions.map((opt) => (
-                    <SelectionCard
-                      key={opt}
-                      label={opt}
-                      selected={data.aiRisks.includes(opt)}
-                      onClick={() => handleCheckboxChange("aiRisks", opt)}
-                    />
+                <div className="text-xs text-muted-foreground mb-3 space-y-0.5">
+                  <div><strong>Bra</strong> – mestadels komplett, korrekt och uppdaterad. Få dubbletter.</div>
+                  <div><strong>Blandad</strong> – fungerar i vardagen men har kända luckor, fel eller dubbletter.</div>
+                  <div><strong>Bristfällig</strong> – stora luckor, mycket manuell rättning eller låg tilltro till datan.</div>
+                  <div><strong>Vet ej</strong> – området finns men du har inte överblick över kvaliteten.</div>
+                </div>
+                <div className="space-y-3">
+                  {aiDataAreas.map((area) => (
+                    <div key={area} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg border border-border/60 bg-card">
+                      <span className="text-sm font-medium">{area}</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {aiDataQualityScale.map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => updateAiDataQuality(area, v)}
+                            className={pillBtn(data.aiDataQuality[area] === v)}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5">
+                  <h4 className="font-semibold text-sm mb-1">Vilka dataproblem upplever du idag?</h4>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Det här handlar inte om perfektion – de flesta verksamheter har någon form av dataskuld.
+                    Markera de problem som du känner igen dig i. Bilden hjälper oss att förstå vilka
+                    AI-scenarier som är realistiska att börja med och vilka som först kräver lite städning
+                    i grunddatan. <em>Flera val möjliga.</em>
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {aiDataIssueOptions.map((opt) => (
+                      <SelectionCard
+                        key={opt}
+                        label={opt}
+                        selected={data.aiDataIssues.includes(opt)}
+                        onClick={() => handleCheckboxChange("aiDataIssues", opt)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Fråga 4 - Processmognad */}
+              <div>
+                <h3 className="text-lg font-semibold mb-1">Hur mogna är dina processer för AI och automation?</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Bedöm hur väl varje påstående stämmer för dig idag. Alla påståenden är formulerade så att
+                  <strong> "Stämmer helt" är den starkaste utgångspunkten för AI och automation</strong> – inga "trick"-frågor.
+                </p>
+                <div className="space-y-3">
+                  {aiProcessAreas.map((area) => (
+                    <div key={area} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg border border-border/60 bg-card">
+                      <span className="text-sm font-medium">{area}</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {aiProcessScale.map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => updateAiProcessMaturity(area, v)}
+                            className={pillBtn(data.aiProcessMaturity[area] === v)}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Fri kommentar */}
-            <div>
-              <Label htmlFor="aiDetails">Egna kommentarer om AI i er verksamhet (valfritt)</Label>
-              <Textarea
-                id="aiDetails"
-                placeholder="Beskriv dina tankar, hinder eller önskemål kring AI..."
-                value={data.aiDetails}
-                onChange={(e) => setData({ ...data, aiDetails: e.target.value })}
-                className="mt-2"
-              />
-            </div>
+              {/* Fråga 5 - Governance & risk */}
+              <div>
+                <h3 className="text-lg font-semibold mb-1">Finns riktlinjer eller krav kopplade till AI-användning?</h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Många organisationer har ännu inte landat sin AI-policy. Vi vill veta var du står idag
+                  – inte för att döma, utan för att kunna föreslå en lagom ambitionsnivå för governance,
+                  säkerhet och regelefterlevnad (t.ex. EU AI Act, GDPR, branschkrav).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {aiGovernanceOptions.map((opt) => (
+                    <SelectionCard
+                      key={opt}
+                      label={opt}
+                      selected={data.aiGovernance === opt}
+                      onClick={() => setData({ ...data, aiGovernance: opt })}
+                      type="radio"
+                    />
+                  ))}
+                </div>
+                <div className="mt-5">
+                  <h4 className="font-semibold text-sm mb-1">Vilka AI-risker eller frågor behöver hanteras?</h4>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    AI öppnar nya möjligheter – men också nya frågor kring datasäkerhet, sekretess,
+                    ansvarsfördelning och hur medarbetare uppfattar förändringen. Markera de områden du
+                    redan vet att du behöver hantera, eller där du vill ha extra stöd från en partner.
+                    <em> Flera val möjliga.</em>
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {aiRiskOptions.map((opt) => (
+                      <SelectionCard
+                        key={opt}
+                        label={opt}
+                        selected={data.aiRisks.includes(opt)}
+                        onClick={() => handleCheckboxChange("aiRisks", opt)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Fri kommentar */}
+              <div>
+                <Label htmlFor="aiDetails">Egna kommentarer om AI i er verksamhet (valfritt)</Label>
+                <Textarea
+                  id="aiDetails"
+                  placeholder="Beskriv dina tankar, hinder eller önskemål kring AI..."
+                  value={data.aiDetails}
+                  onChange={(e) => setData({ ...data, aiDetails: e.target.value })}
+                  className="mt-2"
+                />
+              </div>
+              </div>
+            </details>
 
             {/* Beslutstidslinje */}
             <div>
-              <h3 className="text-lg font-semibold mb-4">Var skulle du säga att du ligger i beslutsprocessen?</h3>
+              <h3 className="text-lg font-semibold mb-4">Var ligger ni i beslutsprocessen?</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {decisionTimelineOptions.map((option) => (
                   <SelectionCard
@@ -3913,287 +3914,39 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
       case 9: {
         const rec = getERPRecommendation();
         const complexity = getComplexityScores();
-        const isBC = rec.product === "Business Central";
-        const productColor = isBC ? "text-business-central" : "text-finance-supply";
-        const headerBg = isBC ? "bg-business-central" : "bg-finance-supply";
-
-        // Mognadsnivå (1–4)
-        const maturityLevel = complexity.complexityLevel;
-        const maturityLabels = ["", "Grundläggande ERP", "Strukturerat ERP", "Avancerat ERP", "Enterprise ERP"];
-        const maturityComments: Record<number, { text: string; strengths: string[]; gaps: string[] }> = {
-          1: {
-            text: "Er organisation har relativt enkla ERP-behov med begränsad komplexitet i struktur och processer. Det finns stor möjlighet att snabbt få värde av ett modernt affärssystem.",
-            strengths: ["Enkel och snabb implementation", "Låg TCO och tydlig ROI", "Lätthanterade processer", "Flexibilitet att växa"],
-            gaps: ["Begränsat systemstöd idag", "Manuella processer kan skalas bort", "Potential att standardisera mer"],
-          },
-          2: {
-            text: "Din organisation har en måttlig komplexitet med etablerade affärsprocesser. Rätt ERP-plattform ger dig möjlighet att effektivisera och automatisera utan onödig komplexitet.",
-            strengths: ["Etablerade affärsprocesser", "Viss systemerfarenhet", "Tydlig ansvarsfördelning"],
-            gaps: ["Begränsad integrationskapacitet", "Manuell rapportering", "Processer ej fullt standardiserade"],
-          },
-          3: {
-            text: "Er organisation har en påtaglig komplexitet i struktur eller operativa processer. Implementationsprojektet kräver noggrann förberedelse och en partner med dokumenterad erfarenhet.",
-            strengths: ["Tydliga processkrav", "IT-mognad på plats", "Strukturerad styrmodell"],
-            gaps: ["Integrationsbehov kräver plan", "Förändringsledning viktigt", "Kräver branschanpassad partner"],
-          },
-          4: {
-            text: "Er organisation har hög komplexitet – multi-entity, globala flöden eller avancerade operativa krav. Partnerurval och projektarkitektur är avgörande för framgång.",
-            strengths: ["Stor intern IT-kapacitet", "Tydlig global styrmodell", "Avancerade systemkrav väldefinierade"],
-            gaps: ["Lång implementationstid att planera för", "Kräver enterprise-certifierad partner", "Change management kritiskt"],
-          },
-        };
-        const maturityData = maturityComments[maturityLevel];
-
-        // Profildimensioner
-        const geoLabel = data.geography || "Ej angivet";
-        const sizeLabel = data.employees || "Ej angivet";
-        const bmLabel = data.businessModel || "Ej angivet";
-
-        // Fokusområden per produkt
-        const focusMap: Record<string, { icon: string; label: string }[]> = {
-          "Business Central": [
-            { icon: "💰", label: "Ekonomi & redovisning i molnet" },
-            { icon: "📦", label: "Lagerstyrning och orderhantering" },
-            { icon: "📊", label: "Inbyggd BI och rapportering med Power BI" },
-            { icon: "🤖", label: "Copilot AI för ökad produktivitet" },
-            { icon: "🔗", label: "Sömlös integration med Microsoft 365" },
-          ],
-          "Finance & Supply Chain Management": [
-            { icon: "🏢", label: "Avancerad koncernredovisning och multi-entity" },
-            { icon: "🌍", label: "Global supply chain och multi-site lager" },
-            { icon: "🏭", label: "Avancerad tillverkning och MRP/APS" },
-            { icon: "📈", label: "Prediktiv analys och efterfrågeprognoser" },
-            { icon: "⚖️", label: "Regulatorisk efterlevnad och compliance" },
-          ],
-        };
-        const focusItems = focusMap[rec.product] || [];
+        const industryDisplay = data.industry === "Övrigt" && data.industryOther ? data.industryOther : (data.industry || "");
+        const ratedChallenges = Object.entries(data.situationChallenges)
+          .filter(([, v]) => v)
+          .map(([id, v]) => ({ title: situationChallengeCategories.find(c => c.id === id)?.title || id, level: v }));
+        const aiDepthAnswered = Object.values(data.aiDataQuality || {}).some(Boolean) || Object.values(data.aiProcessMaturity || {}).some(Boolean) || !!data.aiGovernance;
+        const aiMaturityResult = getAiMaturity();
 
         return (
           <div className="space-y-6">
-            <div className="bg-finance-supply/5 border border-finance-supply/20 rounded-lg p-4">
-              <p className="text-sm text-finance-supply font-medium">
-                🎯 Baserat på dina svar har vi sammanställt din ERP-profil. Fyll i kontaktuppgifter längst ned för att ladda ner den fullständiga analysen som PDF.
-              </p>
-            </div>
-
-
-            {/* Sammanfattning */}
-            <div className="border rounded overflow-hidden ">
-              <div className="bg-blue-600 px-5 py-3">
-                <h3 className="font-bold text-white text-sm tracking-wide">📄 Sammanfattning</h3>
-              </div>
-              <div className="p-5 bg-background grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { label: "Verksamhetsmodell", value: bmLabel },
-                  { label: "Organisation", value: sizeLabel },
-                  { label: "Geografisk räckvidd", value: geoLabel },
-                  { label: "Kritiska faktorer", value: complexity.criticalFactors.length > 0 ? `${complexity.criticalFactors.length} identifierade` : "Inga kritiska" },
-                ].map(item => (
-                  <div key={item.label} className="bg-muted/40 rounded-lg px-4 py-3">
-                    <p className="text-xs text-muted-foreground font-medium mb-0.5">{item.label}</p>
-                    <p className="text-sm font-semibold text-foreground">{item.value}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ERP-mognad */}
-            <div className="border rounded overflow-hidden ">
-              <div className="bg-emerald-600 px-5 py-3">
-                <h3 className="font-bold text-white text-sm tracking-wide">🟩 ERP-komplexitetsnivå</h3>
-              </div>
-              <div className="p-5 bg-background space-y-3">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Bedömd ERP-komplexitet</p>
-                <div className="flex items-center gap-2">
-                  {[1, 2, 3, 4].map(i => (
-                    <span key={i} className={`text-2xl leading-none ${i <= maturityLevel ? "text-emerald-500" : "text-muted-foreground/30"}`}>⬤</span>
-                  ))}
-                </div>
-                <p className="text-lg font-bold text-foreground">Nivå {maturityLevel} – {maturityLabels[maturityLevel]}</p>
-                <p className="text-xs text-muted-foreground">Risknivå: <span className={`font-semibold ${complexity.riskLevel === "Hög" ? "text-red-600" : complexity.riskLevel === "Medel-hög" ? "text-orange-500" : complexity.riskLevel === "Medel" ? "text-yellow-600" : "text-green-600"}`}>{complexity.riskLevel}</span></p>
-              </div>
-            </div>
-
-            {/* Kommentar */}
-            <div className="border rounded overflow-hidden ">
-              <div className="bg-slate-700 px-5 py-3">
-                <h3 className="font-bold text-white text-sm tracking-wide">🧠 Kommentar</h3>
-              </div>
-              <div className="p-5 bg-background">
-                <p className="text-sm text-foreground leading-relaxed">{maturityData.text}</p>
-                {complexity.criticalFactors.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-xs text-muted-foreground font-medium mb-2">Faktorer som driver bedömningen:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {complexity.criticalFactors.map(f => (
-                        <span key={f} className="text-xs bg-finance-supply/10 border border-finance-supply/20 text-finance-supply rounded px-3 py-1">{f}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Styrkor + Utvecklingsområden */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="border rounded overflow-hidden ">
-                <div className="bg-green-600 px-5 py-3">
-                  <h3 className="font-bold text-white text-sm tracking-wide">🟢 Möjligheter</h3>
-                </div>
-                <ul className="p-5 space-y-2 bg-background">
-                  {maturityData.strengths.map(s => (
-                    <li key={s} className="flex items-start gap-2 text-sm text-foreground">
-                      <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✔</span>
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="border rounded overflow-hidden ">
-                <div className="bg-amber-500 px-5 py-3">
-                  <h3 className="font-bold text-white text-sm tracking-wide">🟡 Att tänka på</h3>
-                </div>
-                <ul className="p-5 space-y-2 bg-background">
-                  {maturityData.gaps.map(g => (
-                    <li key={g} className="flex items-start gap-2 text-sm text-foreground">
-                      <span className="text-amber-500 font-bold flex-shrink-0 mt-0.5">–</span>
-                      {g}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="border-t border-border pt-2" />
-
-            {/* Rekommenderad plattform */}
-            <div className="border rounded p-5 space-y-4 bg-background ">
-              <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
-                <span className="w-6 h-6 rounded bg-finance-supply text-finance-supply-foreground text-xs flex items-center justify-center font-bold">1</span>
-                Preliminär systemindikation
-              </h3>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-                <span className="text-3xl">{isBC ? "📗" : "📘"}</span>
-                <div>
-                  <p className={`text-lg font-bold ${productColor}`}>Microsoft Dynamics 365 {rec.product}</p>
-                  <p className="text-xs text-muted-foreground">{rec.isCloseCall ? "Preliminär rekommendation – du befinner dig i gränslandet" : "Primär plattformsrekommendation baserat på dina svar"}</p>
-                </div>
-              </div>
-              {rec.isCloseCall && (
-                <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3">
-                  <span className="text-base mt-0.5">⚠️</span>
-                  <p className="text-xs text-foreground leading-snug">
-                    <strong>Gränsland:</strong> Poängskillnaden är liten (BC: {rec.bcScore}p / F&SC: {rec.fscScore}p). Båda plattformarna kan vara aktuella – rådgör med en partner.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Fokusområden */}
-            <div className="border rounded p-5 space-y-4 bg-background ">
-              <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
-                <span className="w-6 h-6 rounded bg-finance-supply text-finance-supply-foreground text-xs flex items-center justify-center font-bold">2</span>
-                Preliminär systemindikation
-              </h3>
-              <p className="text-sm font-medium text-foreground mb-3">
-                Baserat på din ERP-profil rekommenderas en plattform med fokus på:
-              </p>
-              <div className="space-y-2">
-                {focusItems.map(focus => (
-                  <div key={focus.label} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-finance-supply/5 border border-finance-supply/10">
-                    <span className="text-lg flex-shrink-0">{focus.icon}</span>
-                    <p className="text-sm font-medium text-foreground">{focus.label}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="pt-2 border-t border-border">
-                <p className="text-xs text-muted-foreground font-medium mb-3 uppercase tracking-wide">
-                  Indikationen bygger främst på
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-semibold border bg-finance-supply/10 border-finance-supply/30 text-finance-supply`}>
-                    <span>{isBC ? "📗" : "📘"}</span>
-                    <span>Dynamics 365 {rec.product}</span>
-                  </div>
-                  {rec.reasons[0] && (
-                    <p className="w-full text-xs text-muted-foreground mt-2 italic border-l-2 border-finance-supply/30 pl-3">
-                      "{rec.reasons[0]}"
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Rekommenderad partnertyp */}
-            <div className="border rounded p-5 space-y-3 bg-background ">
-              <h3 className="font-bold text-foreground flex items-center gap-2 text-base">
-                <span className="w-6 h-6 rounded bg-finance-supply text-finance-supply-foreground text-xs flex items-center justify-center font-bold">3</span>
-                Rekommenderad partnertyp
-              </h3>
-              {(() => {
-                const partners: { icon: string; label: string; description: string }[] = [];
-                
-                // Resolve display names for business model and industry
-                const businessModelDisplay = data.businessModel || "Generell";
-                const industryDisplay = data.industry === "Övrigt" && data.industryOther 
-                  ? data.industryOther 
-                  : (data.industry || "");
-
-                if (maturityLevel >= 3 || complexity.riskLevel === "Hög" || complexity.riskLevel === "Medel-hög") {
-                  partners.push({ icon: "🏢", label: "Enterprise ERP-arkitekt", description: "Partner med dokumenterad erfarenhet av komplexa multi-entity eller globala implementationer" });
-                }
-                if (isBC && maturityLevel <= 2) {
-                  partners.push({ icon: "⚡", label: "Business Central-specialist", description: "Partner specialiserad på snabba och kostnadseffektiva BC-implementationer för tillväxtbolag" });
-                }
-                if (!isBC) {
-                  partners.push({ icon: "🔬", label: "Auktoriserad partner inom Finance & Supply Chain Management (F&O)", description: "Partner med certifiering och bevisad kompetens i Finance & Supply Chain Management" });
-                }
-                if (data.businessModel === "Produktion") {
-                  partners.push({ icon: "🏭", label: "Tillverkningsspecialist", description: "Partner med djup kunskap om MRP, APS och produktionsprocesser i Dynamics 365" });
-                }
-                if (partners.length === 0) {
-                  partners.push({ icon: "⚡", label: "Business Central-specialist", description: "Partner specialiserad på effektiva ERP-implementationer för medelstora organisationer" });
-                }
-
-                // Always add business model competency
-                if (businessModelDisplay && businessModelDisplay !== "Generell") {
-                  const modelIcons: Record<string, string> = { "Produktion": "🏭", "Distribution": "📦", "Konsulttjänster": "💼", "Retail / E-handel": "🛒" };
-                  const modelDescriptions: Record<string, string> = {
-                    "Produktion": "Erfarenhet av tillverkningsprocesser, MRP/APS, produktionsplanering och kvalitetsstyrning",
-                    "Distribution": "Erfarenhet av lager, logistik, inköp och supply chain-processer",
-                    "Konsulttjänster": "Erfarenhet av projektredovisning, resursplanering och konsultverksamhet",
-                    "Retail / E-handel": "Erfarenhet av butikslösningar, POS, e-handel och omnikanalförsäljning",
-                  };
-                  // Only add if not already covered by a more specific entry (e.g. Produktion)
-                  if (!partners.some(p => p.label.toLowerCase().includes(businessModelDisplay.toLowerCase().split(" ")[0]))) {
-                    partners.push({
-                      icon: modelIcons[businessModelDisplay] || "📋",
-                      label: `Kompetens inom ${businessModelDisplay}`,
-                      description: modelDescriptions[businessModelDisplay] || `Partner med erfarenhet av affärsmodellen ${businessModelDisplay}`
-                    });
-                  }
-                }
-
-                // Always add industry competency
-                if (industryDisplay) {
-                  partners.push({
-                    icon: "🎯",
-                    label: `Branscherfarenhet: ${industryDisplay}`,
-                    description: `Partner med dokumenterade kundcase eller specialisering inom ${industryDisplay}`
-                  });
-                }
-
-                return partners.map(p => (
-                  <div key={p.label} className="flex items-start gap-3 p-3 rounded-lg bg-muted/40">
-                    <span className="text-xl flex-shrink-0">{p.icon}</span>
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">{p.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{p.description}</p>
-                    </div>
-                  </div>
-                ));
-              })()}
-            </div>
+            <ErpAnalysisResult
+              outcome={rec.outcome}
+              isCloseCall={rec.isCloseCall}
+              securityLevel={rec.securityLevel}
+              reasons={rec.reasons}
+              indicationBasis={rec.indicationBasis}
+              addonTriggers={rec.addonTriggers}
+              complexityLevel={complexity.complexityLevel}
+              riskLevel={complexity.riskLevel}
+              scores={{ structure: complexity.structureScore, operative: complexity.operativeScore, maturity: complexity.maturityScore, growth: complexity.growthScore }}
+              factors={{ structure: complexity.structureFactors, operative: complexity.operativeFactors, maturity: complexity.maturityFactors, growth: complexity.prioritizedFactors }}
+              businessModel={data.businessModel || ""}
+              employees={data.employees || ""}
+              industry={industryDisplay}
+              geography={data.geography || ""}
+              timeline={data.decisionTimeline || ""}
+              situationReason={data.currentSituationReason || ""}
+              challenges={ratedChallenges}
+              aiInterest={data.aiInterest || ""}
+              aiAmbitions={data.aiAmbitions.filter(a => a !== "Vi vet inte ännu, men vill förstå möjligheterna")}
+              aiAreas={data.aiUseCases}
+              aiNextSteps={getAiNextSteps()}
+              aiMaturity={aiDepthAnswered ? { level: aiMaturityResult.level, summary: aiMaturityResult.summary } : undefined}
+            />
 
             <div className="border border-[hsl(var(--line-dark))] rounded overflow-hidden print:hidden">
               <div className="bg-[hsl(var(--hero-dark))] px-5 py-4 text-white">
@@ -4688,8 +4441,8 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
           </div>
 
           {/* Content */}
-          <Card>
-            <CardHeader className="py-3">
+          <Card className={currentStep === totalSteps ? "border-0 bg-transparent shadow-none" : undefined}>
+            <CardHeader className={currentStep === totalSteps ? "sr-only" : "py-3"}>
               <CardTitle as="h2" className="flex items-center gap-2 text-lg">
                 {(() => {
                   const Icon = stepIcons[currentStep - 1];
@@ -4698,7 +4451,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
                 {stepTitles[currentStep - 1]}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className={currentStep === totalSteps ? "p-0" : undefined}>
               <div className="analysis-form theme-erp">
                 {renderStep()}
               </div>
