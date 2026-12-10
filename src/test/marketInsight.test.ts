@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insightArchiveBlock, insightArea, insightPath, marketInsight, type InsightRow } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
+import { insightArchiveBlock, insightArea, insightPath, marketInsight, isReportBot, type InsightRow } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
 import { insightHighlights, renderMarketInsight, renderMarketInsightMail } from '../../supabase/functions/manage-partner-reports/marketInsightReport';
 import { emailDraft } from '@/lib/wrappedReports';
 
@@ -25,15 +25,20 @@ describe('Market Insight: lösningsområden', () => {
 });
 
 describe('Market Insight: urval och räkning', () => {
-  it('räknar bort intern trafik och robotar och räknar en identitet en gång', () => {
+  it('inkluderar interna besök och räknar en identitet en gång', () => {
     const m = marketInsight([
       row('/crm', 'a', '2026-10-01'), row('/crm', 'a', '2026-10-02'),
       row('/redaktion', 'b'), row('/crm', 'c', '2026-10-01', { is_internal: true }), row('/crm', 'd', '2026-10-01', { stage: 'partneradmin' }),
       row('/crm', 'e', '2026-10-01', { user_agent: 'Googlebot/2.1' }),
     ], [], '2026-10-01', '2026-10-31');
-    expect(m.data).toMatchObject({ raw: 6, internal: 3, bots: 1, pageviews: 2, visitors: 1 });
-    expect(m.areas[1]).toMatchObject({ views: 2, visitors: 1 });
+    expect(m.data).toMatchObject({ raw: 6, internal: 3, bots: 1, pageviews: 5, visitors: 4 });
+    expect(m.areas[1]).toMatchObject({ views: 4, visitors: 3 });
     expect(m.engagement.twoToThree).toBe(1);
+  });
+  it('utesluter robotar även när de är märkta som interna, med samma urval i Wrapped', () => {
+    const rows = [row('/tillagg', 'human', '2026-10-01', { is_internal: true }), row('/tillagg', 'bot', '2026-10-01', { is_internal: true, user_agent: 'Googlebot/2.1' })];
+    expect(rows.filter(r => !isReportBot(r))).toEqual([rows[0]]);
+    expect(marketInsight(rows, [], '2026-10-01', '2026-10-31').data).toMatchObject({ pageviews: 1, visitors: 1, internal: 1, bots: 1 });
   });
   it('delar upp varje områdes publik utan att någon räknas två gånger', () => {
     const m = marketInsight([

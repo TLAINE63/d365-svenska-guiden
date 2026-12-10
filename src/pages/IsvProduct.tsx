@@ -24,7 +24,7 @@ export default function IsvProduct() {
   return <>
     <Navbar />
     <main className="bg-background text-foreground nav-offset">
-      <SEOHead title={`${s.name} | Funktioner och användning`} description={s.shortDescription || s.what || `${s.name} från ${s.vendor}. Produktinformation och nästa steg.`} canonicalPath={isvProductPath(s.id)} dateModified="2026-11-26" breadcrumbs={[{ name: 'Tilläggslösningar', url: '/tillagg/' }, { name: s.name, url: isvProductPath(s.id) }]} />
+      <SEOHead title={`${s.name} | Funktioner och användning`} description={s.shortDescription || s.what || `${s.name} från ${s.vendor}. Produktinformation och nästa steg.`} canonicalPath={isvProductPath(s.id)} dateModified="2026-12-10" breadcrumbs={[{ name: 'Tilläggslösningar', url: '/tillagg/' }, { name: s.name, url: isvProductPath(s.id) }]} />
       <IsvProductPresentation solution={s} />
     </main><Footer />
   </>;

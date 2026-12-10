@@ -15,6 +15,7 @@ import { nowrapBrand } from '@/lib/nowrapBrand';
 import partnerData from '@/data/partnerData.json';
 import type { IsvSolution } from '@/data/bcIsvSolutions';
 import IsvBrandHero from '@/components/isv/IsvBrandHero';
+import IsvCatalogLaunchNote from '@/components/isv/IsvCatalogLaunchNote';
 import { useIsvBrand, useIsvCampaignTheme } from '@/lib/isvBrand';
 
 /** Tom yta i ett exempel: visar var leverantörens eget material hamnar, utan påhittat innehåll. */
@@ -99,6 +100,7 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
         </div>
       </header>}
 
+      <IsvCatalogLaunchNote />
       <section id="produkter" className={`${section} scroll-mt-32`}>
         <p className="text-sm text-accent font-semibold mb-3">Produktportfölj</p>
         <Sub className="text-3xl font-semibold mb-8">Lösningar från {vendor.name}</Sub>

@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import BcIsvCatalog from "@/components/BcIsvCatalog";
+import IsvCatalogLaunchNote from "@/components/isv/IsvCatalogLaunchNote";
 import { BadgeCheck, Layers, ShieldCheck } from "lucide-react";
 import { ISV_PRODUCTS } from "@/data/isvProfileOptions";
 import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
@@ -99,6 +100,7 @@ const D365TillaggKatalog = () => {
           </div>
         </section>
 
+        <IsvCatalogLaunchNote />
         <div className="container mx-auto px-4 sm:px-6 max-w-6xl py-10 sm:py-14">
           <h2 className="sr-only">Tilläggslösningar</h2>
           <BcIsvCatalog

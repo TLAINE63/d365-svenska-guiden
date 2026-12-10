@@ -778,3 +778,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Ny huvudadress /tillagg/ med egna adresser för Business Central, Finance & Supply Chain och CRM; gamla adresser leder vidare och alla interna länkar är bytta.
 - [x] Mörkblå öppning med systemflikar, större sökruta, behov som valrutor och träffrad ovanför korten. Kontrollerad på dator och mobil.
 - [ ] Publicering behövs snarast: sökfunktionen och AI-svaren länkar redan till /tillagg/, som finns på den publicerade sajten först efter publicering.
+
+## Rapporturval och ISV-lansering (2026-12-10)
+- [x] Inkludera interna besök och uteslut robotar i Wrapped och Market Insight.
+- [x] Visa novemberlanseringen även på öppna ISV-sidor och erbjudanden.
+- [x] Beräkningar testade, riktiga ISV-Wrapped och Market Insight förhandsgranskade inloggad utan utskick; lanseringstext kontrollerad på system-, produkt- och leverantörssidor samt mobil.

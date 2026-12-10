@@ -6,7 +6,7 @@ import { visitorKey } from '../_shared/siteTraffic.ts';
 import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange, vendorPath } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
-import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock } from './marketInsightModel.ts';
+import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock, isReportBot } from './marketInsightModel.ts';
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pageStage.ts';
 import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
 
@@ -80,7 +80,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   if (input.period === 'addons' && input.kind !== 'isv') throw new Error('Perioden gäller bara ISV-Wrapped.');
   const range = reportRange(input.period,now.slice(0,10),partner?.published_at || partner?.created_at || first.data?.[0]?.visited_at,input.start,input.end);
   const since = `${range.start}T00:00:00Z`;
-  const [traffic, identified, partnerData, registry, solutions, events, stageRules] = await Promise.all([
+  const [rawTraffic, identified, partnerData, registry, solutions, events, stageRules] = await Promise.all([
     all(db,'visitor_analytics','id,page_path,session_id,ip_anonymized,visited_at,stage,is_internal,user_agent,geo_country_code','visited_at',since,range.until),
     all(db,'snitcher_visits','id,organisation_uuid,company_domain,company_name,company_industry,visited_urls,session_started_at','session_started_at',since,range.until),
     partner ? computePartnerBuckets(db,new Date(since),new Date(range.until),()=> 'wrapped') : Promise.resolve(null),
@@ -89,7 +89,8 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
     all(db,'partner_tracking_events','id,event_name,session_id,created_at','created_at',since,range.until),
     db.from('page_stage_rules').select('pattern,stage,priority,active'),
   ]);
-  // The shared Market Insight charts use that report's own selection (no internal or robot traffic); the Wrapped totals above keep counting every visit.
+  // Every traffic-derived Wrapped figure uses the same robot filter as Market Insight, retaining internal visits.
+  const traffic = rawTraffic.filter((row: { user_agent?: string | null }) => !isReportBot(row));
   const rules = sortStageRules(stageRules.data?.length ? stageRules.data : DEFAULT_STAGE_RULES);
   const insight = marketInsight(traffic, events, range.start, range.end, p => stageForPath(rules, p));
   if (registry.error || solutions.error) throw new Error('Kunde inte läsa registerantal.');

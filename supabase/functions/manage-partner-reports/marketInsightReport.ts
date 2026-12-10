@@ -29,7 +29,7 @@ const mon = (k: string) => months[Number(k.slice(5, 7)) - 1];
 export function insightHighlights(m: MarketInsight): string[] {
   const [erp, crm, ai, isv] = m.areas;
   const out: string[] = [];
-  out.push(`${fmt(m.data.visitors)} besökaridentiteter stod för ${fmt(m.data.pageviews)} sidvisningar under perioden, efter att intern trafik och känd robottrafik har räknats bort.`);
+  out.push(`${fmt(m.data.visitors)} besökaridentiteter stod för ${fmt(m.data.pageviews)} sidvisningar under perioden, inklusive interna besök men utan känd robottrafik.`);
   if (crm.visitors >= INSIGHT_MIN_GROUP && erp.visitors) out.push(`CRM & Customer Experience har ${fmt(crm.visitors)} besökaridentiteter, vilket motsvarar ${dec(crm.visitors / erp.visitors * 100)}\u00a0% av ERP:s räckvidd. Räknat i sidvisningar är motsvarande andel ${dec(crm.views / Math.max(1, erp.views) * 100)}\u00a0%.`);
   if (crm.only !== null && crm.only >= INSIGHT_MIN_GROUP) out.push(`${dec(crm.onlyShare!)}\u00a0% av CRM-publiken har inte besökt sidor om ERP eller AI & Power Platform. d365.se har alltså en egen CRM-publik.`);
   if (erp.profileVisitors >= INSIGHT_MIN_GROUP && crm.profileVisitors >= INSIGHT_MIN_GROUP) out.push(`${dec(crm.profileShare)}\u00a0% av CRM-publiken och ${dec(erp.profileShare)}\u00a0% av ERP-publiken har också besökt partnerprofiler.`);
@@ -93,7 +93,7 @@ ${open('insikter', 'Rapporten beskriver observerat beteende på d365.se. Den mä
 ${open('rackvidd')}<div class="kpis">${kpi(fmt(m.data.visitors), 'Besökaridentiteter', true)}${kpi(fmt(m.data.pageviews), 'Sidvisningar')}${kpi(`${dec(m.engagement.returningShare)}\u00a0%`, 'Återkom minst en annan dag')}${kpi(fmt(x.identified.site), 'Identifierade företag')}</div>
 <h3>Vad är identifierade företag?</h3><p class="flag">${esc(IDENTIFIED_COMPANIES_TEXT)}</p>
 <h3>Hur många dagar besökarna har varit aktiva</h3>${bars([{ label: 'En dag', value: m.engagement.oneDay }, { label: 'Två till tre dagar', value: m.engagement.twoToThree }, { label: 'Fyra dagar eller fler', value: m.engagement.fourPlus }])}
-<h3>Från rå trafik till rapportens underlag</h3>${table(['Urval', 'Sidvisningar'], [['Alla registrerade sidvisningar i perioden', m.data.raw], ['Borträknat: intern trafik och partneradministration', m.data.internal], ['Borträknat: känd robottrafik', m.data.bots], ['<strong>Rapportens underlag</strong>', m.data.pageviews]])}
+<h3>Från rå trafik till rapportens underlag</h3>${table(['Urval', 'Sidvisningar'], [['Alla registrerade sidvisningar i perioden', m.data.raw], ['Ingår i underlaget: interna besök och partneradministration', m.data.internal], ['Borträknat: känd robottrafik', m.data.bots], ['<strong>Rapportens underlag</strong>', m.data.pageviews]])}
 ${note(`Land är känt för ${fmt(m.data.countryKnown)} av sidvisningarna. Av dem kommer ${dec(m.data.swedenShare)}\u00a0% från Sverige. För övriga sidvisningar saknas uppgift om land.`)}${close(2)}
 ${open('stadier', 'Varje sida på d365.se hör till ett av köpresans sju stadier. Fördelningen visar vilka sidor som besöks, inte i vilket köpstadium en enskild besökare befinner sig.')}${stageBar(m.stages, m.stageOther.reduce((n, s) => n + s.views, 0), m.data.pageviews)}${legend}
 ${table(['Stadium', 'Sidvisningar', 'Andel', 'Besökaridentiteter'], m.stages.map(s => [`${s.stage} ${esc(s.name)}`, s.views, `${dec(s.viewShare)}\u00a0%`, safe(s.visitors)]))}
@@ -116,7 +116,7 @@ ${m.data.partialMonths.length ? note('Ofullständiga månader visas ljusare och 
 ${open('metod')}<table><tbody>
 <tr><td><strong>Källor</strong></td><td>Sajtens registrerade sidvisningar, registrerade aktiviteter i verktygen, företagsidentifiering samt partner- och tilläggsregistret.</td></tr>
 <tr><td><strong>Mätperiod</strong></td><td>${m.start} till ${m.end}. Datauttag ${x.createdAt.slice(0, 10)}.</td></tr>
-<tr><td><strong>Urval</strong></td><td>Intern trafik, partneradministration och känd robottrafik är borträknade. Besök från partners och leverantörer på öppna sidor ingår och kan inte skiljas från köpares besök.</td></tr>
+<tr><td><strong>Urval</strong></td><td>Interna besök och partneradministration ingår. Känd robottrafik är borträknad. Besök från partners och leverantörer ingår och kan inte skiljas från köpares besök.</td></tr>
 <tr><td><strong>Besökaridentitet</strong></td><td>En anonymiserad nätadress, räknad en gång för hela perioden. Flera personer på samma nät kan räknas som en, och samma person kan räknas flera gånger. En identitet är inte en verifierad person eller ett företag.</td></tr>
 <tr><td><strong>Lösningsområden</strong></td><td>Avgörs av vilken sida som besöks. Direkt intresse är produkt- och områdessidor. Indirekt intresse är artiklar och guider om området. Gemensamma beslutsverktyg räknas inte till något område.</td></tr>
 <tr><td><strong>Köpresans stadier</strong></td><td>Sidans stadium enligt de stadieregler som gäller vid datauttaget. Äldre adresser räknas till sin nuvarande sida. Stadierna beskriver sidor, inte enskilda besökares köpstadium.</td></tr>

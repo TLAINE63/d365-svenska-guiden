@@ -5,3 +5,5 @@
 - The Market Insight archive (market_insight_reports, service role only) stores the server-built HTML snapshot, never client HTML; a DB trigger locks approved rows against update and delete, so an approved version stays the version of record.
 - ISV Wrapped's period `addons` starts at ADDON_CATALOG_START in wrappedModel.ts and its add-on areas reuse needForCategory from _shared/isvBuyerNeeds.ts (src/lib/isvBuyerNeeds.ts only re-exports it), so the report and the catalogue never group add-ons differently.
 - insightCharts.ts is the only mail-safe rendering of the Market Insight charts and writes each chart's comment from the model; every Wrapped kind and the Market Insight mail call it, and IDENTIFIED_COMPANIES_TEXT and addonLaunchNote in marketInsightModel.ts are the single wording for identified companies and the add-on catalogue's launch, so no report explains a figure differently.
+
+- Wrapped traffic totals, add-on breakdowns and Market Insight share isReportBot from marketInsightModel.ts and retain internal visits, so every visit-derived chart uses the same selection.

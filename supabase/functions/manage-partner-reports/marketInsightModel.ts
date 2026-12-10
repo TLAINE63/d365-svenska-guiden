@@ -66,6 +66,8 @@ export const INSIGHT_TOOLS: { key: string; label: string; test: (p: string) => b
 const PRIVATE = ['/partner', '/basic', '/admin', '/redaktion', '/partner-update', '/partner-uppdatering', '/partner-events', '/partner-performance', '/partner-portal', '/isv-profil', '/isv-erbjudande', '/forhandsvisning', '/forfragan', '/partnersvar', '/avregistrera', '/nyhetsbrev', '/auth', '/login', '/konto', '/bekrafta-forfragan'];
 const INTERNAL = ['/admin', '/redaktion', '/forhandsvisning'];
 const BOT = /(bot|crawl|spider|headless|lighthouse|scrap|python|curl|wget|monitor)/i;
+/** Shared report selection: internal visits stay, known robots do not. */
+export const isReportBot = (row: { user_agent?: string | null }) => Boolean(row.user_agent && BOT.test(row.user_agent));
 type Count = { label: string; views: number; visitors: number };
 const who = (r: InsightRow) => r.ip_anonymized && r.ip_anonymized !== 'unknown' ? r.ip_anonymized : r.session_id;
 const pct = (part: number, whole: number) => whole ? Math.round(part / whole * 1000) / 10 : 0;
@@ -77,8 +79,8 @@ export function marketInsight(rows: InsightRow[], events: InsightEvent[], start:
   for (const r of rows) {
     const p = insightPath(r.page_path);
     const stage = stageOf ? stageOf(p) : r.stage || 'omarkt';
-    if (r.is_internal || ['intern', 'partneradmin'].includes(r.stage || '') || ['intern', 'partneradmin'].includes(stage) || under(p, INTERNAL)) { internal++; continue; }
-    if (r.user_agent && BOT.test(r.user_agent)) { bots++; continue; }
+    if (isReportBot(r)) { bots++; continue; }
+    if (r.is_internal || ['intern', 'partneradmin'].includes(r.stage || '') || ['intern', 'partneradmin'].includes(stage) || under(p, INTERNAL)) internal++;
     if (!r.geo_country_code) noCountry++; else if (r.geo_country_code === 'SE') sweden++;
     kept.push({ ...r, p, id: who(r), stage });
   }
