@@ -21,6 +21,7 @@ import { hasAnyObservedProduct, hasObservedProduct } from "@/lib/basicPartnerMat
 import { usePartnerImpressions } from "@/hooks/usePartnerImpressions";
 import VerifiedOnlyToggle from "@/components/VerifiedOnlyToggle";
 import PartnerBasicCard from "@/components/partner/PartnerBasicCard";
+import PartnerCard from "@/components/PartnerCard";
 import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -292,14 +293,23 @@ export default function AllD365Partners() {
                 context="Alla partners utan träffar"
               />
             ) : (
-               <ul className="grid lg:grid-cols-2 gap-4">
+               <ul className="grid lg:grid-cols-2 gap-6">
                 {profiled.map((p) => (
                   <li key={p.id} className="h-full">
-                     <IndustryVerifiedPartnerCard
-                       partner={p}
-                       productKey={productFilter === "all" ? null : productFilter}
-                       productLabel={productFilter === "all" ? null : productOptions.find((option) => option.key === productFilter)?.label || null}
-                     />
+                     {p.is_featured === true ? (
+                       <PartnerCard
+                         partner={p}
+                         profileUrl={`/partner/${p.slug}/`}
+                         productKey={productFilter === "all" ? null : productFilter}
+                         highlightedProduct={productFilter === "all" ? undefined : productOptions.find((option) => option.key === productFilter)?.label}
+                       />
+                     ) : (
+                       <IndustryVerifiedPartnerCard
+                         partner={p}
+                         productKey={productFilter === "all" ? null : productFilter}
+                         productLabel={productFilter === "all" ? null : productOptions.find((option) => option.key === productFilter)?.label || null}
+                       />
+                     )}
                   </li>
                 ))}
               </ul>

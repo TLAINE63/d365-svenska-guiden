@@ -15,6 +15,7 @@ import { useBasicPartners } from "@/hooks/useBasicPartners";
 import BasicIndustryFootnote from "@/components/BasicIndustryFootnote";
 import { useState } from "react";
 import VerifiedOnlyToggle from "@/components/VerifiedOnlyToggle";
+import PartnerCard from "@/components/PartnerCard";
 import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
 import PartnerBasicCard from "@/components/partner/PartnerBasicCard";
 import { usePartnerImpressions } from "@/hooks/usePartnerImpressions";
@@ -153,13 +154,14 @@ const PartnersPerBransch = () => {
                           för vägledning.
                         </p>
                       ) : (
-                        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <ul className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                           {list.map((p) => (
                             <li key={p.id} className="h-full">
-                              <IndustryVerifiedPartnerCard
-                                partner={p}
-                                industry={industry.name}
-                              />
+                              {p.is_featured === true ? (
+                                <PartnerCard partner={p} profileUrl={`/partner/${p.slug}/`} highlightedIndustry={industry.name} />
+                              ) : (
+                                <IndustryVerifiedPartnerCard partner={p} industry={industry.name} />
+                              )}
                             </li>
                           ))}
                         </ul>
