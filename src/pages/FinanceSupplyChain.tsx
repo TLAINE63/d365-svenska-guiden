@@ -35,7 +35,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, FileText } from "lucide-react";
 import { FilterButtons } from "@/components/FilterButtons";
 import { SizeFilters } from "@/components/SizeFilters";
 import LeadCTA from "@/components/LeadCTA";
-import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
+import ProductPagePartnerCard from "@/components/partner/ProductPagePartnerCard";
 import BuyerManual from "@/components/BuyerManual";
 import CostBreakdown from "@/components/CostBreakdown";
 import ComparisonQuickLinks from "@/components/ComparisonQuickLinks";
@@ -583,7 +583,7 @@ savePlan={{ ref: "finance-scm", label: "Finance & Supply Chain Management", url:
  return (
  <div key={partner.slug} className="flex flex-col gap-2">
 {isResellerOf(partner.slug, isvChoice) && <Badge variant="secondary" className="self-start">Återförsäljare av {isvChoice?.name}</Badge>}
-<IndustryVerifiedPartnerCard
+<ProductPagePartnerCard
  key={index}
  partner={partner}
  profileUrl={profileUrl}

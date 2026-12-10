@@ -45,7 +45,7 @@ import { ArrowRight } from "lucide-react";
 import { FilterButtons } from "@/components/FilterButtons";
 import { SizeFilters } from "@/components/SizeFilters";
 import LeadCTA from "@/components/LeadCTA";
-import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
+import ProductPagePartnerCard from "@/components/partner/ProductPagePartnerCard";
 import SearchResultSummary from "@/components/partner/SearchResultSummary";
 import CostBreakdown from "@/components/CostBreakdown";
 
@@ -580,7 +580,7 @@ savePlan={{ ref: "business-central", label: "Business Central", url: "/businessc
  return (
  <div key={partner.slug} className="flex flex-col gap-2">
 {isResellerOf(partner.slug, isvChoice) && <Badge variant="secondary" className="self-start">Återförsäljare av {isvChoice?.name}</Badge>}
-<IndustryVerifiedPartnerCard
+<ProductPagePartnerCard
  key={index}
  partner={partner}
  profileUrl={profileUrl}

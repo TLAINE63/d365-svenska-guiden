@@ -36,7 +36,7 @@ import { ArrowRight, ExternalLink, FileText } from "lucide-react";
 import { FilterButtons, MultiFilterButtons } from "@/components/FilterButtons";
 import { SizeFilters } from "@/components/SizeFilters";
 import LeadCTA from "@/components/LeadCTA";
-import IndustryVerifiedPartnerCard from "@/components/partner/IndustryVerifiedPartnerCard";
+import ProductPagePartnerCard from "@/components/partner/ProductPagePartnerCard";
 import SearchResultSummary from "@/components/partner/SearchResultSummary";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
@@ -788,7 +788,7 @@ const CRM = () => {
  {prioritizeResellers(crmOrdered, isvChoice).map((partner, index) => (
 <div key={partner.slug} className="flex flex-col gap-2">
 {isResellerOf(partner.slug, isvChoice) && <Badge variant="secondary" className="self-start">Återförsäljare av {isvChoice?.name}</Badge>}
-<IndustryVerifiedPartnerCard
+<ProductPagePartnerCard
  key={index}
  partner={partner}
  profileUrl={`/partner/${partner.slug}/`}
