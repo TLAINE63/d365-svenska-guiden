@@ -13,13 +13,18 @@ import type { ToolPdfOptions } from "@/utils/generateToolUnderlagPdf";
 import type { ContactSection } from "@/components/plan/PlanContactDialog";
 import thomasPhoto from "@/assets/thomas-laine.jpeg";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
+import { trackAdsBookingConversion } from "@/utils/googleAdsConversion";
+import { signalBuyerActivity } from "@/lib/buyerEvents";
+import { ADVISOR_BOOKING_URL } from "@/data/organization";
 
 const PlanContactDialog = lazy(() => import("@/components/plan/PlanContactDialog"));
 
-interface Props { tool: string; product?: string; className?: string; entry?: Omit<ToolEntry, "at" | "tool">; pdf?: ToolPdfOptions; onDownloaded?: () => void }
+interface Props { tool: string; product?: string; className?: string; entry?: Omit<ToolEntry, "at" | "tool">; pdf?: ToolPdfOptions; onDownloaded?: () => void;
+  /** Visar bokningslänken under frågeknappen, så sidan inte behöver en egen bokningsruta. */
+  bookingPlacement?: string }
 
 /** Del 3: premium-PDF + Min plan och förfrågan med svaren förifyllda. */
-export default function ToolResultNextStep({ tool, product, className = "", entry, pdf: pdfOptions, onDownloaded }: Props) {
+export default function ToolResultNextStep({ tool, product, className = "", entry, pdf: pdfOptions, onDownloaded, bookingPlacement }: Props) {
   const { pathname } = useLocation();
   const [saved, setSaved] = useState(false);
   const [inPlan, setInPlan] = useState(false);
@@ -122,11 +127,14 @@ export default function ToolResultNextStep({ tool, product, className = "", entr
           <h3 className="text-lg font-semibold leading-snug">Osäker på något i resultatet? Fråga Thomas</h3>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Thomas Laine har arbetat med Dynamics i 30 år och svarar personligen via e-post. Kostnadsfritt. Ni väljer vad som skickas och ingen partner kontaktas.</p>
         </div>
-        <Button variant="outline" className="h-auto min-h-12 shrink-0 whitespace-normal bg-background px-6 text-base" onClick={() => {
+        <div className="flex shrink-0 flex-col items-start gap-2 sm:items-center">
+        <Button variant="outline" className="h-auto min-h-12 whitespace-normal bg-background px-6 text-base" onClick={() => {
           const t = resolve();
           setHelpSections(t ? [{ key: `tool:${tool}`, label: t.label, lines: [...(t.industry ? [`Bransch: ${t.industry}`] : []), ...Object.entries(t.values).map(([k, v]) => `${k}: ${v}`)] }] : []);
           trackLeadStep("nasta_steg_klick", tool);
         }}><MessageCircle className="h-4 w-4 shrink-0" aria-hidden />{aiCase ? "Diskutera ert AI-case i 20 minuter" : "Ställ en fråga om resultatet"}</Button>
+        {bookingPlacement && <a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-booking-placement={bookingPlacement} className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => { trackFunnelEvent({ event_type: "cta_click", event_name: "booking_click", metadata: { placement: bookingPlacement, path: window.location.pathname } }); trackAdsBookingConversion(); signalBuyerActivity("booking_click", "bokning"); }}>eller boka 20 minuter direkt</a>}
+        </div>
       </div>
       {helpSections && <Suspense fallback={null}><PlanContactDialog mode="advisory" onClose={() => setHelpSections(null)} topic={{
         title: "Ställ en fråga om ert underlag", description: "Skriv vad ni vill kontrollera. Thomas svarar personligen, ingen partner kontaktas.",

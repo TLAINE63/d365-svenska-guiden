@@ -1,5 +1,4 @@
 import ToolResultNextStep from "@/components/tools/ToolResultNextStep";
-import BookingOffer from "@/components/advisory/BookingOffer";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, FileDown, MessageSquare, RotateCcw, Users } from "lucide-react";
@@ -445,8 +444,7 @@ const CrmMatchningstestResultat = ({ productKey }: Props) => {
               />
 
 
-              <ToolResultNextStep tool={`match_${productKey}`.slice(0, 40)} product={productKey} className="mb-6" entry={{ label: `Matchningstest ${config.productName}`, values: { Matchningsgrad: `${score.total}/100`, Resultat: level.headline, "Starkaste behov": tops.map((t) => t.key).join(", ") } }} />
-              <BookingOffer placement={`matchning-${productKey}`} />
+              <ToolResultNextStep bookingPlacement={`matchning-${productKey}`} tool={`match_${productKey}`.slice(0, 40)} product={productKey} className="mb-6" entry={{ label: `Matchningstest ${config.productName}`, values: { Matchningsgrad: `${score.total}/100`, Resultat: level.headline, "Starkaste behov": tops.map((t) => t.key).join(", ") } }} />
 
               {/* Vidare läsning */}
               <Card>

@@ -1,5 +1,4 @@
 import ToolResultNextStep from "@/components/tools/ToolResultNextStep";
-import BookingOffer from "@/components/advisory/BookingOffer";
 import { createPdfDocument } from "@/utils/pdfDocument";
 import PartnerCtaBlock from "@/components/PartnerCtaBlock";
 import { useToolResultSignal } from "@/hooks/useToolResultSignal";
@@ -3372,8 +3371,7 @@ const SalesMarketingNeedsAnalysis = () => {
  </CardContent>
  </Card>
 
- <ToolResultNextStep tool="behov_crm" product="sales" className="mb-8" entry={{ label: "Behovsanalys Sales & Marketing", industry: data.industry || undefined, values: {  } }} />
- <BookingOffer placement="behov-crm" className="mt-8" />
+ <ToolResultNextStep bookingPlacement="behov-crm" tool="behov_crm" product="sales" className="mb-8" entry={{ label: "Behovsanalys Sales & Marketing", industry: data.industry || undefined, values: {  } }} />
  {/* FÖRESLAGNA PARTNERS */}
  <SuggestedPartnersCTA
  product="sales"

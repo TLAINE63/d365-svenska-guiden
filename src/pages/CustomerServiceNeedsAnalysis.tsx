@@ -1,5 +1,4 @@
 import ToolResultNextStep from "@/components/tools/ToolResultNextStep";
-import BookingOffer from "@/components/advisory/BookingOffer";
 import { createPdfDocument } from "@/utils/pdfDocument";
 import PartnerCtaBlock from "@/components/PartnerCtaBlock";
 import { useToolResultSignal } from "@/hooks/useToolResultSignal";
@@ -2087,8 +2086,7 @@ const CustomerServiceNeedsAnalysis = () => {
  </div>
  </div>
 
- <ToolResultNextStep tool="behov_service" product="customer-service" className="mb-8" entry={{ label: "Behovsanalys Customer Service", industry: data.industry || undefined, values: {  } }} />
- <BookingOffer placement="behov-service" />
+ <ToolResultNextStep bookingPlacement="behov-service" tool="behov_service" product="customer-service" className="mb-8" entry={{ label: "Behovsanalys Customer Service", industry: data.industry || undefined, values: {  } }} />
  {/* FÖRESLAGNA PARTNERS */}
  <SuggestedPartnersCTA
  product="service"

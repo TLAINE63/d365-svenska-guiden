@@ -1,5 +1,4 @@
 import ToolResultNextStep from "@/components/tools/ToolResultNextStep";
-import BookingOffer from "@/components/advisory/BookingOffer";
 import { useEffect, useMemo, useState } from "react";
 import { useToolResultSignal } from "@/hooks/useToolResultSignal";
 import { Link, useNavigate } from "react-router-dom";
@@ -283,8 +282,7 @@ const FscmMatchningstest = () => {
  </div>
  </main>
 
- {score && showResult && <div className="container mx-auto max-w-6xl px-4 mb-6"><ToolResultNextStep tool="match_fscm" product="finance-supply-chain" entry={{ label: "Matchningstest Finance & Supply Chain", industry: typeof answers.q3_industry === "string" ? answers.q3_industry : undefined, values: { Matchning: `${score.total ?? ""}` } }} /></div>}
- {score && showResult && <BookingOffer placement="matchning-fscm" className="container mx-auto max-w-6xl px-4" />}
+ {score && showResult && <div className="container mx-auto max-w-6xl px-4 mb-6"><ToolResultNextStep bookingPlacement="matchning-fscm" tool="match_fscm" product="finance-supply-chain" entry={{ label: "Matchningstest Finance & Supply Chain", industry: typeof answers.q3_industry === "string" ? answers.q3_industry : undefined, values: { Matchning: `${score.total ?? ""}` } }} /></div>}
  {score && <SuggestedPartnersCTA product="fsc" />}
  <Footer />
  </div>

@@ -1,5 +1,4 @@
 import ToolResultNextStep from "@/components/tools/ToolResultNextStep";
-import BookingOffer from "@/components/advisory/BookingOffer";
 import { useEffect, useMemo, useState } from "react";
 import { useToolResultSignal } from "@/hooks/useToolResultSignal";
 import { Link, useNavigate } from "react-router-dom";
@@ -208,8 +207,7 @@ const BcMatchningstest = () => {
         </div>
       </main>
 
-      {result && showResult && <div className="container mx-auto max-w-6xl px-4 mb-6"><ToolResultNextStep tool="match_bc" product="business-central" entry={{ label: "Matchningstest Business Central", industry: result.segmentLabel || undefined, values: { Segment: result.segmentLabel || "" } }} /></div>}
-      {result && showResult && <BookingOffer placement="matchning-bc" className="container mx-auto max-w-6xl px-4" />}
+      {result && showResult && <div className="container mx-auto max-w-6xl px-4 mb-6"><ToolResultNextStep bookingPlacement="matchning-bc" tool="match_bc" product="business-central" entry={{ label: "Matchningstest Business Central", industry: result.segmentLabel || undefined, values: { Segment: result.segmentLabel || "" } }} /></div>}
       {result && showResult && <SuggestedPartnersCTA product="bc" />}
       <Footer />
     </div>
