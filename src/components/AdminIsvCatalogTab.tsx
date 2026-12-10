@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import { Pencil, Puzzle, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { BC_ISV_SOLUTIONS, type IsvSolution } from "@/data/bcIsvSolutions";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { IsvOverride } from "@/hooks/useIsvSolutions";
+import { useIsvSolutions, type IsvOverride } from "@/hooks/useIsvSolutions";
 import AdminIsvInvitationsTab from "@/components/AdminIsvInvitationsTab";
 import { ISV_PRODUCTS, ISV_INDUSTRIES } from "@/data/isvProfileOptions";
 import IsvPartnerPicker from "@/components/IsvPartnerPicker";
@@ -19,7 +18,6 @@ import AdminIsvNewSolutions from "@/components/AdminIsvNewSolutions";
 import AdminIsvStatusPanel from "@/components/AdminIsvStatusPanel";
 import IsvFreshnessCard from "@/components/IsvFreshnessCard";
 import IsvStatsCard from "@/components/IsvStatsCard";
-import IsvProfileLauncher from "@/components/isv/IsvProfileLauncher";
 
 interface Props {
   token: string | null;
@@ -48,14 +46,23 @@ interface EditState {
   sales_contact_phone: string;
 }
 
-const toEdit = (s: IsvSolution, o?: IsvOverride): EditState => ({
+type EditSource = Pick<IsvSolution, "id" | "name"> & Partial<IsvSolution>;
+
+const VIEWS = [
+  ["leverantorer", "Leverantörer och produkter"],
+  ["inskickat", "Inskickat och profileringslänkar"],
+  ["register", "Produktregister"],
+  ["statistik", "Statistik och aktualitet"],
+] as const;
+
+const toEdit = (s: EditSource, o?: IsvOverride): EditState => ({
   solution_id: s.id,
   name: s.name,
-  short_description: o?.short_description ?? s.shortDescription,
-  what: o?.what ?? s.what,
-  when_fits: o?.when_fits ?? s.whenFits,
-  use_cases: (o?.use_cases ?? s.useCases).join("\n"),
-  combos: (o?.combos ?? s.combos).join("\n"),
+  short_description: o?.short_description ?? s.shortDescription ?? "",
+  what: o?.what ?? s.what ?? "",
+  when_fits: o?.when_fits ?? s.whenFits ?? "",
+  use_cases: (o?.use_cases ?? s.useCases ?? []).join("\n"),
+  combos: (o?.combos ?? s.combos ?? []).join("\n"),
   products: o?.products ?? s.products ?? [],
   industries: o?.industries ?? s.industryFocus ?? [],
   partner_slugs: o?.partner_slugs ?? [],
@@ -74,14 +81,22 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
   const [overrides, setOverrides] = useState<Record<string, IsvOverride>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<EditState | null>(null);
-  const [sortKey, setSortKey] = useState<"name" | "vendor">("name");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const liveSolutions = useIsvSolutions();
+  const [params, setParams] = useSearchParams();
+  const view = VIEWS.some(([id]) => id === params.get("isvvy")) ? params.get("isvvy")! : "leverantorer";
+  const setView = (id: string) => {
+    const next = new URLSearchParams(params);
+    if (id === "leverantorer") next.delete("isvvy"); else next.set("isvvy", id);
+    setParams(next, { replace: true });
+  };
 
-  const toggleSort = (key: "name" | "vendor") => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortKey(key); setSortDir("asc"); }
+  /** Texterna utgår från den publicerade produkten, annars kodkatalogen, annars bara namnet. */
+  const openTexts = (p: { solution_id: string; name: string; vendor?: string | null }) => {
+    const source: EditSource = liveSolutions.find((s) => s.id === p.solution_id)
+      || BC_ISV_SOLUTIONS.find((s) => s.id === p.solution_id)
+      || { id: p.solution_id, name: p.name, vendor: p.vendor || "" };
+    setEditing(toEdit(source, overrides[p.solution_id]));
   };
 
   const baseUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/manage-isv-solutions`;
@@ -111,24 +126,6 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
   };
 
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [token]);
-
-  const visible = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = !q
-      ? [...BC_ISV_SOLUTIONS]
-      : BC_ISV_SOLUTIONS.filter(
-          (s) =>
-            s.name.toLowerCase().includes(q) ||
-            s.vendor.toLowerCase().includes(q) ||
-            s.category.toLowerCase().includes(q)
-        );
-    const val = (s: (typeof BC_ISV_SOLUTIONS)[number]) =>
-      sortKey === "name" ? s.name : (overrides[s.id]?.vendor_name || s.vendor);
-    return list.sort((a, b) => {
-      const cmp = val(a).localeCompare(val(b), "sv", { sensitivity: "base" });
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-  }, [search, sortKey, sortDir, overrides]);
 
   const save = async () => {
     if (!editing) return;
@@ -202,163 +199,39 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
 
   return (
     <div className="space-y-6">
-      <IsvProfileLauncher token={token} onSessionExpired={onSessionExpired} />
-      <AdminIsvInvitationsTab
-        token={token}
-        onSessionExpired={onSessionExpired}
-        onApproved={load}
-        contacts={Object.fromEntries(
-          Object.entries(overrides).map(([id, o]) => [
-            id,
-            { email: o.admin_contact_email || "", vendor: o.vendor_name || "" },
-          ])
-        )}
-      />
-      <IsvStatsCard token={token} onSessionExpired={onSessionExpired} />
-      <IsvFreshnessCard token={token} onSessionExpired={onSessionExpired} />
-      <AdminIsvStatusPanel token={token} onSessionExpired={onSessionExpired} editorMode={editorMode} />
-      <AdminIsvNewSolutions token={token} onSessionExpired={onSessionExpired} onChanged={load} editorMode={editorMode} />
-
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <Puzzle className="h-5 w-5 text-[hsl(var(--cta-orange))]" />
-            ISV-katalog (texter)
-          </CardTitle>
-          <CardDescription>
-            Redigera beskrivningar och texter för lösningarna i BC-tilläggskatalogen. Sparade texter
-            ersätter originaltexten publikt – återställ för att gå tillbaka till standardtexten.
-          </CardDescription>
-        </div>
-        <Input
-          placeholder="Sök lösning, leverantör eller kategori…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <p className="text-sm text-muted-foreground py-8 text-center">Laddar katalog…</p>
-        ) : (
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("name")}
-                      className="inline-flex items-center gap-1 hover:text-foreground"
-                    >
-                      Lösning
-                      <span className="text-xs">
-                        {sortKey === "name" ? (sortDir === "asc" ? "▲" : "▼") : "↕"}
-                      </span>
-                    </button>
-                  </TableHead>
-                  <TableHead>
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("vendor")}
-                      className="inline-flex items-center gap-1 hover:text-foreground"
-                    >
-                      Leverantör
-                      <span className="text-xs">
-                        {sortKey === "vendor" ? (sortDir === "asc" ? "▲" : "▼") : "↕"}
-                      </span>
-                    </button>
-                  </TableHead>
-                  <TableHead>Kontaktperson (admin)</TableHead>
-                  <TableHead>Säljkontakt</TableHead>
-                  <TableHead>Kategori</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Åtgärd</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visible.map((s) => {
-                  const o = overrides[s.id];
-                  return (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-medium">{s.name}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        <div>{o?.vendor_name || s.vendor}</div>
-                        {(o?.vendor_website || s.vendorWebsite) && (
-                          <a
-                            href={o?.vendor_website || s.vendorWebsite}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-[hsl(var(--cta-orange))] hover:underline"
-                          >
-                            {(o?.vendor_website || s.vendorWebsite || "").replace(/^https?:\/\//, "")}
-                          </a>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {o?.admin_contact_name || o?.admin_contact_email ? (
-                          <div>
-                            <div>{o?.admin_contact_name || "–"}</div>
-                            {o?.admin_contact_email && (
-                              <a href={`mailto:${o.admin_contact_email}`} className="text-xs text-muted-foreground hover:underline">
-                                {o.admin_contact_email}
-                              </a>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Saknas</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {o?.sales_contact_name || o?.sales_contact_email ? (
-                          <div>
-                            <div>{o?.sales_contact_name || "–"}</div>
-                            {o?.sales_contact_email && (
-                              <a href={`mailto:${o.sales_contact_email}`} className="text-xs text-muted-foreground hover:underline">
-                                {o.sales_contact_email}
-                              </a>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Saknas</span>
-                        )}
-                      </TableCell>
-                      <TableCell><Badge variant="outline">{s.category}</Badge></TableCell>
-                      <TableCell>
-                        {o ? (
-                          <Badge className="bg-[hsl(var(--cta-orange))]/10 text-[hsl(var(--cta-orange))] border-[hsl(var(--cta-orange))]/30" variant="outline">
-                            Redigerad
-                          </Badge>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Standard</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button size="sm" variant="outline" onClick={() => setEditing(toEdit(s, o))}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          {o && (
-                            <Button size="sm" variant="ghost" onClick={() => reset(s.id, s.name)}>
-                              <RotateCcw className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </CardContent>
+      <Tabs value={view} onValueChange={setView}>
+        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+          {VIEWS.map(([id, label]) => <TabsTrigger key={id} value={id}>{label}</TabsTrigger>)}
+        </TabsList>
+        <TabsContent value="leverantorer" className="mt-6">
+          <AdminIsvStatusPanel token={token} onSessionExpired={onSessionExpired} editorMode={editorMode} onEditTexts={openTexts} />
+        </TabsContent>
+        <TabsContent value="inskickat" className="mt-6">
+          <AdminIsvInvitationsTab
+            token={token}
+            onSessionExpired={onSessionExpired}
+            onApproved={load}
+            contacts={Object.fromEntries(
+              Object.entries(overrides).map(([id, o]) => [
+                id,
+                { email: o.admin_contact_email || "", vendor: o.vendor_name || "" },
+              ])
+            )}
+          />
+        </TabsContent>
+        <TabsContent value="register" className="mt-6">
+          <AdminIsvNewSolutions token={token} onSessionExpired={onSessionExpired} onChanged={load} editorMode={editorMode} />
+        </TabsContent>
+        <TabsContent value="statistik" className="mt-6 space-y-6">
+          <IsvStatsCard token={token} onSessionExpired={onSessionExpired} />
+          <IsvFreshnessCard token={token} onSessionExpired={onSessionExpired} />
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Redigera {editing?.name}</DialogTitle>
+            <DialogTitle>Texter och återförsäljare för {editing?.name}</DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
@@ -514,12 +387,16 @@ export default function AdminIsvCatalogTab({ token, onSessionExpired, editorMode
             </div>
           )}
           <DialogFooter>
+            {editing && overrides[editing.solution_id] && (
+              <Button variant="ghost" className="sm:mr-auto" onClick={() => reset(editing.solution_id, editing.name)}>
+                <RotateCcw className="h-4 w-4" />Återställ till originaltexten
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setEditing(null)}>Avbryt</Button>
             <Button onClick={save} disabled={saving}>{saving ? "Sparar…" : "Spara"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
     </div>
   );
 }

@@ -1,17 +1,21 @@
 import { SwedishDatePicker } from '@/components/ui/swedish-date-picker';
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Link, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { isvLevel, isvLevelFields, premiumProductAllowance, type PublicationLevel } from "@/lib/publicationLevel";
-import { ShieldCheck } from "lucide-react";
+import { Building2, CheckCircle2, Circle, ExternalLink, Package, Search } from "lucide-react";
+import { filterGroups, presenceSteps, vendorGroups, type IsvGroupFilter } from "@/lib/isvWorkspace";
+import { isvVendorPath } from "@/lib/isvOffer";
+import { isvProductPath } from "@/lib/isvPresentation";
+import { useIsvProfileLaunch } from "@/components/isv/useIsvProfileLaunch";
 import InformationStatusBadge from "@/components/partner/InformationStatusBadge";
 import AdminIsvLogoContactDialog, { type LogoContactTarget } from "@/components/AdminIsvLogoContactDialog";
 import IsvPresentationEditor from '@/components/isv/IsvPresentationEditor';
@@ -21,6 +25,8 @@ interface Props {
   onSessionExpired: () => void;
   /** Redaktionsläge: kommersiella fält (ISV Presence, avtal) visas bara som läsbar status. */
   editorMode?: boolean;
+  /** Öppnar redigeringen av produktens texter, produktinriktning och återförsäljare. */
+  onEditTexts?: (product: { solution_id: string; name: string; vendor?: string | null }) => void;
 }
 
 type Row = Record<string, any>;
@@ -63,19 +69,34 @@ function Select({ value, options, onChange, label }: { value: string; options: [
   );
 }
 
+const LEVEL_LABEL: Record<PublicationLevel, string> = { premium: "Premium", basic: "Grundprofil", hidden: "Ej publicerad" };
+const today = () => new Date().toISOString().slice(0, 10);
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
+}
+
 /**
+ * Redaktionens samlade ISV-vy: välj en leverantör till vänster och hantera leverantören och alla dess
+ * produkter på ett ställe (nivå, verifiering, texter, återförsäljare, logotyp, kontakt och media).
  * Sprint 1.9: redaktionens manuella status för ISV-leverantörer och ISV-produkter.
  * Leverantör och produkt sätts var för sig. Premium och avtal påverkar aldrig informationsstatus eller ordning.
  */
-export default function AdminIsvStatusPanel({ token, onSessionExpired, editorMode = false }: Props) {
+export default function AdminIsvStatusPanel({ token, onSessionExpired, editorMode = false, onEditTexts }: Props) {
   const { toast } = useToast();
-  const [details, setDetails] = useState(false);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [vendors, setVendors] = useState<Row[]>([]);
   const [products, setProducts] = useState<Row[]>([]);
-  const [tab, setTab] = useState<"vendors" | "products">("vendors");
   const [q, setQ] = useState("");
-  const [levelFilter, setLevelFilter] = useState("all");
+  const [levelFilter, setLevelFilter] = useState<IsvGroupFilter>("all");
+  const [params, setParams] = useSearchParams();
+  const { launch, busy } = useIsvProfileLaunch(token, onSessionExpired);
   const [loading, setLoading] = useState(false);
   const [lc, setLc] = useState<LogoContactTarget | null>(null);
   const [presentation, setPresentation] = useState<Row | null>(null);
@@ -134,194 +155,224 @@ export default function AdminIsvStatusPanel({ token, onSessionExpired, editorMod
     await load();
   };
 
-  const [vendorFilter, setVendorFilter] = useState<{ slug: string; name: string } | null>(null);
-  const term = q.trim().toLowerCase();
-  const belongsTo = (p: Row, v: { slug: string; name: string }) =>
-    p.vendor_slug === v.slug || (p.vendor || "").toLowerCase() === v.name.toLowerCase();
-  const countFor = (v: Row) => products.filter((p) => belongsTo(p, { slug: v.slug, name: v.name })).length;
-  const vList = useMemo(() => vendors.filter((v) => (levelFilter === "all" || (levelFilter === "verified" ? v.information_status === "verified" && !!v.last_verified_date : isvLevel(v, "vendor") === levelFilter)) && (!term || `${v.name} ${v.slug}`.toLowerCase().includes(term))), [vendors, term, levelFilter]);
-  const pList = useMemo(
-    () =>
-      products.filter(
-        (p) => (levelFilter === "all" || (levelFilter === "verified" ? p.information_status === "verified" && !!p.last_verified_date : isvLevel(p, "product") === levelFilter)) && (!vendorFilter || belongsTo(p, vendorFilter)) && (!term || `${p.name} ${p.vendor}`.toLowerCase().includes(term))
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [products, term, vendorFilter, levelFilter]
-  );
-  const showVendorProducts = (v: Row) => {
-    setVendorFilter({ slug: v.slug, name: v.name });
-    setQ("");
-    setTab("products");
+  const groups = useMemo(() => vendorGroups(vendors, products), [vendors, products]);
+  const shown = useMemo(() => filterGroups(groups, q, levelFilter), [groups, q, levelFilter]);
+  const selectedKey = params.get("leverantor");
+  const group = groups.find((g) => g.key === selectedKey) ?? null;
+  const select = (key: string) => {
+    const next = new URLSearchParams(params);
+    next.set("leverantor", key);
+    setParams(next, { replace: true });
   };
 
-  const publishCells = (r: Row, kind: "vendor" | "product", key: string) => (
-    <TableCell>
-      <div className="flex flex-col gap-1 text-xs">
-        {([["publish_d365", "d365.se"], ["publish_businesscentral", "businesscentral.se"], ["publish_d365guide", "d365guide.com"]] as const).map(([f, l]) => (
-          <label key={f} className="flex items-center gap-1.5 whitespace-nowrap">
-            <Checkbox checked={!!r[f]} onCheckedChange={(v) => save(kind, key, { [f]: !!v })} /> {l}
-          </label>
-        ))}
+  const levelSelect = (r: Row, kind: "vendor" | "product", key: string) => (
+    <Select
+      label={`Nivå på d365.se för ${r.name}`}
+      value={isvLevel(r, kind)}
+      options={[["premium", kind === "vendor" ? "ISV Presence (Premium)" : "Premiumprodukt"], ["basic", "Grundprofil"], ["hidden", "Ej publicerad"]]}
+      onChange={(v) => save(kind, key, isvLevelFields(v as PublicationLevel, kind))}
+    />
+  );
+
+  const verification = (r: Row, kind: "vendor" | "product", key: string) => {
+    const isVerified = r.verification_status === "verified";
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <InformationStatusBadge kind="isv" isvProduct={kind === "product"} showDate partner={{ information_status: r.information_status, information_verified_at: r.last_verified_date }} />
+        {isVerified
+          ? <Button variant="ghost" size="sm" disabled={savingKey === key} onClick={() => save(kind, key, { verification_status: "not_reviewed" })}>Ta bort verifiering</Button>
+          : <Button variant="outline" size="sm" disabled={savingKey === key} onClick={() => save(kind, key, { verification_status: "verified", last_verified_date: today() })}>Verifiera idag</Button>}
       </div>
-    </TableCell>
+    );
+  };
+
+  const more = (r: Row, kind: "vendor" | "product", key: string) => (
+    <details className="rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
+      <summary className="cursor-pointer font-medium">Fler inställningar</summary>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Field label="Uppgifternas källa"><Select label="Källa" value={r[kind === "vendor" ? "profile_source" : "product_source"]} options={SOURCES} onChange={(v) => save(kind, key, { [kind === "vendor" ? "profile_source" : "product_source"]: v })} /></Field>
+        <Field label="Leverantörens bekräftelse"><Select label="Bekräftelse" value={r.confirmation_status} options={CONFIRM} onChange={(v) => save(kind, key, { confirmation_status: v })} /></Field>
+        <Field label="Verifieringsdatum"><SwedishDatePicker value={r.last_verified_date} placeholder="Verifieringsdatum" onChange={(value) => save(kind, key, { last_verified_date: value })} /></Field>
+        <Field label="Visas på">
+          <div className="flex flex-col gap-1 text-xs">
+            {([["publish_d365", "d365.se"], ["publish_businesscentral", "businesscentral.se"], ["publish_d365guide", "d365guide.com"]] as const).map(([f, l]) => (
+              <label key={f} className="flex items-center gap-1.5 whitespace-nowrap">
+                <Checkbox checked={!!r[f]} onCheckedChange={(v) => save(kind, key, { [f]: !!v })} /> {l}
+              </label>
+            ))}
+          </div>
+        </Field>
+        {kind === "vendor" && <>
+          <Field label="Kontor">
+            <div className="flex flex-col gap-1">
+              <Select label="Kontor" value={r.office_scope || ""} options={OFFICE} onChange={(x) => save("vendor", key, { office_scope: x })} />
+              <input aria-label="Ort" placeholder="Ort" defaultValue={r.office_city || ""} className={sel} onBlur={(e) => e.target.value !== (r.office_city || "") && save("vendor", key, { office_city: e.target.value })} />
+              <input aria-label="Land" placeholder="Land" defaultValue={r.office_country || ""} className={sel} onBlur={(e) => e.target.value !== (r.office_country || "") && save("vendor", key, { office_country: e.target.value })} />
+            </div>
+          </Field>
+          {!editorMode && <Field label="Avtal och försäljning">
+            <div className="flex flex-col gap-1">
+              <Select label="Buyer Opportunity Agreement" value={r.buyer_opportunity_agreement_status} options={BOA} onChange={(x) => save("vendor", key, { buyer_opportunity_agreement_status: x })} />
+              <Select label="Försäljningsmodell" value={r.gtm_model || ""} options={GTM} onChange={(x) => save("vendor", key, { gtm_model: x })} />
+            </div>
+          </Field>}
+        </>}
+      </div>
+    </details>
   );
 
-  const quickPublish = (r: Row, kind: "vendor" | "product", key: string) => <>
-    <TableCell><Switch aria-label={`Publicera ${r.name}`} checked={isvLevel(r, kind) !== 'hidden'} disabled={savingKey === key} onCheckedChange={checked => save(kind, key, checked
-      ? { publish_d365: true, ...(kind === 'vendor' ? { publication_status: 'published' } : { is_published: true }) }
-      : { publish_d365: false })} /></TableCell>
-    {!details && <TableCell>{(kind === 'vendor' ? r.premium_vendor : r.premium_product) ? 'Premium' : 'Grundprofil'}</TableCell>}
-  </>;
+  const editDemo = (p: Row) => {
+    const video = window.prompt("Länk till demo eller video (https://, lämna tomt för att ta bort)", p.demo_video_url || "");
+    if (video === null) return;
+    const current = (Array.isArray(p.customer_cases) ? p.customer_cases : [])
+      .map((c: Row) => [c.title, c.text, c.url].filter(Boolean).join(" | ")).join("\n");
+    const raw = window.prompt("Kundcase, ett per rad: Titel | kort text | https://länk (valfri). Lämna tomt för inga.", current);
+    if (raw === null) return;
+    const customer_cases = raw.split(/\n|;;/).map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0])
+      .map(([title, text, url]) => ({ title, text: text || null, url: url || null }));
+    save("product", p.solution_id, { demo_video_url: video.trim(), customer_cases });
+  };
 
-  const statusCells = (r: Row, kind: "vendor" | "product", key: string) => (
-    <>
-      <TableCell><InformationStatusBadge kind="isv" isvProduct={kind === "product"} showDate partner={{ information_status: r.information_status, information_verified_at: r.last_verified_date }} /></TableCell>
-      <TableCell><Select label="Källa" value={r[kind === "vendor" ? "profile_source" : "product_source"]} options={SOURCES} onChange={(v) => save(kind, key, { [kind === "vendor" ? "profile_source" : "product_source"]: v })} /></TableCell>
-      <TableCell><Select label="Bekräftelse" value={r.confirmation_status} options={CONFIRM} onChange={(v) => save(kind, key, { confirmation_status: v })} /></TableCell>
-      <TableCell>
-        <div className="flex flex-col gap-1">
-          <Select label="Verifiering" value={r.verification_status === 'verified' ? 'verified' : 'not_reviewed'} options={[["not_reviewed", "Ej verifierad"], ["verified", "Verifierad"]]} onChange={(v) => save(kind, key, { verification_status: v, ...(v === 'verified' ? { last_verified_date: new Date().toISOString().slice(0, 10) } : {}) })} />
-          <Button variant="outline" size="sm" onClick={() => save(kind, key, { verification_status: 'verified', last_verified_date: new Date().toISOString().slice(0, 10) })}>Verifiera idag</Button>
-          <SwedishDatePicker value={r.last_verified_date} placeholder="Verifieringsdatum" onChange={(value) => save(kind, key, { last_verified_date: value })} />
-        </div>
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-col gap-2 min-w-[180px]">
-          <Select label="Publiceringsnivå" value={isvLevel(r, kind)} options={[["premium", kind === 'vendor' ? "ISV Presence (Premium)" : "Premiumprodukt"], ["basic", "Grundprofil"], ["hidden", "Ej publicerad"]]} onChange={v => save(kind, key, isvLevelFields(v as PublicationLevel, kind))} />
-          {kind === 'vendor' && <>
-            <label className="text-xs">Köpta extra Premiumprodukter
-              <Input type="number" min={0} key={`${key}-${r.extra_premium_products}`} defaultValue={r.extra_premium_products || 0} onBlur={e => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 0 && n !== (r.extra_premium_products || 0)) save(kind, key, { extra_premium_products: n }); }} />
-            </label>
-            <p className="text-xs text-muted-foreground">{products.filter(p => p.vendor_slug === key && p.premium_product).length} valda av {premiumProductAllowance(r.extra_premium_products || 0)} möjliga (3 ingår)</p>
-          </>}
-          {kind === 'product' && vendors.some(v => v.slug === r.vendor_slug && isvLevel(v, 'vendor') === 'hidden') && <p className="text-xs text-muted-foreground">Dold på d365.se eftersom leverantören är ej publicerad.</p>}
-        </div>
-      </TableCell>
-    </>
+  const levelBadge = (level: PublicationLevel) => (
+    <Badge variant={level === "premium" ? "default" : "outline"} className={`shrink-0 text-[11px] ${level === "hidden" ? "text-muted-foreground" : ""}`}>{LEVEL_LABEL[level]}</Badge>
   );
+
+  const v = group?.vendor ?? null;
+  const steps = group ? presenceSteps(group) : [];
+  const chosen = group ? group.products.filter((p) => p.premium_product).length : 0;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-accent" /> Publicering och verifiering för leverantörer och produkter
+          <Building2 className="h-5 w-5 text-accent" /> Leverantörer och produkter
         </CardTitle>
         <CardDescription>
-          Publik status härleds automatiskt: D365 Verifierad kräver verifieringen Verifierad, annars Automatiskt sammanställd. Leverantörens bekräftelse sparas men ger ingen egen nivå.
-          Leverantör och produkt sätts var för sig. Premium och avtal påverkar aldrig status eller ordning.
+          Välj en leverantör för att hantera den och alla dess produkter på ett ställe: nivå, verifiering, texter, återförsäljare, logotyp, kontakt och media.
+          Premium och avtal påverkar aldrig verifiering eller ordning i katalogen.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant={tab === "vendors" ? "default" : "outline"} onClick={() => setTab("vendors")}>Leverantörer ({vendors.length})</Button>
-          <Button size="sm" variant={tab === "products" ? "default" : "outline"} onClick={() => setTab("products")}>Produkter ({vendorFilter ? pList.length : products.length})</Button>
-          <Select label="Filtrera status" value={levelFilter} options={[["all", "Alla"], ["premium", "Premium"], ["basic", "Grundprofil"], ["hidden", "Ej publicerade"], ["verified", "Verifierade"]]} onChange={setLevelFilter} />
-          <Input className="max-w-xs h-9" placeholder="Sök…" value={q} onChange={(e) => setQ(e.target.value)} />
-          {tab === "products" && vendorFilter && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-xs">
-              Leverantör: <strong>{vendorFilter.name}</strong>
-              <button type="button" className="text-primary hover:underline" onClick={() => setVendorFilter(null)}>Visa alla</button>
-            </span>
-          )}
-          <Button size="sm" variant="outline" onClick={() => setDetails(!details)}>{details ? "Enkel lista" : "Visa alla inställningar"}</Button>
-          {loading && <span className="text-xs text-muted-foreground">Laddar…</span>}
-        </div>
-        <div className="rounded-md border overflow-x-auto max-h-[70vh]">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{tab === "vendors" ? "Leverantör" : "Produkt"}</TableHead>
-                <TableHead>Publicerad på d365.se</TableHead>
-                {!details && <TableHead>Profilnivå</TableHead>}
-                {details && <>
-                <TableHead>Publik status</TableHead>
-                <TableHead>Källa</TableHead>
-                <TableHead>Bekräftelse</TableHead>
-                <TableHead>Verifiering</TableHead>
-                <TableHead>Publiceringsnivå</TableHead>
-                {tab === "vendors" && <TableHead>Publicering / avtal</TableHead>}
-                <TableHead>Visas på</TableHead>
-                </>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {tab === "vendors"
-                ? vList.map((v) => (
-                    <TableRow key={v.slug}>
-                      <TableCell>
-                        <p className="font-medium">{v.name}</p>
-                        {details && <button type="button" className="block text-xs text-primary hover:underline mt-1" onClick={() => setLc({ kind: "vendor", key: v.slug, name: v.name, logo_url: v.logo_url, contact: v.contact, verified: v.information_status === "verified" })}>
-                          Logotyp och kontakt{v.logo_url ? " ✓" : ""}
-                        </button>}
-                        <button type="button" className="block text-xs text-primary hover:underline mt-1" onClick={() => showVendorProducts(v)}>
-                          Visa produkter ({countFor(v)})
-                        </button>
-                      </TableCell>
-                      {quickPublish(v, "vendor", v.slug)}
-                      {details && <>
-                      {statusCells(v, "vendor", v.slug)}
-                      <TableCell>
-                        <div className="flex flex-col gap-1">
-                          
- {!editorMode && <Select label="Buyer Opportunity Agreement" value={v.buyer_opportunity_agreement_status} options={BOA} onChange={(x) => save("vendor", v.slug, { buyer_opportunity_agreement_status: x })} />}
-                          {!editorMode && <Select label="Försäljningsmodell" value={v.gtm_model || ""} options={GTM} onChange={(x) => save("vendor", v.slug, { gtm_model: x })} />}
-                          <Select label="Kontor" value={v.office_scope || ""} options={OFFICE} onChange={(x) => save("vendor", v.slug, { office_scope: x })} />
-                          <input aria-label="Ort" placeholder="Ort" defaultValue={v.office_city || ""} className={sel} onBlur={(e) => e.target.value !== (v.office_city || "") && save("vendor", v.slug, { office_city: e.target.value })} />
-                          <input aria-label="Land" placeholder="Land" defaultValue={v.office_country || ""} className={sel} onBlur={(e) => e.target.value !== (v.office_country || "") && save("vendor", v.slug, { office_country: e.target.value })} />
+      <CardContent>
+        <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input className="pl-9" placeholder="Sök leverantör eller produkt…" aria-label="Sök leverantör eller produkt" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            <Select label="Filtrera leverantörer" value={levelFilter} options={[["all", "Alla leverantörer"], ["premium", "Med ISV Presence"], ["basic", "Grundprofil"], ["hidden", "Ej publicerade"], ["verified", "Verifierade"]]} onChange={(x) => setLevelFilter(x as IsvGroupFilter)} />
+            <p className="text-xs text-muted-foreground">{loading ? "Laddar…" : `${shown.length} av ${groups.length} leverantörer`}</p>
+            <ul className="max-h-64 divide-y overflow-y-auto rounded-md border lg:max-h-[70vh]" aria-label="Leverantörer">
+              {shown.map((g) => {
+                const active = g.key === selectedKey;
+                return (
+                  <li key={g.key}>
+                    <button type="button" aria-current={active ? "true" : undefined} onClick={() => select(g.key)} className={`flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-muted ${active ? "bg-muted font-semibold" : ""}`}>
+                      <span className="min-w-0">
+                        <span className="block truncate">{g.name}</span>
+                        <span className="block text-xs font-normal text-muted-foreground">{g.products.length} {g.products.length === 1 ? "produkt" : "produkter"}</span>
+                      </span>
+                      {g.vendor ? levelBadge(isvLevel(g.vendor, "vendor")) : <Badge variant="outline" className="shrink-0 text-[11px] text-muted-foreground">Ingen profil</Badge>}
+                    </button>
+                  </li>
+                );
+              })}
+              {!loading && shown.length === 0 && <li className="p-3 text-sm text-muted-foreground">Ingen leverantör eller produkt matchar.</li>}
+            </ul>
+          </div>
+
+          {!group ? (
+            <div className="rounded-lg border border-dashed p-8 text-sm text-muted-foreground">
+              <p className="text-base font-semibold text-foreground">Välj en leverantör i listan</p>
+              <p className="mt-2 max-w-xl">Sök på leverantörens eller produktens namn, till exempel Aimplan eller Document Capture. Här hanterar du sedan leverantören och dess produkter i tre steg: leverantören, produkterna och innehållet per produkt.</p>
+            </div>
+          ) : (
+            <div className="min-w-0 space-y-6" data-isv-vendor={group.key}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-2xl font-semibold">{group.name}</h3>
+                  {v?.website && <a href={v.website} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">{String(v.website).replace(/^https?:\/\//, "")}</a>}
+                </div>
+                {v && isvLevel(v, "vendor") === "premium" && group.products.length > 0 && (
+                  <Button asChild variant="outline" size="sm"><Link to={isvVendorPath(v.slug)} target="_blank">Visa leverantörssidan<ExternalLink className="h-4 w-4" /></Link></Button>
+                )}
+              </div>
+
+              {v && (
+                <div className="rounded-lg border bg-muted/30 p-4">
+                  <p className="text-sm font-semibold">Så långt har {group.name} kommit mot ISV Presence</p>
+                  <ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
+                    {steps.map((s) => (
+                      <li key={s.id} className="flex items-start gap-2">
+                        {s.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                        <span className={s.done ? "" : "text-muted-foreground"}>{s.label}<span className="sr-only">{s.done ? " (klart)" : " (återstår)"}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-xs text-muted-foreground">Logotyp, webbplats och kontakt visas för besökare först när både ISV Presence och verifiering finns. Betalning verifierar aldrig en leverantör eller produkt.</p>
+                </div>
+              )}
+
+              <section aria-labelledby="isv-ws-vendor" className="space-y-4 rounded-lg border p-4">
+                <h4 id="isv-ws-vendor" className="flex items-center gap-2 text-lg font-semibold"><Building2 className="h-4 w-4" aria-hidden="true" />1. Leverantören</h4>
+                {v ? <>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Nivå på d365.se" hint="ISV Presence ger leverantörssida och tre Premiumprodukter.">{levelSelect(v, "vendor", v.slug)}</Field>
+                    <Field label="Verifiering">{verification(v, "vendor", v.slug)}</Field>
+                    <Field label="Köpta extra Premiumprodukter" hint={`${chosen} valda av ${premiumProductAllowance(v.extra_premium_products || 0)} möjliga (3 ingår)`}>
+                      <Input type="number" min={0} className="h-9 max-w-[8rem]" aria-label="Köpta extra Premiumprodukter" key={`${v.slug}-${v.extra_premium_products}`} defaultValue={v.extra_premium_products || 0} onBlur={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 0 && n !== (v.extra_premium_products || 0)) save("vendor", v.slug, { extra_premium_products: n }); }} />
+                    </Field>
+                    <Field label="Kontakt hos leverantören">
+                      <p className="text-sm">{v.contact?.contact_name || v.contact?.contact_email ? [v.contact?.contact_name, v.contact?.contact_email].filter(Boolean).join(", ") : <span className="text-muted-foreground">Ingen kontakt registrerad</span>}</p>
+                    </Field>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setLc({ kind: "vendor", key: v.slug, name: v.name, logo_url: v.logo_url, contact: v.contact, verified: v.information_status === "verified" })}>Logotyp och kontakt{v.logo_url ? " ✓" : ""}</Button>
+                    <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => launch(`vendor:${v.slug}`, { scope: "vendor", vendor_slug: v.slug })}>Öppna leverantörens profilering<ExternalLink className="h-4 w-4" /></Button>
+                  </div>
+                  {more(v, "vendor", v.slug)}
+                </> : <p className="text-sm text-muted-foreground">Den här leverantören har ingen egen profil i registret ännu. Produkterna hanteras var för sig här nedanför, och ISV Presence kan väljas först när leverantören har en profil.</p>}
+              </section>
+
+              <section aria-labelledby="isv-ws-products" className="space-y-4">
+                <h4 id="isv-ws-products" className="flex items-center gap-2 text-lg font-semibold"><Package className="h-4 w-4" aria-hidden="true" />2. Produkter ({group.products.length})</h4>
+                {group.products.length === 0 && <p className="text-sm text-muted-foreground">Inga produkter är registrerade för leverantören. Lägg till en under Produktregister.</p>}
+                <ul className="space-y-4">
+                  {group.products.map((p) => {
+                    const level = isvLevel(p, "product");
+                    return (
+                      <li key={p.solution_id} className="space-y-4 rounded-lg border p-4" data-isv-product={p.solution_id}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <p className="text-base font-semibold">{p.name}</p>
+                            {levelBadge(level)}
+                          </div>
+                          {level !== "hidden" && <Button asChild variant="ghost" size="sm"><Link to={isvProductPath(p.solution_id)} target="_blank">Visa produktsidan<ExternalLink className="h-4 w-4" /></Link></Button>}
                         </div>
-                      </TableCell>
-                      {publishCells(v, "vendor", v.slug)}
-                      </>}
-                    </TableRow>
-                  ))
-                : pList.map((p) => (
-                    <TableRow key={p.solution_id}>
-                      <TableCell>
-                        <p className="font-medium">{p.name}</p>
-                        <p className="text-xs text-muted-foreground">{p.vendor}{!p.is_published && " · ej publicerad"}</p>
-                        {details && <>
-                        <Button variant="link" size="sm" className="px-0 block" onClick={() => setPresentation(p)}>Produktpresentation och belägg</Button>
-                        {p.premium_product && <p className="text-xs text-muted-foreground mt-1">Visningar: {p.statistics?.views ?? 0} · Vidareklick: {p.statistics?.clicks ?? 0} (senaste 30 dagar)</p>}
-                        <button type="button" className="block text-xs text-primary hover:underline mt-1" onClick={() => setLc({ kind: "product", key: p.solution_id, name: p.name, logo_url: p.logo_url, contact: p.contact, inherited: p.vendor_contact, verified: p.information_status === "verified" })}>
-                          Produktlogotyp och kontakt{p.logo_url ? " ✓" : ""}
-                        </button>
-                        {p.publish_businesscentral && (
-                          <button
-                            type="button"
-                            className="text-xs text-primary hover:underline mt-1"
-                            onClick={() => setBcEdit({ id: p.solution_id, name: p.name, form: { ...emptyBc, ...Object.fromEntries(Object.entries(p.bc_presentation || {}).filter(([k]) => k in emptyBc).map(([k, v]) => [k, v ?? ""])) } })}
-                          >
-                            Text för businesscentral.se{p.information_status !== "verified" || !p.premium_product ? " (visas först med D365 Verifierad och ISV Presence)" : ""}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="block text-xs text-primary hover:underline mt-1"
-                          onClick={() => {
-                            const video = window.prompt("Länk till demo eller video (https://, lämna tomt för att ta bort)", p.demo_video_url || "");
-                            if (video === null) return;
-                            const current = (Array.isArray(p.customer_cases) ? p.customer_cases : [])
-                              .map((c: Row) => [c.title, c.text, c.url].filter(Boolean).join(" | ")).join("\n");
-                            const raw = window.prompt("Kundcase, ett per rad: Titel | kort text | https://länk (valfri). Lämna tomt för inga.", current);
-                            if (raw === null) return;
-                            const customer_cases = raw.split(/\n|;;/).map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0])
-                              .map(([title, text, url]) => ({ title, text: text || null, url: url || null }));
-                            save("product", p.solution_id, { demo_video_url: video.trim(), customer_cases });
-                          }}
-                        >
-                          Demo och kundcase{p.demo_video_url || (p.customer_cases?.length ?? 0) > 0 ? " ✓" : ""}
-                        </button>
-                        </>}
-                      </TableCell>
-                      {quickPublish(p, "product", p.solution_id)}
-                      {details && <>
-                      {statusCells(p, "product", p.solution_id)}
-                      {publishCells(p, "product", p.solution_id)}
-                      </>}
-                    </TableRow>
-                  ))}
-            </TableBody>
-          </Table>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Nivå på d365.se" hint={v && isvLevel(v, "vendor") === "hidden" ? "Dold på d365.se eftersom leverantören är ej publicerad." : level !== "premium" && v && isvLevel(v, "vendor") !== "premium" ? "Premiumprodukt kräver att leverantören har ISV Presence." : undefined}>{levelSelect(p, "product", p.solution_id)}</Field>
+                          <Field label="Verifiering">{verification(p, "product", p.solution_id)}</Field>
+                        </div>
+                        <div>
+                          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Innehåll på produktsidan</p>
+                          <div className="flex flex-wrap gap-2">
+                            {onEditTexts && <Button variant="outline" size="sm" onClick={() => onEditTexts({ solution_id: p.solution_id, name: p.name, vendor: p.vendor })}>Texter och återförsäljare</Button>}
+                            <Button variant="outline" size="sm" onClick={() => setPresentation(p)}>Bilder, funktioner och belägg</Button>
+                            <Button variant="outline" size="sm" onClick={() => setLc({ kind: "product", key: p.solution_id, name: p.name, logo_url: p.logo_url, contact: p.contact, inherited: p.vendor_contact, verified: p.information_status === "verified" })}>Logotyp och säljkontakt{p.logo_url ? " ✓" : ""}</Button>
+                            <Button variant="outline" size="sm" onClick={() => editDemo(p)}>Demo och kundcase{p.demo_video_url || (p.customer_cases?.length ?? 0) > 0 ? " ✓" : ""}</Button>
+                            {p.publish_businesscentral && <Button variant="outline" size="sm" onClick={() => setBcEdit({ id: p.solution_id, name: p.name, form: { ...emptyBc, ...Object.fromEntries(Object.entries(p.bc_presentation || {}).filter(([k]) => k in emptyBc).map(([k, x]) => [k, x ?? ""])) } })}>Text för businesscentral.se</Button>}
+                            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => launch(p.solution_id, { solution_id: p.solution_id, solution_name: p.name, vendor_name: group.name })}>Öppna produktens profilering<ExternalLink className="h-4 w-4" /></Button>
+                          </div>
+                          {p.publish_businesscentral && (p.information_status !== "verified" || !p.premium_product) && <p className="mt-1.5 text-xs text-muted-foreground">Texten för businesscentral.se visas först när produkten är verifierad och Premiumprodukt.</p>}
+                        </div>
+                        {p.premium_product && <p className="text-xs text-muted-foreground">Visningar: {p.statistics?.views ?? 0} · Vidareklick: {p.statistics?.clicks ?? 0} (senaste 30 dagar)</p>}
+                        {more(p, "product", p.solution_id)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </div>
+          )}
         </div>
       </CardContent>
 

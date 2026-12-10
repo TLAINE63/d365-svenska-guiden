@@ -9,7 +9,7 @@
 - [x] Produktsidan: Leverantörsinfo och Partners och återförsäljare som två delar.
 - [x] Katalogen: inget förvalt verifieringsfilter, sök överst, färre filtersteg, systemvyer för Business Central, Finance & Supply Chain och CRM.
 - [x] Profilering: återförsäljarlistan följer produkten som profileras (testad).
-- [x] Redaktionen: lista "Profilera ISV" som öppnar leverantörens eller produktens profilering. Inte provad som inloggad redaktör.
+- [x] Redaktionen: profileringen öppnas från leverantörens och produktens kort i ISV-katalogen (ersatte listan "Profilera ISV" 2026-12-10).
 
 ## Partnerkort och publicering (Thomas 2026-12-09)
 - [x] Prio 1: gemensam varumärkesinledning på partnerkort, bibehåll produktuppgifter, åtgärder och neutrala urval. 21 tester godkända; dator och mobil kontrollerade med verkliga partneruppgifter.
@@ -768,3 +768,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] D365 Market Insight, arkiv (2026-12-09): spara utkast, öppna, godkänn och ta bort i Redaktionen (tabell market_insight_reports); godkänd rapport är låst.
 - [ ] D365 Market Insight: specialversioner per område (ERP, CRM, AI, ISV) byggs inte förrän huvudrapporten är godkänd.
 - [ ] Wrapped: fler grafer i partnerrapporten (köpresan, trender) och rättad besökarsiffra ("per dag, summerat"), väntar på Thomas besked.
+
+## ISV-hantering i Redaktionen (Thomas 2026-12-10)
+- [x] ISV-katalogen ombyggd till fyra vyer med en samlad vy per leverantör (leverantör, produkter, innehåll per produkt). Kontrollerad inloggad med Aimplan, utan att ändra nivå eller verifiering.
+- [ ] Utökade textfält för leverantör och tilläggsprodukt (rubrik, ingress, fördelar, målgrupp) som delas av Redaktionen och profileringslänken. Nästa steg enligt Thomas ordning.
+- [ ] Aimplan: nivå ISV Presence och Premiumprodukt sätts av Thomas i Redaktionen.
