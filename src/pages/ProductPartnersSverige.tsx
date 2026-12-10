@@ -23,6 +23,7 @@ import {
   type ProductPartnersSverigeConfig,
 } from "@/data/productPartnersSverige";
 import ProductBasicPartnersSection from "@/components/partner/ProductBasicPartnersSection";
+import ProductPagePartnerCard from "@/components/partner/ProductPagePartnerCard";
 import { usePartners } from "@/hooks/usePartners";
 import { useNeutralOrder } from "@/hooks/useNeutralOrder";
 import { employeeRangeText } from "@/lib/segmentRange";
@@ -274,7 +275,7 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
 
         <NastaSteg typ="partnerlista" product={cfg.productLabel} />
 
-        {/* Partners – plain HTML list */}
+        {/* Produktkontext och neutral ordning delas med produktsidornas partnerkort. */}
         <section className="py-8 sm:py-12">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
@@ -290,11 +291,20 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
                 så hjälper vi dig att hitta en lämplig kandidat.
               </p>
             ) : (
-              <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <ul className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {partners.map((p: any) => {
                   const cities: string[] = p.office_cities || [];
                   return (
-                    <li key={p.id}>
+                    <li key={p.id} className="min-w-0">
+                      {cfg.productKey === "bc" || cfg.productKey === "fsc" || cfg.productKey === "crm" ? (
+                        <ProductPagePartnerCard
+                          partner={p}
+                          profileUrl={`/partner/${p.slug}/`}
+                          productKey={cfg.productKey}
+                          productLabel={cfg.productLabel}
+                          showCustomerExamples
+                        />
+                      ) : (
                       <Link
                         to={`/partner/${p.slug}/`}
                         className="group flex flex-col rounded-2xl border border-border bg-card shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-lg hover:-translate-y-1 hover:border-primary/50 transition-all h-full overflow-hidden"
@@ -329,6 +339,7 @@ export default function ProductPartnersSverige({ configSlug }: Props) {
                           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                         </span>
                       </Link>
+                      )}
                     </li>
                   );
                 })}
