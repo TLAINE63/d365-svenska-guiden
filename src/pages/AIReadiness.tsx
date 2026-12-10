@@ -1576,7 +1576,7 @@ const AIReadiness = () => {
         <main className="pb-12">
           <div className="relative bg-cover bg-center page-top pb-10 mb-8" style={{ backgroundImage: `url(${heroAiReadiness})` }}>
             <div className="absolute inset-0 bg-black/60" />
-            <section className="relative max-w-2xl mx-auto text-center px-4">
+            <section className="relative max-w-4xl mx-auto text-center px-4">
               <div className="inline-flex items-center gap-2 bg-white/20 text-white rounded px-4 py-1.5 text-sm font-medium mb-6">
                 <Brain className="h-4 w-4" />
                 AI Impact & Readiness Assessment
@@ -1593,9 +1593,9 @@ const AIReadiness = () => {
             </section>
           </div>
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <section className="max-w-2xl mx-auto text-center">
+            <section className="max-w-4xl mx-auto text-center">
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto mb-4 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto mb-4 text-left">
               {[
                 { icon: Bot, text: "Automation Potential", desc: "Repetitivt arbete som AI kan ersätta" },
                 { icon: Eye, text: "Augmentation Potential", desc: "Beslutsstöd som AI kan förbättra" },
@@ -1609,7 +1609,7 @@ const AIReadiness = () => {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto mb-8 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto mb-8 text-left">
               {[
                 { icon: DollarSign, text: "Uppskattat ROI i kronor" },
                 { icon: Percent, text: "Effekt- och besparingsnivåer" },

@@ -274,7 +274,7 @@ const AIOverview = () => {
  <div className="container mx-auto max-w-6xl px-4 sm:px-6">
 
  {/* Copilot vs Agenter */}
- <section className="max-w-4xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">📌</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -353,7 +353,7 @@ const AIOverview = () => {
  </section>
 
  {/* Common myths */}
- <section className="max-w-4xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">💡</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -364,7 +364,7 @@ const AIOverview = () => {
  Låt oss avdramatisera de vanligaste myterna.
  </p>
 
- <div className="grid gap-5 max-w-3xl mx-auto">
+ <div className="grid gap-5">
  {[
  {
  myth: '"AI ersätter personal"',
@@ -398,7 +398,7 @@ const AIOverview = () => {
  </section>
 
  {/* Industry-specific AI examples */}
- <section className="max-w-5xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">🏭</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -477,7 +477,7 @@ const AIOverview = () => {
  </section>
 
  {/* Risk, governance & security */}
- <section className="max-w-4xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <ShieldAlert className="h-7 w-7 text-primary" />
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -525,7 +525,7 @@ const AIOverview = () => {
  </section>
 
  {/* Role-based entry points */}
- <section className="max-w-5xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">👤</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -560,7 +560,7 @@ const AIOverview = () => {
  </section>
 
  {/* AI use-case explorer */}
- <section className="max-w-5xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">🧠</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -635,7 +635,7 @@ const AIOverview = () => {
  </section>
 
  {/* Concrete AI Scenarios */}
- <section className="max-w-5xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">🎯</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -713,7 +713,7 @@ const AIOverview = () => {
  </section>
 
  {/* Practical prerequisites */}
- <section className="max-w-3xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">📊</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -737,7 +737,7 @@ const AIOverview = () => {
  </section>
 
  {/* Getting started steps */}
- <section className="max-w-4xl mx-auto mb-20">
+ <section className="mb-20">
  <div className="flex items-center justify-center gap-3 mb-3">
  <span className="text-3xl">🛠</span>
  <h2 className="text-2xl sm:text-3xl font-bold text-center text-foreground">
@@ -777,7 +777,7 @@ const AIOverview = () => {
  </section>
 
  {/* AI Readiness CTA */}
- <section className="max-w-3xl mx-auto">
+ <section>
  <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
  <CardContent className="p-6 sm:p-10 text-center">
  <span className="text-4xl mb-4 block">🧠</span>

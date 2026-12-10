@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** Frågeruta i guider och artiklar med en konkret fråga om affärssystem, CRM eller partnerval. */
-export default function ContextualQuestion({ area, title, category, tags, pageType, context, width = "max-w-4xl", className = "py-10" }: Props) {
+export default function ContextualQuestion({ area, title, category, tags, pageType, context, width = "max-w-6xl sm:px-6", className = "py-10" }: Props) {
   const copy = QUESTION_COPY[area ?? resolveQuestionArea({ title, category, tags })];
   return (
     <div className={`container mx-auto px-4 ${width} ${className}`}>

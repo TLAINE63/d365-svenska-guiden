@@ -308,7 +308,7 @@ export default function AktuelltArticle({ initialData = null }: Props) {
           <NastaSteg typ="kunskapsartikel" articleStep={articleBuyingStep(productLabels.join(" ") || item.title)} />
         </article>
       </main>
-      <ContextualQuestion title={item.title} tags={productLabels} pageType="aktuellt" context={item.slug} className="pb-10" />
+      <ContextualQuestion width="max-w-4xl" title={item.title} tags={productLabels} pageType="aktuellt" context={item.slug} className="pb-10" />
       <div className="container mx-auto max-w-4xl px-4"><NewsletterSignup /></div>
       <Footer />
     </div>

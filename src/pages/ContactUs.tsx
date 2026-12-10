@@ -73,7 +73,7 @@ const ContactUs = () => {
       {/* Contact Information */}
       <section className="py-8 sm:py-12 md:py-16 bg-background">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-5xl mx-auto">
+          <div>
             {/* Intro */}
             <div className="mb-8 sm:mb-10 md:mb-12 max-w-3xl mx-auto text-center space-y-4">
               <p className="text-lg text-foreground font-medium">

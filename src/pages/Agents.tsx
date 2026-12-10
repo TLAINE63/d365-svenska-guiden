@@ -125,7 +125,7 @@ const Agents = () => {
       {/* What are Agents Section */}
       <section className="py-8 sm:py-12 md:py-16 bg-background">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-5xl mx-auto">
+          <div>
             <div className="text-center mb-10 sm:mb-12">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
                 Vad är Microsoft Agenter?
@@ -417,7 +417,7 @@ const Agents = () => {
               Videor och demos från Microsoft Ignite
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {agentVideos.map((video, index) => (
               <VideoCard key={index} {...video} />
             ))}
@@ -428,7 +428,7 @@ const Agents = () => {
       {/* Benefits Section */}
       <section className="py-8 sm:py-12 md:py-16 bg-background">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <div className="text-center mb-10 sm:mb-12">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
                 Fördelar med Microsoft Agenter
@@ -489,7 +489,7 @@ const Agents = () => {
       {/* Integration Section */}
       <section className="py-8 sm:py-12 md:py-16 bg-secondary/30">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <div className="bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5 rounded p-8 border border-primary/20">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4 text-center">
                 Agenter + Copilot = Perfekt Kombination

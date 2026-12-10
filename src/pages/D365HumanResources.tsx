@@ -75,7 +75,7 @@ savePlan={{ ref: "human-resources", label: "Dynamics 365 Human Resources", url: 
 
       <section className="py-8 sm:py-12 md:py-16 bg-background">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4">
               Microsoft Dynamics 365 Human Resources
             </h2>
@@ -94,7 +94,7 @@ savePlan={{ ref: "human-resources", label: "Dynamics 365 Human Resources", url: 
 
       <section id="sjalvservice" className="py-8 sm:py-12 md:py-16 bg-muted/30 border-y border-border">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
               Självservice för medarbetare och chefer (ESS &amp; MSS)
             </h2>

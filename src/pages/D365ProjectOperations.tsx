@@ -77,7 +77,7 @@ savePlan={{ ref: "project-operations", label: "Dynamics 365 Project Operations",
 
       <section aria-labelledby="bygg-hansvisning" className="py-6">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto rounded-lg border border-border bg-muted/40 p-5">
+          <div className="rounded-lg border border-border bg-muted/40 p-5">
             <h2 id="bygg-hansvisning" className="text-base md:text-lg font-bold text-foreground mb-2">
               Verksam inom bygg, anläggning eller entreprenad?
             </h2>
@@ -97,7 +97,7 @@ savePlan={{ ref: "project-operations", label: "Dynamics 365 Project Operations",
       <StandardProductSections productName="Project Operations" data={PRODUCT_STANDARD_SECTIONS["project-operations"]} />
 
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3 sm:mb-4">
               Microsoft Dynamics 365 Project Operations
             </h2>
@@ -116,7 +116,7 @@ savePlan={{ ref: "project-operations", label: "Dynamics 365 Project Operations",
 
       <section id="projektredovisning" className="py-8 sm:py-12 md:py-16 bg-muted/30 border-y border-border">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto">
+          <div>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
               Projektredovisning och successiv vinstavräkning i <span className="whitespace-nowrap">Dynamics 365</span>
             </h2>

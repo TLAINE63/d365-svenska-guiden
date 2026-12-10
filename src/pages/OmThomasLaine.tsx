@@ -64,7 +64,7 @@ const OmThomasLaine = () => {
               <ArrowLeft className="w-4 h-4" /> Tillbaka till Kontakt
             </Link>
 
-            <div className="grid lg:grid-cols-[260px_1fr] gap-8 items-start max-w-5xl">
+            <div className="grid lg:grid-cols-[260px_1fr] gap-8 items-start">
               <img
                 src={thomasLainePhoto}
                 alt="Thomas Laine – grundare av d365.se"
@@ -89,7 +89,7 @@ const OmThomasLaine = () => {
         {/* Bakgrund */}
         <section className="py-8 sm:py-12">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
+            <div className="split-row space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Bakgrund</h2>
               <p>
                 Resan började på Damgaard, med produkter som Concorde XAL och Axapta. Efter
@@ -109,7 +109,7 @@ const OmThomasLaine = () => {
         {/* Varför d365.se finns */}
         <section className="py-8 sm:py-12 bg-secondary/20 border-y border-border">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
+            <div className="split-row space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Varför d365.se finns</h2>
               <p>
                 Efter att ha sett hundratals ERP- och CRM-projekt från både leverantörens och
@@ -132,7 +132,7 @@ const OmThomasLaine = () => {
         {/* Vad det betyder för dig */}
         <section className="py-8 sm:py-12">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
+            <div className="split-row space-y-5 text-foreground/90 text-base sm:text-lg leading-relaxed">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Vad det betyder för dig</h2>
               <p>
                 När du läser en artikel, jämför partners eller använder våra verktyg gör du det
@@ -147,7 +147,7 @@ const OmThomasLaine = () => {
         {/* Kontakt */}
         <section className="py-8 sm:py-12 bg-secondary/20 border-t border-border">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-3xl mx-auto bg-card border border-border rounded-lg p-8 sm:p-10 ">
+            <div className="bg-card border border-border rounded-lg p-8 sm:p-10 ">
               <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-4">Kontakt</h2>
               <p className="text-foreground/80 mb-6 leading-relaxed">
                 Hör gärna av dig direkt om du har en fråga om Dynamics 365, partnerval eller
