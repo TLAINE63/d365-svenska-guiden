@@ -63,7 +63,7 @@ describe('Wrapped, teman',()=>{
   it('jultemat lägger till hälsningen utan att ändra siffrorna',()=>expect(renderWrapped({...report,theme:'jul'})).toContain('God jul och gott nytt år'));
 });
 
-import { addonPath, addonSummary, vendorPath } from '../../supabase/functions/manage-partner-reports/wrappedModel';
+import { ADDON_CATALOG_START, addonPath, addonSummary, vendorPath } from '../../supabase/functions/manage-partner-reports/wrappedModel';
 describe('ISV-Wrapped, besök på tilläggslösningar',()=>{
   const sols=[{solution_id:'egen',vendor_slug:'vi',name:'Egen produkt',products:['Business Central']},{solution_id:'annan',vendor_slug:'de',name:'Annan produkt',products:['Sales']}];
   const hit=(page_path:string,ip:string,visited_at='2026-11-02T10:00:00Z')=>({page_path,ip_anonymized:ip,session_id:null,visited_at});
@@ -82,6 +82,12 @@ describe('ISV-Wrapped, besök på tilläggslösningar',()=>{
   });
   it('utan vald leverantör finns inga leverantörssiffror i rapporten',()=>expect(addonSummary(traffic,sols).own).toBeUndefined());
   it('identifierade företag kan avgränsas till tilläggssidorna',()=>expect(identifiedSummary([{organisation_uuid:'a',visited_urls:[{url:'/isv/produkt/egen/'}]},{organisation_uuid:'b',visited_urls:[{url:'/crm/'}]}],addonPath).count).toBe(1));
+  it('perioden sedan tilläggskatalogen startade börjar 2026-11-01',()=>{expect(ADDON_CATALOG_START).toBe('2026-11-01');expect(reportRange('addons','2026-12-10').start).toBe('2026-11-01');});
+  it('visade produktsidor grupperas per behovsområde, katalogsidor räknas inte',()=>{
+    const withCat=[{...sols[0],category:'AP automation'},{...sols[1],category:'WMS'}];
+    expect(addonSummary(traffic,withCat).areas).toEqual([{label:'Ekonomi, fakturor och betalningar',count:1},{label:'Lager och logistik',count:1}]);
+    expect(addonSummary(traffic,sols).areas).toEqual([]);
+  });
   it('ISV-rapporten visar tilläggsbesöken och inga partnersiffror',()=>{
     const html=renderWrapped({title:'T',start:'2026-01-01',end:'2026-12-09',createdAt:'2026-12-09T10:00:00Z',intro:'Hej',kind:'isv',site:{pageviews:6,visitors:0,identified:1,partners:1,verified:1,solutions:2},products:[],industries:[],isv:{...addonSummary(traffic,sols),own:undefined,identified:1}});
     expect(html).toContain('Besökare som tittat på tilläggslösningar');

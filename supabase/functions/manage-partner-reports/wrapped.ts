@@ -11,7 +11,7 @@ import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pa
 import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
 
 const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email().max(255).transform(v=>v.toLowerCase()), audience: z.enum(['partner','isv','microsoft','csp','other']) });
-const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
+const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom','addons']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
 // Paginate every source. A long Wrapped must not silently stop at the API's first 1,000 rows.
 async function all(db: any, table: string, columns: string, time?: string, start?: string, until?: string) {
   const out: any[] = [];
@@ -73,10 +73,11 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
     if (r.error || !r.data) throw new Error('Leverantören hittades inte.');
     vendor = r.data;
   }
-  const addons = input.kind === 'isv' ? (await all(db,'isv_solutions','id,solution_id,vendor_slug,name,products,is_published')).filter(s=>s.is_published) : [];
+  const addons = input.kind === 'isv' ? (await all(db,'isv_solutions','id,solution_id,vendor_slug,name,products,category,is_published')).filter(s=>s.is_published) : [];
   const first = await db.from('visitor_analytics').select('visited_at').order('visited_at',{ascending:true}).limit(1);
   if (first.error) throw new Error('Kunde inte läsa periodens början.');
   const now = new Date().toISOString();
+  if (input.period === 'addons' && input.kind !== 'isv') throw new Error('Perioden gäller bara ISV-Wrapped.');
   const range = reportRange(input.period,now.slice(0,10),partner?.published_at || partner?.created_at || first.data?.[0]?.visited_at,input.start,input.end);
   const since = `${range.start}T00:00:00Z`;
   const [traffic, identified, partnerData, registry, solutions] = await Promise.all([

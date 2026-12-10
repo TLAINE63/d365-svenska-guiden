@@ -1,12 +1,16 @@
 /** Pure Wrapped rules. Public report models contain aggregates only. */
+import { needForCategory } from '../_shared/isvBuyerNeeds.ts';
+/** The add-on catalogue with product pages went live in November 2026; earlier months only had guides. */
+export const ADDON_CATALOG_START = '2026-11-01';
 export type WrappedKind = 'partner' | 'total' | 'ecosystem' | 'isv';
-export type WrappedPeriod = 'quarter' | 'half' | 'year' | 'since' | 'custom';
+export type WrappedPeriod = 'quarter' | 'half' | 'year' | 'since' | 'custom' | 'addons';
 export function reportRange(period: WrappedPeriod, today: string, published?: string | null, customStart?: string, customEnd?: string) {
   const now = new Date(`${today}T00:00:00Z`);
   const end = period === 'custom' ? customEnd : today;
   let start: string | undefined;
   if (period === 'custom') start = customStart;
   else if (period === 'since') start = published?.slice(0, 10);
+  else if (period === 'addons') start = ADDON_CATALOG_START;
   else {
     const months = period === 'quarter' ? 3 : period === 'half' ? 6 : 12;
     const target = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1));
@@ -65,7 +69,7 @@ export function appPageviews(rows: { page_path: string }[]) {
 const cleanPath = (raw: string) => raw.split(/[?#]/)[0].replace(/\/$/, '') || '/';
 const productId = (raw: string) => cleanPath(raw).match(/^\/isv\/produkt\/([^/]+)$/)?.[1];
 export const addonPath = (raw: string) => { const p = cleanPath(raw); return /^\/isv\/(produkt|leverantor)\/[^/]+/.test(p) || p.includes('tillagg'); };
-export type AddonSolution = { solution_id: string; vendor_slug: string | null; name: string; products: string[] | null };
+export type AddonSolution = { solution_id: string; vendor_slug: string | null; name: string; products: string[] | null; category?: string | null };
 /** A vendor's own pages: its vendor page and the product pages of its own solutions, never another vendor's. */
 export function vendorPath(solutions: AddonSolution[], slug: string) {
   const own = new Set(solutions.filter(s => s.vendor_slug === slug).map(s => s.solution_id));
@@ -76,7 +80,7 @@ export function addonSummary(rows: { page_path: string; session_id: string | nul
   const byId = new Map(solutions.map(s => [s.solution_id, s]));
   const isOwn = vendorSlug ? vendorPath(solutions, vendorSlug) : null;
   const all = new Set<string>(), addon = new Set<string>(), ownVisitors = new Set<string>();
-  const months = new Map<string, number>(), systems = new Map<string, number>(), ownProducts = new Map<string, number>();
+  const months = new Map<string, number>(), systems = new Map<string, number>(), areas = new Map<string, number>(), ownProducts = new Map<string, number>();
   let addonViews = 0, productViews = 0, ownProductViews = 0, ownVendorViews = 0;
   const bump = (m: Map<string, number>, k: string) => m.set(k, (m.get(k) || 0) + 1);
   for (const r of rows) {
@@ -86,7 +90,7 @@ export function addonSummary(rows: { page_path: string; session_id: string | nul
     addonViews++; if (id) addon.add(id);
     bump(months, r.visited_at.slice(0, 7));
     const pid = productId(r.page_path);
-    if (pid) { productViews++; for (const sys of byId.get(pid)?.products || []) bump(systems, sys.replace(/ /g, '\u00a0')); }
+    if (pid) { productViews++; const cat = byId.get(pid)?.category; if (cat) bump(areas, needForCategory(cat).label); for (const sys of byId.get(pid)?.products || []) bump(systems, sys.replace(/ /g, '\u00a0')); }
     if (isOwn?.(r.page_path)) {
       if (id) ownVisitors.add(id);
       if (pid) { ownProductViews++; bump(ownProducts, byId.get(pid)?.name || pid); } else ownVendorViews++;
@@ -95,7 +99,7 @@ export function addonSummary(rows: { page_path: string; session_id: string | nul
   const list = (m: Map<string, number>) => [...m.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
   return {
     visitors: all.size, addonVisitors: addon.size, addonViews, productViews, catalogViews: addonViews - productViews,
-    months: [...months.entries()].sort().map(([label, count]) => ({ label, count })), systems: list(systems).slice(0, 8),
+    months: [...months.entries()].sort().map(([label, count]) => ({ label, count })), systems: list(systems).slice(0, 8), areas: list(areas).slice(0, 8),
     ...(vendorSlug ? { own: { productViews: ownProductViews, vendorViews: ownVendorViews, visitors: ownVisitors.size, products: list(ownProducts).slice(0, 10) } } : {}),
   };
 }
