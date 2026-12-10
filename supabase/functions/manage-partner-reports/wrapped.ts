@@ -80,13 +80,18 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   if (input.period === 'addons' && input.kind !== 'isv') throw new Error('Perioden gäller bara ISV-Wrapped.');
   const range = reportRange(input.period,now.slice(0,10),partner?.published_at || partner?.created_at || first.data?.[0]?.visited_at,input.start,input.end);
   const since = `${range.start}T00:00:00Z`;
-  const [traffic, identified, partnerData, registry, solutions] = await Promise.all([
-    all(db,'visitor_analytics','id,page_path,session_id,ip_anonymized,visited_at','visited_at',since,range.until),
+  const [traffic, identified, partnerData, registry, solutions, events, stageRules] = await Promise.all([
+    all(db,'visitor_analytics','id,page_path,session_id,ip_anonymized,visited_at,stage,is_internal,user_agent,geo_country_code','visited_at',since,range.until),
     all(db,'snitcher_visits','id,organisation_uuid,company_domain,company_name,company_industry,visited_urls,session_started_at','session_started_at',since,range.until),
     partner ? computePartnerBuckets(db,new Date(since),new Date(range.until),()=> 'wrapped') : Promise.resolve(null),
     db.from('partners').select('id,information_status,information_verified_at',{count:'exact'}).eq('is_featured',true),
     db.from('isv_solutions').select('id',{count:'exact',head:true}).eq('is_published',true),
+    all(db,'partner_tracking_events','id,event_name,session_id,created_at','created_at',since,range.until),
+    db.from('page_stage_rules').select('pattern,stage,priority,active'),
   ]);
+  // The shared Market Insight charts use that report's own selection (no internal or robot traffic); the Wrapped totals above keep counting every visit.
+  const rules = sortStageRules(stageRules.data?.length ? stageRules.data : DEFAULT_STAGE_RULES);
+  const insight = marketInsight(traffic, events, range.start, range.end, p => stageForPath(rules, p));
   if (registry.error || solutions.error) throw new Error('Kunde inte läsa registerantal.');
   const ids = new Set<string>();
   for (const t of traffic) { const key = visitorKey(t); if (key) ids.add(key); }
@@ -97,7 +102,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   const addonIdentified = addon ? identifiedSummary(identified,addonPath) : null;
   const report: WrappedReport = {
     title: wrappedTheme(input.theme).heading && partner ? `Slutrapport från d365.se, ${partner.name}` : input.kind==='total' ? `Totalrapport, ${partner.name}` : input.kind==='isv' ? `d365.se - WRAPPED, ${vendor?.name || 'Tilläggslösningar'}` : `d365.se - WRAPPED${partner ? ', '+partner.name : ''}`,
-    theme:input.theme,
+    theme:input.theme, insight,
     kind:input.kind,start:range.start,end:range.end,createdAt:now,partnerName:partner?.name || vendor?.name,
     intro:input.intro || (addon ? `Här kommer en sammanfattning av hur besökarna på d365.se har använt sidorna om tilläggslösningar under perioden ${range.start} till ${range.end}.` : partner && input.theme==='avslut' ? `Här kommer er sista sammanfattning från d365.se, för perioden ${range.start} till ${range.end}.` : partner ? `Här kommer er sammanfattning från d365.se för perioden ${range.start} till ${range.end}.` : `Här är en sammanfattning av aktiviteten på d365.se under perioden ${range.start} till ${range.end}.`),
     site: {pageviews:traffic.length,visitors:ids.size,identified:siteIdentified.count,partners:registry.count || 0,verified:(registry.data || []).filter((p:any)=>p.information_status==='verified' && p.information_verified_at).length,solutions:solutions.count || 0},
@@ -105,9 +110,11 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
     ...(addon && addonIdentified ? {isv:{...addon,identified:addonIdentified.count,...(addon.own ? {own:{...addon.own,identified:identifiedSummary(identified,vendorPath(addons,vendor.slug)).count}} : {})}} : {}),
     products:appPageviews(traffic),industries:addonIdentified?.industries || ownIdentified?.industries || siteIdentified.industries,
   };
-  return { report, html:renderWrapped(report) };
+  // The full chart model stays on the server: the caller gets the rendered mail and the summary figures only.
+  const { insight: _charts, ...summary } = report;
+  return { report: summary, html:renderWrapped(report) };
 }
-const insightInput = z.object({ period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), comments: z.record(z.string().regex(/^(1[0-3]|[1-9])$/), z.string().trim().max(2000)).default({}) });
+const insightInput = z.object({ period: z.enum(['quarter','half','year','since','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), comments: z.record(z.string().regex(/^(1[0-3]|[1-9])$/), z.string().trim().max(2000)).default({}) });
 const ERP_APPS = ['Business Central','Finance','Supply Chain Management','F&SCM'], CRM_APPS = ['Sales','Customer Insights (Marketing)','Customer Service','Contact Center','Field Service'];
 /** D365 Market Insight: one model for the web report and the short mail. Reads only; the archive actions store the result, nothing is sent. */
 async function buildInsight(db: any, input: z.infer<typeof insightInput>) {
@@ -130,7 +137,7 @@ async function buildInsight(db: any, input: z.infer<typeof insightInput>) {
   const list = partners.data || [];
   const has = (apps: string[]) => list.filter((p: any) => (p.applications || []).some((a: string) => apps.includes(a))).length;
   const extras = {
-    title: `D365 Market Insight, ${range.start} till ${range.end}`, createdAt: now, comments: input.comments,
+    title: `D365 Market Insight, ${range.start} till ${range.end}`, createdAt: now, comments: input.comments, theme: input.theme,
     identified: { site: identifiedSummary(identified).count, areas: Object.fromEntries(INSIGHT_AREAS.map(a => [a.key, identifiedSummary(identified, p => insightArea(p)?.area === a.key).count])) },
     registry: { partners: list.length, verified: list.filter((p: any) => p.information_status==='verified' && p.information_verified_at).length, solutions: solutions.count || 0, byArea: [{ label: 'ERP', count: has(ERP_APPS) }, { label: 'CRM & Customer Experience', count: has(CRM_APPS) }].filter(r => r.count > 0) },
   };

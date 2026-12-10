@@ -96,3 +96,55 @@ describe('Market Insight-arkivet', () => {
     expect(insightArchiveBlock('approved', 'approve')).toContain('redan godkänd');
   });
 });
+
+import { insightCharts, renderInsightCharts } from '../../supabase/functions/manage-partner-reports/insightCharts';
+import { IDENTIFIED_COMPANIES_TEXT, addonLaunchNote } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
+import { renderWrapped } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+describe('Market Insight: tema, grafer och förklaringar', () => {
+  const rows = [...many('/crm', 'c', 8), ...many('/erp', 'e', 6), ...many('/isv/produkt/x', 'i', 5)];
+  const m = marketInsight(rows, [], '2026-10-01', '2026-10-31');
+  const wrapped = { title: 'T', start: '2026-10-01', end: '2026-10-31', createdAt: '2026-12-10T10:00:00Z', intro: 'Hej', kind: 'partner' as const, site: { pageviews: 1, visitors: 1, identified: 1, partners: 1, verified: 1, solutions: 1 }, products: [], industries: [] };
+  it('ett valt tema byter färg, bild och hälsning men aldrig siffrorna', () => {
+    const plain = renderMarketInsight(m, extras), jul = renderMarketInsight(m, { ...extras, theme: 'jul' });
+    expect(jul).toContain('#5a1620');
+    expect(jul).toContain('God jul och gott nytt år');
+    expect(jul).toContain('wrapped-jul.jpg');
+    expect(plain).not.toContain('wrapped-standard.jpg');
+    const figures = (h: string) => (h.match(/<td class="r">[^<]*<\/td>/g) || []).join('');
+    expect(figures(jul)).toBe(figures(plain));
+  });
+  it('avslutningstemat hör till partnerns sista rapport och används inte här', () => {
+    expect(renderMarketInsight(m, { ...extras, theme: 'avslut' })).not.toContain('Tack för samarbetet');
+  });
+  it('varje graf har en kommentar som stämmer med modellens siffror', () => {
+    const charts = insightCharts(m);
+    expect(charts.map(c => c.title)).toContain('Köpresans sju stadier');
+    for (const c of charts) expect(c.comment.length).toBeGreaterThan(20);
+    expect(charts[0].comment).toContain(`CRM & Customer Experience har flest besökaridentiteter (${m.areas[1].visitors})`);
+  });
+  it('små grupper skrivs aldrig som siffra i graferna', () => {
+    const small = marketInsight([...many('/crm', 'c', 8), ...many('/erp', 'e', 2)], [], '2026-10-01', '2026-10-31');
+    expect(insightCharts(small)[0].items.find(i => i.label === 'ERP')).toMatchObject({ value: 0, text: 'färre än 5' });
+  });
+  it('alla Wrapped och Market Insight-mejlet får samma grafer med kommentarer', () => {
+    const ink = { navy: '#000000', petrol: '#111111', text: '#222222', muted: '#333333', line: '#444444', wash: '#555555' };
+    expect(renderInsightCharts(m, ink)).toContain('Kommentar:');
+    expect(renderWrapped({ ...wrapped, insight: m })).toContain('Besökare per lösningsområde');
+    expect(renderWrapped({ ...wrapped, kind: 'ecosystem', insight: m })).toContain('Köpresans sju stadier');
+    expect(renderMarketInsightMail(m, extras, 'Hej')).toContain('Besökare per lösningsområde');
+  });
+  it('identifierade företag förklaras med samma text i Wrapped och Market Insight', () => {
+    const text = IDENTIFIED_COMPANIES_TEXT.slice(0, 60);
+    expect(renderWrapped(wrapped)).toContain(text);
+    expect(renderMarketInsight(m, extras)).toContain(text);
+    expect(IDENTIFIED_COMPANIES_TEXT).toContain('Företagsnamn lämnas aldrig ut');
+  });
+  it('tilläggssidornas lansering i november sägs ut där tilläggssiffror visas', () => {
+    expect(addonLaunchNote('2026-11-01', '2026-01-01')).toContain('lanserades på riktigt i november 2026');
+    expect(addonLaunchNote('2026-11-01', '2026-01-01')).toContain('Jämför utvecklingen från november');
+    expect(addonLaunchNote('2026-11-01', '2026-11-01')).not.toContain('Jämför');
+    expect(renderMarketInsight(m, extras)).toContain('lanserades på riktigt i november 2026');
+    const isv = { visitors: 3, addonVisitors: 2, addonViews: 4, productViews: 2, catalogViews: 2, identified: 0, months: [], systems: [] };
+    expect(renderWrapped({ ...wrapped, kind: 'isv', isv })).toContain('lanserades på riktigt i november 2026');
+  });
+});

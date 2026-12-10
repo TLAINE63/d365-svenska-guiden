@@ -157,3 +157,15 @@ export function insightArchiveBlock(status: string, action: 'approve' | 'delete'
   if (status !== 'approved') return '';
   return action === 'approve' ? 'Rapporten är redan godkänd.' : 'En godkänd rapport kan inte tas bort. Den ligger kvar i arkivet som den godkändes.';
 }
+
+/** One wording for identified companies in every Wrapped and in Market Insight, so the figure is never explained in two ways. */
+export const IDENTIFIED_COMPANIES_TEXT = 'Identifierade företag är företag och organisationer som vi har kunnat känna igen bland besökarna, eftersom besöket kom från företagets eget nät. Varje företag räknas en gång per period, oavsett hur många personer eller besök som ligger bakom. Besök från hemnät och mobilnät går inte att känna igen. Det gäller även besökare som inte har godkänt statistik. Det verkliga antalet företag är därför högre än siffran. Ett identifierat företag har visat intresse men är inte en bekräftad köpare. Företagsnamn lämnas aldrig ut.';
+const LAUNCH_MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+/** The add-on catalogue's launch, said the same way wherever add-on figures are shown. `launch` is the catalogue's first day, `periodStart` the report's. */
+export function addonLaunchNote(launch: string, periodStart: string) {
+  const when = `${LAUNCH_MONTHS[Number(launch.slice(5, 7)) - 1]} ${launch.slice(0, 4)}`;
+  const base = `Tilläggskatalogen med egna produktsidor lanserades på riktigt i ${when}.`;
+  return periodStart < launch
+    ? `${base} Före det fanns bara enstaka guider om tillägg. Låga siffror före ${when.split(' ')[0]} beror därför på att katalogen inte fanns, inte på ett svagare intresse. Jämför utvecklingen från ${when.split(' ')[0]} och framåt.`
+    : `${base} Siffrorna gäller alltså katalogens första tid.`;
+}

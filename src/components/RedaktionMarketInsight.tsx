@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { emailDraft, downloadReport } from '@/lib/wrappedReports';
 import { INSIGHT_CHAPTERS } from '../../supabase/functions/manage-partner-reports/marketInsightReport';
 import type { MarketInsight } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
+import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 
 type Recipient = { email: string; name: string; company: string; source: string };
 type Result = { title: string; model: Pick<MarketInsight, 'start' | 'end'> & { data: Pick<MarketInsight['data'], 'pageviews' | 'visitors' | 'internal' | 'bots'> }; html: string; mailHtml: string; saved?: Saved };
@@ -21,13 +22,15 @@ export default function RedaktionMarketInsight({ invoke, recipients }: { invoke:
   const [period, setPeriod] = useState('year');
   const [start, setStart] = useState(''); const [end, setEnd] = useState('');
   const [intro, setIntro] = useState('');
+  const [theme, setTheme] = useState('standard');
+  const suggestion = wrappedTheme(suggestedTheme(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' })));
   const [comments, setComments] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [search, setSearch] = useState(''); const [selected, setSelected] = useState<string[]>([]);
   const [archive, setArchive] = useState<Saved[]>([]); const [note, setNote] = useState(''); const [working, setWorking] = useState('');
-  useEffect(() => { setResult(null); }, [period, start, end, intro, comments]);
-  const input = () => ({ period, start: start || undefined, end: end || undefined, intro, comments: Object.fromEntries(Object.entries(comments).filter(([, v]) => v.trim())) });
+  useEffect(() => { setResult(null); }, [period, start, end, intro, comments, theme]);
+  const input = () => ({ period, start: start || undefined, end: end || undefined, intro, theme, comments: Object.fromEntries(Object.entries(comments).filter(([, v]) => v.trim())) });
   async function loadArchive() { try { setArchive((await invoke('wrapped_insight_list')).reports || []); } catch (e) { toast.error(e instanceof Error ? e.message : 'Kunde inte läsa arkivet.'); } }
   useEffect(() => { void loadArchive(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function archiveAction(action: string, extra: Record<string, unknown>, done: string) {
@@ -58,6 +61,10 @@ export default function RedaktionMarketInsight({ invoke, recipients }: { invoke:
       <div className="space-y-5">
         <div className="space-y-2"><Label htmlFor="insight-period">Mätperiod</Label><select id="insight-period" className={selectClass} value={period} onChange={e => setPeriod(e.target.value)}><option value="quarter">Senaste tre månaderna</option><option value="half">Senaste sex månaderna</option><option value="year">Senaste tolv månaderna</option><option value="since">Sedan första registrerade besöket</option><option value="custom">Egen period</option></select></div>
         {period === 'custom' && <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="insight-start">Från</Label><Input id="insight-start" type="date" value={start} onChange={e => setStart(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="insight-end">Till</Label><Input id="insight-end" type="date" value={end} onChange={e => setEnd(e.target.value)} /></div></div>}
+        <fieldset className="space-y-2"><legend className="text-sm font-medium">Tema</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Tema">{WRAPPED_THEMES.filter(t => t.id !== 'avslut').map(t => <button key={t.id} type="button" role="radio" aria-checked={theme === t.id} title={t.when} onClick={() => setTheme(t.id)} className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-left text-sm transition-colors ${theme === t.id ? 'border-foreground bg-muted font-semibold' : 'border-input hover:border-foreground/40'}`}><img src={t.image} alt="" loading="lazy" width={48} height={24} className="h-6 w-12 shrink-0 rounded object-cover" style={{ background: t.header }} /><span className="min-w-0 leading-tight">{t.label}</span></button>)}</div>
+          <p className="text-xs text-muted-foreground">{theme === 'standard' ? 'Standard är rapportens fasta, neutrala utseende utan bild.' : `${wrappedTheme(theme).when}. Temat ändrar färger, bild och hälsning, aldrig siffrorna.`}{suggestion.id !== theme && <> Förslag för idag: <button type="button" className="font-semibold text-foreground underline underline-offset-4" onClick={() => setTheme(suggestion.id)}>{suggestion.label}</button>.</>}</p>
+        </fieldset>
         <details className="rounded-md border border-border p-4"><summary className="cursor-pointer text-sm font-medium">Redaktionens kommentar per kapitel (valfritt)</summary>
           <div className="mt-4 space-y-4">{INSIGHT_CHAPTERS.map((title, i) => <div key={title} className="space-y-1.5"><Label htmlFor={`insight-comment-${i + 1}`}>{String(i + 1).padStart(2, '0')} {title}</Label><Textarea id={`insight-comment-${i + 1}`} rows={2} maxLength={2000} value={comments[i + 1] || ''} onChange={e => setComments(c => ({ ...c, [i + 1]: e.target.value }))} /></div>)}</div>
         </details>
