@@ -23,6 +23,7 @@ import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Users, Megaphone, Target, Building2, Sparkles, FileText, CheckCircle2 } from "lucide-react";
 // jsPDF is dynamically imported when needed to reduce initial bundle size
 import SelectionCard from "@/components/SelectionCard";
+import { drawAnalysisCover } from "@/utils/pdfCover";
 import AnalysisResultView from "@/components/needs-analysis/AnalysisResultView";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -37,7 +38,6 @@ import SuggestedPartnersCTA from "@/components/SuggestedPartnersCTA";
 import { formatDateYYYYMMDD } from "@/lib/utils";
 import { finalizePdfWithFooter } from "@/utils/pdfLayout";
 import { ORGANIZATION } from "@/data/organization";
-import analysisLogo from "@/assets/dynamic-factory-logo-new.jpg";
 
 // Breadcrumb items
 const salesMarketingBreadcrumbs = [
@@ -912,56 +912,13 @@ const SalesMarketingNeedsAnalysis = () => {
  const analysisDate = formatDateYYYYMMDD(new Date());
  const pageHeight = pdf.internal.pageSize.getHeight();
 
- pdf.setFillColor(30, 58, 138);
- pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-
- try {
- const logoImg = new Image();
- logoImg.crossOrigin = "anonymous";
- await new Promise<void>((resolve) => {
- logoImg.onload = () => {
- try {
- const logoW = 70;
- const logoH = (logoImg.height / logoImg.width) * logoW;
- pdf.addImage(logoImg, "JPEG", pageWidth / 2 - logoW / 2, 30, logoW, logoH);
- } catch {}
- resolve();
- };
- logoImg.onerror = () => resolve();
- logoImg.src = analysisLogo;
+ drawAnalysisCover(pdf, {
+ eyebrow: "Behovsanalys",
+ title: focusKey ? focusAreaTitle[focusKey].replace("Behovsanalys för ", "") : "Dynamics 365 Sales & Marketing",
+ subtitle: "Vägledande analys av er kommersiella mognad och vilket stöd marknad och sälj behöver.",
+ company: data.companyName, contact: data.contactName, email: data.email, date: analysisDate,
+ tagline: "d365.se · guide för företag som utvärderar Microsoft Dynamics 365",
  });
- } catch {}
-
- pdf.setTextColor(255, 255, 255);
- pdf.setFontSize(28);
- pdf.setFont("helvetica", "bold");
- pdf.text("BEHOVSANALYS", pageWidth / 2, 120, { align: "center" });
- pdf.setFontSize(16);
- pdf.setFont("helvetica", "normal");
- pdf.text(focusKey ? focusAreaTitle[focusKey].replace("Behovsanalys för ", "") : "Dynamics 365 Sales & Marketing", pageWidth / 2, 133, { align: "center" });
-
- pdf.setDrawColor(255, 255, 255);
- pdf.setLineWidth(0.5);
- pdf.line(margin + 20, 142, pageWidth - margin - 20, 142);
-
- // Contact info block – centered, clean
- pdf.setFontSize(13);
- pdf.setFont("helvetica", "bold");
- pdf.setTextColor(255, 255, 255);
- pdf.text(data.companyName || "", pageWidth / 2, 158, { align: "center" });
-
- pdf.setFontSize(10);
- pdf.setFont("helvetica", "normal");
- pdf.setTextColor(200, 215, 255);
- pdf.text(data.contactName || "", pageWidth / 2, 170, { align: "center" });
- pdf.text(data.email || "", pageWidth / 2, 181, { align: "center" });
-
- pdf.setTextColor(180, 200, 255);
- pdf.setFontSize(9);
- pdf.text("d365.se – Vägledning för Microsoft Dynamics 365-partner", pageWidth / 2, pageHeight - 28, { align: "center" });
- pdf.setTextColor(255, 255, 255);
- pdf.setFontSize(10);
- pdf.text(`Analysens datum: ${analysisDate}`, pageWidth / 2, pageHeight - 18, { align: "center" });
 
  pdf.addPage();
 

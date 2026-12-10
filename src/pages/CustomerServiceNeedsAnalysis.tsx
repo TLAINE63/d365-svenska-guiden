@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Headphones, Wrench, Building2, BarChart3, Sparkles, CheckCircle2, Truck } from "lucide-react";
 import SelectionCard from "@/components/SelectionCard";
+import { drawAnalysisCover } from "@/utils/pdfCover";
 import AnalysisResultView from "@/components/needs-analysis/AnalysisResultView";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -35,7 +36,6 @@ import SuggestedPartnersCTA from "@/components/SuggestedPartnersCTA";
 import { formatDateYYYYMMDD } from "@/lib/utils";
 import { finalizePdfWithFooter } from "@/utils/pdfLayout";
 import { ORGANIZATION } from "@/data/organization";
-import analysisLogo from "@/assets/dynamic-factory-logo-new.jpg";
 
 const customerServiceBreadcrumbs = [
  { name: "Hem", url: "https://d365.se" },
@@ -959,59 +959,13 @@ const CustomerServiceNeedsAnalysis = () => {
 
  // ── COVER PAGE ──────────────────────────────────────────────────────────────
  const analysisDate = formatDateYYYYMMDD(new Date());
- pdf.setFillColor(30, 58, 138);
- pdf.rect(0, 0, pageWidth, pageHeight, 'F');
- pdf.setFillColor(56, 100, 220);
- pdf.rect(0, pageHeight * 0.55, pageWidth, 3, 'F');
-
- try {
- const logoImg = new Image();
- logoImg.crossOrigin = "anonymous";
- await new Promise<void>((resolve) => {
- logoImg.onload = () => {
- try {
- const logoW = 70;
- const logoH = (logoImg.height / logoImg.width) * logoW;
- pdf.addImage(logoImg, "JPEG", pageWidth / 2 - logoW / 2, 30, logoW, logoH);
- } catch {}
- resolve();
- };
- logoImg.onerror = () => resolve();
- logoImg.src = analysisLogo;
+ drawAnalysisCover(pdf, {
+ eyebrow: focusCfg.pdfTitle,
+ title: focusCfg.pdfSubTitle,
+ subtitle: "Vägledande analys av er servicemognad inför val av Dynamics 365-lösning och partner.",
+ company: data.companyName, contact: data.contactName, email: data.email, date: analysisDate,
+ tagline: "d365.se · guide för företag som utvärderar Microsoft Dynamics 365",
  });
- } catch {}
-
- pdf.setTextColor(255, 255, 255);
- pdf.setFontSize(28);
- pdf.setFont("helvetica", "bold");
- pdf.text(focusCfg.pdfTitle, pageWidth / 2, 120, { align: "center" });
- pdf.setFontSize(14);
- pdf.setFont("helvetica", "normal");
- pdf.text(focusCfg.pdfSubTitle, pageWidth / 2, 133, { align: "center" });
- pdf.setFontSize(10);
- pdf.text("AI-genererat beslutsunderlag inför val av Dynamics 365-lösning", pageWidth / 2, 142, { align: "center" });
- pdf.setDrawColor(255, 255, 255);
- pdf.setLineWidth(0.5);
- pdf.line(margin + 20, 148, pageWidth - margin - 20, 148);
-
-
-
- pdf.setFontSize(14);
- pdf.setFont("helvetica", "bold");
- pdf.setTextColor(255, 255, 255);
- pdf.text(data.companyName || "", pageWidth / 2, 158, { align: "center" });
- pdf.setFontSize(11);
- pdf.setFont("helvetica", "normal");
- pdf.setTextColor(200, 215, 255);
- pdf.text(data.contactName || "", pageWidth / 2, 171, { align: "center" });
- pdf.text(data.email || "", pageWidth / 2, 182, { align: "center" });
-
- pdf.setTextColor(180, 200, 255);
- pdf.setFontSize(9);
- pdf.text("d365.se – underlag inför val av Microsoft Dynamics 365-lösning och partner", pageWidth / 2, pageHeight - 28, { align: "center" });
- pdf.setTextColor(255, 255, 255);
- pdf.setFontSize(10);
- pdf.text(`Analysens datum: ${analysisDate}`, pageWidth / 2, pageHeight - 18, { align: "center" });
  pdf.addPage();
 
  // ── PAGE HEADER ────────────────────────────────────────────────────────────

@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, Download, Building2, Globe, Boxes, Link2, Server, AlertTriangle, BarChart3, Sparkles, FileText, CheckCircle2, Layers, Shield, TrendingUp } from "lucide-react";
 import SelectionCard from "@/components/SelectionCard";
+import { drawAnalysisCover } from "@/utils/pdfCover";
 import ErpAnalysisResult from "@/components/needs-analysis/ErpAnalysisResult";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -40,7 +41,6 @@ import type { ProductKey } from "@/hooks/usePartnerFilters";
 import { formatDateYYYYMMDD } from "@/lib/utils";
 import { finalizePdfWithFooter } from "@/utils/pdfLayout";
 import { ORGANIZATION } from "@/data/organization";
-import analysisLogo from "@/assets/dynamic-factory-logo-new.jpg";
 
 // Breadcrumb items
 const needsAnalysisBreadcrumbs = [
@@ -2112,54 +2112,13 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
 
     // ── COVER PAGE ─────────────────────────────────────────────────────────────
     const analysisDate = formatDateYYYYMMDD(new Date());
-    pdf.setFillColor(0, 120, 108);
-    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-    pdf.setFillColor(0, 180, 160);
-    pdf.rect(0, pageHeight * 0.55, pageWidth, 3, 'F');
-
-    try {
-      const logoImg = new Image();
-      logoImg.crossOrigin = "anonymous";
-      await new Promise<void>((resolve) => {
-        logoImg.onload = () => {
-          try {
-            const logoW = 70;
-            const logoH = (logoImg.height / logoImg.width) * logoW;
-            pdf.addImage(logoImg, "JPEG", pageWidth / 2 - logoW / 2, 30, logoW, logoH);
-          } catch {}
-          resolve();
-        };
-        logoImg.onerror = () => resolve();
-        logoImg.src = analysisLogo;
-      });
-    } catch {}
-
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(28);
-    pdf.setFont("helvetica", "bold");
-    pdf.text("BEHOVSANALYS", pageWidth / 2, 120, { align: "center" });
-    pdf.setFontSize(16);
-    pdf.setFont("helvetica", "normal");
-    pdf.text("Dynamics 365 Affärssystem (ERP)", pageWidth / 2, 133, { align: "center" });
-    pdf.setDrawColor(255, 255, 255);
-    pdf.setLineWidth(0.5);
-    pdf.line(margin + 20, 142, pageWidth - margin - 20, 142);
-
-    pdf.setFontSize(13);
-    pdf.setFont("helvetica", "bold");
-    pdf.text(data.companyName || "", pageWidth / 2, 158, { align: "center" });
-    pdf.setFontSize(10);
-    pdf.setFont("helvetica", "normal");
-    pdf.setTextColor(200, 240, 235);
-    pdf.text(data.contactName || "", pageWidth / 2, 170, { align: "center" });
-    pdf.text(data.email || "", pageWidth / 2, 181, { align: "center" });
-
-    pdf.setTextColor(180, 230, 225);
-    pdf.setFontSize(9);
-    pdf.text("d365.se - Vägledning för Microsoft Dynamics 365-partner", pageWidth / 2, pageHeight - 28, { align: "center" });
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(10);
-    pdf.text(`Analysens datum: ${analysisDate}`, pageWidth / 2, pageHeight - 18, { align: "center" });
+    drawAnalysisCover(pdf, {
+      eyebrow: "Behovsanalys",
+      title: "Dynamics 365 Affärssystem (ERP)",
+      subtitle: "Vägledande analys av behov, komplexitet och systemval inför dialogen med partners.",
+      company: data.companyName, contact: data.contactName, email: data.email, date: analysisDate,
+      tagline: "d365.se · guide för företag som utvärderar Microsoft Dynamics 365",
+    });
     pdf.addPage();
 
     // ── PAGE HEADER ────────────────────────────────────────────────────────────
