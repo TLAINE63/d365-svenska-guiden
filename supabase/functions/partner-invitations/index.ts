@@ -984,9 +984,9 @@ serve(async (req: Request): Promise<Response> => {
             { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
           );
         }
-      } else if (send_email && !INTERNAL_MAIL_DOMAINS.has(mailDomainOf(recipients[0]))) {
+      } else if (send_email && verification.role !== "admin" && !INTERNAL_MAIL_DOMAINS.has(mailDomainOf(recipients[0]))) {
         return new Response(
-          JSON.stringify({ error: "Välj en partner för att skicka inbjudan via e-post, eller kopiera länken" }),
+          JSON.stringify({ error: "Bara admin kan mejla en helt ny partner. Kopiera länken i stället." }),
           { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
@@ -1019,6 +1019,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       console.log("Invitation created for:", partner_name);
+      const invitationLink = `${PUBLIC_BASE_URL}/partner-update/${invitation.token}`;
 
       // Send email if requested
       let emailSent = false;
@@ -1029,8 +1030,6 @@ serve(async (req: Request): Promise<Response> => {
         if (resendApiKey) {
           try {
             const resend = new Resend(resendApiKey);
-            const baseUrl = "https://www.d365.se";
-            const invitationLink = `${baseUrl}/partner-update/${invitation.token}`;
             
             // New invitations always use the welcome template
             const isNewPartner = true;
@@ -1214,6 +1213,7 @@ D365.se`;
         JSON.stringify({ 
           success: true, 
           invitation,
+          link: invitationLink,
           emailSent,
           emailError
         }),

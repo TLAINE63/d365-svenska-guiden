@@ -45,6 +45,7 @@ serve(async (req) => {
     }
 
     // Ny leverantör utan produkter: leverantören lägger själv upp sina produkter via profileringslänken.
+    // En Premiumpartners appvarumärke kan samtidigt kopplas till partnerns befintliga profil.
     if (action === "create_vendor" && req.method === "POST") {
       const body = await req.json();
       const name = cleanText(body?.name, 200);
@@ -53,16 +54,34 @@ serve(async (req) => {
       const website = normalizeWebsite(cleanText(body?.website, 300));
       if (website === false) return json({ error: "Webbplatsen ska vara en adress, till exempel https://leverantor.se" }, 400, corsHeaders);
       const email = cleanText(body?.contact_email, 200);
+      const contactName = cleanText(body?.contact_name, 200);
       if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Ogiltig e-postadress" }, 400, corsHeaders);
+      const partnerSlug = cleanText(body?.partner_slug, 120);
+      if (partnerSlug) {
+        if (!/^[a-z0-9-]+$/.test(partnerSlug)) return json({ error: "Ogiltig partnerkoppling" }, 400, corsHeaders);
+        const { data: partner } = await supabase.from("partners").select("slug, is_featured").eq("slug", partnerSlug).maybeSingle();
+        if (!partner?.is_featured) return json({ error: "Appvarumärket kan bara kopplas till en befintlig Premiumpartner" }, 400, corsHeaders);
+      }
       const [{ data: bySlug }, { data: byName }] = await Promise.all([
-        supabase.from("isv_vendors").select("slug, name").eq("slug", slug).limit(1),
-        supabase.from("isv_vendors").select("slug, name").ilike("name", name.replace(/[\\%_]/g, "\\$&")).limit(1),
+        supabase.from("isv_vendors").select("slug, name, partner_slug").eq("slug", slug).limit(1),
+        supabase.from("isv_vendors").select("slug, name, partner_slug").ilike("name", name.replace(/[\\%_]/g, "\\$&")).limit(1),
       ]);
-      const existing = [...(bySlug || []), ...(byName || [])];
-      if (existing.length) return json({ error: `Leverantören ${existing[0].name} finns redan i registret`, vendor: existing[0] }, 409, corsHeaders);
-      const { data: vendor, error } = await supabase.from("isv_vendors").insert({ slug, name, website }).select("slug, name").single();
+      const existing = [...new Map([...(bySlug || []), ...(byName || [])].map((vendor) => [vendor.slug, vendor])).values()];
+      if (existing.length) {
+        const vendor = existing[0];
+        if (partnerSlug && vendor.partner_slug && vendor.partner_slug !== partnerSlug) {
+          return json({ error: `${vendor.name} är redan kopplad till en annan partner` }, 409, corsHeaders);
+        }
+        if (partnerSlug && !vendor.partner_slug) {
+          const { error: linkError } = await supabase.from("isv_vendors").update({ partner_slug: partnerSlug }).eq("slug", vendor.slug).is("partner_slug", null);
+          if (linkError) return json({ error: linkError.message }, 400, corsHeaders);
+          vendor.partner_slug = partnerSlug;
+        }
+        return json({ error: `Leverantören ${vendor.name} finns redan i registret`, vendor }, 409, corsHeaders);
+      }
+      const { data: vendor, error } = await supabase.from("isv_vendors").insert({ slug, name, website, partner_slug: partnerSlug || null }).select("slug, name").single();
       if (error) return json({ error: error.message }, 400, corsHeaders);
-      if (email) await supabase.from("isv_vendor_internal").upsert({ vendor_slug: slug, contact_email: email }, { onConflict: "vendor_slug" });
+      if (email || contactName) await supabase.from("isv_vendor_internal").upsert({ vendor_slug: slug, contact_email: email || null, contact_name: contactName || null }, { onConflict: "vendor_slug" });
       return json({ vendor }, 200, corsHeaders);
     }
 

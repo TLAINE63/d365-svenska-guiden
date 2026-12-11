@@ -159,7 +159,7 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
     const res = await fetch(`${baseUrl}?action=create_vendor`, {
       method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ name: typedVendor, website: newVendorWebsite.trim(), contact_email: contactEmail }),
+      body: JSON.stringify({ name: typedVendor, website: newVendorWebsite.trim(), contact_email: contactEmail, contact_name: vendorName.trim() || undefined }),
     });
     if (res.status === 401) { onSessionExpired(); return null; }
     const data = await res.json();

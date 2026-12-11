@@ -1,3 +1,8 @@
+## Enkla profileringslänkar (Thomas 2026-12-11)
+- [x] En gemensam knapp högst upp i Redaktionen för partner, ISV och Premiumpartner med egna appar.
+- [x] Ny partner eller ISV behöver inte läggas upp i förväg; appvarumärket kopplas till vald Premiumpartner.
+- [x] Båda utskicksfunktionerna driftsatta, sju automatiska tester godkända och obehöriga anrop stoppade; inget riktigt mejl eller testföretag skapades.
+
 ## Lättläst ERP-behovsanalys (Thomas 2026-12-11)
 - [x] Kortare AI-stycken med beskrivande underrubriker och vardagligare språk, utan ändrade rekommendationer eller beräkningar.
 - [x] Samma struktur i PDF och resultatmejl, större PDF-text och underrubriker som inte lämnas ensamma vid sidbyte.

@@ -54,6 +54,7 @@ import AdminPartnerNewsTab from "@/components/AdminPartnerNewsTab";
 import AdminKnowledgeArticlesTab from "@/components/AdminKnowledgeArticlesTab";
 import RedaktionAktuelltTab from "@/components/RedaktionAktuelltTab";
 import RedaktionPartnerLinksTab from "@/components/RedaktionPartnerLinksTab";
+import RedaktionProfileLinkQuickSend from "@/components/RedaktionProfileLinkQuickSend";
 import RedaktionBacklinksTab from "@/components/RedaktionBacklinksTab";
 import RedaktionAssignmentProfilesTab from "@/components/RedaktionAssignmentProfilesTab";
 import SiteTrafficStatsCard from "@/components/SiteTrafficStatsCard";
@@ -259,9 +260,17 @@ export default function Redaktion() {
               <span className="break-all">{email}</span> · Event, Partnernytt, Artiklar, Videor och Aktuellt
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={logout} className="gap-2">
-            <LogOut className="h-4 w-4" /> Logga ut
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <RedaktionProfileLinkQuickSend
+              token={token}
+              partners={partners}
+              isAdmin={isAdmin}
+              onSessionExpired={logout}
+            />
+            <Button variant="outline" size="sm" onClick={logout} className="gap-2">
+              <LogOut className="h-4 w-4" /> Logga ut
+            </Button>
+          </div>
         </div>
 
         <RedaktionOperations token={token} isAdmin={isAdmin} />
