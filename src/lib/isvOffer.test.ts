@@ -33,10 +33,11 @@ describe('ISV Presence-erbjudandet', () => {
     expect(campaignStage(row({}, true))).toBe('aktiverad');
   });
   it('mejlet bär produktnamn, förnamn och den personliga länken', () => {
-    const text = campaignEmailText({ contactName: 'Anna Berg', product: 'Acme Pay', url: isvOfferUrl('abc'), today: '2026-12-08' });
+    const text = campaignEmailText({ contactName: 'Anna Berg', product: 'Acme Pay', url: isvOfferUrl('abc', 'acme'), today: '2026-12-08' });
     expect(text.startsWith('Hej Anna,')).toBe(true);
     expect(text).toContain('hur just Acme Pay skulle kunna presenteras');
-    expect(text).toContain('https://d365.se/isv-erbjudande/abc/');
+    expect(text).toContain('https://d365.se/isv-erbjudande/acme/abc/');
+    expect(isvOfferUrl('abc')).toBe('https://d365.se/isv-erbjudande/abc/');
     expect(text).toContain('Introduktionspris: 3 500 kr exkl. moms för hela 2027.');
     expect(text).toContain('Ansluter ni er redan nu ingår även resterande del av december utan extra kostnad.');
     expect(text).toContain('13 år på Microsoft | Lång erfarenhet av ERP, CRM och Dynamics 365');

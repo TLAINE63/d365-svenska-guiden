@@ -818,3 +818,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Automatisk hämtning (Thomas val 2026-12-11): knappen Hämta från businesscentral.se i Partneröversikt läser den skyddade exporten med gemensam nyckel; filuppladdningen finns kvar som reserv.
 - [ ] Väntar på Thomas: samma nyckel sparad i businesscentral.se-projektet och den sajten publicerad, sedan första hämtningen med knappen (inte kontrollerad inloggad).
 - [ ] Inte kontrollerat inloggad: översikten och inläsningen i Redaktionen.
+
+## Erbjudandeadress med leverantörens namn (Thomas 2026-12-11)
+- [x] /isv-erbjudande/<kortnamn>/<nyckel>/ i kampanjvyn, mejl och CSV; äldre länkar leds om; omladdningstillägget _r städas bort.

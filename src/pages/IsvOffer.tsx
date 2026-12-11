@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Check, Download, ExternalLink, Minus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,7 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useIsvSolutions } from '@/hooks/useIsvSolutions';
 import { isvProductPath } from '@/lib/isvPresentation';
 import { isvOrderPrice, isvOrderRegularPrice, ISV_FIRST_YEAR_START } from '@/lib/isvOrder';
-import { isvOfferKr, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart } from '@/lib/isvOffer';
+import { isvOfferKr, isvOfferPath, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart } from '@/lib/isvOffer';
 import { ISV_BENEFITS } from '@/utils/partnerProfileTerms';
 import { ORGANIZATION } from '@/data/organization';
 import { nowrapBrand } from '@/lib/nowrapBrand';
@@ -43,7 +43,8 @@ const COMPARE: [string, string | false, string][] = [
  * leverantörer har, märkt som exempel. Länken ger bara läsning; ingen publik status ändras av ett besök.
  */
 export default function IsvOffer() {
-  const { token = '' } = useParams();
+  const { token = '', vendorSlug } = useParams();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const internal = params.get('intern') === '1';
   const [order, setOrder] = useState(false);
@@ -67,7 +68,13 @@ export default function IsvOffer() {
     sent.current.add(name);
     void supabase.functions.invoke('isv-offer', { body: { token, action: 'event', event: name, ...(order_id ? { order_id } : {}) } }).catch(() => undefined);
   };
-  useEffect(() => { if (vendor) event('viewed'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [vendor?.slug]);
+  // Adressen bär leverantörens kortnamn. Äldre länkar utan namn, eller med fel namn, rättas utan nytt besök.
+  const named = !!vendor && vendorSlug === vendor.slug;
+  useEffect(() => {
+    if (vendor && !named) { const q = params.toString(); navigate(`${isvOfferPath(token, vendor.slug)}${q ? `?${q}` : ''}`, { replace: true }); }
+    else if (vendor) event('viewed');
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [vendor?.slug, named]);
 
   const start = isvOfferStart(); const period = isvOfferPeriod(start); const facts = isvOfferPriceFacts();
   const selection = { kind: 'isv' as const, extra_apps: 0, mediation: false, start_date: start };

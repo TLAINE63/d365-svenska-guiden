@@ -10,6 +10,10 @@ describe("clean addresses", () => {
     expect(cleanAddressSearch("?source=min-d365-plan&apps=sales")).toBe("?source=min-d365-plan&apps=sales");
     expect(cleanAddressSearch("?token=example")).toBe("?token=example");
   });
+  it("removes the reload marker left after a new version and keeps the rest", () => {
+    expect(cleanAddressSearch("?intern=1&produkt=aimplan&_r=1796977311918")).toBe("?intern=1&produkt=aimplan");
+    expect(cleanAddressSearch("?_r=1")).toBe("");
+  });
   it("preserves campaign attribution used by existing measurement", () => {
     expect(cleanAddressSearch("?utm_source=businesscentral.se&gclid=example")).toBe("?utm_source=businesscentral.se&gclid=example");
   });
