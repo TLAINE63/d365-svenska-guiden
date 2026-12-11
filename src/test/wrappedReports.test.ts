@@ -75,6 +75,25 @@ describe('Wrapped, teman',()=>{
     expect(html).toContain('SLUTRAPPORT');
     expect(html).toContain('sista statistikrapport');
   });
+  it('slutrapporten till en partner erbjuder Affärsförmedling som fortsättning',()=>{
+    const html=renderWrapped({...report,kind:'partner',theme:'avslut'});
+    expect(html).toContain('Fortsatt samarbete via Affärsförmedling');
+    expect(html).toContain('betalar ni endast vid vunnen affär');
+    expect(html).toContain('href="https://d365.se/partnerprogram/affarsformedling/"');
+    expect(html).not.toContain('ta emot matchade köparförfrågningar');
+  });
+  it('övriga Wrapped till partners visar Affärsförmedling före signaturen',()=>{
+    for(const theme of ['standard','vinter','nyar']){
+      const html=renderWrapped({...report,kind:'partner',theme});
+      expect(html).toContain('Affärsförmedling – ta emot matchade köparförfrågningar');
+      expect(html).toContain('href="https://d365.se/partnerprogram/affarsformedling/"');
+      expect(html.indexOf('helt utan fasta avgifter')).toBeLessThan(html.indexOf('Med vänliga hälsningar'));
+      expect(html).not.toContain('Fortsatt samarbete via Affärsförmedling');
+    }
+  });
+  it('Affärsförmedling visas inte i rapporter som inte går till en partner',()=>{
+    for(const kind of ['total','ecosystem','isv'] as const) expect(renderWrapped({...report,kind})).not.toContain('Affärsförmedling');
+  });
   it('standardtemat har ingen avslutningstext eller säsongshälsning',()=>{
     const html=renderWrapped(report);
     expect(html).toContain('WRAPPED');

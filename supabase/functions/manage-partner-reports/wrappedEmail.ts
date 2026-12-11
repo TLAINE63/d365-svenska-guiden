@@ -5,6 +5,15 @@ import { ADDON_CATALOG_START, BC_SITE, shownFigures } from "./wrappedModel.ts";
 import { renderInsightCharts } from "./insightCharts.ts";
 /** Email-only semantic palette. Inline styles keep Outlook's table rendering stable. */
 const base = { canvas: '#ffffff', wash: '#f3f7f8', navy: '#15363f', petrol: '#0e7c86', text: '#22353b', muted: '#566b73', line: '#dce6e9', light: '#d6ecef' };
+/** Affärsförmedling in Wrapped to partners: one wording for the last report (theme 'avslut') and one for every other partner Wrapped. */
+export const REFERRAL_URL = 'https://d365.se/partnerprogram/affarsformedling/';
+const REFERRAL_FINAL = { title: 'Fortsatt samarbete via Affärsförmedling', link: 'Läs mer och aktivera Affärsförmedling', text: [
+  'Det här är er sista statistikrapport för Premiumabonnemanget. Ert företag finns kvar med er grundprofil i sök- och jämförelsetjänsten på d365.se (och för Business\u00a0Central-partners även på businesscentral.se).',
+  'Vill ni fortsätta ta emot matchade och kvalificerade köparförfrågningar från oss utan fast månadskostnad? Med ett Affärsförmedlingsavtal betalar ni endast vid vunnen affär.',
+] };
+const REFERRAL_STANDARD = { title: 'Affärsförmedling – ta emot matchade köparförfrågningar', link: 'Läs om hur Affärsförmedling fungerar på d365.se', text: [
+  'Som Dynamics\u00a0365-partner kan ni ta emot granskade och kvalificerade förfrågningar från verksamheter som söker ny partner via d365.se. Modellen bygger på ren provisionsbaserad affärsförmedling helt utan fasta avgifter.',
+] };
 export interface WrappedReport {
   title: string; start: string; end: string; createdAt: string; intro: string;
   partnerName?: string; kind: 'partner' | 'total' | 'ecosystem' | 'isv'; theme?: string;
@@ -47,6 +56,9 @@ export function renderWrapped(r: WrappedReport) {
   const note = (t: string) => `<p style="font-size:12px;color:${ink.muted};line-height:1.6">${esc(t)}</p>`;
   const pair = (a: string, b: string) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed"><tr>${a}${b}</tr></table>`;
   const flag = (t: string) => `<p style="font-size:14px;line-height:1.6;margin:14px 0;padding:12px 16px;background:${ink.wash};border-left:4px solid ${ink.petrol}">${esc(t)}</p>`;
+  // Partners only: the last report offers Affärsförmedling as the way to continue, every other Wrapped presents it before the signature.
+  const offer = r.kind !== 'partner' ? null : r.theme === 'avslut' ? REFERRAL_FINAL : REFERRAL_STANDARD;
+  const referral = offer ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:28px 0 24px;table-layout:fixed"><tr><td style="padding:20px 22px;background:${ink.wash};border-left:4px solid ${ink.petrol}"><h2 style="margin:0 0 10px;font-size:18px;line-height:1.35;color:${ink.navy}">${esc(offer.title)}</h2>${offer.text.map(t => `<p style="margin:0 0 12px;font-size:15px;line-height:1.7">${esc(t)}</p>`).join('')}<p style="margin:0;font-size:15px;line-height:1.6;font-weight:700"><a href="${REFERRAL_URL}" style="color:${ink.petrol}">${esc(offer.link)}&nbsp;→</a></p></td></tr></table>` : '';
   const shared = r.insight ? renderInsightCharts(r.insight, ink) : '';
   const v = display.isv;
   const figures = (source: Record<string, number | undefined> | undefined, labels: [string, string][]) => labels.flatMap(([key, label]) => source?.[key] === undefined ? [] : [{ label, count: source[key] as number }]);
@@ -74,5 +86,5 @@ ${r.products.length ? `${heading('Sidvisningar på produktsidor')}${rows(r.produ
 
 ${shared}
 `}
-${theme.closing ? `<p style="font-size:16px;line-height:1.7;margin:24px 0;padding:18px 20px;background:${ink.wash};border-left:4px solid ${ink.petrol}">${esc(theme.closing)}</p>` : ''}<p style="font-size:14px;line-height:1.7;border-top:1px solid ${ink.line};padding-top:20px">Med vänliga hälsningar<br><strong>Thomas Laine</strong><br>d365.se-redaktionen<br><a href="mailto:${EMAIL_OWNER}" style="color:${ink.petrol}">${EMAIL_OWNER}</a><br>Moveahead AB (Dynamic Factory)<br><a href="https://d365.se/kontakt/" style="color:${ink.petrol}">Kontakta oss</a> · <a href="https://d365.se" style="color:${ink.petrol}">d365.se</a></p></td></tr></table></td></tr></table></body></html>`;
+${referral || (theme.closing ? `<p style="font-size:16px;line-height:1.7;margin:24px 0;padding:18px 20px;background:${ink.wash};border-left:4px solid ${ink.petrol}">${esc(theme.closing)}</p>` : '')}<p style="font-size:14px;line-height:1.7;border-top:1px solid ${ink.line};padding-top:20px">Med vänliga hälsningar<br><strong>Thomas Laine</strong><br>d365.se-redaktionen<br><a href="mailto:${EMAIL_OWNER}" style="color:${ink.petrol}">${EMAIL_OWNER}</a><br>Moveahead AB (Dynamic Factory)<br><a href="https://d365.se/kontakt/" style="color:${ink.petrol}">Kontakta oss</a> · <a href="https://d365.se" style="color:${ink.petrol}">d365.se</a></p></td></tr></table></td></tr></table></body></html>`;
 }
