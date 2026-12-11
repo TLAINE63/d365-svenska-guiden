@@ -1,4 +1,5 @@
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { fetchSitemapUrls, SITEMAP_URL } from "./sitemap.ts";
 /**
  * refresh-sitemaps
  *
@@ -17,10 +18,7 @@ const corsHeaders = {
 
 const HOST = "d365.se";
 const SITE_PROPERTY = "sc-domain:d365.se";
-const SITEMAP_URLS = [
-  `https://${HOST}/sitemap_index.xml`,
-  `https://${HOST}/sitemap.xml`,
-];
+const SITEMAP_URLS = [SITEMAP_URL];
 const INDEXNOW_KEY = "1ee300110a6717b5dec524f828e978f2";
 
 const GSC_GATEWAY = "https://connector-gateway.lovable.dev/google_search_console";
@@ -51,29 +49,6 @@ async function submitSitemap(sitemapUrl: string, lovableKey: string, gscKey: str
     }
   }
   return { sitemap: sitemapUrl, status: res.status, ok: res.ok, error };
-}
-
-async function fetchSitemapUrls(): Promise<string[]> {
-  // Fetch the sitemap index, then each child sitemap, and extract <loc>s.
-  const indexRes = await fetch(`https://${HOST}/sitemap_index.xml`);
-  if (!indexRes.ok) return [];
-  const indexXml = await indexRes.text();
-  const childSitemaps = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-
-  const all = new Set<string>();
-  for (const child of childSitemaps) {
-    try {
-      const r = await fetch(child);
-      if (!r.ok) continue;
-      const xml = await r.text();
-      for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-        all.add(m[1].trim());
-      }
-    } catch {
-      /* skip */
-    }
-  }
-  return [...all];
 }
 
 async function pingIndexNow(urls: string[]) {

@@ -793,3 +793,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Tre valda säkerhetsfynd (2026-12-11)
 - [x] Granskningsanteckningar: högst 1000 tecken, endast text och kontrolltecken rensas före sparande och mejl. Fyra tester godkända och funktionen driftsatt; ogiltig session gav 401. Inget partnermejl skickat och inget fullständigt inloggat utskick testat.
 - [x] Samtyckesmätning och intern IP-klassning: avsiktlig anonym mätning, inget privat underlag returneras. Databasens åtkomstspärrar kontrollerade; två fynd markerade som ej tillämpliga och granskningsmejlfyndet som åtgärdat. Inga andra fynd ändrade.
+
+## Sitemap och sökmotoruppdatering (2026-12-11)
+- [x] Referensen till publicerade sitemap.xml rättad och driftsatt; två tester godkända, faktisk hämtning ger 693 unika adresser och obehörigt anrop ger 401.
+- [x] Google domänvy d365.se: inlämning 204 och återläst inlämnings-/hämtningsdatum 2026-12-11 utan fel eller varningar. Bing IndexNow: 693 publicerade adresser mottagna med HTTP 200. Mottagande är inte en garanti för indexering.

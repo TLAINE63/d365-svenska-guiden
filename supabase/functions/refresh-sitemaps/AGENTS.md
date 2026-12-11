@@ -1,0 +1,2 @@
+# Sitemap refresh
+- Use sitemap.ts's published sitemap.xml index for Google submission and IndexNow extraction; failed or empty reads stop announcements so incomplete or unpublished URL lists are never submitted.
