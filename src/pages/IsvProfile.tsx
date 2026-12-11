@@ -271,7 +271,7 @@ export default function IsvProfile() {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Navbar />
-      <main className={`${view === "stats" ? "max-w-5xl" : "max-w-3xl"} mx-auto px-4 py-28`}>
+      <main className="max-w-6xl mx-auto px-4 py-28">
         {loading && (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" /> Hämtar uppgifterna…
