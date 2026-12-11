@@ -4,6 +4,7 @@ import { EMAIL_FROM, EMAIL_OWNER } from '../_shared/email-branding.ts';
 import { computePartnerBuckets } from '../_shared/partnerMonthlyMetrics.ts';
 import { visitorKey } from '../_shared/siteTraffic.ts';
 import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, BC_SITE, identifiedSummary, normalizeEmails, parseSitePartnerStats, reportRange, shownFigures, siteFigures, vendorPath, WRAPPED_MIN_VALUE, type SiteMonthRow } from './wrappedModel.ts';
+import { BC_EXPORT_TOKEN_NAME, fetchSiteStatsCsv } from './siteStatsFetch.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
 import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock, isReportBot } from './marketInsightModel.ts';
@@ -93,8 +94,7 @@ async function overview(db: any, input: z.infer<typeof overviewInput>) {
   }).sort((a: any, b: any) => a.name.localeCompare(b.name, 'sv'));
   return { start: range.start, end: range.end, min: WRAPPED_MIN_VALUE, site: BC_SITE, importedAt: site.reduce((latest, r) => r.imported_at > latest ? r.imported_at : latest, '') || null, months: [...new Set(site.map(r => r.month))].sort(), rows };
 }
-async function importSiteStats(db: any, raw: any) {
-  const csv = z.string().min(1).max(2_000_000).parse(raw.csv);
+async function importSiteStats(db: any, csv: string) {
   const parsed = parseSitePartnerStats(csv);
   const known = await db.from('partners').select('slug');
   if (known.error) throw new Error('Kunde inte läsa partnerregistret.');
@@ -206,7 +206,9 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
   }
   if (action==='wrapped_contact_delete') { const id=z.string().uuid().parse(raw.id); const {error}=await db.from('wrapped_report_contacts').delete().eq('id',id); if(error) throw new Error('Kontakten kunde inte tas bort.'); return {ok:true}; }
   if (action==='wrapped_partner_overview') return await overview(db, overviewInput.parse(raw));
-  if (action==='wrapped_bc_import') return await importSiteStats(db, raw);
+  if (action==='wrapped_bc_import') return await importSiteStats(db, z.string().min(1).max(2_000_000).parse(raw.csv));
+  // Same parser and storage as the file upload, so both routes accept exactly the same rows.
+  if (action==='wrapped_bc_sync') return await importSiteStats(db, await fetchSiteStatsCsv(Deno.env.get(BC_EXPORT_TOKEN_NAME)));
   if (action==='wrapped_insight') return await buildInsight(db, insightInput.parse(raw));
   if (action==='wrapped_insight_list') {
     const {data,error}=await db.from('market_insight_reports').select('id,title,period_start,period_end,status,summary,note,created_at,approved_at').order('created_at',{ascending:false}).limit(100);

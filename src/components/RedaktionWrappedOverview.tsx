@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Eye, Loader2, Send, Upload } from 'lucide-react';
+import { Eye, Loader2, RefreshCw, Send, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Figures = Record<string, number>;
@@ -37,12 +37,20 @@ export default function RedaktionWrappedOverview({ invoke, theme, onPrepare }: {
       setPreview({ title: result.report.title, html: result.html });
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Rapporten kunde inte skapas.'); } finally { setBusy(''); }
   }
+  const done = (result: any) => toast.success(`${result.partners} partners inlästa, ${result.firstMonth} till ${result.lastMonth}.${result.skipped ? ` ${result.skipped} okända partners hoppades över.` : ''}`);
+  async function sync() {
+    setBusy('sync');
+    try {
+      done(await invoke('wrapped_bc_sync'));
+      await client.invalidateQueries({ queryKey: ['wrapped-overview'] });
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Siffrorna kunde inte hämtas.'); } finally { setBusy(''); }
+  }
   async function upload(chosen?: File) {
     if (!chosen) return;
     setBusy('upload');
     try {
       const result = await invoke('wrapped_bc_import', { csv: await chosen.text() });
-      toast.success(`${result.partners} partners inlästa, ${result.firstMonth} till ${result.lastMonth}.${result.skipped ? ` ${result.skipped} okända partners hoppades över.` : ''}`);
+      done(result);
       await client.invalidateQueries({ queryKey: ['wrapped-overview'] });
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Filen kunde inte läsas in.'); } finally { setBusy(''); if (file.current) file.current.value = ''; }
   }
@@ -54,11 +62,11 @@ export default function RedaktionWrappedOverview({ invoke, theme, onPrepare }: {
     <div className="grid gap-4 md:grid-cols-3 md:items-end">
       <div className="space-y-2"><Label htmlFor="overview-period">Period</Label><select id="overview-period" className={selectClass} value={period} onChange={e => setPeriod(e.target.value)}><option value="thisyear">I år, från {today.slice(0, 4)}-01-01</option><option value="year">Senaste tolv månaderna</option><option value="half">Senaste sex månaderna</option><option value="quarter">Senaste tre månaderna</option></select></div>
       <label className="flex min-h-10 items-center gap-2 text-sm"><Checkbox checked={onlyBc} onCheckedChange={v => setOnlyBc(v === true)} />{'Bara Business\u00A0Central-partners'}</label>
-      <div className="md:text-right"><input ref={file} type="file" accept=".csv,text/csv" className="sr-only" aria-label="Partnerstatistik från businesscentral.se" onChange={e => void upload(e.target.files?.[0])} /><Button variant="outline" disabled={Boolean(busy)} onClick={() => file.current?.click()}>{busy === 'upload' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Läs in siffror från businesscentral.se</Button></div>
+      <div className="md:text-right"><input ref={file} type="file" accept=".csv,text/csv" className="sr-only" aria-label="Partnerstatistik från businesscentral.se" onChange={e => void upload(e.target.files?.[0])} /><div className="flex flex-wrap gap-2 md:justify-end"><Button disabled={Boolean(busy)} onClick={() => void sync()}>{busy === 'sync' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}Hämta från businesscentral.se</Button><Button variant="outline" disabled={Boolean(busy)} onClick={() => file.current?.click()}>{busy === 'upload' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Läs in fil</Button></div></div>
     </div>
     <p className="text-sm text-muted-foreground">
       {data ? <>Period {data.start} till {data.end}. Värden under {data.min} är överstrukna och visas inte i partnerns Wrapped. </> : null}
-      {data?.importedAt ? <>Siffrorna från businesscentral.se lästes in {data.importedAt.slice(0, 10)} och täcker {data.months[0]} till {data.months[data.months.length - 1]}.</> : data ? <>Inga siffror från businesscentral.se är inlästa än. Hämta filen partnerstatistik i businesscentral.se:s Redaktion under Export och läs in den här.</> : null}
+      {data?.importedAt ? <>Siffrorna från businesscentral.se lästes in {data.importedAt.slice(0, 10)} och täcker {data.months[0]} till {data.months[data.months.length - 1]}.</> : data ? <>Inga siffror från businesscentral.se är inlästa än. Hämta dem med knappen ovan, eller läs in filen partnerstatistik från businesscentral.se:s Redaktion.</> : null}
     </p>
     {isLoading && <div className="flex items-center gap-2 py-8 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Räknar fram partnernas siffror…</div>}
     {error && <p className="py-6 text-sm text-destructive">{error instanceof Error ? error.message : 'Översikten kunde inte hämtas.'}</p>}
