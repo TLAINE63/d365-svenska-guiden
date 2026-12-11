@@ -763,21 +763,14 @@ const BcIsvCatalog = ({
     }
   }, [openSolutionId, BC_ISV_SOLUTIONS, autoOpened]);
 
-  // Leverantörer med fler än en lösning grupperas under egen rubrik
-  const { vendorGroups, singles } = useMemo(() => {
+  // Varje leverantör får en egen rubrik i bokstavsordning, även den med en enda lösning.
+  const vendorGroups = useMemo(() => {
     const map = new Map<string, IsvSolution[]>();
     for (const s of filtered) {
       const key = s.vendor.trim() || "Övriga";
       map.set(key, [...(map.get(key) || []), s]);
     }
-    const groups = [...map.entries()]
-      .filter(([, list]) => list.length > 1)
-      .sort((a, b) => a[0].localeCompare(b[0], "sv"));
-    const rest = [...map.entries()]
-      .filter(([, list]) => list.length === 1)
-      .sort((a, b) => a[0].localeCompare(b[0], "sv"))
-      .flatMap(([, list]) => list);
-    return { vendorGroups: groups, singles: rest };
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "sv"));
   }, [filtered]);
 
   const activeCount =
@@ -1117,7 +1110,7 @@ const BcIsvCatalog = ({
                 <h3 className="text-lg font-semibold text-foreground">
                   {vendor}
                   <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    {list.length} lösningar
+                    {list.length === 1 ? "1 lösning" : `${list.length} lösningar`}
                   </span>
                 </h3>
                 {list[0]?.vendorWebsite && (
@@ -1138,24 +1131,6 @@ const BcIsvCatalog = ({
               </div>
             </section>
           ))}
-
-          {singles.length > 0 && (
-            <section>
-              <div className="flex items-baseline justify-between gap-2 mb-4 pb-2 border-b border-border">
-                <h3 className="text-lg font-semibold text-foreground">
-                  Övriga lösningar
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    {singles.length} st
-                  </span>
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {singles.map((s) => (
-                  <IsvSolutionCard key={s.id} solution={s} vendor={s.vendorSlug ? vendors[s.vendorSlug] : undefined} onOpen={() => openSolution(s)} />
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
