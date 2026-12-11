@@ -9,6 +9,7 @@ import { BadgeCheck, Layers, ShieldCheck } from "lucide-react";
 import { ISV_PRODUCTS } from "@/data/isvProfileOptions";
 import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import { useIsvSolutions } from "@/hooks/useIsvSolutions";
+import catalogSymbol from "@/assets/tillaggslosningar-symbol.webp.asset.json";
 import { ISV_CATALOG_PATH, ISV_CATALOG_SCOPES, isvCatalogScope, isvCatalogTarget } from "@/lib/isvCatalogPaths";
 
 const H1_NAME: Record<string, string> = { "Business Central": "Business\u00A0Central", "Finance & Supply Chain Management": "Finance & Supply\u00A0Chain" };
@@ -57,10 +58,13 @@ const D365TillaggKatalog = () => {
       <Navbar />
 
       <main className="nav-offset plan2027 pb-16">
-        <section className="plan2027-header border-b-4 border-primary">
-          <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+        <section className="plan2027-header relative overflow-hidden border-b-4 border-primary">
+          {/* Symbolbild för tillägg som dockar mot kärnsystemet: ren dekoration, tonas in från höger och visas bara på breda skärmar där den inte krockar med rubrik och systemval. */}
+          <img src={catalogSymbol.url} alt="" aria-hidden="true" data-catalog-symbol width={1200} height={900} decoding="async"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[38%] object-cover object-[62%_center] mix-blend-screen opacity-90 xl:block print:hidden [mask-image:linear-gradient(to_right,transparent,black_42%)]" />
+          <div className="container relative mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Tilläggslösningar · <span className="whitespace-nowrap">Microsoft&nbsp;Dynamics&nbsp;365</span></p>
-            <h1 className="mt-3 text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-balance">
+            <h1 className="mt-3 text-4xl sm:text-5xl font-semibold leading-tight tracking-tight text-balance xl:max-w-[52rem]">
               Tilläggslösningar för {scopeName || <span className="whitespace-nowrap">Dynamics&nbsp;365</span>}
             </h1>
             <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
