@@ -815,5 +815,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Partnerns egna värden visas bara när de är minst 10, i alla partner-Wrapped; lägre värden finns kvar internt.
 - [x] Partneröversikt i Redaktionen: alla publicerade partners (förvalt Business Central) med värden per period, överstrukna värden under gränsen, förhandsgranskning och förberett utskick per partner.
 - [x] Siffror från businesscentral.se läses in från den sajtens exportfil och visas som eget avsnitt i Wrapped.
-- [ ] Väntar på Thomas: första inläsningen av filen från businesscentral.se, och svar på om hämtningen i stället ska ske automatiskt.
+- [x] Automatisk hämtning (Thomas val 2026-12-11): knappen Hämta från businesscentral.se i Partneröversikt läser den skyddade exporten med gemensam nyckel; filuppladdningen finns kvar som reserv.
+- [ ] Väntar på Thomas: samma nyckel sparad i businesscentral.se-projektet och den sajten publicerad, sedan första hämtningen med knappen (inte kontrollerad inloggad).
 - [ ] Inte kontrollerat inloggad: översikten och inläsningen i Redaktionen.

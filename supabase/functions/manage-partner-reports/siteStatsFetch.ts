@@ -7,7 +7,7 @@ type Fetch = (url: string, init: { headers: Record<string, string>; signal?: Abo
 
 /** Returns the CSV text, or throws a Swedish message that never contains the key or the remote body. */
 export async function fetchSiteStatsCsv(token: string | undefined, fetcher: Fetch = fetch): Promise<string> {
-  if (!token || token.length < 16) throw new Error('Skyddsnyckeln för businesscentral.se saknas. Lägg in den och försök igen.');
+  if (!token || token.length < 16) throw new Error('Skyddsnyckeln för businesscentral.se saknas eller är kortare än 16 tecken. Spara samma nyckel på båda sajterna och försök igen.');
   let res: Response;
   try { res = await fetcher(BC_EXPORT_URL, { headers: { Authorization: `Bearer ${token}`, Accept: 'text/csv' }, signal: AbortSignal.timeout(25_000) }); }
   catch { throw new Error('businesscentral.se svarade inte. Försök igen om en stund.'); }
