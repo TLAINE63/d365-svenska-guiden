@@ -40,6 +40,7 @@ import type { ProductKey } from "@/hooks/usePartnerFilters";
 import { formatDateYYYYMMDD } from "@/lib/utils";
 import { finalizePdfWithFooter } from "@/utils/pdfLayout";
 import { ORGANIZATION } from "@/data/organization";
+import { writePdfProse } from "@/utils/pdfProse";
 
 // Breadcrumb items
 const needsAnalysisBreadcrumbs = [
@@ -2061,22 +2062,23 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
       pdf.setFont("helvetica", "normal");
     };
 
-    const addProse = (text: string, fontSize = 9, lineGap = 5.2) => {
-      pdf.setFontSize(fontSize);
-      pdf.setFont("helvetica", "normal");
-      pdf.setTextColor(40, 40, 40);
-      // Split into paragraphs on double newlines or single newlines
-      const paragraphs = text.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
-      paragraphs.forEach((para, idx) => {
-        const lines = pdf.splitTextToSize(para, contentWidth);
-        lines.forEach((line: string) => {
-          checkPage(lineGap + 1);
-          pdf.text(line, margin, yPos);
-          yPos += lineGap;
-        });
-        if (idx < paragraphs.length - 1) yPos += 3;
+    const addProse = (text: string, fontSize = 9.5, lineGap = 5.8) => {
+      yPos = writePdfProse({
+        doc: pdf,
+        text,
+        margin,
+        contentWidth,
+        startY: yPos,
+        fontSize,
+        lineGap,
+        ensureSpace: (needed, currentY) => {
+          if (currentY + needed > 270) {
+            pdf.addPage();
+            return margin;
+          }
+          return currentY;
+        },
       });
-      yPos += 4;
     };
 
     const addTextBlock = (text: string, fontSize = 9) => {
@@ -2294,7 +2296,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     if (aiAnalysis?.executiveSummary) {
       checkPage(40);
       addSectionHeader("SAMMANFATTNING FÖR LEDNINGEN", 14, 124, 134);
-      addProse(aiAnalysis.executiveSummary, 9, 5.4);
+      addProse(aiAnalysis.executiveSummary);
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -2302,13 +2304,13 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     // ══════════════════════════════════════════════════════════════════════
     if (aiAnalysis?.aiInterpretation) {
       checkPage(40);
-      addSectionHeader("AI-TOLKNING AV ERT UNDERLAG", 14, 124, 134);
-      addProse(aiAnalysis.aiInterpretation, 9, 5.4);
+      addSectionHeader("SÅ TOLKAR VI ERA SVAR", 14, 124, 134);
+      addProse(aiAnalysis.aiInterpretation);
       if (aiAnalysis.confidence) {
         pdf.setFontSize(8);
         pdf.setFont("helvetica", "italic");
         pdf.setTextColor(120, 120, 120);
-        pdf.text(`Säkerhet i analysen: ${aiAnalysis.confidence}`, margin, yPos);
+        pdf.text(`Underlagets säkerhet: ${aiAnalysis.confidence}`, margin, yPos);
         yPos += 8;
       }
       yPos += 4;
@@ -2319,8 +2321,8 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     // ══════════════════════════════════════════════════════════════════════
     if (aiAnalysis?.valueHypothesis) {
       checkPage(40);
-      addSectionHeader("VÄRDEHYPOTES OCH AFFÄRSNYTTA", 14, 124, 134);
-      addProse(aiAnalysis.valueHypothesis, 9, 5.4);
+      addSectionHeader("MÖJLIG AFFÄRSNYTTA", 14, 124, 134);
+      addProse(aiAnalysis.valueHypothesis);
     }
 
 
@@ -2420,7 +2422,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     pdf.setFontSize(8);
     pdf.setFont("helvetica", "normal");
     pdf.setTextColor(80, 80, 80);
-    pdf.text("Säkerhet i analysen:", margin + 5, yPos + 6.5);
+    pdf.text("Underlagets säkerhet:", margin + 5, yPos + 6.5);
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(sc[0], sc[1], sc[2]);
     pdf.text(recommendation.securityLevel, margin + 42, yPos + 6.5);
@@ -2742,13 +2744,13 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
     // ══════════════════════════════════════════════════════════════════════
     if (aiAnalysis?.partnerProfile) {
       checkPage(30);
-      addSectionHeader("REKOMMENDERAD PARTNERPROFIL", 14, 124, 134);
-      addProse(aiAnalysis.partnerProfile, 9, 5.4);
+      addSectionHeader("PARTNERPROFIL ATT LETA EFTER", 14, 124, 134);
+      addProse(aiAnalysis.partnerProfile);
     }
 
     if (aiAnalysis?.risks?.length) {
       checkPage(30);
-      addSectionHeader("RISKER OCH FRÅGOR ATT UTREDA VIDARE", 180, 90, 30);
+      addSectionHeader("FRÅGOR ATT LÖSA INNAN NI GÅR VIDARE", 180, 90, 30);
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "normal");
       pdf.setTextColor(40, 40, 40);
@@ -2797,7 +2799,7 @@ Finance & Supply Chain Management (F&O) passar organisationer med höga krav på
 
     if (combinedNextSteps.length) {
       checkPage(30);
-      addSectionHeader("REKOMMENDERADE NÄSTA STEG", 14, 124, 134);
+      addSectionHeader("FÖRSLAG PÅ NÄSTA STEG", 14, 124, 134);
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "normal");
       pdf.setTextColor(40, 40, 40);

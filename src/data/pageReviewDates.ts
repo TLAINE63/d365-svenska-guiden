@@ -277,7 +277,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/crm/matchningstest/": "2026-11-16",
   "/kom-igang/snabbguide/": "2026-11-16",
   "/beslutsmognad/resultat/": "2026-11-16",
-  "/ERPbehovsanalys/": "2026-12-10",
+  "/ERPbehovsanalys/": "2026-12-11",
   "/CRMbehovsanalys/": "2026-12-10",
   "/ai-readiness/": "2026-12-10",
   "/qa/": "2026-12-10",

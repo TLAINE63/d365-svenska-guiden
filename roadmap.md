@@ -1,3 +1,8 @@
+## Lättläst ERP-behovsanalys (Thomas 2026-12-11)
+- [x] Kortare AI-stycken med beskrivande underrubriker och vardagligare språk, utan ändrade rekommendationer eller beräkningar.
+- [x] Samma struktur i PDF och resultatmejl, större PDF-text och underrubriker som inte lämnas ensamma vid sidbyte.
+- [x] 12 regeltester godkända, tre riktiga AI-genereringar med anonymt testunderlag granskade samt PDF och mejl visuellt kontrollerade på mobil och dator. Funktionerna är driftsatta. Inget mejl har skickats och det fullständiga formulärflödet har inte körts; mejlprogrammens slutrendering återstår.
+
 ## Min plan, Behovsguiden och Wrapped-teman (Thomas 2026-12-09)
 - [x] Min plan: "Det här har ni valt" i stället för "Er verksamhet", förklaring av varifrån uppgifterna kommer, synlig Börja om från början med bekräftelse, kort med skugga och ikoner. Provat på dator och mobil.
 - [x] Behovsguiden: välkomstvy vid återbesök med tidigare svar och datum, Börja om i varje steg och på resultatet, mörkblå inledning och kort. Provat på dator och mobil.

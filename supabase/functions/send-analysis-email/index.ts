@@ -1,6 +1,7 @@
 import { brandEmail } from "../_shared/email-branding.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { formatAiInline, formatAiMarkdown, sanitizeHtml } from "./analysisFormatting.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -45,98 +46,6 @@ function isRateLimited(ip: string): boolean {
   
   record.count++;
   return false;
-}
-
-// HTML sanitization to prevent XSS in emails
-function sanitizeHtml(input: string): string {
-  if (typeof input !== "string") return "";
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-/**
- * Formatera AI-genererad text (som ofta innehåller markdown: **bold**, ## rubriker,
- * - listor, 1. numrerade listor, dubbla radbrytningar) till läsbar HTML för e-post.
- * Escapar först allt, konverterar sen tillbaka en whitelist av markdown-syntax.
- */
-function formatAiMarkdown(input: string, maxLen = 6000): string {
-  if (typeof input !== "string" || !input.trim()) return "";
-  const clipped = input.slice(0, maxLen);
-  const escaped = sanitizeHtml(clipped);
-
-  const lines = escaped.split(/\r?\n/);
-  const out: string[] = [];
-  let listType: "ul" | "ol" | null = null;
-  const closeList = () => {
-    if (listType) { out.push(`</${listType}>`); listType = null; }
-  };
-  const paraBuf: string[] = [];
-  const flushPara = () => {
-    if (paraBuf.length) {
-      // Luftig läs-typografi: större radavstånd + generöst mellanrum mellan stycken
-      out.push(`<p style="margin:0 0 18px 0;line-height:1.75;font-size:15px;color:#1a1a1a;">${paraBuf.join(" ")}</p>`);
-      paraBuf.length = 0;
-    }
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) { flushPara(); closeList(); continue; }
-
-    const h = line.match(/^(#{1,4})\s+(.+)$/);
-    if (h) {
-      flushPara(); closeList();
-      const level = Math.min(4, Math.max(2, h[1].length + 1));
-      const size = level === 2 ? "18px" : level === 3 ? "16px" : "15px";
-      const topMargin = level === 2 ? "28px" : "22px";
-      out.push(`<h${level} style="color:#0E7C86;margin:${topMargin} 0 10px 0;font-size:${size};font-weight:700;line-height:1.35;letter-spacing:-0.01em;">${h[2]}</h${level}>`);
-      continue;
-    }
-
-    const ol = line.match(/^(\d+)[.)]\s+(.+)$/);
-    if (ol) {
-      flushPara();
-      if (listType !== "ol") { closeList(); out.push('<ol style="margin:0 0 18px 22px;padding:0;line-height:1.7;font-size:15px;color:#1a1a1a;">'); listType = "ol"; }
-      out.push(`<li style="margin:0 0 8px 0;padding-left:4px;">${ol[2]}</li>`);
-      continue;
-    }
-
-    const ul = line.match(/^[-*•]\s+(.+)$/);
-    if (ul) {
-      flushPara();
-      if (listType !== "ul") { closeList(); out.push('<ul style="margin:0 0 18px 22px;padding:0;line-height:1.7;font-size:15px;color:#1a1a1a;">'); listType = "ul"; }
-      out.push(`<li style="margin:0 0 8px 0;padding-left:4px;">${ul[1]}</li>`);
-      continue;
-    }
-
-    closeList();
-    paraBuf.push(line);
-  }
-  flushPara(); closeList();
-
-  return stripInlineMarkdown(out.join("\n"));
-}
-
-/**
- * The analysis text arrives from the browser, so it is treated as untrusted:
- * inline markdown markers are removed instead of turned into markup, and the
- * text itself stays HTML-escaped. Only our own fixed block wrappers are added.
- */
-function stripInlineMarkdown(escaped: string): string {
-  return escaped
-    .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
-    .replace(/(^|[^\*])\*([^*\n]+?)\*(?!\*)/g, "$1$2")
-    .replace(/`([^`\n]+?)`/g, "$1");
-}
-
-/** Kortare version för listobjekt (t.ex. risks/nextSteps) – ren, escapad text utan block-parse. */
-function formatAiInline(input: string, maxLen = 500): string {
-  if (typeof input !== "string") return "";
-  return stripInlineMarkdown(sanitizeHtml(input.slice(0, maxLen)));
 }
 
 // Validation functions
@@ -369,14 +278,14 @@ serve(async (req: Request): Promise<Response> => {
     const aiHtml = aiAnalysis
       ? `
         ${aiAnalysis.aiInterpretation ? `
-          <h2 style="color:#D64A1F;margin:32px 0 14px 0;font-size:20px;font-weight:700;letter-spacing:-0.01em;border-top:3px solid #D64A1F;padding-top:20px;">AI-tolkning av ert underlag</h2>
+          <h2 style="color:#D64A1F;margin:32px 0 14px 0;font-size:20px;font-weight:700;letter-spacing:-0.01em;border-top:3px solid #D64A1F;padding-top:20px;">Så tolkar vi era svar</h2>
           <div style="font-size:15px;color:#1a1a1a;line-height:1.75;">${formatAiMarkdown(String(aiAnalysis.aiInterpretation), 6000)}</div>
-          ${aiAnalysis.confidence ? `<p style="color:#666;font-size:12px;margin:12px 0 0 0;padding:10px 14px;background:#f8f6f1;border-left:3px solid #007C68;"><em>Säkerhet i analysen: ${sanitizeHtml(String(aiAnalysis.confidence))}</em></p>` : ""}
+          ${aiAnalysis.confidence ? `<p style="color:#666;font-size:12px;margin:12px 0 0 0;padding:10px 14px;background:#f8f6f1;border-left:3px solid #007C68;"><em>Underlagets säkerhet: ${sanitizeHtml(String(aiAnalysis.confidence))}</em></p>` : ""}
         ` : ""}
-        ${(aiAnalysis.whyPoints || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Varför denna riktning</h3>${renderList(aiAnalysis.whyPoints)}` : ""}
-        ${(aiAnalysis.risks || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Risker och frågor att utreda vidare</h3>${renderList(aiAnalysis.risks)}` : ""}
-        ${aiAnalysis.partnerProfile ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Rekommenderad partnerprofil</h3><div style="font-size:15px;color:#1a1a1a;line-height:1.75;">${formatAiMarkdown(String(aiAnalysis.partnerProfile), 2500)}</div>` : ""}
-        ${(aiAnalysis.nextSteps || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Rekommenderade nästa steg</h3>${renderList(aiAnalysis.nextSteps)}` : ""}
+        ${(aiAnalysis.whyPoints || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Därför pekar svaren i denna riktning</h3>${renderList(aiAnalysis.whyPoints)}` : ""}
+        ${(aiAnalysis.risks || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Frågor att lösa innan ni går vidare</h3>${renderList(aiAnalysis.risks)}` : ""}
+        ${aiAnalysis.partnerProfile ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Partnerprofil att leta efter</h3><div style="font-size:15px;color:#1a1a1a;line-height:1.75;">${formatAiMarkdown(String(aiAnalysis.partnerProfile), 2500)}</div>` : ""}
+        ${(aiAnalysis.nextSteps || []).length ? `<h3 style="color:#0E7C86;margin:28px 0 12px 0;font-size:17px;font-weight:700;">Förslag på nästa steg</h3>${renderList(aiAnalysis.nextSteps)}` : ""}
       `
       : "";
 
@@ -393,8 +302,8 @@ serve(async (req: Request): Promise<Response> => {
 
     const intro = isErp
       ? `<p style="font-size:15px;line-height:1.7;margin:0 0 16px 0;color:#1a1a1a;">Hej ${safeContactName},</p>
-         <p style="font-size:15px;line-height:1.7;margin:0 0 16px 0;color:#1a1a1a;">Tack för att du genomförde ERP Behovsanalysen på d365.se. Bifogat hittar du ert beslutsunderlag som PDF.</p>
-         <p style="font-size:15px;line-height:1.7;margin:0 0 8px 0;color:#1a1a1a;">Analysen ger en <strong>preliminär systemindikation</strong> baserad på era svar – inte ett definitivt systemval. Använd den som diskussionsunderlag inför kravspecifikation och dialog med ERP-partner.</p>`
+         <p style="font-size:15px;line-height:1.7;margin:0 0 16px 0;color:#1a1a1a;">Tack för att ni har gjort behovsanalysen för affärssystem på d365.se. Ert beslutsunderlag finns i bifogad PDF.</p>
+         <p style="font-size:15px;line-height:1.7;margin:0 0 8px 0;color:#1a1a1a;">Analysen ger en <strong>preliminär systemindikation</strong> utifrån era svar, inte ett definitivt systemval. Använd den som underlag för intern diskussion, kravspecifikation och samtal med ERP-partners.</p>`
       : `<p style="font-size:15px;line-height:1.7;margin:0 0 16px 0;color:#1a1a1a;">Hej ${safeContactName},</p>
          <p style="font-size:15px;line-height:1.7;margin:0 0 8px 0;color:#1a1a1a;">Tack för att du genomförde vår behovsanalys. Här är en sammanfattning av dina svar och vår rekommendation.</p>`;
 
