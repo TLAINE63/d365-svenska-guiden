@@ -3,7 +3,7 @@ import { Resend } from '../_shared/branded-resend.ts';
 import { EMAIL_FROM, EMAIL_OWNER } from '../_shared/email-branding.ts';
 import { computePartnerBuckets } from '../_shared/partnerMonthlyMetrics.ts';
 import { visitorKey } from '../_shared/siteTraffic.ts';
-import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, identifiedSummary, normalizeEmails, reportRange, vendorPath } from './wrappedModel.ts';
+import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, BC_SITE, identifiedSummary, normalizeEmails, parseSitePartnerStats, reportRange, shownFigures, siteFigures, vendorPath, WRAPPED_MIN_VALUE, type SiteMonthRow } from './wrappedModel.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
 import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
 import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock, isReportBot } from './marketInsightModel.ts';
@@ -59,6 +59,56 @@ async function recipientContext(db: any) {
   }
   return { vendors:vendors.map(v=>({slug:v.slug,name:v.name})), partners:partners.map(p=>({slug:p.slug,name:p.name,published_at:p.published_at || p.created_at})), recipients, external, blocked };
 }
+const SITE_STAT_FIELDS = 'partner_slug,month,profile_views,listings,card_views,comparisons,web_clicks,imported_at';
+/** Sister-site rows read in through wrapped_bc_import; one partner when a slug is given. */
+async function siteRows(db: any, slug?: string): Promise<(SiteMonthRow & { imported_at: string })[]> {
+  const out: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    let q = db.from('partner_site_month_stats').select(SITE_STAT_FIELDS).eq('site', BC_SITE).order('partner_slug').order('month');
+    if (slug) q = q.eq('partner_slug', slug);
+    const { data, error } = await q.range(offset, offset + 999);
+    if (error) throw new Error(`Kunde inte läsa siffrorna från ${BC_SITE}.`);
+    out.push(...data || []);
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+const overviewInput = z.object({ period: z.enum(['quarter','half','year','custom']), start: z.string().max(10).optional(), end: z.string().max(10).optional() });
+/** One row per published partner with the figures Wrapped would show; read-only and never sent. */
+async function overview(db: any, input: z.infer<typeof overviewInput>) {
+  const range = reportRange(input.period, new Date().toISOString().slice(0,10), null, input.start, input.end);
+  const [buckets, partners, site] = await Promise.all([
+    computePartnerBuckets(db, new Date(`${range.start}T00:00:00Z`), new Date(range.until), () => 'wrapped'),
+    db.from('partners').select('slug,name,applications').eq('is_featured', true),
+    siteRows(db),
+  ]);
+  if (partners.error) throw new Error('Kunde inte läsa partnerregistret.');
+  const metrics = buckets.periods.get('wrapped');
+  const rows = (partners.data || []).map((p: any) => {
+    const m = metrics?.get(p.slug);
+    const d365 = { profileViews: m?.profileViews || 0, listed: m?.listed || 0, matched: m?.matched || 0 };
+    const bc = siteFigures(site, p.slug, range.start, range.end);
+    const shown = Object.keys(shownFigures(d365, ['profileViews','listed','matched'] as const)).length + (bc ? Object.keys(shownFigures(bc, ['profileViews','listed','cardViews'] as const)).length : 0);
+    return { slug: p.slug, name: p.name, businessCentral: (p.applications || []).includes('Business Central'), d365, bc, shown };
+  }).sort((a: any, b: any) => a.name.localeCompare(b.name, 'sv'));
+  return { start: range.start, end: range.end, min: WRAPPED_MIN_VALUE, site: BC_SITE, importedAt: site.reduce((latest, r) => r.imported_at > latest ? r.imported_at : latest, '') || null, months: [...new Set(site.map(r => r.month))].sort(), rows };
+}
+async function importSiteStats(db: any, raw: any) {
+  const csv = z.string().min(1).max(2_000_000).parse(raw.csv);
+  const parsed = parseSitePartnerStats(csv);
+  const known = await db.from('partners').select('slug');
+  if (known.error) throw new Error('Kunde inte läsa partnerregistret.');
+  const slugs = new Set((known.data || []).map((p: any) => p.slug));
+  const rows = parsed.filter(r => slugs.has(r.partner_slug));
+  if (!rows.length) throw new Error('Ingen partner i filen finns i partnerregistret.');
+  const imported_at = new Date().toISOString();
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from('partner_site_month_stats').upsert(rows.slice(i, i + 500).map(r => ({ ...r, site: BC_SITE, imported_at })), { onConflict: 'site,partner_slug,month' });
+    if (error) throw new Error('Siffrorna kunde inte sparas.');
+  }
+  const months = [...new Set(rows.map(r => r.month))].sort();
+  return { ok: true, rows: rows.length, partners: new Set(rows.map(r => r.partner_slug)).size, skipped: new Set(parsed.filter(r => !slugs.has(r.partner_slug)).map(r => r.partner_slug)).size, firstMonth: months[0], lastMonth: months[months.length - 1] };
+}
 async function build(db: any, input: z.infer<typeof reportInput>) {
   let partner: any = null;
   if (input.kind === 'partner' || input.kind === 'total') {
@@ -80,7 +130,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
   if (input.period === 'addons' && input.kind !== 'isv') throw new Error('Perioden gäller bara ISV-Wrapped.');
   const range = reportRange(input.period,now.slice(0,10),partner?.published_at || partner?.created_at || first.data?.[0]?.visited_at,input.start,input.end);
   const since = `${range.start}T00:00:00Z`;
-  const [rawTraffic, identified, partnerData, registry, solutions, events, stageRules] = await Promise.all([
+  const [rawTraffic, identified, partnerData, registry, solutions, events, stageRules, site] = await Promise.all([
     all(db,'visitor_analytics','id,page_path,session_id,ip_anonymized,visited_at,stage,is_internal,user_agent,geo_country_code','visited_at',since,range.until),
     all(db,'snitcher_visits','id,organisation_uuid,company_domain,company_name,company_industry,visited_urls,session_started_at','session_started_at',since,range.until),
     partner ? computePartnerBuckets(db,new Date(since),new Date(range.until),()=> 'wrapped') : Promise.resolve(null),
@@ -88,6 +138,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
     db.from('isv_solutions').select('id',{count:'exact',head:true}).eq('is_published',true),
     all(db,'partner_tracking_events','id,event_name,session_id,created_at','created_at',since,range.until),
     db.from('page_stage_rules').select('pattern,stage,priority,active'),
+    partner ? siteRows(db, partner.slug) : Promise.resolve([]),
   ]);
   // Every traffic-derived Wrapped figure uses the same robot filter as Market Insight, retaining internal visits.
   const traffic = rawTraffic.filter((row: { user_agent?: string | null }) => !isReportBot(row));
@@ -107,7 +158,7 @@ async function build(db: any, input: z.infer<typeof reportInput>) {
     kind:input.kind,start:range.start,end:range.end,createdAt:now,partnerName:partner?.name || vendor?.name,
     intro:input.intro || (addon ? `Tilläggslösningar på d365.se: ${range.start} till ${range.end}.` : partner && input.theme==='avslut' ? `Er sista sammanfattning: ${range.start} till ${range.end}.` : partner ? `Er sammanfattning: ${range.start} till ${range.end}.` : `d365.se i sammanfattning: ${range.start} till ${range.end}.`),
     site: {pageviews:traffic.length,visitors:ids.size,identified:siteIdentified.count,partners:registry.count || 0,verified:(registry.data || []).filter((p:any)=>p.information_status==='verified' && p.information_verified_at).length,solutions:solutions.count || 0},
-    ...(partner ? {partner:{profileViews:metric?.profileViews || 0,listed:metric?.listed || 0,matched:metric?.matched || 0,compared:metric?.compared || 0,saved:metric?.saved || 0,websiteClicks:metric?.websiteClicks || 0,identified:ownIdentified?.count || 0}} : {}),
+    ...(partner ? {partner:{profileViews:metric?.profileViews || 0,listed:metric?.listed || 0,matched:metric?.matched || 0,compared:metric?.compared || 0,saved:metric?.saved || 0,websiteClicks:metric?.websiteClicks || 0,identified:ownIdentified?.count || 0,bc:siteFigures(site,partner.slug,range.start,range.end)}} : {}),
     ...(addon && addonIdentified ? {isv:{...addon,identified:addonIdentified.count,...(addon.own ? {own:{...addon.own,identified:identifiedSummary(identified,vendorPath(addons,vendor.slug)).count}} : {})}} : {}),
     products:appPageviews(traffic),industries:addonIdentified?.industries || ownIdentified?.industries || siteIdentified.industries,
   };
@@ -154,6 +205,8 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
     return {ok:true,id:data.id};
   }
   if (action==='wrapped_contact_delete') { const id=z.string().uuid().parse(raw.id); const {error}=await db.from('wrapped_report_contacts').delete().eq('id',id); if(error) throw new Error('Kontakten kunde inte tas bort.'); return {ok:true}; }
+  if (action==='wrapped_partner_overview') return await overview(db, overviewInput.parse(raw));
+  if (action==='wrapped_bc_import') return await importSiteStats(db, raw);
   if (action==='wrapped_insight') return await buildInsight(db, insightInput.parse(raw));
   if (action==='wrapped_insight_list') {
     const {data,error}=await db.from('market_insight_reports').select('id,title,period_start,period_end,status,summary,note,created_at,approved_at').order('created_at',{ascending:false}).limit(100);

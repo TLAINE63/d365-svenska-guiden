@@ -810,3 +810,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Kortare inledning och sammanhållna datum, kontrollerat vid 390, 595 och 1280 px utan överbredd.
 - [x] Identifierade verksamheter (inklusive totaler och branscher) samt jämförelser utelämnas i alla fyra Wrapped-mejl; intern mätning oförändrad.
 - [x] 57 tester godkända, alla fyra mejlvarianter renderade och Modia-exempel visuellt granskat; driftsatt utan utskick. Inget nytt inloggat rapportflöde eller verkligt mejlprogram kontrollerat.
+
+## Wrapped för alla partners, minst 10 och businesscentral.se (Thomas 2026-12-11)
+- [x] Partnerns egna värden visas bara när de är minst 10, i alla partner-Wrapped; lägre värden finns kvar internt.
+- [x] Partneröversikt i Redaktionen: alla publicerade partners (förvalt Business Central) med värden per period, överstrukna värden under gränsen, förhandsgranskning och förberett utskick per partner.
+- [x] Siffror från businesscentral.se läses in från den sajtens exportfil och visas som eget avsnitt i Wrapped.
+- [ ] Väntar på Thomas: första inläsningen av filen från businesscentral.se, och svar på om hämtningen i stället ska ske automatiskt.
+- [ ] Inte kontrollerat inloggad: översikten och inläsningen i Redaktionen.

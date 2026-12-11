@@ -49,7 +49,7 @@ describe('Wrapped, mottagarens mått utan ändrad intern statistik', () => {
   it('utelämnar jämförelser oavsett antal men bevarar profil-, list- och matchningsvärden', () => {
     for (const compared of [2,200]) {
       const source = {...report,partner:{...report.partner,profileViews:46,listed:30,matched:8,identified:1,saved:0,websiteClicks:0,compared}};
-      expect(wrappedDisplayMetrics(source).partner).toEqual({profileViews:46,listed:30,matched:8});
+      expect(wrappedDisplayMetrics(source).partner).toEqual({profileViews:46,listed:30});
       expect(source.partner.compared).toBe(compared);
     }
   });
@@ -113,5 +113,55 @@ describe('ISV-Wrapped, besök på tilläggslösningar',()=>{
     expect(html).toContain('67 procent');
     expect(html).not.toContain('Ert avtryck');
     expect(html).not.toContain('Era tilläggslösningar');
+  });
+});
+import { parseSitePartnerStats, shownFigures, siteFigures, WRAPPED_MIN_VALUE } from '../../supabase/functions/manage-partner-reports/wrappedModel';
+describe('Wrapped, minst 10 för partnerns egna värden', () => {
+  const base: WrappedReport = { title:'T', start:'2026-01-01', end:'2026-12-11', createdAt:'2026-12-11', intro:'Hej', kind:'partner', site:{pageviews:100,visitors:50,identified:7,partners:10,verified:5,solutions:20}, products:[], industries:[] };
+  const partner = (p: Partial<NonNullable<WrappedReport['partner']>>) => ({profileViews:0,listed:0,matched:0,compared:0,saved:0,websiteClicks:0,identified:0,...p});
+  it('gränsen är 10', () => expect(WRAPPED_MIN_VALUE).toBe(10));
+  it('visar 10 men inte 9', () => expect(shownFigures({a:10,b:9,c:0},['a','b','c'] as const)).toEqual({a:10}));
+  it('ett värde under 10 står varken som rad eller siffra i mejlet', () => {
+    const html = renderWrapped({...base, partner:partner({profileViews:46,listed:30,matched:8})});
+    expect(html).toContain('Profilvisningar');
+    expect(html).toContain('Listvisningar');
+    expect(html).not.toContain('Visats i matchningsflöden');
+  });
+  it('utan något värde på minst 10 utelämnas hela avsnittet', () => {
+    const html = renderWrapped({...base, partner:partner({profileViews:9,listed:4,matched:1})});
+    expect(html).not.toContain('Ert avtryck på d365.se');
+    expect(html).toContain('d365.se under samma period');
+  });
+  it('källrapporten behåller de låga värdena för intern statistik', () => {
+    const source = {...base, partner:partner({profileViews:9,listed:4,matched:1})};
+    expect(wrappedDisplayMetrics(source).partner).toEqual({});
+    expect(source.partner.profileViews).toBe(9);
+  });
+});
+describe('Wrapped, siffror från businesscentral.se', () => {
+  const head = 'partner_slug,month,site,profile_views,web_clicks,phone_clicks,email_clicks,listings,card_views,comparisons';
+  const csv = `${head}\r\nmodia,2026-10,businesscentral.se,12,1,0,0,40,5,2\r\nmodia,2026-11,businesscentral.se,3,0,0,0,25,6,0\r\ninbiz,2026-11,businesscentral.se,0,0,0,0,9,0,0\r\n`;
+  it('läser exportfilen per partner och månad', () => expect(parseSitePartnerStats(csv)).toHaveLength(3));
+  it('summerar bara partnerns egna rader inom perioden', () => {
+    const rows = parseSitePartnerStats(csv);
+    expect(siteFigures(rows,'modia','2026-01-01','2026-12-11')).toEqual({profileViews:15,listed:65,cardViews:11});
+    expect(siteFigures(rows,'modia','2026-11-01','2026-12-11')).toEqual({profileViews:3,listed:25,cardViews:6});
+    expect(siteFigures(rows,'saknas','2026-01-01','2026-12-11')).toBeNull();
+  });
+  it('stoppar filer från en annan sajt, utan rätt kolumner eller med ogiltiga värden', () => {
+    expect(()=>parseSitePartnerStats(`${head}\nmodia,2026-10,d365.se,1,0,0,0,1,1,0`)).toThrow();
+    expect(()=>parseSitePartnerStats('partner_slug,month\nmodia,2026-10')).toThrow();
+    expect(()=>parseSitePartnerStats(`${head}\nmodia,2026-13,businesscentral.se,1,0,0,0,1,1,0`)).toThrow();
+    expect(()=>parseSitePartnerStats(`${head}\nmodia,2026-10,businesscentral.se,-1,0,0,0,1,1,0`)).toThrow();
+  });
+  it('mejlet visar bara businesscentral.se-värden på minst 10', () => {
+    const html = renderWrapped({ title:'T', start:'2026-01-01', end:'2026-12-11', createdAt:'2026-12-11', intro:'Hej', kind:'partner', site:{pageviews:100,visitors:50,identified:7,partners:10,verified:5,solutions:20}, products:[], industries:[], partner:{profileViews:46,listed:30,matched:8,compared:0,saved:0,websiteClicks:0,identified:0,bc:{profileViews:15,listed:65,cardViews:6}} });
+    expect(html).toContain('Ert avtryck på businesscentral.se');
+    expect(html).toContain('Visningar i partnerlistan');
+    expect(html).not.toContain('Öppnade partnerkort');
+  });
+  it('utan inlästa siffror visas inget avsnitt om businesscentral.se', () => {
+    const html = renderWrapped({ title:'T', start:'2026-01-01', end:'2026-12-11', createdAt:'2026-12-11', intro:'Hej', kind:'partner', site:{pageviews:100,visitors:50,identified:7,partners:10,verified:5,solutions:20}, products:[], industries:[], partner:{profileViews:46,listed:30,matched:8,compared:0,saved:0,websiteClicks:0,identified:0,bc:null} });
+    expect(html).not.toContain('Ert avtryck på businesscentral.se');
   });
 });

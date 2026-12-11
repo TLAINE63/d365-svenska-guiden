@@ -9,3 +9,5 @@
 - Wrapped traffic totals, add-on breakdowns and Market Insight share isReportBot from marketInsightModel.ts and retain internal visits, so every visit-derived chart uses the same selection.
 
 - Recipient-facing Wrapped metrics pass through wrappedDisplayMetrics; omitted measures remain in the source report for internal statistics, so email presentation cannot change measurement.
+- A partner's own Wrapped figures are shown only from WRAPPED_MIN_VALUE via shownFigures in wrappedModel.ts, used by both the mail and the Redaktion overview (wrapped_partner_overview), so the overview always predicts what a recipient sees.
+- businesscentral.se partner figures come only from that site's own export file, read in with wrapped_bc_import into service-only partner_site_month_stats (per partner, site and calendar month); they render as a separate section and are never added to d365.se figures, because the two sites count differently.

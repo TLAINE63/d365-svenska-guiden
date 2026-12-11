@@ -1,7 +1,7 @@
 import { EMAIL_OWNER } from "../_shared/email-branding.ts";
 import { wrappedTheme } from "./wrappedThemes.ts";
 import { addonLaunchNote, type MarketInsight } from "./marketInsightModel.ts";
-import { ADDON_CATALOG_START } from "./wrappedModel.ts";
+import { ADDON_CATALOG_START, BC_SITE, shownFigures } from "./wrappedModel.ts";
 import { renderInsightCharts } from "./insightCharts.ts";
 /** Email-only semantic palette. Inline styles keep Outlook's table rendering stable. */
 const base = { canvas: '#ffffff', wash: '#f3f7f8', navy: '#15363f', petrol: '#0e7c86', text: '#22353b', muted: '#566b73', line: '#dce6e9', light: '#d6ecef' };
@@ -13,7 +13,9 @@ export interface WrappedReport {
   /** ISV Wrapped: visits to the pages about add-on solutions; `own` only when a vendor is chosen. */
   isv?: { visitors: number; addonVisitors: number; addonViews: number; productViews: number; catalogViews: number; identified: number; months: { label: string; count: number }[]; systems: { label: string; count: number }[]; areas?: { label: string; count: number }[]; own?: { productViews: number; vendorViews: number; visitors: number; identified: number; products: { label: string; count: number }[] } };
   site: { pageviews: number; visitors: number; identified: number; partners: number; verified: number; solutions: number };
-  partner?: { profileViews: number; listed: number; matched: number; compared: number; saved: number; websiteClicks: number; identified: number };
+  partner?: { profileViews: number; listed: number; matched: number; compared: number; saved: number; websiteClicks: number; identified: number;
+    /** The partner's figures on businesscentral.se for the same months, when that site's statistics are read in. */
+    bc?: { profileViews: number; listed: number; cardViews: number } | null };
   products: { label: string; count: number }[];
   industries: { label: string; count: number }[];
 }
@@ -22,14 +24,16 @@ const fmt = (n: number) => n.toLocaleString('sv-SE');
 /** Only the metrics approved for recipient-facing Wrapped emails; internal reports stay intact. */
 export function wrappedDisplayMetrics(r: WrappedReport) {
   const { identified: _siteIdentified, ...site } = r.site;
-  const partner = r.partner ? { profileViews: r.partner.profileViews, listed: r.partner.listed, matched: r.partner.matched } : undefined;
+  // A partner's own figures under the minimum are left out, so a small number never reads as a verdict.
+  const partner = r.partner ? shownFigures(r.partner, ['profileViews', 'listed', 'matched'] as const) : undefined;
+  const bc = r.partner?.bc ? shownFigures(r.partner.bc, ['profileViews', 'listed', 'cardViews'] as const) : undefined;
   const isv = r.isv ? (() => {
     const { identified: _identified, own, ...metrics } = r.isv;
     if (!own) return { ...metrics, own: undefined };
     const { identified: _ownIdentified, ...ownMetrics } = own;
     return { ...metrics, own: ownMetrics };
   })() : undefined;
-  return { site, partner, isv };
+  return { site, partner, bc, isv };
 }
 export function renderWrapped(r: WrappedReport) {
   const display = wrappedDisplayMetrics(r);
@@ -45,6 +49,9 @@ export function renderWrapped(r: WrappedReport) {
   const flag = (t: string) => `<p style="font-size:14px;line-height:1.6;margin:14px 0;padding:12px 16px;background:${ink.wash};border-left:4px solid ${ink.petrol}">${esc(t)}</p>`;
   const shared = r.insight ? renderInsightCharts(r.insight, ink) : '';
   const v = display.isv;
+  const figures = (source: Record<string, number | undefined> | undefined, labels: [string, string][]) => labels.flatMap(([key, label]) => source?.[key] === undefined ? [] : [{ label, count: source[key] as number }]);
+  const own = figures(display.partner, [['profileViews', 'Profilvisningar'], ['listed', 'Listvisningar, unika mätidentiteter'], ['matched', 'Visats i matchningsflöden, unika mätidentiteter']]);
+  const bcRows = figures(display.bc, [['profileViews', 'Profilvisningar'], ['listed', 'Visningar i partnerlistan'], ['cardViews', 'Öppnade partnerkort']]);
   const period = `<span style="white-space:nowrap;overflow-wrap:normal">${esc(r.start)}</span> till <span style="white-space:nowrap;overflow-wrap:normal">${esc(r.end)}</span>`;
   const intro = esc(r.intro).replace(/\b\d{4}-\d{2}-\d{2}\b/g, date => `<span style="white-space:nowrap;overflow-wrap:normal">${date}</span>`);
   const share = v && v.visitors ? Math.round(v.addonVisitors / v.visitors * 100) : 0;
@@ -60,7 +67,7 @@ ${shared}${heading('Om siffrorna')}<p style="font-size:12px;color:${ink.muted};l
 <tr><td bgcolor="${ink.navy}" style="padding:0;background:${ink.navy};line-height:0;font-size:0"><img src="https://d365.se${theme.image}" alt="" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>
 <tr><td style="padding:32px 24px;background:${ink.navy};color:${ink.canvas}"><img src="https://d365.se/d365guide-logo.png" alt="d365.se" width="48" height="48" style="display:block;margin-bottom:24px"><div style="font-size:14px;color:${ink.light}">d365.se${theme.season ? ` · ${esc(theme.season)}` : ''}</div><h1 style="font-size:32px;margin:8px 0 18px;line-height:1.1">${heading1}</h1><div style="font-size:22px;font-weight:700">${esc(r.partnerName || (v ? 'Tilläggslösningar på d365.se' : 'Vårt gemensamma avtryck'))}</div><div style="font-size:13px;margin-top:12px;color:${ink.light}">${period}</div></td></tr>
 <tr><td style="height:5px;background:${ink.petrol}"></td></tr>${theme.greeting ? `<tr><td align="center" style="padding:16px 24px;background:${ink.light};color:${ink.navy};font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px">${esc(theme.greeting)}</td></tr>` : ''}<tr><td style="padding:24px"><p style="font-size:16px;line-height:1.7;margin:0 0 24px;white-space:pre-line">${intro}</p>
-${v ? isvBody : `${display.partner ? `${heading('Ert avtryck på d365.se')}${rows([{label:'Profilvisningar',count:display.partner.profileViews},{label:'Listvisningar, unika mätidentiteter',count:display.partner.listed},{label:'Visats i matchningsflöden, unika mätidentiteter',count:display.partner.matched}])}` : ''}
+${v ? isvBody : `${own.length ? `${heading('Ert avtryck på d365.se')}${rows(own)}` : ''}${bcRows.length ? `${heading(`Ert avtryck på ${BC_SITE}`)}${rows(bcRows)}${note(`Era Business\u00a0Central-uppgifter visas även på ${BC_SITE}. Siffrorna därifrån räknas per kalendermånad och är visningar, inte unika besökare.`)}` : ''}
 ${heading('d365.se under samma period')}<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed"><tr>${cell(r.site.pageviews, 'Sidvisningar totalt')}${cell(r.site.visitors, 'Unika besökare per dag, summerat', true)}</tr><tr>${cell(r.site.partners, 'Publicerade partnerprofiler idag')}${cell(r.site.solutions, 'Publicerade tilläggslösningar idag')}</tr></table>
 ${rows([{label:'Verifierade publicerade partners idag',count:r.site.verified}])}
 ${r.products.length ? `${heading('Sidvisningar på produktsidor')}${rows(r.products)}<p style="font-size:12px;color:${ink.muted};line-height:1.6">Visningar av de angivna produktsidorna, inte konstaterade köpbehov eller produktval.</p>` : ''}

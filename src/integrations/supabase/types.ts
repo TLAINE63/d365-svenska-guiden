@@ -5360,6 +5360,43 @@ export type Database = {
           },
         ]
       }
+      partner_site_month_stats: {
+        Row: {
+          card_views: number
+          comparisons: number
+          imported_at: string
+          listings: number
+          month: string
+          partner_slug: string
+          profile_views: number
+          site: string
+          web_clicks: number
+        }
+        ComputedFields: never
+        Insert: {
+          card_views?: number
+          comparisons?: number
+          imported_at?: string
+          listings?: number
+          month: string
+          partner_slug: string
+          profile_views?: number
+          site: string
+          web_clicks?: number
+        }
+        Update: {
+          card_views?: number
+          comparisons?: number
+          imported_at?: string
+          listings?: number
+          month?: string
+          partner_slug?: string
+          profile_views?: number
+          site?: string
+          web_clicks?: number
+        }
+        Relationships: []
+      }
       partner_submissions: {
         Row: {
           address: string | null

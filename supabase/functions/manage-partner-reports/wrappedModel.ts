@@ -103,3 +103,55 @@ export function addonSummary(rows: { page_path: string; session_id: string | nul
     ...(vendorSlug ? { own: { productViews: ownProductViews, vendorViews: ownVendorViews, visitors: ownVisitors.size, products: list(ownProducts).slice(0, 10) } } : {}),
   };
 }
+
+/** Recipient-facing partner figures below this value are left out of Wrapped (Thomas 2026-12-11). */
+export const WRAPPED_MIN_VALUE = 10;
+/** Keeps only the figures a recipient may see: the listed keys with a value of at least the minimum. */
+export function shownFigures<K extends string>(source: Partial<Record<K, number>> | undefined | null, keys: readonly K[], min = WRAPPED_MIN_VALUE): Partial<Record<K, number>> {
+  const out: Partial<Record<K, number>> = {};
+  for (const k of keys) { const n = Number(source?.[k] ?? 0); if (n >= min) out[k] = n; }
+  return out;
+}
+/** Sister-site partner figures: one row per partner and calendar month, read in from that site's own export. */
+export const BC_SITE = 'businesscentral.se';
+export type SiteMonthRow = { partner_slug: string; month: string; profile_views: number; listings: number; card_views: number; comparisons: number; web_clicks: number };
+const SITE_STAT_COLUMNS = ['profile_views', 'listings', 'card_views', 'comparisons', 'web_clicks'] as const;
+function csvCells(line: string, sep: string) {
+  const out: string[] = []; let cur = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') quoted = false; else cur += c; }
+    else if (c === '"') quoted = true; else if (c === sep) { out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur);
+  return out.map(v => v.trim());
+}
+/** Reads the partner statistics file from businesscentral.se. Any other site, column set or value stops the import. */
+export function parseSitePartnerStats(csv: string, site = BC_SITE): SiteMonthRow[] {
+  const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error('Filen innehåller inga rader.');
+  const sep = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+  const head = csvCells(lines[0], sep);
+  const at = (name: string) => head.indexOf(name);
+  for (const col of ['partner_slug', 'month', 'site', ...SITE_STAT_COLUMNS]) if (at(col) < 0) throw new Error(`Filen saknar kolumnen ${col}. Använd partnerstatistiken från ${site}.`);
+  const rows = new Map<string, SiteMonthRow>();
+  lines.slice(1).forEach((line, i) => {
+    const c = csvCells(line, sep);
+    const bad = (what: string) => new Error(`Rad ${i + 2}: ${what}.`);
+    if (c[at('site')] !== site) throw bad(`sajten ska vara ${site}`);
+    const partner_slug = c[at('partner_slug')], month = c[at('month')];
+    if (!/^[a-z0-9-]{1,80}$/.test(partner_slug)) throw bad('ogiltig partner');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw bad('ogiltig månad');
+    const row = { partner_slug, month } as SiteMonthRow;
+    for (const col of SITE_STAT_COLUMNS) { const v = c[at(col)]; if (!/^\d{1,9}$/.test(v)) throw bad(`ogiltigt värde i ${col}`); row[col] = Number(v); }
+    rows.set(`${partner_slug}|${month}`, row);
+  });
+  return [...rows.values()];
+}
+/** Sums a partner's sister-site rows over the calendar months the period touches; null when nothing is read in. */
+export function siteFigures(rows: SiteMonthRow[], slug: string, start: string, end: string) {
+  const own = rows.filter(r => r.partner_slug === slug && r.month >= start.slice(0, 7) && r.month <= end.slice(0, 7));
+  if (!own.length) return null;
+  const sum = (k: typeof SITE_STAT_COLUMNS[number]) => own.reduce((n, r) => n + r[k], 0);
+  return { profileViews: sum('profile_views'), listed: sum('listings'), cardViews: sum('card_views') };
+}
