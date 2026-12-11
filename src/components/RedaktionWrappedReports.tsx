@@ -15,12 +15,14 @@ import { wrappedContactSchema, emailDraft, downloadReport } from '@/lib/wrappedR
 import type { WrappedReport } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
 import RedaktionMarketInsight from '@/components/RedaktionMarketInsight';
 import RedaktionWrappedOverview from '@/components/RedaktionWrappedOverview';
+import WrappedRecipientFilter from './WrappedRecipientFilter';
+import { DRAFT_MAX_RECIPIENTS, recipientGroup, type RecipientGroup } from '@/lib/wrappedReports';
 import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 
 type Kind = 'partner' | 'total' | 'ecosystem' | 'isv' | 'insight' | 'overview';
-type Recipient = { email: string; name: string; company: string; partner_slug: string | null; vendor_slug?: string; source: string; audience: string };
+type Recipient = { email: string; name: string; company: string; partner_slug: string | null; vendor_slug?: string; source: string; audience: string; group?: RecipientGroup };
 type Contact = { id: string; company_name: string; contact_name: string; email: string; audience: 'partner' | 'isv' | 'microsoft' | 'csp' | 'other' };
-type Context = { vendors: { name: string; slug: string }[]; partners: { name: string; slug: string; published_at: string }[]; recipients: Recipient[]; external: Contact[] };
+type Context = { vendors: { name: string; slug: string }[]; partners: { name: string; slug: string; published_at: string; level?: string }[]; recipients: Recipient[]; external: Contact[] };
 const emptyContact = { company_name:'', contact_name:'', email:'', audience:'other' as Contact['audience'] };
 const audiences = { partner:'Potentiell partner', isv:'ISV', microsoft:'Microsoft', csp:'CSP', other:'Annat företag' };
 const selectClass = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
@@ -37,7 +39,7 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
   const [theme,setTheme]=useState('standard');
   const suggestion=wrappedTheme(suggestedTheme(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})));
   const [start,setStart]=useState('');const [end,setEnd]=useState('');
-  const [intro,setIntro]=useState('');const [search,setSearch]=useState('');
+  const [intro,setIntro]=useState('');const [search,setSearch]=useState('');const [group,setGroup]=useState<RecipientGroup|'all'>('all');
   const [selected,setSelected]=useState<string[]>([]);
   const [busy,setBusy]=useState('');
   const [preview,setPreview]=useState<{html:string;report:WrappedReport}|null>(null);
@@ -69,10 +71,11 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
     const extern=(only?:string)=>context.external.filter(c=>!only||c.audience===only).map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}));
     const list=kind==='isv' ? [...context.recipients.filter(r=>r.vendor_slug&&(!vendor||r.vendor_slug===vendor)),...extern('isv')] : kind==='ecosystem'||kind==='insight' ? [...context.recipients,...context.external.map(c=>({email:c.email,name:c.contact_name,company:c.company_name,partner_slug:null,source:'Extern kontakt',audience:c.audience}))] : context.recipients.filter(r=>r.partner_slug===partner);
     const unique=new Map<string,Recipient>();for(const r of list) if(!unique.has(r.email)) unique.set(r.email,r);
-    return [...unique.values()];
+    const levels=Object.fromEntries(context.partners.map(p=>[p.slug,p.level||'']));
+    return [...unique.values()].map(r=>({...r,group:recipientGroup(r,levels)}));
   },[context,kind,partner,vendor]);
   useEffect(()=>{setSelected(external?[]:recipients.map(r=>r.email));},[kind,partner,recipients]);
-  const visible=recipients.filter(r=>`${r.company} ${r.name} ${r.email}`.toLowerCase().includes(search.toLowerCase()));
+  const visible=recipients.filter(r=>!external||group==='all'||r.group===group).filter(r=>`${r.company} ${r.name} ${r.email}`.toLowerCase().includes(search.toLowerCase()));
   const selectedEmails=selected.filter(e=>recipients.some(r=>r.email===e));
   const canPreview=external||Boolean(partner);
   const payload=()=>({kind,partner_slug:external?undefined:partner,vendor_slug:kind==='isv'&&vendor?vendor:undefined,period,start:start||undefined,end:end||undefined,intro,theme});
@@ -127,11 +130,12 @@ export default function RedaktionWrappedReports({token,onSessionExpired}:{token:
         </div>
         <div className="space-y-4 lg:border-l lg:border-border lg:pl-8">
           <div className="flex justify-between gap-2 items-center"><h3 className="text-lg font-semibold">Mottagare <span className="text-muted-foreground text-sm font-normal">({selectedEmails.length} valda)</span></h3><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.every(r=>selected.includes(r.email))?selected.filter(e=>!visible.some(r=>r.email===e)):[...new Set([...selected,...visible.map(r=>r.email)])])}>{visible.length>0&&visible.every(r=>selected.includes(r.email))?'Avmarkera visade':'Välj visade'}</Button></div>
+          {external&&<WrappedRecipientFilter recipients={recipients} group={group} onGroup={setGroup} shown={visible.length} shownSelected={visible.filter(r=>selected.includes(r.email)).length}/>}
           <Input value={search} onChange={e=>setSearch(e.target.value)} aria-label="Sök rapportmottagare" placeholder="Sök företag eller kontakt"/>
           <div className="max-h-80 overflow-y-auto divide-y divide-border">{visible.map(r=><label key={r.email} className="flex gap-3 py-3 items-start cursor-pointer"><Checkbox aria-label={`Välj ${r.email}`} checked={selected.includes(r.email)} onCheckedChange={v=>toggle(r.email,v===true)} className="mt-1"/><span className="min-w-0"><span className="block text-sm font-medium">{r.name||r.company||r.email}</span><span className="block text-xs text-muted-foreground break-all">{r.email}</span><span className="block text-xs text-muted-foreground">{r.company} · {r.source}</span></span></label>)}{!visible.length&&<p className="text-sm text-muted-foreground py-6">{kind==='isv'?'Inga registrerade kontakter. Lägg till en kontakt med mottagartypen ISV.':kind==='ecosystem'?'Inga matchande kontakter.':partner?'Inga aktiva rapportmottagare registrerade.':'Välj en partner för att se mottagarna.'}</p>}</div>
           <div className="border-t border-border pt-4 flex flex-wrap gap-2">
             {!external&&<Button disabled={!preview||!selectedEmails.length||Boolean(busy)} onClick={()=>setConfirmSend(true)}><Send className="mr-2 h-4 w-4"/>Skicka rapport</Button>}
-            <Button variant="outline" disabled={!preview||!selectedEmails.length||Boolean(busy)} onClick={()=>{if(!preview)return;downloadReport(emailDraft(preview.html,preview.report.title,selectedEmails,external),'d365-wrapped.eml','message/rfc822');}}><Download className="mr-2 h-4 w-4"/>Hämta mejlunderlag</Button>
+            <Button variant="outline" disabled={!preview||!selectedEmails.length||Boolean(busy)} onClick={()=>{if(!preview)return;if(selectedEmails.length>DRAFT_MAX_RECIPIENTS){toast.error(`Högst ${DRAFT_MAX_RECIPIENTS} mottagare per mejlunderlag. Dela upp utskicket med filtret.`);return;}downloadReport(emailDraft(preview.html,preview.report.title,selectedEmails,external),'d365-wrapped.eml','message/rfc822');}}><Download className="mr-2 h-4 w-4"/>Hämta mejlunderlag</Button>
           </div>
         </div>
       </div>}

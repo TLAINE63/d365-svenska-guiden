@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reportRange, identifiedSummary, allowedPartnerRecipients, appPageviews } from '../../supabase/functions/manage-partner-reports/wrappedModel';
-import { emailDraft, wrappedContactSchema } from '../lib/wrappedReports';
+import { emailDraft, recipientGroup, wrappedContactSchema } from '../lib/wrappedReports';
 
 describe('Wrapped, perioder och mottagare', () => {
   it('visar tre månader', () => expect(reportRange('quarter','2026-12-09').start).toBe('2026-09-09'));
@@ -188,5 +188,18 @@ describe('Wrapped, siffror från businesscentral.se', () => {
   it('utan inlästa siffror visas inget avsnitt om businesscentral.se', () => {
     const html = renderWrapped({ title:'T', start:'2026-01-01', end:'2026-12-11', createdAt:'2026-12-11', intro:'Hej', kind:'partner', site:{pageviews:100,visitors:50,identified:7,partners:10,verified:5,solutions:20}, products:[], industries:[], partner:{profileViews:46,listed:30,matched:8,compared:0,saved:0,websiteClicks:0,identified:0,bc:null} });
     expect(html).not.toContain('Ert avtryck på businesscentral.se');
+  });
+});
+
+describe('Mottagarfilter i Wrapped', () => {
+  const levels = { premiumbolag: 'premium', grundbolag: 'basic', doldbolag: 'hidden' };
+  it('delar in mottagare i Premiumpartners, Grundprofilpartners, ISV:er och övriga', () => {
+    expect(recipientGroup({ partner_slug: 'premiumbolag', audience: 'partner' }, levels)).toBe('premium');
+    expect(recipientGroup({ partner_slug: 'grundbolag', audience: 'partner' }, levels)).toBe('basic');
+    expect(recipientGroup({ partner_slug: null, vendor_slug: 'leverantor', audience: 'isv' }, levels)).toBe('isv');
+    expect(recipientGroup({ partner_slug: null, audience: 'isv' }, levels)).toBe('isv');
+    expect(recipientGroup({ partner_slug: null, audience: 'microsoft' }, levels)).toBe('other');
+    expect(recipientGroup({ partner_slug: null, audience: 'partner' }, levels)).toBe('other');
+    expect(recipientGroup({ partner_slug: 'doldbolag', audience: 'partner' }, levels)).toBe('other');
   });
 });

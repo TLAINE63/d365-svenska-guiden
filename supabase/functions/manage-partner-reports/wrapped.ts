@@ -3,6 +3,7 @@ import { Resend } from '../_shared/branded-resend.ts';
 import { EMAIL_FROM, EMAIL_OWNER } from '../_shared/email-branding.ts';
 import { computePartnerBuckets } from '../_shared/partnerMonthlyMetrics.ts';
 import { visitorKey } from '../_shared/siteTraffic.ts';
+import { partnerLevel } from '../_shared/publicationLevel.ts';
 import { addonPath, addonSummary, allowedPartnerRecipients, appPageviews, BC_SITE, identifiedSummary, normalizeEmails, parseSitePartnerStats, reportRange, shownFigures, siteFigures, vendorPath, WRAPPED_MIN_VALUE, type SiteMonthRow } from './wrappedModel.ts';
 import { BC_EXPORT_TOKEN_NAME, fetchSiteStatsCsv } from './siteStatsFetch.ts';
 import { renderWrapped, type WrappedReport } from './wrappedEmail.ts';
@@ -28,7 +29,7 @@ async function all(db: any, table: string, columns: string, time?: string, start
 }
 async function recipientContext(db: any) {
   const [partners, subscribers, saved, external, suppressed, vendors, vendorInternal, vendorContacts] = await Promise.all([
-    all(db, 'partners', 'id,slug,name,email,contact_person,admin_contact_name,admin_contact_email,published_at,created_at'),
+    all(db, 'partners', 'id,slug,name,email,contact_person,admin_contact_name,admin_contact_email,published_at,created_at,is_featured,hide_basic_card'),
     all(db, 'newsletter_subscribers', 'id,email,first_name,last_name,company,partner_slug,list,status,contact_optout,audience'),
     all(db, 'report_recipients', 'id,email,contact_name,partner_slug,is_active'),
     all(db, 'wrapped_report_contacts', '*'),
@@ -58,7 +59,7 @@ async function recipientContext(db: any) {
     if (!parsed.success || deny.has(parsed.data) || recipients.some(r=>r.email===parsed.data && r.vendor_slug===c.vendor_slug)) continue;
     recipients.push({ email:parsed.data,name:c.contact_name || '',company:vendors.find(v=>v.slug===c.vendor_slug)?.name || '',partner_slug:null,vendor_slug:c.vendor_slug,source:'Leverantörskontakt',audience:'isv' });
   }
-  return { vendors:vendors.map(v=>({slug:v.slug,name:v.name})), partners:partners.map(p=>({slug:p.slug,name:p.name,published_at:p.published_at || p.created_at})), recipients, external, blocked };
+  return { vendors:vendors.map(v=>({slug:v.slug,name:v.name})), partners:partners.map(p=>({slug:p.slug,name:p.name,published_at:p.published_at || p.created_at,level:partnerLevel(p)})), recipients, external, blocked };
 }
 const SITE_STAT_FIELDS = 'partner_slug,month,profile_views,listings,card_views,comparisons,web_clicks,imported_at';
 /** Sister-site rows read in through wrapped_bc_import; one partner when a slug is given. */

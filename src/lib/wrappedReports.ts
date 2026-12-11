@@ -1,8 +1,21 @@
 import { z } from 'zod';
 export const wrappedContactSchema = z.object({ company_name: z.string().trim().min(1, 'Ange företagsnamn.').max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email('Ange en giltig e-postadress.').max(255), audience: z.enum(['partner','isv','microsoft','csp','other']) });
+/** Most mail services stop a message with more recipients than this. */
+export const DRAFT_MAX_RECIPIENTS = 500;
+export type RecipientGroup = 'premium' | 'basic' | 'isv' | 'other';
+export const RECIPIENT_GROUPS: { id: RecipientGroup; label: string }[] = [
+  { id: 'premium', label: 'Premiumpartners' }, { id: 'basic', label: 'Grundprofilpartners' }, { id: 'isv', label: 'ISV:er' }, { id: 'other', label: 'Övriga' },
+];
+/** Group of a report recipient: the linked partner's publication level decides, never the contact's own wording; unpublished or unlinked contacts are "other". */
+export function recipientGroup(r: { partner_slug?: string | null; vendor_slug?: string | null; audience?: string | null }, levels: Record<string, string>): RecipientGroup {
+  const level = r.partner_slug ? levels[r.partner_slug] : undefined;
+  if (level === 'premium' || level === 'basic') return level;
+  if (r.vendor_slug || r.audience === 'isv') return 'isv';
+  return 'other';
+}
 /** `attachment` adds a file to the draft, such as the full report next to the short mail version. */
 export function emailDraft(html: string, subject: string, emails: string[], external: boolean, attachment?: { filename: string; content: string }) {
-  const clean = z.array(z.string().email()).min(1).max(100).parse(emails);
+  const clean = z.array(z.string().email()).min(1).max(DRAFT_MAX_RECIPIENTS, `Högst ${DRAFT_MAX_RECIPIENTS} mottagare per mejlunderlag. Dela upp utskicket med filtret.`).parse(emails);
   const b64 = (value: string) => {
     const bytes = new TextEncoder().encode(value);
     return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));

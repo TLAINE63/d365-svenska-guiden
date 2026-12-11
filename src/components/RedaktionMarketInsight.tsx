@@ -6,12 +6,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, Download, Printer, Loader2, Mail, Save, CheckCircle2, Trash2, FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
-import { emailDraft, downloadReport } from '@/lib/wrappedReports';
+import { emailDraft, downloadReport, DRAFT_MAX_RECIPIENTS, type RecipientGroup } from '@/lib/wrappedReports';
+import WrappedRecipientFilter from './WrappedRecipientFilter';
 import { INSIGHT_CHAPTERS } from '../../supabase/functions/manage-partner-reports/marketInsightReport';
 import type { MarketInsight } from '../../supabase/functions/manage-partner-reports/marketInsightModel';
 import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 
-type Recipient = { email: string; name: string; company: string; source: string };
+type Recipient = { email: string; name: string; company: string; source: string; group?: RecipientGroup };
 type Result = { title: string; model: Pick<MarketInsight, 'start' | 'end'> & { data: Pick<MarketInsight['data'], 'pageviews' | 'visitors' | 'internal' | 'bots'> }; html: string; mailHtml: string; saved?: Saved };
 type Saved = { id: string; title: string; period_start: string; period_end: string; status: 'draft' | 'approved'; note: string; created_at: string; approved_at: string | null; summary: { pageviews?: number; visitors?: number; internal?: number; bots?: number } };
 const selectClass = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
@@ -27,7 +28,7 @@ export default function RedaktionMarketInsight({ invoke, recipients }: { invoke:
   const [comments, setComments] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [search, setSearch] = useState(''); const [selected, setSelected] = useState<string[]>([]);
+  const [search, setSearch] = useState(''); const [group, setGroup] = useState<RecipientGroup | 'all'>('all'); const [selected, setSelected] = useState<string[]>([]);
   const [archive, setArchive] = useState<Saved[]>([]); const [note, setNote] = useState(''); const [working, setWorking] = useState('');
   useEffect(() => { setResult(null); }, [period, start, end, intro, comments, theme]);
   const input = () => ({ period, start: start || undefined, end: end || undefined, intro, theme, comments: Object.fromEntries(Object.entries(comments).filter(([, v]) => v.trim())) });
@@ -54,7 +55,7 @@ export default function RedaktionMarketInsight({ invoke, recipients }: { invoke:
     if (!window.open(url, '_blank')) toast.error('Webbläsaren stoppade det nya fönstret. Tillåt popupfönster och försök igen.');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  const visible = recipients.filter(r => `${r.company} ${r.name} ${r.email}`.toLowerCase().includes(search.toLowerCase()));
+  const visible = recipients.filter(r => group === 'all' || r.group === group).filter(r => `${r.company} ${r.name} ${r.email}`.toLowerCase().includes(search.toLowerCase()));
   return <div className="space-y-8">
     <p className="max-w-3xl text-sm text-muted-foreground">Marknadsrapporten för hela ekosystemet: ERP, CRM &amp; Customer Experience, AI &amp; Power Platform och tilläggslösningar. Förhandsvisningen byggs från aktuella data varje gång. Spara den som utkast för att bevara siffrorna och godkänn den version som ska gälla.</p>
     <div className="grid gap-8 lg:grid-cols-2">
@@ -77,9 +78,11 @@ export default function RedaktionMarketInsight({ invoke, recipients }: { invoke:
       <div className="space-y-4 lg:border-l lg:border-border lg:pl-8">
         <h3 className="text-lg font-semibold">Mejlunderlag <span className="text-sm font-normal text-muted-foreground">({selected.length} valda)</span></h3>
         <p className="text-sm text-muted-foreground">Ett kort mejl med de viktigaste insikterna och hela rapporten som bifogad fil. Du skickar det själv från ditt mejlprogram, mottagarna läggs som dold kopia.</p>
+        <WrappedRecipientFilter recipients={recipients} group={group} onGroup={setGroup} shown={visible.length} shownSelected={visible.filter(r => selected.includes(r.email)).length} />
+        <div><Button variant="ghost" size="sm" className="px-0" onClick={() => setSelected(s => visible.length > 0 && visible.every(r => s.includes(r.email)) ? s.filter(e => !visible.some(r => r.email === e)) : [...new Set([...s, ...visible.map(r => r.email)])])}>{visible.length > 0 && visible.every(r => selected.includes(r.email)) ? 'Avmarkera visade' : 'Välj visade'}</Button></div>
         <Input value={search} onChange={e => setSearch(e.target.value)} aria-label="Sök mottagare" placeholder="Sök företag eller kontakt" />
         <div className="max-h-72 divide-y divide-border overflow-y-auto">{visible.map(r => <label key={r.email} className="flex cursor-pointer items-start gap-3 py-3"><Checkbox aria-label={`Välj ${r.email}`} checked={selected.includes(r.email)} onCheckedChange={v => setSelected(s => v === true ? [...new Set([...s, r.email])] : s.filter(e => e !== r.email))} className="mt-1" /><span className="min-w-0"><span className="block text-sm font-medium">{r.name || r.company || r.email}</span><span className="block break-all text-xs text-muted-foreground">{r.email}</span><span className="block text-xs text-muted-foreground">{r.company} · {r.source}</span></span></label>)}{!visible.length && <p className="py-6 text-sm text-muted-foreground">Inga matchande kontakter.</p>}</div>
-        <Button variant="outline" disabled={!result || !selected.length} onClick={() => { if (result) downloadReport(emailDraft(result.mailHtml, result.title, selected, true, { filename: file, content: result.html }), 'd365-market-insight.eml', 'message/rfc822'); }}><Mail className="mr-2 h-4 w-4" />Hämta mejlunderlag</Button>
+        <Button variant="outline" disabled={!result || !selected.length} onClick={() => { if (selected.length > DRAFT_MAX_RECIPIENTS) { toast.error(`Högst ${DRAFT_MAX_RECIPIENTS} mottagare per mejlunderlag. Dela upp utskicket med filtret.`); return; } if (result) downloadReport(emailDraft(result.mailHtml, result.title, selected, true, { filename: file, content: result.html }), 'd365-market-insight.eml', 'message/rfc822'); }}><Mail className="mr-2 h-4 w-4" />Hämta mejlunderlag</Button>
       </div>
     </div>
     <section aria-labelledby="insight-archive" className="space-y-3 border-t border-border pt-6">
