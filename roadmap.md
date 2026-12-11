@@ -832,6 +832,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Aktuellt (ljus variant uppe till höger i rubrikdelen).
 
 ## Ny ISV-leverantör före produkter (Thomas 2026-12-11)
-- [x] Valet "+ Ny leverantör…" vid profileringslänken lägger upp leverantören utan produkter och skapar länken.
+- [x] Profileringslänken: ett fält för leverantörens namn (känd leverantör används, ny läggs upp utan produkter) och ett för e-post; hela leverantören är förvalet.
 - [x] Relevans Business Central i lösningsformuläret och i katalogens detaljvy.
 - [ ] Inte kontrollerat inloggad: formuläret i Redaktionen (kräver inloggning).

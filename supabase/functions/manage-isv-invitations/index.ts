@@ -32,12 +32,16 @@ serve(async (req) => {
     const action = url.searchParams.get("action") || "list";
 
     if (action === "list" && req.method === "GET") {
-      const [{ data: invitations }, { data: submissions }, { data: vendors }] = await Promise.all([
+      const [{ data: invitations }, { data: submissions }, { data: vendorRows }, { data: vendorContacts }] = await Promise.all([
         supabase.from("isv_invitations").select("*").order("created_at", { ascending: false }),
         supabase.from("isv_submissions").select("*").order("submitted_at", { ascending: false }),
         supabase.from("isv_vendors").select("slug, name").order("name"),
+        supabase.from("isv_vendor_internal").select("vendor_slug, contact_name, contact_email"),
       ]);
-      return json({ invitations: invitations || [], submissions: submissions || [], vendors: vendors || [] }, 200, corsHeaders);
+      // Registrerad kontakt följer med så att länkformuläret kan fylla i e-post; bara admin och redaktion når hit.
+      const contactBySlug = new Map((vendorContacts || []).map((c) => [c.vendor_slug, c]));
+      const vendors = (vendorRows || []).map((v) => ({ ...v, contact_name: contactBySlug.get(v.slug)?.contact_name || null, contact_email: contactBySlug.get(v.slug)?.contact_email || null }));
+      return json({ invitations: invitations || [], submissions: submissions || [], vendors }, 200, corsHeaders);
     }
 
     // Ny leverantör utan produkter: leverantören lägger själv upp sina produkter via profileringslänken.

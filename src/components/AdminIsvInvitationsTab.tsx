@@ -64,8 +64,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 const PUBLIC_BASE = "https://www.d365.se";
-/** Val i leverantörslistan som öppnar fälten för en ny leverantör. */
-const NEW_VENDOR = "__ny__";
+interface VendorOption { slug: string; name: string; contact_name?: string | null; contact_email?: string | null }
 const fmt = formatDateYYYYMMDD;
 
 
@@ -80,18 +79,30 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
   const [vendorName, setVendorName] = useState("");
   const [sendEmail, setSendEmail] = useState(true);
   const [review, setReview] = useState<Submission | null>(null);
-  const [scope, setScope] = useState<"solution" | "vendor">("solution");
-  const [vendorSlug, setVendorSlug] = useState("");
+  // Hela leverantören är förvalet: en länk räcker för profil, alla produkter och nya produkter.
+  const [scope, setScope] = useState<"solution" | "vendor">("vendor");
   const vendors = useIsvVendors();
   // Registrets alla leverantörer (även nyupplagda utan produkter); den öppna listan är reserv tills registret laddats.
-  const [registerVendors, setRegisterVendors] = useState<{ slug: string; name: string }[] | null>(null);
-  const vendorOptions = useMemo(
+  const [registerVendors, setRegisterVendors] = useState<VendorOption[] | null>(null);
+  const vendorOptions = useMemo<VendorOption[]>(
     () => (registerVendors || Object.values(vendors).map((v) => ({ slug: v.slug, name: v.name }))).slice().sort((a, b) => a.name.localeCompare(b.name, "sv")),
     [vendors, registerVendors],
   );
-  const [newVendorName, setNewVendorName] = useState("");
+  // Ett enda fält: skriv namnet. Finns det i registret används den leverantören, annars läggs en ny upp.
+  const [vendorInput, setVendorInput] = useState("");
   const [newVendorWebsite, setNewVendorWebsite] = useState("");
-  const isNewVendor = scope === "vendor" && vendorSlug === NEW_VENDOR;
+  const typedVendor = vendorInput.trim();
+  const matchedVendor = useMemo(
+    () => (typedVendor ? vendorOptions.find((v) => v.name.trim().toLowerCase() === typedVendor.toLowerCase()) || null : null),
+    [vendorOptions, typedVendor],
+  );
+  const isNewVendor = scope === "vendor" && !!typedVendor && !matchedVendor;
+  const onVendorInput = (value: string) => {
+    setVendorInput(value);
+    const hit = vendorOptions.find((v) => v.name.trim().toLowerCase() === value.trim().toLowerCase());
+    if (hit?.contact_email) setEmail(hit.contact_email);
+    if (hit?.contact_name) setVendorName(hit.contact_name);
+  };
 
   // Förifyll leverantör och e-post från sparade kontaktuppgifter i ISV-katalogen
   const selectSolution = (id: string) => {
@@ -143,54 +154,29 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
 
   const pending = useMemo(() => submissions.filter((s) => s.status === "pending"), [submissions]);
 
-  /** Lägger upp en leverantör utan produkter. Ger leverantörens kortnamn, eller null om det inte gick. */
-  const createVendor = async (contactEmail?: string): Promise<string | null> => {
-    if (!newVendorName.trim()) {
-      toast({ title: "Fyll i leverantörens namn", variant: "destructive" });
-      return null;
-    }
+  /** Lägger upp en leverantör utan produkter. Ger leverantörens kortnamn; finns den redan används den befintliga. */
+  const createVendor = async (contactEmail: string): Promise<string | null> => {
     const res = await fetch(`${baseUrl}?action=create_vendor`, {
       method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ name: newVendorName.trim(), website: newVendorWebsite.trim(), contact_email: contactEmail || undefined }),
+      body: JSON.stringify({ name: typedVendor, website: newVendorWebsite.trim(), contact_email: contactEmail }),
     });
     if (res.status === 401) { onSessionExpired(); return null; }
     const data = await res.json();
-    if (res.status === 409 && data?.vendor?.slug) {
-      // Finns redan: välj den i listan i stället för att skapa en dubblett.
-      setVendorSlug(data.vendor.slug);
-      toast({ title: "Leverantören finns redan", description: `${data.vendor.name} är vald i listan. Klicka på Skapa länk för att skicka länken.` });
-      return null;
-    }
+    if (res.status === 409 && data?.vendor?.slug) return data.vendor.slug as string;
     if (!res.ok) throw new Error(data?.error || "Kunde inte lägga upp leverantören");
-    setRegisterVendors((prev) => [...(prev || vendorOptions), data.vendor]);
-    setVendorSlug(data.vendor.slug);
-    setNewVendorName("");
-    setNewVendorWebsite("");
     return data.vendor.slug as string;
-  };
-
-  const addVendorOnly = async () => {
-    setBusy(true);
-    try {
-      const slug = await createVendor(email.trim() || undefined);
-      if (slug) toast({ title: "Leverantören är upplagd", description: "Den är vald i listan. Skapa länken när du vill skicka den." });
-    } catch (e) {
-      toast({ title: "Fel", description: (e as Error).message, variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
   };
 
   const create = async () => {
     const sol = BC_ISV_SOLUTIONS.find((s) => s.id === solutionId);
-    if ((scope === "solution" ? !sol : !vendorSlug) || !email.trim()) {
-      toast({ title: scope === "solution" ? "Fyll i lösning och e-post" : "Välj leverantör och fyll i e-post", variant: "destructive" });
+    if ((scope === "solution" ? !sol : !typedVendor) || !email.trim()) {
+      toast({ title: scope === "solution" ? "Fyll i lösning och e-post" : "Fyll i leverantör och e-post", variant: "destructive" });
       return;
     }
     setBusy(true);
     try {
-      let slug = vendorSlug;
+      let slug = matchedVendor?.slug || "";
       if (isNewVendor) {
         const created = await createVendor(email.trim());
         if (!created) return;
@@ -215,6 +201,8 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
       });
       setEmail("");
       setVendorName("");
+      setVendorInput("");
+      setNewVendorWebsite("");
       await load();
     } catch (e) {
       toast({ title: "Fel", description: (e as Error).message, variant: "destructive" });
@@ -261,25 +249,32 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
             Profileringslänkar till ISV-leverantörer
           </CardTitle>
           <CardDescription>
-            Skicka en personlig länk där leverantören själv beskriver lösningen, väljer vilka
-            Dynamics 365-produkter den är byggd för och vilka branscher den passar för. Länken är
-            giltig i 90 dagar och du granskar innan publicering.
+            Skriv leverantörens namn och kontaktens e-post och klicka på Skapa länk. Leverantören fyller i sin
+            profil och sina tilläggsprodukter via länken, som gäller i 90 dagar. Du granskar innan något publiceras.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label="Länken gäller">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="isv-scope" checked={scope === "solution"} onChange={() => setScope("solution")} /> En produkt
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="isv-scope" checked={scope === "vendor"} onChange={() => setScope("vendor")} /> Hela leverantören (profil, bekräftelse, alla produkter och nya produkter)
-            </label>
-          </div>
-          <div className="grid md:grid-cols-4 gap-3 items-end">
-            {scope === "solution" ? (
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 items-end">
+            {scope === "vendor" ? (
               <div>
-                <Label>Lösning</Label>
+                <Label htmlFor="isv-link-vendor">Leverantör</Label>
+                <Input
+                  id="isv-link-vendor"
+                  list="isv-link-vendors"
+                  value={vendorInput}
+                  onChange={(e) => onVendorInput(e.target.value)}
+                  placeholder="Skriv leverantörens namn"
+                  autoComplete="off"
+                />
+                <datalist id="isv-link-vendors">
+                  {vendorOptions.map((v) => <option key={v.slug} value={v.name} />)}
+                </datalist>
+              </div>
+            ) : (
+              <div>
+                <Label htmlFor="isv-link-solution">Lösning</Label>
                 <select
+                  id="isv-link-solution"
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                   value={solutionId}
                   onChange={(e) => selectSolution(e.target.value)}
@@ -290,41 +285,14 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
                   ))}
                 </select>
               </div>
-            ) : (
-              <div>
-                <Label>Leverantör</Label>
-                <select
-                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                  value={vendorSlug}
-                  onChange={(e) => setVendorSlug(e.target.value)}
-                >
-                  <option value="">Välj leverantör…</option>
-                  <option value={NEW_VENDOR}>+ Ny leverantör…</option>
-                  {vendorOptions.map((v) => (
-                    <option key={v.slug} value={v.slug}>{v.name}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {isNewVendor && (
-              <>
-                <div>
-                  <Label htmlFor="isv-new-vendor-name">Leverantörens namn</Label>
-                  <Input id="isv-new-vendor-name" value={newVendorName} onChange={(e) => setNewVendorName(e.target.value)} placeholder="Företagets namn" />
-                </div>
-                <div>
-                  <Label htmlFor="isv-new-vendor-website">Webbplats (valfritt)</Label>
-                  <Input id="isv-new-vendor-website" value={newVendorWebsite} onChange={(e) => setNewVendorWebsite(e.target.value)} placeholder="https://leverantor.se" />
-                </div>
-              </>
             )}
             <div>
-              <Label>Leverantör (valfritt)</Label>
-              <Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} placeholder="Kontaktnamn/företag" />
+              <Label htmlFor="isv-link-email">Kontaktens e-post</Label>
+              <Input id="isv-link-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="kontakt@leverantor.se" />
             </div>
             <div>
-              <Label>E-post</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="kontakt@leverantor.se" />
+              <Label htmlFor="isv-link-contact">Kontaktens namn (valfritt)</Label>
+              <Input id="isv-link-contact" value={vendorName} onChange={(e) => setVendorName(e.target.value)} placeholder="Används i hälsningen" />
             </div>
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-sm">
@@ -333,15 +301,26 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
               </label>
               <Button onClick={create} disabled={busy}>Skapa länk</Button>
             </div>
+            {isNewVendor && (
+              <div className="md:col-span-2">
+                <Label htmlFor="isv-new-vendor-website">Webbplats (valfritt)</Label>
+                <Input id="isv-new-vendor-website" value={newVendorWebsite} onChange={(e) => setNewVendorWebsite(e.target.value)} placeholder="https://leverantor.se" />
+              </div>
+            )}
           </div>
-          {isNewVendor && (
-            <p className="text-sm text-muted-foreground">
-              Leverantören läggs upp utan produkter. Via länken fyller den i sin profil och lägger själv upp sina tilläggsprodukter, som du granskar innan de publiceras.{" "}
-              <button type="button" className="underline underline-offset-2 text-foreground" onClick={addVendorOnly} disabled={busy}>
-                Lägg bara upp leverantören utan länk
-              </button>
+          {scope === "vendor" && typedVendor && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {matchedVendor
+                ? `${matchedVendor.name} finns i registret. Länken gäller leverantörens profil, alla dess produkter och nya produkter.`
+                : `${typedVendor} finns inte i registret och läggs upp när du skapar länken. Leverantören lägger själv upp sina tilläggsprodukter, som du granskar innan de publiceras.`}
             </p>
           )}
+          <p className="text-sm text-muted-foreground">
+            Länken kopieras när den skapas. Med Mejla ikryssad skickas den också till kontakten.{" "}
+            <button type="button" className="underline underline-offset-2 text-foreground" onClick={() => setScope(scope === "vendor" ? "solution" : "vendor")}>
+              {scope === "vendor" ? "Skapa länk för en enskild produkt i stället" : "Skapa länk för hela leverantören i stället"}
+            </button>
+          </p>
 
           {pending.length > 0 && (
             <div className="rounded-md border border-[hsl(var(--cta-orange))]/40 bg-[hsl(var(--cta-orange))]/5 p-4">
