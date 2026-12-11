@@ -14,10 +14,10 @@ const num = (s: string) => { const n = Number(s.replace(/\s/g, "").replace(",", 
 
 function NumField({ label, value, onChange, suffix }: { label: string; value: number; onChange: (n: number) => void; suffix?: string }) {
   return (
-    <label className="block min-w-0">
+    <label className="flex h-full min-w-0 flex-col">
       <span className="block text-xs text-muted-foreground mb-1">{label}</span>
-      <div className="flex items-center gap-1">
-        <Input inputMode="decimal" value={value === 0 ? "" : String(value)} placeholder="0" onFocus={(e) => e.target.select()} onChange={(e) => onChange(num(e.target.value))} className="h-9" />
+      <div className="mt-auto flex items-center gap-1">
+        <Input inputMode="decimal" value={value === 0 ? "" : String(value)} placeholder="0" onFocus={(e) => e.target.select()} onChange={(e) => onChange(num(e.target.value))} className="h-9 min-w-0" />
         {suffix && <span className="text-xs text-muted-foreground shrink-0">{suffix}</span>}
       </div>
     </label>
