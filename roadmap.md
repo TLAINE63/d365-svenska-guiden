@@ -789,3 +789,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Premiumkort i alla partnerlistor (Thomas 2026-12-10)
 - [x] Partners per bransch och Alla partners.
 - [x] Branschsidorna, partnerguidens resultat och partnerrutorna i guider och artiklar.
+
+## Tre valda säkerhetsfynd (2026-12-11)
+- [x] Granskningsanteckningar: högst 1000 tecken, endast text och kontrolltecken rensas före sparande och mejl. Fyra tester godkända och funktionen driftsatt; ogiltig session gav 401. Inget partnermejl skickat och inget fullständigt inloggat utskick testat.
+- [x] Samtyckesmätning och intern IP-klassning: avsiktlig anonym mätning, inget privat underlag returneras. Databasens åtkomstspärrar kontrollerade; två fynd markerade som ej tillämpliga och granskningsmejlfyndet som åtgärdat. Inga andra fynd ändrade.

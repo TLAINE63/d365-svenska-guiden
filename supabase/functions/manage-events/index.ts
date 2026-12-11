@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { reviewNotes } from "./reviewInput.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -764,7 +765,15 @@ serve(async (req: Request): Promise<Response> => {
     // Admin: Approve/Reject event
     if (action === "review" && req.method === "POST") {
       const body = await req.json();
-      const { event_id, status, admin_notes } = body;
+      const { event_id, status } = body;
+      const checkedNotes = reviewNotes(body.admin_notes);
+      if (!checkedNotes.valid) {
+        return new Response(
+          JSON.stringify({ error: "Granskningsanteckningen måste vara text med högst 1000 tecken" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+      const admin_notes = checkedNotes.notes;
 
       if (!event_id || !["approved", "rejected"].includes(status)) {
         return new Response(
