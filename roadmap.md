@@ -797,3 +797,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Sitemap och sökmotoruppdatering (2026-12-11)
 - [x] Referensen till publicerade sitemap.xml rättad och driftsatt; två tester godkända, faktisk hämtning ger 693 unika adresser och obehörigt anrop ger 401.
 - [x] Google domänvy d365.se: inlämning 204 och återläst inlämnings-/hämtningsdatum 2026-12-11 utan fel eller varningar. Bing IndexNow: 693 publicerade adresser mottagna med HTTP 200. Mottagande är inte en garanti för indexering.
+
+## Wrapped-mejl, identifierade verksamheter (2026-12-11)
+- [x] Uppdaterad rubrik, korta sifferetiketter och förklaring i alla fyra Wrapped-mejl; gemensam metodtext och siffror oförändrade. 55 rapporttester godkända, rubrik kontrollerad på 390/1280 px utan överbredd och funktionen driftsatt. Inget mejl skickat; inget nytt inloggat rapportflöde genomfört.
