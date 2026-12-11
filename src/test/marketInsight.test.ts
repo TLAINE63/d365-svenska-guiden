@@ -127,6 +127,17 @@ describe('Market Insight: tema, grafer och förklaringar', () => {
     for (const c of charts) expect(c.comment.length).toBeGreaterThan(20);
     expect(charts[0].comment).toContain(`CRM & Customer Experience har flest besökaridentiteter (${m.areas[1].visitors})`);
   });
+  it('stadiernas sidvisningar blir tillsammans 100 %, medan en besökare räknas i varje stadium den besökt', () => {
+    const s = marketInsight([...many('/crm', 'v', 6, { stage: '4' }), ...many('/valjdynamics365partner', 'v', 6, { stage: '6' }), ...many('/', 'v', 8, { stage: 'neutral' })], [], '2026-10-01', '2026-10-31');
+    expect(s.stages.reduce((n, x) => n + x.stagedShare, 0)).toBe(100);
+    expect(s.stages[3]).toMatchObject({ stagedShare: 50, viewShare: 30, visitorShare: 75 });
+    expect(s.stages[3].visitorShare + s.stages[5].visitorShare).toBe(150);
+    const chart = insightCharts(s).find(c => c.title === 'Köpresans sju stadier')!;
+    expect(chart.columns).toEqual(['Andel av sidvisningarna', 'Andel av besökarna']);
+    expect(chart.items[3]).toMatchObject({ text: '50\u00a0%', extra: '75\u00a0%' });
+    expect(chart.comment).toContain('mer än 100');
+    expect(renderMarketInsight(s, extras)).toContain('Andel av identiteter');
+  });
   it('små grupper skrivs aldrig som siffra i graferna', () => {
     const small = marketInsight([...many('/crm', 'c', 8), ...many('/erp', 'e', 2)], [], '2026-10-01', '2026-10-31');
     expect(insightCharts(small)[0].items.find(i => i.label === 'ERP')).toMatchObject({ value: 0, text: 'färre än 5' });

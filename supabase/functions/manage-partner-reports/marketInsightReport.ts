@@ -22,6 +22,8 @@ const dec = (n: number) => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 
 /** Small groups are never printed as a number. */
 const safe = (n: number) => n > 0 && n < INSIGHT_MIN_GROUP ? `färre än ${INSIGHT_MIN_GROUP}` : fmt(n);
 const share = (n: number, s: number) => n > 0 && n < INSIGHT_MIN_GROUP ? 'visas inte' : `${dec(s)}\u00a0%`;
+/** One wording for how the two stage shares are counted, used under every stage table. */
+const STAGE_SHARE_NOTE = 'Andelen av sidvisningarna räknas på sidor med stadium, så de sju stadierna är tillsammans 100\u00a0%. En besökaridentitet kan besöka sidor i flera stadier och räknas då i vart och ett av dem, så andelarna av identiteterna blir tillsammans mer än 100\u00a0%.';
 const months = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const mon = (k: string) => months[Number(k.slice(5, 7)) - 1];
 
@@ -34,7 +36,7 @@ export function insightHighlights(m: MarketInsight): string[] {
   if (crm.only !== null && crm.only >= INSIGHT_MIN_GROUP) out.push(`${dec(crm.onlyShare!)}\u00a0% av CRM-publiken har inte besökt sidor om ERP eller AI & Power Platform. d365.se har alltså en egen CRM-publik.`);
   if (erp.profileVisitors >= INSIGHT_MIN_GROUP && crm.profileVisitors >= INSIGHT_MIN_GROUP) out.push(`${dec(crm.profileShare)}\u00a0% av CRM-publiken och ${dec(erp.profileShare)}\u00a0% av ERP-publiken har också besökt partnerprofiler.`);
   const early = ai.stages[0].visitors + ai.stages[1].visitors;
-  if (ai.visitors >= INSIGHT_MIN_GROUP && early >= INSIGHT_MIN_GROUP) out.push(`Inom AI & Power Platform sker ${dec(ai.stages[0].viewShare + ai.stages[1].viewShare)}\u00a0% av sidvisningarna på sidor för omvärldsorientering och problemidentifiering.`);
+  if (ai.visitors >= INSIGHT_MIN_GROUP && early >= INSIGHT_MIN_GROUP) out.push(`Inom AI & Power Platform gäller ${dec(ai.stages[0].stagedShare + ai.stages[1].stagedShare)}\u00a0% av sidvisningarna på sidor med stadium omvärldsorientering och problemidentifiering.`);
   const peak = [...isv.months].sort((a, b) => b.views - a.views)[0];
   if (peak?.views) out.push(`Sidorna om tilläggslösningar hade flest visningar i ${mon(peak.label)} ${peak.label.slice(0, 4)} (${fmt(peak.views)} sidvisningar). ${addonLaunchNote(ADDON_CATALOG_START, m.start)}`);
   if (m.cross.all >= INSIGHT_MIN_GROUP) out.push(`${fmt(m.cross.all)} besökaridentiteter har besökt sidor inom både ERP, CRM & Customer Experience och AI & Power Platform.`);
@@ -61,7 +63,7 @@ export function renderMarketInsight(m: MarketInsight, x: InsightExtras) {
     return `${open(a.key, a.tagline)}
 <div class="kpis">${kpi(fmt(a.visitors), 'Besökaridentiteter', true)}${kpi(fmt(a.views), 'Sidvisningar')}${kpi(dec(a.viewsPerVisitor), 'Sidvisningar per identitet')}${kpi(safe(x.identified.areas[a.key] || 0), 'Identifierade företag')}</div>${a.key === 'isv' && launch ? `<p class="flag">${esc(launch)}</p>` : ''}
 <h3>Direkt och indirekt intresse</h3>${bars([{ label: 'Produkt- och områdessidor', value: a.directViews }, { label: 'Artiklar och guider om området', value: a.indirectViews }], AREA_INK[a.key])}
-<h3>Köpresans stadier</h3>${stageBar(a.stages, a.unstagedViews, a.views)}${staged.length ? table(['Stadium', 'Sidvisningar', 'Andel av sidvisningar', 'Identiteter', 'Andel av identiteter'], staged.map(s => [`${s.stage} ${esc(s.name)}`, s.views, `${dec(s.viewShare)}\u00a0%`, safe(s.visitors), share(s.visitors, s.visitorShare)])) : ''}${a.unstagedViews ? note(`${fmt(a.unstagedViews)} sidvisningar gäller sidor utan stadium (navigation, omärkta sidor eller sidor för partners) och ingår i nämnaren.`) : ''}
+<h3>Köpresans stadier</h3>${stageBar(a.stages, a.unstagedViews, a.views)}${staged.length ? table(['Stadium', 'Sidvisningar', 'Andel av sidvisningar', 'Identiteter', 'Andel av identiteter'], staged.map(s => [`${s.stage} ${esc(s.name)}`, s.views, `${dec(s.stagedShare)}\u00a0%`, safe(s.visitors), share(s.visitors, s.visitorShare)])) : ''}${staged.length ? note(STAGE_SHARE_NOTE) : ''}${a.unstagedViews ? note(`${fmt(a.unstagedViews)} sidvisningar gäller sidor utan stadium (navigation, omärkta sidor eller sidor för partners) och ingår inte i andelen av sidvisningarna.`) : ''}
 ${a.products.length ? `<h3>Mest besökta produkter</h3>${toplist(a.products, 'Produkt')}` : ''}
 <h3>Mest besökta sidor</h3>${toplist(a.pages, 'Sida')}
 <h3>Månad för månad</h3>${columns(a.months, AREA_INK[a.key])}
@@ -96,7 +98,7 @@ ${open('rackvidd')}<div class="kpis">${kpi(fmt(m.data.visitors), 'Besökaridenti
 <h3>Från rå trafik till rapportens underlag</h3>${table(['Urval', 'Sidvisningar'], [['Alla registrerade sidvisningar i perioden', m.data.raw], ['Ingår i underlaget: interna besök och partneradministration', m.data.internal], ['Borträknat: känd robottrafik', m.data.bots], ['<strong>Rapportens underlag</strong>', m.data.pageviews]])}
 ${note(`Land är känt för ${fmt(m.data.countryKnown)} av sidvisningarna. Av dem kommer ${dec(m.data.swedenShare)}\u00a0% från Sverige. För övriga sidvisningar saknas uppgift om land.`)}${close(2)}
 ${open('stadier', 'Varje sida på d365.se hör till ett av köpresans sju stadier. Fördelningen visar vilka sidor som besöks, inte i vilket köpstadium en enskild besökare befinner sig.')}${stageBar(m.stages, m.stageOther.reduce((n, s) => n + s.views, 0), m.data.pageviews)}${legend}
-${table(['Stadium', 'Sidvisningar', 'Andel', 'Besökaridentiteter'], m.stages.map(s => [`${s.stage} ${esc(s.name)}`, s.views, `${dec(s.viewShare)}\u00a0%`, safe(s.visitors)]))}
+${table(['Stadium', 'Sidvisningar', 'Andel av sidvisningar', 'Besökaridentiteter', 'Andel av identiteter'], m.stages.map(s => [`${s.stage} ${esc(s.name)}`, s.views, `${dec(s.stagedShare)}\u00a0%`, safe(s.visitors), share(s.visitors, s.visitorShare)]))}${note(STAGE_SHARE_NOTE)}
 <h3>Stadierna per lösningsområde</h3>${m.areas.map(a => `<div style="font-size:13px;font-weight:700;margin-top:10px">${esc(a.label)}</div>${stageBar(a.stages, a.unstagedViews, a.views)}`).join('')}${legend}
 ${note(`Utan stadium: startsidan, navigation och information (${fmt(m.stageOther[0].views)}), omärkta sidor (${fmt(m.stageOther[1].views)}) och sidor för partners (${fmt(m.stageOther[2].views)}).`)}${close(3)}
 ${areaChapter(erp, 4)}${areaChapter(crm, 5)}${areaChapter(ai, 6)}${areaChapter(isv, 7)}

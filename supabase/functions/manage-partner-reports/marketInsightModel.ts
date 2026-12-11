@@ -114,7 +114,8 @@ export function marketInsight(rows: InsightRow[], events: InsightEvent[], start:
   const monthKeys = [...months.keys()].sort();
   const partial = monthKeys.filter(m => (m === start.slice(0, 7) && start.slice(8) !== '01') || (m === end.slice(0, 7) && new Date(Date.parse(`${end}T00:00:00Z`) + 86400000).toISOString().slice(0, 7) === m));
   const both = (a: Set<string>, b: Set<string>) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n; };
-  const stageRows = (m: ReturnType<typeof tally>, views: number, ids: number) => INSIGHT_STAGES.map(([k, name]) => ({ stage: k, name, views: m.get(k)?.views || 0, visitors: m.get(k)?.ids.size || 0, viewShare: pct(m.get(k)?.views || 0, views), visitorShare: pct(m.get(k)?.ids.size || 0, ids) }));
+  /** stagedShare divides by the views on pages with a stage (the seven rows sum to 100); visitorShare can sum above 100 because one identity visits pages in several stages. */
+  const stageRows = (m: ReturnType<typeof tally>, views: number, ids: number) => { const staged = INSIGHT_STAGES.reduce((n, [k]) => n + (m.get(k)?.views || 0), 0); return INSIGHT_STAGES.map(([k, name]) => ({ stage: k, name, views: m.get(k)?.views || 0, visitors: m.get(k)?.ids.size || 0, viewShare: pct(m.get(k)?.views || 0, views), stagedShare: pct(m.get(k)?.views || 0, staged), visitorShare: pct(m.get(k)?.ids.size || 0, ids) })); };
   const E = area.erp.ids, C = area.crm.ids, A = area.ai.ids;
   const triple = [...E].filter(x => C.has(x) && A.has(x)).length;
   const main = { erp: E, crm: C, ai: A };
