@@ -824,3 +824,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 - 2026-12-11: Swebase visas under Aritma (tidigare Programekonomi) med Aritmas egna färger och illustrationsbild.
 - 2026-12-11: Caridea IT och Cepheo har egen design (färger från deras webbplatser, egen illustrationsbild); leverantörsposten Programekonomi borttagen. Öppen fråga till Thomas: ska ISV-erbjudanden kunna öppnas med bara namn i adressen (i dag krävs koden).
+
+## Symbolbilder i mörka inledningar (Thomas 2026-12-11)
+- [x] Tilläggskatalogen (alla fyra vyer).
+- [x] Min plan (dämpad bild bakom rubrikraden).
+- [x] Affärssystem, CRM, Välj rätt partner, AI i Dynamics 365 och Partnernytt; kontrollerat vid 1280, 1536 och 390 px.

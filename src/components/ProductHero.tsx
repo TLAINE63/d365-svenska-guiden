@@ -1,3 +1,4 @@
+import HeroSymbol from "@/components/HeroSymbol";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { Link } from "react-router-dom";
 import { ArrowRight, LucideIcon } from "lucide-react";
@@ -33,6 +34,8 @@ interface ProductHeroProps {
   /** Optional right-side decorative photo (not full-bleed bg). */
   photo?: string;
   photoAlt?: string;
+  /** Symbolbild som tonas in till höger på breda skärmar (ren dekoration); texten hålls då till vänster om den. */
+  symbol?: string;
   /** Produkten som kan sparas i Min plan från sidan (produktnyckel, namn och adress). Utelämnas på översiktssidor. */
   savePlan?: { ref: string; label: string; url: string };
 }
@@ -88,6 +91,7 @@ const ProductHero = ({
   quaternary,
   photo,
   photoAlt,
+  symbol,
   savePlan,
 }: ProductHeroProps) => {
   return (
@@ -95,10 +99,10 @@ const ProductHero = ({
       className="bg-[hsl(var(--hero-dark))] relative overflow-hidden"
       style={{ borderBottom: "1px solid hsl(var(--line-dark))" }}
     >
-
+      {symbol && <HeroSymbol src={symbol} />}
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl page-top pb-8 sm:pb-10 md:pb-12 relative">
         <div className="grid lg:grid-cols-[1fr_auto] gap-8 lg:gap-12 items-center">
-          <div>
+          <div className={symbol ? "xl:max-w-[52rem]" : undefined}>
             {(icon || eyebrow) && (
               <div className="flex items-center gap-2.5 mb-4">
                 {icon && (

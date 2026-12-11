@@ -1,3 +1,5 @@
+import aiSymbol from "@/assets/ai-oversikt-symbol.webp.asset.json";
+import HeroSymbol from "@/components/HeroSymbol";
 import RelatedPages, { aiOverviewRelatedPages } from "@/components/RelatedPages";
 import ProductDeepDiveLink from "@/components/ProductDeepDiveLink";
 import RelevantVideosSection from "@/components/RelevantVideosSection";
@@ -216,8 +218,9 @@ const AIOverview = () => {
   <section className="section-divider section-divider-dark bg-[hsl(var(--hero-dark))] pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 relative overflow-hidden border-b border-[hsl(var(--line-dark))]">
   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.15),transparent_60%)]" />
   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,hsl(var(--primary)/0.08),transparent_50%)]" />
+  <HeroSymbol src={aiSymbol.url} />
   <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative">
-  <div className="max-w-4xl">
+  <div className="max-w-4xl xl:max-w-[52rem]">
   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-white/10 border border-white/20 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white mb-6">
   <Sparkles className="w-3 h-3" />
   AI med Copilot & Agenter

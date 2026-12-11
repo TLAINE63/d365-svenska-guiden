@@ -1,3 +1,4 @@
+import erpSymbol from "@/assets/affarssystem-symbol.webp.asset.json";
 import SecondOpinionNudge from "@/components/SecondOpinionNudge";
 import KeyTakeaways from "@/components/guide/KeyTakeaways";
 import ContinueEvaluation from "@/components/ContinueEvaluation";
@@ -169,6 +170,7 @@ const ERPOverview = () => {
  
  {/* Header */}
  <ProductHero
+ symbol={erpSymbol.url}
  eyebrow="Pelarsida · Guide inför systemvalet"
  title="Välja och byta affärssystem – komplett köpguide för medelstora företag"
  subhead="Att byta eller uppgradera affärssystem är en stor strategisk investering. Här går vi igenom vad ett modernt affärssystem innebär, när det är dags att byta, hur ni väljer rätt lösning och vad som skiljer standardlösningar från skräddarsydda plattformar."

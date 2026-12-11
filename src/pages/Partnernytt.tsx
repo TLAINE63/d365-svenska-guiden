@@ -1,3 +1,5 @@
+import nyttSymbol from "@/assets/partnernytt-symbol.webp.asset.json";
+import HeroSymbol from "@/components/HeroSymbol";
 import ContextualCta from "@/components/ContextualCta";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -130,8 +132,9 @@ export default function Partnernytt() {
       />
       <Navbar />
       <main className="nav-offset">
-        <section className="bg-[hsl(var(--hero-dark))] text-white py-14">
-          <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+        <section className="relative overflow-hidden bg-[hsl(var(--hero-dark))] text-white py-14">
+          <HeroSymbol src={nyttSymbol.url} className="!w-[30%] !opacity-70" />
+          <div className="container relative mx-auto px-4 sm:px-6 max-w-6xl">
             <h1 className="text-3xl sm:text-4xl font-bold">Partnernytt från <span className="whitespace-nowrap">Dynamics 365</span>-partners</h1>
             <p className="mt-4 text-lg text-white/80">
               Nyheter, kundcase, event och erbjudanden från verifierade partners på d365.se – länkade till originalkällan.

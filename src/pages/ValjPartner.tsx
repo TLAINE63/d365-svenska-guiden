@@ -1,3 +1,4 @@
+import partnerSymbol from "@/assets/valj-partner-symbol.webp.asset.json";
 import NastaSteg from "@/components/NastaSteg";
 import BookingOffer from "@/components/advisory/BookingOffer";
 import { AGENT_CAPABILITY_OPTIONS, agentCapabilities, matchesAgentCapability } from "@/lib/aiProfile";
@@ -739,6 +740,7 @@ const ValjPartner = () => {
  />
  
   <ProductHero
+  symbol={partnerSymbol.url}
   title={"Välj rätt Microsoft Dynamics\u00A0365-partner"}
   subhead={"Att välja rätt implementeringspartner är avgörande för en lyckad satsning på Dynamics\u00A0365. Jämför partners utifrån branscherfarenhet, systemfokus (Business Central, Finance & Supply Chain eller CRM) och geografisk närvaro."}
   primary={{ label: "Guidad väg till rätt partner", onClick: () => setGuideOpen(true), icon: ArrowRight }}

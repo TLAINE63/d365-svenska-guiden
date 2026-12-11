@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import planSymbol from "@/assets/min-plan-symbol.webp.asset.json";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Bookmark, Building2, FileText, Plus, RotateCcw, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -527,8 +528,11 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
 
   return (
     <div className="plan2027" data-plan-workspace>
-      <div className="plan2027-header">
-        <div className={`${WRAP} flex flex-wrap items-end justify-between gap-x-10 gap-y-5 py-8 sm:py-10 print:py-0 print:pb-4`}>
+      <div className="plan2027-header relative overflow-hidden">
+        {/* Symbolbild (väg med etapper): dämpad dekoration bakom rubrikraden på breda skärmar, aldrig i utskrift. */}
+        <img src={planSymbol.url} alt="" aria-hidden="true" data-plan-symbol width={1400} height={600} decoding="async"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[46%] object-cover object-[70%_60%] mix-blend-screen opacity-60 lg:block print:hidden [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+        <div className={`${WRAP} relative flex flex-wrap items-end justify-between gap-x-10 gap-y-5 py-8 sm:py-10 print:py-0 print:pb-4`}>
           <div className="min-w-0">
             <p className={`${eyebrow} print:hidden`}>Er personliga arbetsyta</p>
             <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">Min D365-plan</h1>
@@ -542,7 +546,7 @@ export default function PlanWorkspace2027({ plan, facts, actions, adviceSlot, qu
             {started && <button type="button" data-plan-restart onClick={() => setConfirmClear(true)} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:border-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><RotateCcw className="h-4 w-4" aria-hidden="true" />Börja om från början</button>}
           </div>
         </div>
-        {!intro && tabs.length > 1 && <nav aria-label="Planens delar" className={`${WRAP} print:hidden`}>
+        {!intro && tabs.length > 1 && <nav aria-label="Planens delar" className={`${WRAP} relative print:hidden`}>
           <ul className="-mx-1 flex gap-1 overflow-x-auto">
             {tabs.map((t) => <li key={t.value} className="shrink-0">
               <Link to={href(t.value)} aria-current={view === t.value ? "page" : undefined} data-plan-tab={t.value}

@@ -1,3 +1,4 @@
+import crmSymbol from "@/assets/crm-symbol.webp.asset.json";
 import IndustryIsvPicker from "@/components/IndustryIsvPicker";
 import { prioritizeResellers, isResellerOf } from "@/lib/industryIsvSolutions";
 import type { IsvSolution } from "@/data/bcIsvSolutions";
@@ -237,6 +238,7 @@ const CRM = () => {
   <ProductHero
   icon={SalesIcon}
   eyebrow="CRM-guiden"
+  symbol={crmSymbol.url}
   title="Microsoft Dynamics 365 CRM – översikt, appar och köparguide"
   subhead="Vilken typ av CRM behöver ni, vad kostar det och när passar Dynamics 365? Vi utgår från ert problem och visar sedan vilka lösningar och partners som är relevanta."
   primary={{
