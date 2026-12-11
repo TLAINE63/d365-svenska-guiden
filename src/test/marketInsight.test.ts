@@ -138,9 +138,8 @@ describe('Market Insight: tema, grafer och förklaringar', () => {
     expect(renderWrapped({ ...wrapped, kind: 'ecosystem', insight: m })).toContain('Köpresans sju stadier');
     expect(renderMarketInsightMail(m, extras, 'Hej')).toContain('Besökare per lösningsområde');
   });
-  it('identifierade företag förklaras med samma text i Wrapped och Market Insight', () => {
+  it('identifierade företag förklaras fortfarande i Market Insight', () => {
     const text = IDENTIFIED_COMPANIES_TEXT.slice(0, 60);
-    expect(renderWrapped(wrapped)).toContain(text);
     expect(renderMarketInsight(m, extras)).toContain(text);
     expect(IDENTIFIED_COMPANIES_TEXT).toContain('Företagsnamn lämnas aldrig ut');
   });

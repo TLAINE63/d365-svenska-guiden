@@ -7,3 +7,5 @@
 - insightCharts.ts is the only mail-safe rendering of the Market Insight charts and writes each chart's comment from the model; every Wrapped kind and the Market Insight mail call it, and IDENTIFIED_COMPANIES_TEXT and addonLaunchNote in marketInsightModel.ts are the single wording for identified companies and the add-on catalogue's launch, so no report explains a figure differently.
 
 - Wrapped traffic totals, add-on breakdowns and Market Insight share isReportBot from marketInsightModel.ts and retain internal visits, so every visit-derived chart uses the same selection.
+
+- Recipient-facing Wrapped metrics pass through wrappedDisplayMetrics; omitted measures remain in the source report for internal statistics, so email presentation cannot change measurement.

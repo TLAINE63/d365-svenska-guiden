@@ -800,3 +800,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 ## Wrapped-mejl, identifierade verksamheter (2026-12-11)
 - [x] Uppdaterad rubrik, korta sifferetiketter och förklaring i alla fyra Wrapped-mejl; gemensam metodtext och siffror oförändrade. 55 rapporttester godkända, rubrik kontrollerad på 390/1280 px utan överbredd och funktionen driftsatt. Inget mejl skickat; inget nytt inloggat rapportflöde genomfört.
+
+## Wrapped-mejl, presentation (2026-12-11)
+- [x] Kortare inledning och sammanhållna datum, kontrollerat vid 390, 595 och 1280 px utan överbredd.
+- [x] Identifierade verksamheter (inklusive totaler och branscher) samt jämförelser utelämnas i alla fyra Wrapped-mejl; intern mätning oförändrad.
+- [x] 57 tester godkända, alla fyra mejlvarianter renderade och Modia-exempel visuellt granskat; driftsatt utan utskick. Inget nytt inloggat rapportflöde eller verkligt mejlprogram kontrollerat.

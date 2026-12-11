@@ -34,7 +34,26 @@ describe('Wrapped, identifierade företag och faktiska mätpunkter',()=>{
   it('sidvisningar är inte påstådda produktval',()=>expect(appPageviews([{page_path:'/businesscentral/'},{page_path:'/d365sales/?x=1'},{page_path:'/crm/'}])).toEqual([{label:'Business\u00a0Central',count:1},{label:'Sales',count:1}]));
 });
 
-import { renderWrapped } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+import { renderWrapped, wrappedDisplayMetrics, type WrappedReport } from '../../supabase/functions/manage-partner-reports/wrappedEmail';
+describe('Wrapped, mottagarens mått utan ändrad intern statistik', () => {
+  const report: WrappedReport = { title:'Modia', start:'2025-12-11', end:'2026-12-11', createdAt:'2026-12-11', intro:'Hej', kind:'partner', site:{pageviews:100,visitors:50,identified:7,partners:10,verified:5,solutions:20}, partner:{profileViews:46,listed:30,matched:8,compared:2,saved:0,websiteClicks:0,identified:1}, products:[], industries:[] };
+  it('utelämnar identifierade verksamheter på alla nivåer men bevarar källans värden', () => {
+    const source = {...report, isv:{visitors:50,addonVisitors:10,addonViews:20,productViews:12,catalogViews:8,identified:3,months:[],systems:[],own:{productViews:4,vendorViews:3,visitors:2,identified:1,products:[]}}};
+    const display = wrappedDisplayMetrics(source);
+    expect(Object.keys(display.site)).not.toContain('identified');
+    expect(Object.keys(display.partner ?? {})).not.toContain('identified');
+    expect(Object.keys(display.isv ?? {})).not.toContain('identified');
+    expect(Object.keys(display.isv?.own ?? {})).not.toContain('identified');
+    expect([source.site.identified,source.partner?.identified,source.isv.identified,source.isv.own.identified]).toEqual([7,1,3,1]);
+  });
+  it('utelämnar jämförelser oavsett antal men bevarar profil-, list- och matchningsvärden', () => {
+    for (const compared of [2,200]) {
+      const source = {...report,partner:{...report.partner,profileViews:46,listed:30,matched:8,identified:1,saved:0,websiteClicks:0,compared}};
+      expect(wrappedDisplayMetrics(source).partner).toEqual({profileViews:46,listed:30,matched:8});
+      expect(source.partner.compared).toBe(compared);
+    }
+  });
+});
 import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 describe('Wrapped, teman',()=>{
   const report={title:'Test',start:'2026-01-01',end:'2026-12-09',createdAt:'2026-12-09T10:00:00Z',intro:'Hej',kind:'partner' as const,partnerName:'Exempelpartner',site:{pageviews:1,visitors:1,identified:1,partners:1,verified:1,solutions:1},products:[],industries:[]};
