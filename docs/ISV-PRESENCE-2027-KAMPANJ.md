@@ -6,7 +6,7 @@ Datum: 2026-12-08. Beslut: Thomas genomförandebeslut samma dag.
 
 | Del | Var | Bygger på |
 | --- | --- | --- |
-| Personligt erbjudande | `/isv-erbjudande/<nyckel>/` | Leverantörens rad i ISV-registret och dess publicerade produkter |
+| Personligt erbjudande | `/isv-erbjudande/<kortnamn>/` | Leverantörens rad i ISV-registret och dess publicerade produkter |
 | Produktexempel i premiumdesign | samma sida | Samma produktmall som betalande ISV:er (`IsvProductPresentation`), i exempelläge |
 | Beställning | samma sida | Befintlig beställningsruta och beställningsfunktion, företagsnamn förifyllt |
 | Beslutsunderlag (PDF) | samma sida | Befintligt beslutsunderlag, nu med raden Första avtalsåret |
@@ -22,7 +22,7 @@ Ingen sida per ISV underhålls för hand. En ny leverantör med publicerad produ
 - Erbjudandet märks "Exempel på er presentation med ISV Presence. Ingen publik Premiumvisning är aktiverad."
 - Ett besök eller en beställning ändrar ingen publik status. Presence aktiveras som förut, efter granskning.
 - Exemplet visar bara registrerade uppgifter. Tomma ytor märks (logotyp, produktbild, demofilm, kundcase, kontakt). Inga kontaktuppgifter lämnas ut via länken.
-- Länken har egen nyckel, kan öppnas flera gånger, kan vidarebefordras, kan återkallas och ersättas, och ger ingen ändringsrätt. Sidan har noindex, finns inte i sajtkartan och länkas inte från någon annan sida.
+- Länken är leverantörens kortnamn (ingen nyckel sedan 2026-12-11; äldre länkar med nyckel fungerar), kan öppnas flera gånger, kan vidarebefordras, kan återkallas och ersättas, och ger ingen ändringsrätt. Sidan har noindex, finns inte i sajtkartan och länkas inte från någon annan sida.
 - Katalogens ordning, matchning, CRM-exporter och köparsignaler är orörda.
 - Inget mejl skickas av sajten.
 

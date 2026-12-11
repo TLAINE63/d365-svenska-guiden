@@ -8,7 +8,7 @@ import { isvOrderPrice, isvOrderValidation, isvOrderSnapshot, isvOrderConfirmati
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts';
 const field = (n:number) => z.string().trim().min(2).max(n);
 const email = z.string().trim().email().max(255).refine(v => !isFreeEmailDomain(v));
-const schema = z.object({ request_id:z.string().uuid(), company:field(200), organization_number:z.string().regex(/^\d{6}-?\d{4}$/), contact_name:field(100), email, invoice_email:email, invoice_address:field(500), selection:z.union([z.object({kind:z.literal('isv'),extra_apps:z.number().int().min(0).max(20),mediation:z.boolean(),start_date:z.string()}),z.object({level:z.enum(['basic','premium']),period:z.enum(['month','year']),areas:z.array(z.enum(['bc','fscm','crm'])).min(1).max(3),mediation:z.boolean(),start_date:z.string()})]), accept:z.literal(true), authority:z.literal(true), mediation_accept:z.boolean(), honeypot:z.string().max(0).optional(), offer_token:z.string().regex(/^[A-Za-z0-9_-]{32,64}$/).optional() });
+const schema = z.object({ request_id:z.string().uuid(), company:field(200), organization_number:z.string().regex(/^\d{6}-?\d{4}$/), contact_name:field(100), email, invoice_email:email, invoice_address:field(500), selection:z.union([z.object({kind:z.literal('isv'),extra_apps:z.number().int().min(0).max(20),mediation:z.boolean(),start_date:z.string()}),z.object({level:z.enum(['basic','premium']),period:z.enum(['month','year']),areas:z.array(z.enum(['bc','fscm','crm'])).min(1).max(3),mediation:z.boolean(),start_date:z.string()})]), accept:z.literal(true), authority:z.literal(true), mediation_accept:z.boolean(), honeypot:z.string().max(0).optional(), offer_vendor:z.string().regex(/^[a-z0-9-]{1,80}$/).optional(), offer_token:z.string().regex(/^[A-Za-z0-9_-]{32,64}$/).optional() });
 const response=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
@@ -48,8 +48,10 @@ Deno.serve(async req=>{
   if(isv){
    try{
     let vendorName:string|null=null;let productNames:string[]=[];let offerSlug:string|null=null;
-    if(d.offer_token){
-     const {data:offer}=await db.from('isv_offers').select('vendor_slug,revoked_at').eq('token',d.offer_token).maybeSingle();
+    if(d.offer_vendor||d.offer_token){
+     // Erbjudandet pekas ut med leverantörens kortnamn; äldre sidor skickar länkens nyckel.
+     const q=db.from('isv_offers').select('vendor_slug,revoked_at');
+     const {data:offer}=await (d.offer_vendor?q.eq('vendor_slug',d.offer_vendor):q.eq('token',d.offer_token!)).maybeSingle();
      if(offer&&!offer.revoked_at){
       offerSlug=offer.vendor_slug;
       const [{data:v},{data:ps}]=await Promise.all([db.from('isv_vendors').select('name').eq('slug',offer.vendor_slug).maybeSingle(),db.from('isv_solutions').select('name').eq('vendor_slug',offer.vendor_slug).eq('is_published',true).eq('publish_d365',true).order('sort_order').order('name')]);

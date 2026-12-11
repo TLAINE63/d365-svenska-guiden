@@ -5,9 +5,16 @@ import { ISV_ORDER_FEES, ISV_INTRO_SEATS, ISV_FIRST_YEAR_START, isvFirstYearPeri
  * Priser kommer från den gemensamma beställningsmodellen; här finns bara period, länk, mejlmall och kampanjsteg.
  */
 export const ISV_OFFER_PATH = '/isv-erbjudande/';
-/** Leverantörens kortnamn står först för att adressen ska gå att känna igen; nyckeln är det som ger åtkomst. */
-export const isvOfferPath = (token: string, vendorSlug?: string) => `${ISV_OFFER_PATH}${vendorSlug ? `${encodeURIComponent(vendorSlug)}/` : ''}${token}/`;
-export const isvOfferUrl = (token: string, vendorSlug?: string) => `https://d365.se${isvOfferPath(token, vendorSlug)}`;
+/** Adressen är leverantörens kortnamn och inget annat (Thomas 2026-12-11): sidan visar bara publika katalogfakta. */
+export const isvOfferPath = (vendorSlug: string) => `${ISV_OFFER_PATH}${encodeURIComponent(vendorSlug)}/`;
+export const isvOfferUrl = (vendorSlug: string) => `https://d365.se${isvOfferPath(vendorSlug)}`;
+const OLD_OFFER_KEY = /^[A-Za-z0-9_-]{32,64}$/;
+/** Vad en besökt adress pekar ut: kortnamnet, och nyckeln ur en äldre länk så att redan utskickade länkar fortsätter fungera. */
+export function isvOfferRef(first = '', second?: string): { vendor?: string; token?: string } {
+  const key = [second, first].find((s) => s && OLD_OFFER_KEY.test(s));
+  const name = first.toLowerCase();
+  return { ...(first !== key && /^[a-z0-9-]{1,80}$/.test(name) ? { vendor: name } : {}), ...(key ? { token: key } : {}) };
+}
 
 /** Förvalt startdatum är beställningsdagen: visningen kan starta direkt efter godkännande. */
 export function isvOfferStart(today = new Date().toISOString().slice(0, 10)): string { return today; }
@@ -156,7 +163,7 @@ export function campaignCsv(rows: CampaignRow[]): string {
     const ready = campaignReadiness(r);
     return [r.vendor_name, r.website ?? '', ready.ready ? 'Ja' : 'Nej', ready.checks.filter((c) => !c.ok).map((c) => c.label).join(', '), campaignLogoLabel(r), r.details?.logo_source ?? '', r.products.map((p) => p.name).join(', '), r.products.length, [...new Set(r.products.flatMap((p) => p.apps))].join(', '), r.contact?.name ?? '', r.details?.contact_title ?? '', r.contact?.email ?? '', r.details?.contact_linkedin ?? '', r.contact?.source ?? '',
       CAMPAIGN_STAGE_LABEL[campaignStage(r)], day(o?.sent_at), day(o?.first_viewed_at), day(o?.pdf_downloaded_at), day(o?.order_started_at), day(o?.ordered_at),
-      lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(o.token, r.vendor_slug) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? '', (r.extra_contacts ?? []).map((c) => [c.name, c.title, c.email].filter(Boolean).join(', ')).join(' | ')].map(cell).join(';'); });
+      lead ? `https://d365.se/isv/produkt/${encodeURIComponent(lead.id)}/` : '', o && !o.revoked_at ? isvOfferUrl(r.vendor_slug) : '', lead ? CAMPAIGN_SUBJECTS[0].build({ product: lead.name, company: r.vendor_name }) : '', ISV_ORDER_FEES.introFirstYear, o?.note ?? '', (r.extra_contacts ?? []).map((c) => [c.name, c.title, c.email].filter(Boolean).join(', ')).join(' | ')].map(cell).join(';'); });
   return `\uFEFF${[head.map(cell).join(';'), ...lines].join('\r\n')}`;
 }
 

@@ -16,7 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useIsvSolutions } from '@/hooks/useIsvSolutions';
 import { isvProductPath } from '@/lib/isvPresentation';
 import { isvOrderPrice, isvOrderRegularPrice, ISV_FIRST_YEAR_START } from '@/lib/isvOrder';
-import { isvOfferKr, isvOfferPath, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart } from '@/lib/isvOffer';
+import { isvOfferKr, isvOfferPath, isvOfferRef, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart } from '@/lib/isvOffer';
 import { ISV_BENEFITS } from '@/utils/partnerProfileTerms';
 import { ORGANIZATION } from '@/data/organization';
 import { nowrapBrand } from '@/lib/nowrapBrand';
@@ -43,16 +43,17 @@ const COMPARE: [string, string | false, string][] = [
  * leverantörer har, märkt som exempel. Länken ger bara läsning; ingen publik status ändras av ett besök.
  */
 export default function IsvOffer() {
-  const { token = '', vendorSlug } = useParams();
+  const { token, vendorSlug } = useParams();
+  const ref = isvOfferRef(vendorSlug, token);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const internal = params.get('intern') === '1';
   const [order, setOrder] = useState(false);
   const { data: vendor, isLoading, isError } = useQuery({
-    queryKey: ['isv-offer', token],
+    queryKey: ['isv-offer', ref.vendor, ref.token],
     retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('isv-offer', { body: { token, action: 'get' } });
+      const { data, error } = await supabase.functions.invoke('isv-offer', { body: { ...ref, action: 'get' } });
       if (error || !data?.vendor) throw new Error('offer');
       return data.vendor as OfferVendor;
     },
@@ -64,14 +65,14 @@ export default function IsvOffer() {
   // Kampanjens egna steg. Interna granskningar från Redaktionen räknas inte.
   const sent = useRef(new Set<string>());
   const event = (name: 'viewed' | 'pdf' | 'order_started' | 'ordered', order_id?: string) => {
-    if (internal || (sent.current.has(name) && name !== 'ordered')) return;
+    if (internal || !vendor || (sent.current.has(name) && name !== 'ordered')) return;
     sent.current.add(name);
-    void supabase.functions.invoke('isv-offer', { body: { token, action: 'event', event: name, ...(order_id ? { order_id } : {}) } }).catch(() => undefined);
+    void supabase.functions.invoke('isv-offer', { body: { vendor: vendor.slug, action: 'event', event: name, ...(order_id ? { order_id } : {}) } }).catch(() => undefined);
   };
-  // Adressen bär leverantörens kortnamn. Äldre länkar utan namn, eller med fel namn, rättas utan nytt besök.
-  const named = !!vendor && vendorSlug === vendor.slug;
+  // Adressen är bara leverantörens kortnamn. Äldre länkar med nyckel rättas utan nytt besök.
+  const named = !!vendor && vendorSlug === vendor.slug && !token;
   useEffect(() => {
-    if (vendor && !named) { const q = params.toString(); navigate(`${isvOfferPath(token, vendor.slug)}${q ? `?${q}` : ''}`, { replace: true }); }
+    if (vendor && !named) { const q = params.toString(); navigate(`${isvOfferPath(vendor.slug)}${q ? `?${q}` : ''}`, { replace: true }); }
     else if (vendor) event('viewed');
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [vendor?.slug, named]);
@@ -259,7 +260,7 @@ export default function IsvOffer() {
           <p>{ORGANIZATION.name} drivs av {ORGANIZATION.legalName}.</p>
         </section>
       </main>
-      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} offerToken={token} defaultStart={start} onPdf={() => event('pdf')} onOrdered={(id) => event('ordered', id)} />
+      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} offerVendor={vendor.slug} defaultStart={start} onPdf={() => event('pdf')} onOrdered={(id) => event('ordered', id)} />
     </div>
   );
 }

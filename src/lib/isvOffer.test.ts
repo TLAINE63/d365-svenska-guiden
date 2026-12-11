@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isvOrderConfirmation } from './isvOrder';
 import { isCampaignPath, isIsolatedPreviewPath } from './previewPaths';
-import { contactDone, contactLineError, contactListRows, normalizeContactLine, campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferUrl, type CampaignRow } from './isvOffer';
+import { contactDone, contactLineError, contactListRows, normalizeContactLine, campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferRef, isvOfferUrl, type CampaignRow } from './isvOffer';
 
 const offer = { token: 't'.repeat(43), revoked_at: null, sent_at: null, note: null, first_viewed_at: null, last_viewed_at: null, view_count: 0, pdf_downloaded_at: null, order_started_at: null, ordered_at: null, order_id: null };
 const row = (o: Partial<typeof offer> = {}, presence = false): CampaignRow => ({ vendor_slug: 'acme', vendor_name: 'Acme', website: null, logo_url: null, presence_active: presence, contact: null, offer: { ...offer, ...o }, products: [{ id: 'acme-pay', name: 'Acme Pay', category: 'Finance', apps: ['Business Central', 'Sales'], geo: [], short_description: null }] });
@@ -33,16 +33,24 @@ describe('ISV Presence-erbjudandet', () => {
     expect(campaignStage(row({}, true))).toBe('aktiverad');
   });
   it('mejlet bär produktnamn, förnamn och den personliga länken', () => {
-    const text = campaignEmailText({ contactName: 'Anna Berg', product: 'Acme Pay', url: isvOfferUrl('abc', 'acme'), today: '2026-12-08' });
+    const text = campaignEmailText({ contactName: 'Anna Berg', product: 'Acme Pay', url: isvOfferUrl('acme'), today: '2026-12-08' });
     expect(text.startsWith('Hej Anna,')).toBe(true);
     expect(text).toContain('hur just Acme Pay skulle kunna presenteras');
-    expect(text).toContain('https://d365.se/isv-erbjudande/acme/abc/');
-    expect(isvOfferUrl('abc')).toBe('https://d365.se/isv-erbjudande/abc/');
+    expect(text).toContain('https://d365.se/isv-erbjudande/acme/');
     expect(text).toContain('Introduktionspris: 3 500 kr exkl. moms för hela 2027.');
     expect(text).toContain('Ansluter ni er redan nu ingår även resterande del av december utan extra kostnad.');
     expect(text).toContain('13 år på Microsoft | Lång erfarenhet av ERP, CRM och Dynamics 365');
     expect(text).not.toContain('1997');
     expect(campaignEmailText({ product: 'Acme Pay', url: 'x' }).startsWith('Hej,')).toBe(true);
+  });
+  it('erbjudandets adress är bara leverantörens namn, och äldre länkar med nyckel känns igen', () => {
+    const key = 'k'.repeat(43);
+    expect(isvOfferUrl('aritma')).toBe('https://d365.se/isv-erbjudande/aritma/');
+    expect(isvOfferRef('aritma')).toEqual({ vendor: 'aritma' });
+    expect(isvOfferRef('Aritma')).toEqual({ vendor: 'aritma' });
+    expect(isvOfferRef('aritma', key)).toEqual({ vendor: 'aritma', token: key });
+    expect(isvOfferRef(key)).toEqual({ token: key });
+    expect(isvOfferRef('inte ett namn!')).toEqual({});
   });
   it('urval per produktområde bygger på produkternas egna appar', () => {
     expect(campaignSegments(row())).toEqual(['Business Central', 'CRM']);

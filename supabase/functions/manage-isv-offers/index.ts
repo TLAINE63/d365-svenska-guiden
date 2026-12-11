@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     if (d.action === 'mark_sent') { const { error } = await db.from('isv_offers').update({ sent_at: d.sent ? new Date().toISOString() : null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'note') { const { error } = await db.from('isv_offers').update({ note: d.note.trim() || null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'revoke') { const { error } = await db.from('isv_offers').update({ revoked_at: new Date().toISOString() }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
-    if (d.action === 'renew') { const token = newToken(); const { error } = await db.from('isv_offers').update({ token, revoked_at: null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true, offer_token: token }); }
+    /* Återaktiverar en återkallad länk; adressen är leverantörens kortnamn och ändras inte. */ if (d.action === 'renew') { const token = newToken(); const { error } = await db.from('isv_offers').update({ token, revoked_at: null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true, offer_token: token }); }
     if (d.action === 'decline') { const { error } = await db.from('isv_offers').update({ declined_at: d.declined ? new Date().toISOString() : null }).eq('vendor_slug', d.vendor_slug); if (error) throw error; return response({ ok: true }); }
     if (d.action === 'order_check') {
       // Redaktionens kontroll av en mottagen beställning. Ändrar varken verifiering eller ISV Presence; det görs i ISV-registret.

@@ -20,15 +20,15 @@ interface Props {
   /** Kända företagsuppgifter att förifylla. */
   company?: string; defaultStart?: string;
   onPdf?: () => void; onOrdered?: (orderId: string) => void;
-  /** Erbjudandelänkens nyckel: låter servern hämta företags- och produktnamn ur registret till orderbekräftelsen. */
-  offerToken?: string;
+  /** Erbjudandets leverantör (kortnamn): låter servern hämta företags- och produktnamn ur registret till orderbekräftelsen. */
+  offerVendor?: string;
 }
 
 const money = (n: number) => n.toLocaleString('sv-SE');
 const FIELDS = [['company', 'Företagsnamn'], ['organization_number', 'Organisationsnummer'], ['contact_name', 'Beställarens namn'], ['email', 'Företagsmejl'], ['invoice_email', 'Fakturamejl'], ['invoice_address', 'Fakturaadress']] as const;
 
 /** ISV Presence offer and order; same order flow and table as the partner program, priced on the server. */
-export default function IsvOrderDialog({ open: controlled, onOpenChange, company = '', defaultStart, onPdf, onOrdered, offerToken }: Props = {}) {
+export default function IsvOrderDialog({ open: controlled, onOpenChange, company = '', defaultStart, onPdf, onOrdered, offerVendor }: Props = {}) {
   const [own, setOwn] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState(''), [confirmed, setConfirmed] = useState(false);
   const open = controlled ?? own; const setOpen = (v: boolean) => { setOwn(v); onOpenChange?.(v); };
   const request = useRef(crypto.randomUUID()); const submitting = useRef(false);
@@ -52,7 +52,7 @@ export default function IsvOrderDialog({ open: controlled, onOpenChange, company
     if (!check.success) { toast.error('Kontrollera företagsuppgifter, organisationsnummer och företagsmejl.'); return; }
     submitting.current = true; setBusy(true);
     try {
-      const { data, error } = await supabase.functions.invoke('partner-program-order', { body: { ...check.data, selection, accept, authority, mediation_accept: false, request_id: request.current, ...(offerToken ? { offer_token: offerToken } : {}) } });
+      const { data, error } = await supabase.functions.invoke('partner-program-order', { body: { ...check.data, selection, accept, authority, mediation_accept: false, request_id: request.current, ...(offerVendor ? { offer_vendor: offerVendor } : {}) } });
       if (error || !data?.success) throw new Error(data?.error || 'Beställningen kunde inte sparas.');
       setConfirmed(data.confirmed === true); setDone(data.order_id); onOrdered?.(data.order_id);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Beställningen kunde inte sparas.'); } finally { setBusy(false); submitting.current = false; }

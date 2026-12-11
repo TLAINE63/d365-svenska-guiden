@@ -566,7 +566,7 @@ const AppShell = () => {
           <Route path="/jamfor-partners" element={<ComparePartners />} />
           <Route path="/compare/:slug" element={<IsvCompare />} />
           <Route path="/isv-profil/:token" element={<IsvProfile />} />
-          <Route path="/isv-erbjudande/:token" element={<IsvOffer />} />
+          <Route path="/isv-erbjudande/:vendorSlug" element={<IsvOffer />} />
           <Route path="/isv-erbjudande/:vendorSlug/:token" element={<IsvOffer />} />
           <Route path="/partnernytt" element={<Partnernytt />} />
           <Route path="/partnernytt/artikel/:id" element={<PartnerNewsDetail />} />

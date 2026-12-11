@@ -3,16 +3,18 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 
 /**
- * Personligt ISV Presence-erbjudande. Länkens nyckel ger bara läsning av leverantörens
- * publika katalogfakta och räknar kampanjens egna steg på erbjudanderaden.
+ * Personligt ISV Presence-erbjudande. Adressen är leverantörens kortnamn (äldre länkar bär en nyckel
+ * som fortfarande godtas) och ger bara läsning av leverantörens publika katalogfakta samt räknar
+ * kampanjens egna steg på erbjudanderaden. En återkallad rad öppnas inte på något av sätten.
  * Inga kontaktuppgifter lämnas ut och ingen IP, kaka eller besöks-id sparas.
  */
 const schema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_-]{32,64}$/),
+  token: z.string().regex(/^[A-Za-z0-9_-]{32,64}$/).optional(),
+  vendor: z.string().regex(/^[a-z0-9-]{1,80}$/).optional(),
   action: z.enum(['get', 'event']),
   event: z.enum(['viewed', 'pdf', 'order_started', 'ordered']).optional(),
   order_id: z.string().uuid().optional(),
-});
+}).refine((d) => d.token || d.vendor);
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -22,10 +24,12 @@ Deno.serve(async (req) => {
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); const url = Deno.env.get('SUPABASE_URL');
     if (!key || !url) return response({ error: 'Erbjudandet är tillfälligt otillgängligt.' }, 503);
     const parsed = schema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) return response({ error: 'Ogiltig begäran.', fields: parsed.error.flatten().fieldErrors }, 400);
+    if (!parsed.success) return response({ error: 'Ogiltig begäran.' }, 400);
     const d = parsed.data; const db = createClient(url, key);
-    const { data: offer, error } = await db.from('isv_offers').select('vendor_slug, revoked_at, view_count, first_viewed_at, pdf_downloaded_at, order_started_at, order_id').eq('token', d.token).maybeSingle();
+    const find = (column: 'token' | 'vendor_slug', value: string) => db.from('isv_offers').select('vendor_slug, revoked_at, view_count, first_viewed_at, pdf_downloaded_at, order_started_at, order_id').eq(column, value).maybeSingle();
+    let { data: offer, error } = d.token ? await find('token', d.token) : { data: null, error: null };
     if (error) throw error;
+    if (!offer && d.vendor) { ({ data: offer, error } = await find('vendor_slug', d.vendor)); if (error) throw error; }
     if (!offer || offer.revoked_at) return response({ error: 'Länken gäller inte längre.' }, 404);
 
     if (d.action === 'get') {

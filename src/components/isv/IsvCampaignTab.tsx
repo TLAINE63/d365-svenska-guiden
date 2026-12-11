@@ -75,7 +75,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
 
   const editOf = (r: CampaignRow) => ({ slug: r.vendor_slug, name: r.contact?.name ?? "", email: r.contact?.email ?? "", title: r.details?.contact_title ?? "", linkedin: r.details?.contact_linkedin ?? "", website: r.website ?? "", logoUrl: r.details?.logo_candidate_url ?? "", logoSource: r.details?.logo_source ?? "", logoStatus: r.details?.logo_status ?? "saknas" as LogoStatus });
   const leadOf = (r: CampaignRow) => r.products.find((p) => p.id === lead[r.vendor_slug]) ?? r.products[0];
-  const urlOf = (r: CampaignRow) => { const p = leadOf(r); const base = isvOfferUrl(r.offer!.token, r.vendor_slug); return p && p.id !== r.products[0]?.id ? `${base}?produkt=${encodeURIComponent(p.id)}` : base; };
+  const urlOf = (r: CampaignRow) => { const p = leadOf(r); const base = isvOfferUrl(r.vendor_slug); return p && p.id !== r.products[0]?.id ? `${base}?produkt=${encodeURIComponent(p.id)}` : base; };
   const subjectOf = (r: CampaignRow) => (CAMPAIGN_SUBJECTS.find((s) => s.id === subject) ?? CAMPAIGN_SUBJECTS[0]).build({ product: leadOf(r)?.name ?? r.vendor_name, company: r.vendor_name });
   const imageOf = (r: CampaignRow) => { const p = leadOf(r); return renderCampaignImage({ vendor: r.vendor_name, vendorSlug: r.vendor_slug, product: p?.name ?? r.vendor_name, category: p?.category, description: p?.short_description, apps: p?.apps ?? [], logoUrl: r.logo_url }); };
   const copy = async (text: string, done: string) => { try { await navigator.clipboard.writeText(text); toast.success(done); } catch { toast.error("Kunde inte kopiera. Markera och kopiera texten själv."); } };
@@ -259,7 +259,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                     <Button size="sm" variant="outline" onClick={() => copy(subjectOf(r), "Ämnesraden är kopierad.")}><Copy className="w-4 h-4" />Kopiera ämnesrad</Button>
                     <Button size="sm" onClick={() => copyEmail(r)} disabled={busy === `mail-${r.vendor_slug}`}><Mail className="w-4 h-4" />Kopiera mejl</Button>
                     <Button size="sm" variant="outline" onClick={() => downloadImage(r)} disabled={busy === `img-${r.vendor_slug}`}><ImageIcon className="w-4 h-4" />Kampanjbild</Button>
-                    <Button size="sm" variant="outline" asChild><a href={`${isvOfferPath(o.token, r.vendor_slug)}?intern=1${p ? `&produkt=${encodeURIComponent(p.id)}` : ""}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />Öppna erbjudande</a></Button>
+                    <Button size="sm" variant="outline" asChild><a href={`${isvOfferPath(r.vendor_slug)}?intern=1${p ? `&produkt=${encodeURIComponent(p.id)}` : ""}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />Öppna erbjudande</a></Button>
                     <Button size="sm" variant="ghost" onClick={() => copy(urlOf(r), "Länken är kopierad.")}><Link2 className="w-4 h-4" />Kopiera länk</Button>
                   </>}
                   {p && <Button size="sm" variant="ghost" asChild><a href={isvProductPath(p.id)} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />Grundprofil</a></Button>}
@@ -271,7 +271,7 @@ export default function IsvCampaignTab({ token, onSessionExpired }: Props) {
                     : <Button size="sm" variant="ghost" onClick={() => change({ action: "decline", vendor_slug: r.vendor_slug, declined: true }, "Markerat: inga fler mejl.")}><Ban className="w-4 h-4" />Har avböjt fler mejl</Button>)}
                   {o && (live
                     ? <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`Återkalla länken till ${r.vendor_name}? Den slutar fungera direkt.`)) void change({ action: "revoke", vendor_slug: r.vendor_slug }, "Länken är återkallad."); }}>Återkalla länk</Button>
-                    : <Button size="sm" variant="outline" onClick={() => change({ action: "renew", vendor_slug: r.vendor_slug }, "En ny länk är skapad.")}><RotateCcw className="w-4 h-4" />Skapa ny länk</Button>)}
+                    : <Button size="sm" variant="outline" onClick={() => change({ action: "renew", vendor_slug: r.vendor_slug }, "Länken gäller igen.")}><RotateCcw className="w-4 h-4" />Aktivera länken igen</Button>)}
                 </div>
               </li>
             );
