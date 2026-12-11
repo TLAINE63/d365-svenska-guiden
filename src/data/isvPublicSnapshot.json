@@ -12284,16 +12284,6 @@
       "premium_vendor": false
     },
     {
-      "slug": "programekonomi",
-      "name": "Programekonomi",
-      "website": "https://www.programekonomi.se/",
-      "description": null,
-      "logo_url": null,
-      "information_status": "compiled",
-      "last_verified_date": null,
-      "premium_vendor": false
-    },
-    {
       "slug": "smartapps",
       "name": "SmartApps",
       "website": "https://smartappsford365.com/",

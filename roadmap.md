@@ -822,4 +822,5 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Erbjudandeadress med leverantörens namn (Thomas 2026-12-11)
 - [x] /isv-erbjudande/<kortnamn>/<nyckel>/ i kampanjvyn, mejl och CSV; äldre länkar leds om; omladdningstillägget _r städas bort.
 
-- 2026-12-11: Swebase visas under Aritma (tidigare Programekonomi) med Aritmas egna färger och illustrationsbild. Kvar: Premiumpartnerna Caridea IT och Cepheo saknar egen design (väntar på Thomas svar).
+- 2026-12-11: Swebase visas under Aritma (tidigare Programekonomi) med Aritmas egna färger och illustrationsbild.
+- 2026-12-11: Caridea IT och Cepheo har egen design (färger från deras webbplatser, egen illustrationsbild); leverantörsposten Programekonomi borttagen. Öppen fråga till Thomas: ska ISV-erbjudanden kunna öppnas med bara namn i adressen (i dag krävs koden).

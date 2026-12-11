@@ -13,8 +13,11 @@ export const NEXT_PROFILES = ["b3-elevate", "adbriq", "columbus", "vivicta"] as 
 /** Slutfasen: återstående 13 Premiumprofiler, publicering godkänd av Thomas 2026-12-07. Deras partnerspecifika frågor är inte godkända, så de visar bara de allmänna frågorna. */
 export const FINAL_PROFILES = ["crm-konsulterna", "dizparc", "implema", "inbiz", "modia", "nab-solutions", "nexer", "norra-commerce-partner", "point-taken", "sirocco-group", "texus", "united-hours", "update-affarssystem"] as const;
 
+/** Tillkom 2026-12-11 på Thomas begäran (alla Premiumpartner ska ha egen design). Visar bara de allmänna frågorna. */
+export const ADDED_PROFILES = ["caridea-it", "cepheo"] as const;
+
 /** Partner som visar den nya profilen för besökare. Alla godkända av Thomas 2026-12-07. Ta bort en slug för att återställa just den partnern. */
-export const ACTIVE_PROFILES: readonly string[] = [...PILOT_PROFILES, ...NEXT_PROFILES, ...FINAL_PROFILES];
+export const ACTIVE_PROFILES: readonly string[] = [...PILOT_PROFILES, ...NEXT_PROFILES, ...FINAL_PROFILES, ...ADDED_PROFILES];
 
 /** Partner vars egna redaktionella frågor Thomas har godkänt. Övriga visar bara de allmänna frågorna. */
 export const APPROVED_QUESTIONS: readonly string[] = [...PILOT_PROFILES, ...NEXT_PROFILES];

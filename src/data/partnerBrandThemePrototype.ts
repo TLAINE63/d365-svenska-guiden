@@ -23,6 +23,8 @@ import siroccoGroupHero from "@/assets/brand-preview/sirocco-group-inledning.web
 import texusHero from "@/assets/brand-preview/texus-inledning.webp.asset.json";
 import unitedHoursHero from "@/assets/brand-preview/united-hours-inledning.webp.asset.json";
 import updateAffarssystemHero from "@/assets/brand-preview/update-affarssystem-inledning.webp.asset.json";
+import carideaItHero from "@/assets/brand-preview/caridea-it-inledning.webp.asset.json";
+import cepheoHero from "@/assets/brand-preview/cepheo-inledning.webp.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -251,6 +253,22 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       differentiators: ["Migrering från NAV till Business Central", "Affärssystem och IT-drift från samma leverantör", "Verksamhet från Göteborg"],
       image: { url: updateAffarssystemHero.url, alt: "En konsult hjälper en medarbetare vid hennes skrivbord på ett mindre handelsföretag", position: "50% 40%" },
       questions: ["Vad ingår i en migrering från NAV, och hur hanteras era befintliga anpassningar?", "Hur skiljs ansvaret för affärssystemet från ansvaret för IT-driften i avtalet?"],
+    } },
+  "caridea-it": { variant: "bild", tone: "dark", background: "#12302e", primary: "#70c6be", secondary: "#c67078", image: IMG.bygg, people: IMG.specialister, expression: "Personlig Business Central-partner.",
+    compact: {
+      name: "Caridea IT",
+      headline: "Business Central för bygg, installation och konsultbolag.",
+      intro: "Business Central-partner för svenska företag inom bygg, entreprenad och installation samt konsulttjänster.",
+      differentiators: ["Renodlad Business Central-partner", "Bygg, entreprenad och installation", "Konsulttjänster"],
+      image: { url: carideaItHero.url, alt: "En projektledare och en konsult går igenom ett projekt vid en bärbar dator, med ett bygge utanför fönstret", position: "75% 40%" },
+    } },
+  "cepheo": { variant: "bild", tone: "dark", background: "#005764", primary: "#cee8ea", secondary: "#669aa2", image: IMG.samarbete, people: IMG.specialister, expression: "Nordisk helhetsleverantör.",
+    compact: {
+      name: "Cepheo",
+      headline: "CRM- och affärssystem (ERP) för nordisk industri och handel.",
+      intro: "Nordisk Dynamics 365-partner med kontor i Stockholm, Göteborg och Malmö, för medelstora och större företag inom tillverkning, retail och processindustri.",
+      differentiators: ["Business Central, F&SCM, Sales och Customer Service", "Tillverkning, retail och processindustri", "Kontor i Stockholm, Göteborg och Malmö"],
+      image: { url: cepheoHero.url, alt: "En produktionsplanerare och en logistikansvarig vid en förpackningslinje i en livsmedelsfabrik", position: "75% 40%" },
     } },
 };
 
