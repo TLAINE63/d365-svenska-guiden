@@ -8,7 +8,7 @@ describe("ISV Brand Theme", () => {
   it("visas inte för besökare förrän temat är godkänt", () => {
     expect(isvBrandTheme("truvio", true, false, [])).toBeNull();
     expect(isvBrandTheme("truvio", true, false, ["xmreality"])).toBeNull();
-    expect(ISV_BRAND_LIVE).toEqual(["truvio", "xmreality", "4ps"]);
+    expect(ISV_BRAND_LIVE).toEqual(["truvio", "xmreality", "4ps", "aritma"]);
   });
   it("kräver ISV Presence även när temat är godkänt eller förhandsvisas", () => {
     expect(isvBrandTheme("truvio", false, true)).toBeNull();

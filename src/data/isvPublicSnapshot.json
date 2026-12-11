@@ -466,7 +466,7 @@
       "solution_id": "aimplan",
       "name": "Aimplan",
       "vendor": "Aimplan",
-      "vendor_slug": null,
+      "vendor_slug": "aimplan",
       "short_description": "Svensk molnbaserad planeringslösning i Power BI för budget, prognos och scenarier, till exempel ekonomisk prognos, säljprognos och bemanningsplanering, med data från Dynamics 365.",
       "category": "Rapportering / FP&A",
       "type": "External SaaS",
@@ -490,9 +490,7 @@
         "Business Central",
         "Finance & Supply Chain Management",
         "Sales",
-        "Customer Service",
-        "Project Operations",
-        "Commerce"
+        "Project Operations"
       ],
       "industry_focus": [],
       "partner_slugs": [
@@ -514,7 +512,7 @@
       "integration_evidence": [],
       "partner_evidence": [],
       "is_published": true,
-      "updated_at": "2026-11-05T21:46:54.237285+00:00"
+      "updated_at": "2026-12-10T12:40:51.288354+00:00"
     },
     {
       "solution_id": "anveo-e-invoice",
@@ -5509,6 +5507,59 @@
       "updated_at": "2026-10-30T16:52:39.895232+00:00"
     },
     {
+      "solution_id": "logtrade-logtrade-connect",
+      "name": "Logtrade Connect",
+      "vendor": "Logtrade",
+      "vendor_slug": "logtrade",
+      "short_description": "Fraktbokning, etiketter, spårning och transportörsanslutning integrerat med D365 F&SCM.",
+      "category": "Frakt & TA",
+      "type": "Integration layer",
+      "tier": "Tier 1",
+      "tags": [
+        "Shipping",
+        "TA",
+        "Carriers",
+        "Labels"
+      ],
+      "industries": [
+        "Wholesale",
+        "Manufacturing",
+        "Retail",
+        "E-commerce"
+      ],
+      "geo": [],
+      "what": null,
+      "use_cases": [],
+      "when_fits": null,
+      "combos": [],
+      "products": [
+        "Finance & Supply Chain Management"
+      ],
+      "industry_focus": [
+        "Wholesale",
+        "Manufacturing",
+        "Retail",
+        "E-commerce"
+      ],
+      "partner_slugs": [],
+      "vendor_website": null,
+      "logo_url": null,
+      "delivery_model": "integration_layer",
+      "best_for": "Nordiska företag med många transporter och transportörer.",
+      "considerations": "Verifiera transportörstäckning för aktuella marknader.",
+      "information_status": "compiled",
+      "last_verified_date": null,
+      "premium_product": false,
+      "demo_video_url": null,
+      "customer_cases": [],
+      "product_gallery": [],
+      "product_features": [],
+      "integration_evidence": [],
+      "partner_evidence": [],
+      "is_published": true,
+      "updated_at": "2026-10-30T16:52:39.895232+00:00"
+    },
+    {
       "solution_id": "logtrade",
       "name": "Logtrade Connect",
       "vendor": "Logtrade",
@@ -5561,59 +5612,6 @@
       "partner_evidence": [],
       "is_published": true,
       "updated_at": "2026-10-30T17:18:27.652936+00:00"
-    },
-    {
-      "solution_id": "logtrade-logtrade-connect",
-      "name": "Logtrade Connect",
-      "vendor": "Logtrade",
-      "vendor_slug": "logtrade",
-      "short_description": "Fraktbokning, etiketter, spårning och transportörsanslutning integrerat med D365 F&SCM.",
-      "category": "Frakt & TA",
-      "type": "Integration layer",
-      "tier": "Tier 1",
-      "tags": [
-        "Shipping",
-        "TA",
-        "Carriers",
-        "Labels"
-      ],
-      "industries": [
-        "Wholesale",
-        "Manufacturing",
-        "Retail",
-        "E-commerce"
-      ],
-      "geo": [],
-      "what": null,
-      "use_cases": [],
-      "when_fits": null,
-      "combos": [],
-      "products": [
-        "Finance & Supply Chain Management"
-      ],
-      "industry_focus": [
-        "Wholesale",
-        "Manufacturing",
-        "Retail",
-        "E-commerce"
-      ],
-      "partner_slugs": [],
-      "vendor_website": null,
-      "logo_url": null,
-      "delivery_model": "integration_layer",
-      "best_for": "Nordiska företag med många transporter och transportörer.",
-      "considerations": "Verifiera transportörstäckning för aktuella marknader.",
-      "information_status": "compiled",
-      "last_verified_date": null,
-      "premium_product": false,
-      "demo_video_url": null,
-      "customer_cases": [],
-      "product_gallery": [],
-      "product_features": [],
-      "integration_evidence": [],
-      "partner_evidence": [],
-      "is_published": true,
-      "updated_at": "2026-10-30T16:52:39.895232+00:00"
     },
     {
       "solution_id": "ls-central",
@@ -9733,7 +9731,7 @@
       "considerations": "Specificera exakt vilka lokala funktioner som ingår och vilka som redan finns i Microsoft-standard.",
       "information_status": "compiled",
       "last_verified_date": null,
-      "premium_product": false,
+      "premium_product": true,
       "demo_video_url": null,
       "customer_cases": [],
       "product_gallery": [],
@@ -9741,7 +9739,7 @@
       "integration_evidence": [],
       "partner_evidence": [],
       "is_published": true,
-      "updated_at": "2026-10-30T17:18:27.652936+00:00"
+      "updated_at": "2026-12-11T11:51:11.070671+00:00"
     },
     {
       "solution_id": "tacton",
@@ -12306,16 +12304,6 @@
       "premium_vendor": false
     },
     {
-      "slug": "aritma",
-      "name": "Aritma",
-      "website": "https://www.aritma.com/se",
-      "description": null,
-      "logo_url": null,
-      "information_status": "compiled",
-      "last_verified_date": null,
-      "premium_vendor": false
-    },
-    {
       "slug": "pryme-global",
       "name": "Pryme Global",
       "website": "https://prymeglobal.com/",
@@ -12334,6 +12322,16 @@
       "information_status": "compiled",
       "last_verified_date": null,
       "premium_vendor": false
+    },
+    {
+      "slug": "aritma",
+      "name": "Aritma",
+      "website": "https://www.aritma.com/se",
+      "description": null,
+      "logo_url": null,
+      "information_status": "compiled",
+      "last_verified_date": null,
+      "premium_vendor": true
     },
     {
       "slug": "caridea-it",
@@ -12521,8 +12519,8 @@
         "cosmo-consult",
         "dizparc"
       ],
-      "vendor_name": "Programekonomi",
-      "vendor_website": "https://www.programekonomi.se/swebase/",
+      "vendor_name": "Aritma",
+      "vendor_website": "https://www.aritma.com/se",
       "vendor_updated_at": null
     }
   ],
@@ -13486,18 +13484,6 @@
       ]
     },
     {
-      "solution_id": "swebase",
-      "technical_model": "Embedded",
-      "target_size": "BC-företag i Sverige; självbetjäning möjlig",
-      "price_info": "59 SEK/användare/mån + 500 SEK plattformsavgift (period för avgiften behöver kontrolleras)",
-      "countries": [
-        {
-          "code": "SE",
-          "availability": "Verifierad"
-        }
-      ]
-    },
-    {
       "solution_id": "merit-food",
       "technical_model": "Embedded",
       "target_size": "SMB–Midmarket (indikativt, ej leverantörsgräns)",
@@ -13517,6 +13503,18 @@
       "target_size": "SMB–Enterprise (CRM, varierar efter projekt)",
       "price_info": null,
       "countries": []
+    },
+    {
+      "solution_id": "swebase",
+      "technical_model": "Embedded",
+      "target_size": "BC-företag i Sverige; självbetjäning möjlig",
+      "price_info": "59 SEK/användare/mån + 500 SEK plattformsavgift (period för avgiften behöver kontrolleras)",
+      "countries": [
+        {
+          "code": "SE",
+          "availability": "Verifierad"
+        }
+      ]
     },
     {
       "solution_id": "demandbase-demandbase-for-microsoft-dynamics-365",

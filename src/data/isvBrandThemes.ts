@@ -1,4 +1,5 @@
 import truvioHero from "@/assets/isv-brand/truvio-inledning.webp.asset.json";
+import aritmaHero from "@/assets/isv-brand/aritma-inledning.webp.asset.json";
 import xmrealityHero from "@/assets/isv-brand/xmreality-inledning.webp.asset.json";
 import { PARTNER_BRAND_THEMES } from "@/data/partnerBrandThemePrototype";
 import type { PartnerBrandColors } from "@/components/partner-brand/types";
@@ -27,12 +28,17 @@ export const ISV_BRAND_THEMES: Record<string, IsvBrandTheme> = {
     colors: { tone: "dark", background: "#00172d", primary: "#adefd1", secondary: "#007bff" },
     image: { url: xmrealityHero.url, alt: "Servicetekniker håller upp en surfplatta mot en maskin och får vägledning på distans", position: "70% 40%" },
   },
+  aritma: {
+    colors: { tone: "dark", background: "#45095a", primary: "#fb8caf", secondary: "#2549d2" },
+    image: { url: aritmaHero.url, alt: "Två ekonomimedarbetare går igenom betalningar och avstämning vid en skärm", position: "68% 35%" },
+  },
   ...(fourPs?.compact ? { "4ps": { colors: { tone: fourPs.tone, background: fourPs.background, primary: fourPs.primary, secondary: fourPs.secondary }, image: fourPs.compact.image } } : {}),
 };
 
 /**
- * Leverantörer vars tema visas för besökare, godkända av Thomas (2026-12-09: Truvio, XMReality, 4PS).
- * Ett nytt tema läggs till här först efter hans godkännande; att ta bort ett kortnamn återställer
- * den mörkblå standarddesignen för ISV Presence.
+ * Leverantörer vars tema visas för besökare (2026-12-09: Truvio, XMReality, 4PS; 2026-12-11: Aritma).
+ * Thomas 2026-12-11: varje leverantör med ISV Presence ska alltid ha egna profilfärger och en egen
+ * illustrationsbild, så ett nytt tema läggs till här samtidigt som det tas fram. Att ta bort ett
+ * kortnamn återställer den mörkblå standarddesignen för ISV Presence.
  */
-export const ISV_BRAND_LIVE: string[] = ["truvio", "xmreality", "4ps"];
+export const ISV_BRAND_LIVE: string[] = ["truvio", "xmreality", "4ps", "aritma"];
