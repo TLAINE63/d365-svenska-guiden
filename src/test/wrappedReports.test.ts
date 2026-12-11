@@ -155,7 +155,7 @@ describe('Wrapped, minst 10 för partnerns egna värden', () => {
   it('utan något värde på minst 10 utelämnas hela avsnittet', () => {
     const html = renderWrapped({...base, partner:partner({profileViews:9,listed:4,matched:1})});
     expect(html).not.toContain('Ert avtryck på d365.se');
-    expect(html).toContain('d365.se under samma period');
+    expect(wrappedDisplayMetrics({...base, partner:partner({profileViews:9,listed:4,matched:1})}).site.pageviews).toBe(100);
   });
   it('källrapporten behåller de låga värdena för intern statistik', () => {
     const source = {...base, partner:partner({profileViews:9,listed:4,matched:1})};
