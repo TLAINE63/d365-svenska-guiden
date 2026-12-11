@@ -64,6 +64,8 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 const PUBLIC_BASE = "https://www.d365.se";
+/** Val i leverantörslistan som öppnar fälten för en ny leverantör. */
+const NEW_VENDOR = "__ny__";
 const fmt = formatDateYYYYMMDD;
 
 
@@ -81,7 +83,15 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
   const [scope, setScope] = useState<"solution" | "vendor">("solution");
   const [vendorSlug, setVendorSlug] = useState("");
   const vendors = useIsvVendors();
-  const vendorOptions = useMemo(() => Object.values(vendors).sort((a, b) => a.name.localeCompare(b.name, "sv")), [vendors]);
+  // Registrets alla leverantörer (även nyupplagda utan produkter); den öppna listan är reserv tills registret laddats.
+  const [registerVendors, setRegisterVendors] = useState<{ slug: string; name: string }[] | null>(null);
+  const vendorOptions = useMemo(
+    () => (registerVendors || Object.values(vendors).map((v) => ({ slug: v.slug, name: v.name }))).slice().sort((a, b) => a.name.localeCompare(b.name, "sv")),
+    [vendors, registerVendors],
+  );
+  const [newVendorName, setNewVendorName] = useState("");
+  const [newVendorWebsite, setNewVendorWebsite] = useState("");
+  const isNewVendor = scope === "vendor" && vendorSlug === NEW_VENDOR;
 
   // Förifyll leverantör och e-post från sparade kontaktuppgifter i ISV-katalogen
   const selectSolution = (id: string) => {
@@ -110,6 +120,7 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
       if (!res.ok) throw new Error(data?.error || "Kunde inte hämta inbjudningar");
       setInvitations(data.invitations || []);
       setSubmissions(data.submissions || []);
+      if (Array.isArray(data.vendors)) setRegisterVendors(data.vendors);
     } catch (e) {
       toast({ title: "Fel", description: (e as Error).message, variant: "destructive" });
     } finally {
@@ -132,6 +143,45 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
 
   const pending = useMemo(() => submissions.filter((s) => s.status === "pending"), [submissions]);
 
+  /** Lägger upp en leverantör utan produkter. Ger leverantörens kortnamn, eller null om det inte gick. */
+  const createVendor = async (contactEmail?: string): Promise<string | null> => {
+    if (!newVendorName.trim()) {
+      toast({ title: "Fyll i leverantörens namn", variant: "destructive" });
+      return null;
+    }
+    const res = await fetch(`${baseUrl}?action=create_vendor`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ name: newVendorName.trim(), website: newVendorWebsite.trim(), contact_email: contactEmail || undefined }),
+    });
+    if (res.status === 401) { onSessionExpired(); return null; }
+    const data = await res.json();
+    if (res.status === 409 && data?.vendor?.slug) {
+      // Finns redan: välj den i listan i stället för att skapa en dubblett.
+      setVendorSlug(data.vendor.slug);
+      toast({ title: "Leverantören finns redan", description: `${data.vendor.name} är vald i listan. Klicka på Skapa länk för att skicka länken.` });
+      return null;
+    }
+    if (!res.ok) throw new Error(data?.error || "Kunde inte lägga upp leverantören");
+    setRegisterVendors((prev) => [...(prev || vendorOptions), data.vendor]);
+    setVendorSlug(data.vendor.slug);
+    setNewVendorName("");
+    setNewVendorWebsite("");
+    return data.vendor.slug as string;
+  };
+
+  const addVendorOnly = async () => {
+    setBusy(true);
+    try {
+      const slug = await createVendor(email.trim() || undefined);
+      if (slug) toast({ title: "Leverantören är upplagd", description: "Den är vald i listan. Skapa länken när du vill skicka den." });
+    } catch (e) {
+      toast({ title: "Fel", description: (e as Error).message, variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const create = async () => {
     const sol = BC_ISV_SOLUTIONS.find((s) => s.id === solutionId);
     if ((scope === "solution" ? !sol : !vendorSlug) || !email.trim()) {
@@ -140,12 +190,18 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
     }
     setBusy(true);
     try {
+      let slug = vendorSlug;
+      if (isNewVendor) {
+        const created = await createVendor(email.trim());
+        if (!created) return;
+        slug = created;
+      }
       const res = await fetch(`${baseUrl}?action=create`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify(
           scope === "vendor"
-            ? { scope: "vendor", vendor_slug: vendorSlug, vendor_name: vendorName || undefined, email: email.trim(), send_email: sendEmail }
+            ? { scope: "vendor", vendor_slug: slug, vendor_name: vendorName || undefined, email: email.trim(), send_email: sendEmail }
             : { solution_id: sol!.id, solution_name: sol!.name, vendor_name: vendorName || sol!.vendor, email: email.trim(), send_email: sendEmail },
         ),
       });
@@ -243,11 +299,24 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
                   onChange={(e) => setVendorSlug(e.target.value)}
                 >
                   <option value="">Välj leverantör…</option>
+                  <option value={NEW_VENDOR}>+ Ny leverantör…</option>
                   {vendorOptions.map((v) => (
                     <option key={v.slug} value={v.slug}>{v.name}</option>
                   ))}
                 </select>
               </div>
+            )}
+            {isNewVendor && (
+              <>
+                <div>
+                  <Label htmlFor="isv-new-vendor-name">Leverantörens namn</Label>
+                  <Input id="isv-new-vendor-name" value={newVendorName} onChange={(e) => setNewVendorName(e.target.value)} placeholder="Företagets namn" />
+                </div>
+                <div>
+                  <Label htmlFor="isv-new-vendor-website">Webbplats (valfritt)</Label>
+                  <Input id="isv-new-vendor-website" value={newVendorWebsite} onChange={(e) => setNewVendorWebsite(e.target.value)} placeholder="https://leverantor.se" />
+                </div>
+              </>
             )}
             <div>
               <Label>Leverantör (valfritt)</Label>
@@ -265,6 +334,14 @@ export default function AdminIsvInvitationsTab({ token, onSessionExpired, onAppr
               <Button onClick={create} disabled={busy}>Skapa länk</Button>
             </div>
           </div>
+          {isNewVendor && (
+            <p className="text-sm text-muted-foreground">
+              Leverantören läggs upp utan produkter. Via länken fyller den i sin profil och lägger själv upp sina tilläggsprodukter, som du granskar innan de publiceras.{" "}
+              <button type="button" className="underline underline-offset-2 text-foreground" onClick={addVendorOnly} disabled={busy}>
+                Lägg bara upp leverantören utan länk
+              </button>
+            </p>
+          )}
 
           {pending.length > 0 && (
             <div className="rounded-md border border-[hsl(var(--cta-orange))]/40 bg-[hsl(var(--cta-orange))]/5 p-4">

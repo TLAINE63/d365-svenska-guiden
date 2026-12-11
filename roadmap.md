@@ -830,3 +830,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Min plan (dämpad bild bakom rubrikraden).
 - [x] Affärssystem, CRM, Välj rätt partner, AI i Dynamics 365 och Partnernytt; kontrollerat vid 1280, 1536 och 390 px.
 - [x] Aktuellt (ljus variant uppe till höger i rubrikdelen).
+
+## Ny ISV-leverantör före produkter (Thomas 2026-12-11)
+- [x] Valet "+ Ny leverantör…" vid profileringslänken lägger upp leverantören utan produkter och skapar länken.
+- [x] Relevans Business Central i lösningsformuläret och i katalogens detaljvy.
+- [ ] Inte kontrollerat inloggad: formuläret i Redaktionen (kräver inloggning).

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { Resend } from "../_shared/branded-resend.ts";
 import { getCorsHeaders, verifyAdminJWT, json, cleanText, cleanList } from "../_shared/isvAuth.ts";
 import { presentationFields } from '../_shared/isvPresentation.ts';
+import { vendorSlugFromName, normalizeWebsite } from "../_shared/isvNewVendor.ts";
 
 const PUBLIC_BASE_URL = "https://www.d365.se";
 
@@ -31,11 +32,34 @@ serve(async (req) => {
     const action = url.searchParams.get("action") || "list";
 
     if (action === "list" && req.method === "GET") {
-      const [{ data: invitations }, { data: submissions }] = await Promise.all([
+      const [{ data: invitations }, { data: submissions }, { data: vendors }] = await Promise.all([
         supabase.from("isv_invitations").select("*").order("created_at", { ascending: false }),
         supabase.from("isv_submissions").select("*").order("submitted_at", { ascending: false }),
+        supabase.from("isv_vendors").select("slug, name").order("name"),
       ]);
-      return json({ invitations: invitations || [], submissions: submissions || [] }, 200, corsHeaders);
+      return json({ invitations: invitations || [], submissions: submissions || [], vendors: vendors || [] }, 200, corsHeaders);
+    }
+
+    // Ny leverantör utan produkter: leverantören lägger själv upp sina produkter via profileringslänken.
+    if (action === "create_vendor" && req.method === "POST") {
+      const body = await req.json();
+      const name = cleanText(body?.name, 200);
+      const slug = vendorSlugFromName(name || "");
+      if (!name || slug.length < 2) return json({ error: "Leverantörens namn krävs" }, 400, corsHeaders);
+      const website = normalizeWebsite(cleanText(body?.website, 300));
+      if (website === false) return json({ error: "Webbplatsen ska vara en adress, till exempel https://leverantor.se" }, 400, corsHeaders);
+      const email = cleanText(body?.contact_email, 200);
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Ogiltig e-postadress" }, 400, corsHeaders);
+      const [{ data: bySlug }, { data: byName }] = await Promise.all([
+        supabase.from("isv_vendors").select("slug, name").eq("slug", slug).limit(1),
+        supabase.from("isv_vendors").select("slug, name").ilike("name", name.replace(/[\\%_]/g, "\\$&")).limit(1),
+      ]);
+      const existing = [...(bySlug || []), ...(byName || [])];
+      if (existing.length) return json({ error: `Leverantören ${existing[0].name} finns redan i registret`, vendor: existing[0] }, 409, corsHeaders);
+      const { data: vendor, error } = await supabase.from("isv_vendors").insert({ slug, name, website }).select("slug, name").single();
+      if (error) return json({ error: error.message }, 400, corsHeaders);
+      if (email) await supabase.from("isv_vendor_internal").upsert({ vendor_slug: slug, contact_email: email }, { onConflict: "vendor_slug" });
+      return json({ vendor }, 200, corsHeaders);
     }
 
     if (action === "create" && req.method === "POST") {

@@ -63,6 +63,7 @@ const emptyForm = {
   considerations: "",
   source_url: "",
   verified_at: "",
+  business_central_relevance: "",
   finance_relevance: "",
   supply_chain_relevance: "",
   sales_relevance: "",
@@ -152,6 +153,7 @@ export default function AdminIsvNewSolutions({ token, onSessionExpired, onChange
       considerations: r.considerations || "",
       source_url: r.source_url || "",
       verified_at: (r.verified_at || "").slice(0, 10),
+      business_central_relevance: r.business_central_relevance || "",
       finance_relevance: r.finance_relevance || "",
       supply_chain_relevance: r.supply_chain_relevance || "",
       sales_relevance: r.sales_relevance || "",
@@ -402,6 +404,18 @@ export default function AdminIsvNewSolutions({ token, onSessionExpired, onChange
                   >
                     {DELIVERY_MODELS.map((d) => (
                       <option key={d} value={d}>{DELIVERY_LABELS[d]}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label>Relevans Business Central</Label>
+                  <select
+                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    value={form.business_central_relevance}
+                    onChange={(e) => setForm({ ...form, business_central_relevance: e.target.value })}
+                  >
+                    {RELEVANCE_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </div>

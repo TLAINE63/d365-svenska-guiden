@@ -89,6 +89,7 @@ export interface IsvSolutionRow {
   vendor_slug?: string | null;
   subcategory?: string | null;
   delivery_model?: string | null;
+  business_central_relevance?: string | null;
   finance_relevance?: string | null;
   supply_chain_relevance?: string | null;
   sales_relevance?: string | null;
@@ -131,6 +132,7 @@ export function rowToSolution(r: IsvSolutionRow): IsvSolution {
     category: r.category as IsvSolution["category"],
     subcategory: r.subcategory || undefined,
     deliveryModel: (r.delivery_model as DeliveryModel) || deliveryModelFromType(r.type),
+    businessCentralRelevance: (r.business_central_relevance as Relevance) || undefined,
     financeRelevance: (r.finance_relevance as Relevance) || undefined,
     supplyChainRelevance: (r.supply_chain_relevance as Relevance) || undefined,
     salesRelevance: (r.sales_relevance as Relevance) || undefined,

@@ -2000,6 +2000,7 @@ export type Database = {
           appsource_rating_count: number | null
           appsource_url: string | null
           best_for: string | null
+          business_central_relevance: string | null
           category: string
           combos: string[]
           confirmation_status: string
@@ -2068,6 +2069,7 @@ export type Database = {
           appsource_rating_count?: number | null
           appsource_url?: string | null
           best_for?: string | null
+          business_central_relevance?: string | null
           category?: string
           combos?: string[]
           confirmation_status?: string
@@ -2135,6 +2137,7 @@ export type Database = {
           appsource_rating_count?: number | null
           appsource_url?: string | null
           best_for?: string | null
+          business_central_relevance?: string | null
           category?: string
           combos?: string[]
           confirmation_status?: string
@@ -7636,6 +7639,7 @@ export type Database = {
           appsource_rating_count: number | null
           appsource_url: string | null
           best_for: string | null
+          business_central_relevance: string | null
           category: string | null
           combos: string[] | null
           considerations: string | null

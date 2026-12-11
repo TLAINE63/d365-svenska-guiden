@@ -295,8 +295,14 @@ const SolutionDetail = ({
                   ))}
                 </div>
               </div>
-              {(s.financeRelevance || s.supplyChainRelevance) && (
+              {(s.businessCentralRelevance || s.financeRelevance || s.supplyChainRelevance) && (
                 <div className="flex flex-wrap gap-4">
+                  {s.businessCentralRelevance && (
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground whitespace-nowrap">Business Central:</span>{" "}
+                      {RELEVANCE_LABEL[s.businessCentralRelevance]}
+                    </p>
+                  )}
                   {s.financeRelevance && (
                     <p className="text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">Finance:</span>{" "}

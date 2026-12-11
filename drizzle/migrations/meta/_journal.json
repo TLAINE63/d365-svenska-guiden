@@ -694,6 +694,13 @@
       "when": 1796983423848,
       "tag": "0098_partner_site_month_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1796998072013,
+      "tag": "0099_isv_business_central_relevance",
+      "breakpoints": true
     }
   ]
 }

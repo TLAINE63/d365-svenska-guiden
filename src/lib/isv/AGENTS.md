@@ -33,3 +33,5 @@
 
 - Catalogue, product and vendor presentations (including personal offer examples) render IsvCatalogLaunchNote below the opening, attributing the launch only to the d365.se catalogue, never to a vendor product.
 - On the ISV product page the section menu's Leverantörsinfo opens the vendor page directly when one exists (premium_vendor); otherwise it stays an anchor to the on-page vendor section, so the menu never links to a missing page.
+- A new ISV vendor without products is created only by manage-isv-invitations action create_vendor (slug and website rules in _shared/isvNewVendor.ts, duplicates by slug or name answer 409 with the existing vendor), offered as "+ Ny leverantör…" in the profile-link form; the vendor then adds its own products through the vendor-scope link as new_solution submissions, so nothing is published without editorial approval.
+- isv_solutions.business_central_relevance (yes/partial/no) is an editorial display fact like the Finance and Supply Chain relevance; the catalogue system scope still follows `products`, so relevance never changes filtering or order.

@@ -125,7 +125,7 @@ export type SolutionIndustry =
   | (string & {});
 export type SolutionGeo = "Sverige" | "Norden" | "Global" | (string & {});
 
-/** Relevans för Finance respektive Supply Chain. */
+/** Relevans per system: Business Central, Finance respektive Supply Chain. */
 export type Relevance = "yes" | "partial" | "no";
 
 export const RELEVANCE_LABEL: Record<Relevance, string> = {
@@ -168,6 +168,7 @@ export interface IsvSolution {
   vendorSlug?: string;            // Koppling till leverantörsentiteten
   subcategory?: string;
   deliveryModel?: DeliveryModel;
+  businessCentralRelevance?: Relevance;
   financeRelevance?: Relevance;
   supplyChainRelevance?: Relevance;
   // Relevans per Customer Engagement-applikation

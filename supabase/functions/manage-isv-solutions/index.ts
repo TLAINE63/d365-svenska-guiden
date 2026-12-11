@@ -196,6 +196,7 @@ serve(async (req) => {
         delivery_model: pick(body?.delivery_model, DELIVERY) || "native_isv",
         type: clean(body?.type, 100) || "BC-native (ISV)",
         tier: clean(body?.tier, 40) || "Tier 2",
+        business_central_relevance: pick(body?.business_central_relevance, RELEVANCE),
         finance_relevance: pick(body?.finance_relevance, RELEVANCE),
         supply_chain_relevance: pick(body?.supply_chain_relevance, RELEVANCE),
         sales_relevance: pick(body?.sales_relevance, RELEVANCE),
