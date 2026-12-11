@@ -772,9 +772,10 @@ const BcIsvCatalog = ({
     }
     const groups = [...map.entries()]
       .filter(([, list]) => list.length > 1)
-      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "sv"));
+      .sort((a, b) => a[0].localeCompare(b[0], "sv"));
     const rest = [...map.entries()]
       .filter(([, list]) => list.length === 1)
+      .sort((a, b) => a[0].localeCompare(b[0], "sv"))
       .flatMap(([, list]) => list);
     return { vendorGroups: groups, singles: rest };
   }, [filtered]);
