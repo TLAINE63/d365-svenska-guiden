@@ -829,3 +829,4 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Tilläggskatalogen (alla fyra vyer).
 - [x] Min plan (dämpad bild bakom rubrikraden).
 - [x] Affärssystem, CRM, Välj rätt partner, AI i Dynamics 365 och Partnernytt; kontrollerat vid 1280, 1536 och 390 px.
+- [x] Aktuellt (ljus variant uppe till höger i rubrikdelen).

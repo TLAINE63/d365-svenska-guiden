@@ -1,3 +1,4 @@
+import aktuelltSymbol from "@/assets/aktuellt-symbol.webp.asset.json";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search, X } from "lucide-react";
@@ -96,11 +97,14 @@ export default function Aktuellt2027() {
       />
       <Navbar />
       <main className="page-top">
-        <header className="border-b border-border bg-secondary/40 pb-5 pt-7 sm:pt-9">
-          <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+        <header className="relative overflow-hidden border-b border-border bg-secondary/40 pb-5 pt-7 sm:pt-9">
+          <div className="container relative mx-auto max-w-6xl px-4 sm:px-6">
+            {/* Symbolbild (kort och signaler): ljus dekoration uppe till höger på breda skärmar, tonas ut mot kanterna. */}
+            <img src={aktuelltSymbol.url} alt="" aria-hidden="true" data-hero-symbol width={1152} height={700} decoding="async"
+              className="pointer-events-none absolute -top-7 right-4 hidden h-[12.5rem] w-auto mix-blend-multiply xl:block print:hidden [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_76%)]" />
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Nyheter, insikter och erfarenheter</p>
             <h1 className="text-3xl font-bold sm:text-4xl">Aktuellt inom <span className="whitespace-nowrap">Dynamics&nbsp;365</span></h1>
-            <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">{INTRO}</p>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg xl:max-w-2xl">{INTRO}</p>
 
             <nav aria-label="Innehållstyp" className="mt-5 flex flex-wrap gap-2">
               {facets.kinds.map((k) => (
