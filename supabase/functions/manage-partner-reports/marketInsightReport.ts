@@ -138,7 +138,7 @@ ${themed ? `<tr><td bgcolor="${ink.navy}" style="padding:0;background:${ink.navy
 <tr><td style="padding:24px"><p style="font-size:16px;line-height:1.7;margin:0 0 22px;white-space:pre-line">${esc(intro)}</p>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed"><tr>${cell(m.areas[0])}${cell(m.areas[1])}</tr><tr>${cell(m.areas[2])}${cell(m.areas[3])}</tr></table>
 <h2 style="font-size:19px;color:${ink.navy};margin:26px 0 10px">Rapportens viktigaste insikter</h2>${insightHighlights(m).slice(0, 5).map(t => `<p style="font-size:14.5px;line-height:1.6;margin:0 0 10px;padding:10px 14px;background:${ink.wash};border-left:4px solid ${ink.petrol}">${esc(t)}</p>`).join('')}
-${renderInsightCharts(m, ink, 'Rapportens grafer i korthet')}
+${renderInsightCharts(m, ink, 'Rapportens grafer i korthet', true)}
 <p style="font-size:12px;color:${ink.muted};line-height:1.7;margin:22px 0 0">Siffrorna beskriver observerat beteende på d365.se, inte marknadsandelar eller faktisk efterfrågan. En besökaridentitet är en anonymiserad nätadress och kan förekomma inom flera områden. Hela rapporten med alla tretton kapitel och metodbeskrivning bifogas.</p>
 <p style="font-size:15px;line-height:1.7;margin:22px 0 0">Vänliga hälsningar<br><strong>Thomas Laine</strong><br>d365.se-redaktionen</p></td></tr></table></td></tr></table></body></html>`;
 }

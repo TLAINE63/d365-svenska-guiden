@@ -53,6 +53,12 @@ describe('Wrapped, mottagarens mått utan ändrad intern statistik', () => {
       expect(source.partner.compared).toBe(compared);
     }
   });
+  it('förklarar inte hur siffrorna tagits fram, varken för partner eller ISV', () => {
+    const isv = {...report, kind:'isv' as const, isv:{visitors:50,addonVisitors:10,addonViews:20,productViews:12,catalogViews:8,identified:3,months:[],systems:[]}};
+    for (const html of [renderWrapped(report), renderWrapped(isv as WrappedReport)]) {
+      for (const text of ['Om siffrorna', 'Underlag:', 'robottrafik', 'Skapad 2026-12-11']) expect(html).not.toContain(text);
+    }
+  });
 });
 import { WRAPPED_THEMES, suggestedTheme, wrappedTheme } from '../../supabase/functions/manage-partner-reports/wrappedThemes';
 describe('Wrapped, teman',()=>{

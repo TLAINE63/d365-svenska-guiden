@@ -48,11 +48,10 @@ export function insightCharts(m: MarketInsight): InsightChart[] {
   return out;
 }
 
-export function renderInsightCharts(m: MarketInsight, ink: ChartInk, heading = 'Marknaden på d365.se i grafer') {
+export function renderInsightCharts(m: MarketInsight, ink: ChartInk, heading = 'Marknaden på d365.se i grafer', method = false) {
   const charts = insightCharts(m);
   if (!charts.length) return '';
   const bars = (c: InsightChart) => { const max = Math.max(1, ...c.items.map(i => i.value)); return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed">${c.items.map(i => `<tr><td width="38%" style="padding:6px 8px 6px 0;font-size:13px;color:${ink.text}">${esc(i.label)}</td><td style="padding:6px 0"><table role="presentation" width="${Math.max(2, Math.round(i.value / max * 100))}%" cellspacing="0" cellpadding="0"><tr><td bgcolor="${ink.petrol}" style="height:16px;background:${ink.petrol};font-size:0;line-height:0">&nbsp;</td></tr></table></td><td width="72" align="right" style="padding:6px 0 6px 8px;font-weight:700;font-size:13px;white-space:nowrap">${i.text}</td></tr>`).join('')}</table>`; };
   return `<h2 style="margin:30px 0 6px;font-size:20px;color:${ink.navy}">${esc(heading)}</h2><p style="font-size:13px;color:${ink.muted};line-height:1.6;margin:0 0 6px">Graferna kommer ur D365 Market Insight för samma period.</p>
-${charts.map(c => `<h3 style="margin:22px 0 8px;font-size:15px;color:${ink.navy}">${esc(c.title)}</h3>${bars(c)}<p style="font-size:13.5px;line-height:1.6;margin:10px 0 0;padding:10px 14px;background:${ink.wash};border-left:4px solid ${ink.petrol};color:${ink.text}"><strong>Kommentar:</strong> ${esc(c.comment)}</p>`).join('')}
-<p style="font-size:12px;color:${ink.muted};line-height:1.6;margin:14px 0 0">Graferna inkluderar interna besök, även våra och partners egna besök. Känd robottrafik är borträknad. Grupper med färre än ${INSIGHT_MIN_GROUP} besökaridentiteter visas inte som siffra.</p>`;
+${charts.map(c => `<h3 style="margin:22px 0 8px;font-size:15px;color:${ink.navy}">${esc(c.title)}</h3>${bars(c)}<p style="font-size:13.5px;line-height:1.6;margin:10px 0 0;padding:10px 14px;background:${ink.wash};border-left:4px solid ${ink.petrol};color:${ink.text}"><strong>Kommentar:</strong> ${esc(c.comment)}</p>`).join('')}${method ? `<p style="font-size:12px;color:${ink.muted};line-height:1.6;margin:14px 0 0">Graferna inkluderar interna besök, även våra och partners egna besök. Känd robottrafik är borträknad. Grupper med färre än ${INSIGHT_MIN_GROUP} besökaridentiteter visas inte som siffra.</p>` : ''}`;
 }
