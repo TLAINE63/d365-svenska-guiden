@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ChevronDown, ChevronRight, Copy, History, Loader2, MailPlus, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, Copy, History, Loader2, MailPlus, Pencil, Plus, Save, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { REGISTER_LISTS, SALES_STATUSES, companyRoles, matchesRole, matchesSalesStatus, salesStatusLabel, uniqueEmails, type ListState, type RegisterList, type RoleFilter } from "@/lib/companyRegister";
 
@@ -67,6 +68,13 @@ function ContactEditor({ value, companyName, busy, onChange, onCancel, onSave }:
 
 export default function RedaktionRegister({ token, onSessionExpired }: Props) {
   const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const view = params.get("register-vy") === "kontakter" ? "contacts" : "companies";
+  const changeView = (next: "companies" | "contacts") => setParams((previous) => {
+    const updated = new URLSearchParams(previous);
+    if (next === "contacts") updated.set("register-vy", "kontakter"); else updated.delete("register-vy");
+    return updated;
+  }, { replace: true });
   const [search, setSearch] = useState(""), [role, setRole] = useState<RoleFilter>("all"), [status, setStatus] = useState("all");
   const [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState("");
   const [draft, setDraft] = useState<Partial<RegisterCompany> | null>(null);
@@ -117,6 +125,49 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
     catch (e) { toast.error(e instanceof Error ? e.message : "Historiken kunde inte hämtas."); setHistory(null); }
   };
 
+  const renderContact = (k: RegisterContact, c: RegisterCompany, showCompany = false) => {
+    const roles = companyRoles(c), editing = contactForm?.company_id === c.id && contactForm.id === k.id;
+    const editContact = () => setContactForm({ id: k.id, company_id: c.id, contact_name: k.contact_name, email: k.email ?? "", phone: k.phone ?? "", title: k.title ?? "", linkedin: k.linkedin ?? "", note: k.note ?? "" });
+    return (
+      <li key={k.id} className="rounded-md border bg-background" data-testid="register-contact">
+        {editing ? <ContactEditor value={contactForm} companyName={c.name} busy={busy === "contact-form"} onChange={setContactForm} onCancel={() => setContactForm(null)} onSave={() => act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")} /> : (
+          <div className="p-3">
+            {showCompany && <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"><Building2 className="h-3.5 w-3.5" />{c.name}</p>}
+            <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+              <div className="min-w-0 text-sm">
+                <p className="font-medium">{k.contact_name || "Namn saknas"}</p>
+                {k.title && <p className="text-muted-foreground">{k.title}</p>}
+                {k.linkedin && <a className="text-primary underline" href={k.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+              </div>
+              <div className="min-w-0 text-sm">
+                <p className="break-all">{k.email || <span className="text-muted-foreground">E-post saknas</span>}</p>
+                <p className="text-muted-foreground">{k.phone || "Telefon saknas"}</p>
+                {k.note && <p className="mt-1 text-muted-foreground">{k.note}</p>}
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                <Button size="sm" variant="ghost" disabled={!k.email} onClick={() => showHistory(k)}><History className="mr-1 h-4 w-4" />Utskick</Button>
+                {!k.email && <Button size="sm" variant="outline" onClick={editContact}><MailPlus className="mr-1 h-4 w-4" />Lägg till e-post</Button>}
+                <Button size="sm" variant="outline" aria-label={`Ändra ${k.contact_name || k.email}`} onClick={editContact}><Pencil className="mr-1 h-4 w-4" />Ändra</Button>
+                <Button size="icon" variant="ghost" aria-label={`Ta bort ${k.contact_name || k.email}`} onClick={() => setConfirm({ title: `Ta bort ${k.contact_name || k.email}?`, text: "Personen tas bort ur registret. En prenumeration eller ett eget nej till utskick ligger kvar.", run: async () => { await act(`contact:${k.id}`, { action: "delete_contact", id: k.id }, "Kontakten är borttagen."); } })}><Trash2 className="h-4 w-4" /></Button>
+              </div>
+            </div>
+            {k.email && (
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t pt-3">
+                {REGISTER_LISTS.filter((l) => (l.needs === "partner" ? roles.partner : roles.isv) || k.lists[l.id] !== "saknas").map((l) => {
+                  const state = k.lists[l.id];
+                  return <label key={l.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={state === "aktiv"} disabled={state === "sparrad" || busy === `list:${k.id}:${l.id}`} onCheckedChange={(v) => act(`list:${k.id}:${l.id}`, { action: "set_list", contact_id: k.id, list: l.id, on: v === true })} />
+                    {l.label}{state === "sparrad" ? " (har tackat nej)" : state === "pausad" ? " (pausad)" : ""}
+                  </label>;
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   if (!token) return null;
   if (isLoading) return <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Hämtar registret</p>;
   if (isError || !data) return <p className="text-sm text-destructive">Registret kunde inte hämtas. Ladda om sidan och försök igen.</p>;
@@ -132,11 +183,21 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
         <Button variant="outline" onClick={copyEmails}><Copy className="mr-2 h-4 w-4" />Kopiera e-postadresser</Button>
         <Button onClick={() => setNewCompany({ name: "", is_partner: false, is_isv: false })}><Plus className="mr-2 h-4 w-4" />Nytt företag</Button>
       </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Välj registervy">
+        <Button size="sm" variant={view === "companies" ? "default" : "outline"} aria-pressed={view === "companies"} onClick={() => changeView("companies")}><Building2 className="mr-2 h-4 w-4" />Företag</Button>
+        <Button size="sm" variant={view === "contacts" ? "default" : "outline"} aria-pressed={view === "contacts"} onClick={() => changeView("contacts")}><Users className="mr-2 h-4 w-4" />Kontaktpersoner ({visibleContacts.length})</Button>
+      </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrera på roll">
         {ROLE_FILTERS.map((f) => <Button key={f.id} size="sm" variant={role === f.id ? "default" : "outline"} aria-pressed={role === f.id} onClick={() => setRole(f.id)}>{f.label} ({companies.filter((c) => matchesRole(c, f.id)).length})</Button>)}
       </div>
       <p className="text-sm text-muted-foreground" data-testid="register-count">{visible.length} företag och {visibleContacts.length} kontaktpersoner i aktuellt filter, {emails.length} med e-post</p>
 
+      {view === "contacts" ? (
+        <ul className="space-y-2" aria-label="Alla kontaktpersoner">
+          {visible.flatMap((c) => (byCompany.get(c.id) ?? []).map((k) => renderContact(k, c, true)))}
+          {visibleContacts.length === 0 && <li className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Inga kontaktpersoner i aktuellt filter.</li>}
+        </ul>
+      ) : (
       <ul className="divide-y rounded-md border bg-card">
         {visible.map((c) => {
           const roles = companyRoles(c), people = byCompany.get(c.id) ?? [], isOpen = open === c.id;
@@ -196,47 +257,7 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
                     {contactForm?.company_id === c.id && !contactForm.id && <ContactEditor value={contactForm} companyName={c.name} busy={busy === "contact-form"} onChange={setContactForm} onCancel={() => setContactForm(null)} onSave={() => act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")} />}
                     {people.length === 0 && contactForm?.company_id !== c.id && <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Inga kontaktpersoner ännu. Lägg till den första med knappen ovan.</p>}
                     <ul className="space-y-2">
-                      {people.map((k) => {
-                        const editing = contactForm?.company_id === c.id && contactForm.id === k.id;
-                        const editContact = () => setContactForm({ id: k.id, company_id: c.id, contact_name: k.contact_name, email: k.email ?? "", phone: k.phone ?? "", title: k.title ?? "", linkedin: k.linkedin ?? "", note: k.note ?? "" });
-                        return (
-                          <li key={k.id} className="rounded-md border bg-background" data-testid="register-contact">
-                            {editing ? <ContactEditor value={contactForm} companyName={c.name} busy={busy === "contact-form"} onChange={setContactForm} onCancel={() => setContactForm(null)} onSave={() => act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")} /> : (
-                              <div className="p-3">
-                                <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
-                                  <div className="min-w-0 text-sm">
-                                    <p className="font-medium">{k.contact_name || "Namn saknas"}</p>
-                                    {k.title && <p className="text-muted-foreground">{k.title}</p>}
-                                    {k.linkedin && <a className="text-primary underline" href={k.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
-                                  </div>
-                                  <div className="min-w-0 text-sm">
-                                    <p className="break-all">{k.email || <span className="text-muted-foreground">E-post saknas</span>}</p>
-                                    <p className="text-muted-foreground">{k.phone || "Telefon saknas"}</p>
-                                    {k.note && <p className="mt-1 text-muted-foreground">{k.note}</p>}
-                                  </div>
-                                  <div className="flex flex-wrap items-center gap-1">
-                                    <Button size="sm" variant="ghost" disabled={!k.email} onClick={() => showHistory(k)}><History className="mr-1 h-4 w-4" />Utskick</Button>
-                                    {!k.email && <Button size="sm" variant="outline" onClick={editContact}><MailPlus className="mr-1 h-4 w-4" />Lägg till e-post</Button>}
-                                    <Button size="sm" variant="outline" aria-label={`Ändra ${k.contact_name || k.email}`} onClick={editContact}><Pencil className="mr-1 h-4 w-4" />Ändra</Button>
-                                    <Button size="icon" variant="ghost" aria-label={`Ta bort ${k.contact_name || k.email}`} onClick={() => setConfirm({ title: `Ta bort ${k.contact_name || k.email}?`, text: "Personen tas bort ur registret. En prenumeration eller ett eget nej till utskick ligger kvar.", run: async () => { await act(`contact:${k.id}`, { action: "delete_contact", id: k.id }, "Kontakten är borttagen."); } })}><Trash2 className="h-4 w-4" /></Button>
-                                  </div>
-                                </div>
-                                {k.email && (
-                                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t pt-3">
-                                    {REGISTER_LISTS.filter((l) => (l.needs === "partner" ? roles.partner : roles.isv) || k.lists[l.id] !== "saknas").map((l) => {
-                                      const state = k.lists[l.id];
-                                      return <label key={l.id} className="flex items-center gap-2 text-sm">
-                                        <Checkbox checked={state === "aktiv"} disabled={state === "sparrad" || busy === `list:${k.id}:${l.id}`} onCheckedChange={(v) => act(`list:${k.id}:${l.id}`, { action: "set_list", contact_id: k.id, list: l.id, on: v === true })} />
-                                        {l.label}{state === "sparrad" ? " (har tackat nej)" : state === "pausad" ? " (pausad)" : ""}
-                                      </label>;
-                                    })}
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
+                      {people.map((k) => renderContact(k, c))}
                     </ul>
                   </div>
                 </div>
@@ -246,6 +267,7 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
         })}
         {visible.length === 0 && <li className="p-4 text-sm text-muted-foreground">Inga företag i aktuellt filter.</li>}
       </ul>
+      )}
 
       <Dialog open={!!newCompany} onOpenChange={(v) => !v && setNewCompany(null)}>
         <DialogContent><DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 
 const invoke = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } } }));
@@ -21,7 +22,7 @@ const data = {
     { id: "k3", company_id: "c2", contact_name: "Cia Ny", email: null, phone: null, title: null, linkedin: null, note: null, lists: none },
   ],
 };
-const renderRegister = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RedaktionRegister token="t" onSessionExpired={() => {}} /></QueryClientProvider>);
+const renderRegister = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RedaktionRegister token="t" onSessionExpired={() => {}} /></QueryClientProvider></MemoryRouter>);
 
 describe("RedaktionRegister", () => {
   beforeEach(() => { invoke.mockReset(); invoke.mockResolvedValue({ data, error: null }); });
@@ -85,5 +86,21 @@ describe("RedaktionRegister", () => {
       action: "save_contact", id: "k3", company_id: "c2", contact_name: "Cia Ny", email: "cia@beta.se", phone: "", title: "", linkedin: "", note: "", token: "t",
     } }));
     expect(invoke.mock.calls.some(([, o]) => o.body.action === "set_list")).toBe(false);
+  });
+
+  it("redigerar alla kontakter direkt utan att öppna företagskorten", async () => {
+    renderRegister();
+    fireEvent.click(await screen.findByRole("button", { name: "Kontaktpersoner (3)" }));
+    expect(screen.getAllByTestId("register-contact")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: "Spara företaget" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ändra Cia Ny" }));
+    const form = screen.getByTestId("contact-editor");
+    expect(form).toHaveAccessibleName("Ändra kontaktperson hos Beta ISV");
+    fireEvent.change(within(form).getByLabelText("E-post"), { target: { value: "cia@beta.se" } });
+    fireEvent.change(within(form).getByLabelText("Telefon"), { target: { value: "070-222 33 44" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Spara kontakt" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("manage-register", { body: {
+      action: "save_contact", id: "k3", company_id: "c2", contact_name: "Cia Ny", email: "cia@beta.se", phone: "070-222 33 44", title: "", linkedin: "", note: "", token: "t",
+    } }));
   });
 });

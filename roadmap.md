@@ -2,6 +2,7 @@
 - [x] Register i Redaktionen (Partners & ISV → Huvudregister): 208 företag med roller, sajtens nivåer och egen säljstatus per roll.
 - [x] Kontaktpersoner under varje företag med e-post, telefon, titel, LinkedIn och anteckning; dagens mottagare inlästa (776 personer, 155 med e-post).
 - [x] Nya och befintliga kontakter redigeras direkt i företagslistan, med särskild genväg för att lägga till e-post.
+- [x] En separat kontaktvy visar och redigerar alla 769 kontaktpersoner direkt med företagsnamn, utan att företagskorten behöver öppnas; kontrollerad inloggad på dator och mobil utan sparade testuppgifter.
 - [x] Partnerbrev, ISV-brev och månadsrapport slås av och på per kontakt i registret; ett eget nej kan inte slås på igen.
 - [x] Utskickshistorik per kontakt ur sajtens mejllogg.
 - [x] Vyn är kontrollerad inloggad mot riktiga uppgifter på dator och mobil, utan sparade teständringar.
