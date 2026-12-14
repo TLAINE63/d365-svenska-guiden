@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ChevronDown, ChevronRight, Copy, History, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Copy, History, Loader2, MailPlus, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { REGISTER_LISTS, SALES_STATUSES, companyRoles, matchesRole, matchesSalesStatus, salesStatusLabel, uniqueEmails, type ListState, type RegisterList, type RoleFilter } from "@/lib/companyRegister";
 
@@ -33,7 +33,37 @@ const ISV_LEVELS: Record<Level, string> = { premium: "ISV Presence", basic: "Gru
 const ROLE_FILTERS: { id: RoleFilter; label: string }[] = [{ id: "all", label: "Alla" }, { id: "partner", label: "Solution Partners" }, { id: "isv", label: "ISV:er" }, { id: "other", label: "Övriga" }];
 const STATUS_TEXT: Record<string, string> = { sent: "Skickat", delivered: "Levererat", failed: "Misslyckades", bounced: "Studsade", pending: "Påbörjat", complained: "Klagomål", suppressed: "Spärrat" };
 const emptyContact = { contact_name: "", email: "", phone: "", title: "", linkedin: "", note: "" };
+type ContactFormState = typeof emptyContact & { id?: string; company_id: string };
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
+
+function ContactEditor({ value, companyName, busy, onChange, onCancel, onSave }: {
+  value: ContactFormState; companyName: string; busy: boolean;
+  onChange: (next: ContactFormState) => void; onCancel: () => void; onSave: () => Promise<boolean>;
+}) {
+  const prefix = `contact-${value.company_id}-${value.id ?? "new"}`;
+  const submit = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); if (await onSave()) onCancel(); };
+  return (
+    <form className="space-y-4 rounded-md border border-primary/30 bg-card p-4 shadow-sm" aria-label={`${value.id ? "Ändra" : "Lägg till"} kontaktperson hos ${companyName}`} onSubmit={submit} data-testid="contact-editor">
+      <div className="flex items-start justify-between gap-3">
+        <div><h4 className="text-sm font-semibold">{value.id ? "Ändra kontaktperson" : "Ny kontaktperson"}</h4><p className="text-xs text-muted-foreground">{companyName}</p></div>
+        <Button type="button" size="icon" variant="ghost" aria-label="Stäng kontaktformuläret" onClick={onCancel}><X className="h-4 w-4" /></Button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><Label htmlFor={`${prefix}-name`}>Namn</Label><Input id={`${prefix}-name`} autoFocus={!value.id} maxLength={120} value={value.contact_name} onChange={(e) => onChange({ ...value, contact_name: e.target.value })} /></div>
+        <div><Label htmlFor={`${prefix}-title`}>Titel</Label><Input id={`${prefix}-title`} maxLength={120} value={value.title} onChange={(e) => onChange({ ...value, title: e.target.value })} /></div>
+        <div><Label htmlFor={`${prefix}-email`}>E-post</Label><Input id={`${prefix}-email`} type="email" autoFocus={Boolean(value.id && !value.email)} maxLength={255} placeholder="namn@foretag.se" value={value.email} onChange={(e) => onChange({ ...value, email: e.target.value })} /></div>
+        <div><Label htmlFor={`${prefix}-phone`}>Telefon</Label><Input id={`${prefix}-phone`} type="tel" maxLength={40} value={value.phone} onChange={(e) => onChange({ ...value, phone: e.target.value })} /></div>
+        <div className="sm:col-span-2"><Label htmlFor={`${prefix}-linkedin`}>LinkedIn</Label><Input id={`${prefix}-linkedin`} type="url" maxLength={300} placeholder="https://" value={value.linkedin} onChange={(e) => onChange({ ...value, linkedin: e.target.value })} /></div>
+        <div className="sm:col-span-2"><Label htmlFor={`${prefix}-note`}>Anteckning</Label><Textarea id={`${prefix}-note`} rows={2} maxLength={1000} value={value.note} onChange={(e) => onChange({ ...value, note: e.target.value })} /></div>
+      </div>
+      <p className="text-xs text-muted-foreground">Ange namn eller e-post. Att spara kontakten ändrar inte någon utskickslista.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={busy}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Spara kontakt</Button>
+        <Button type="button" variant="outline" onClick={onCancel}>Avbryt</Button>
+      </div>
+    </form>
+  );
+}
 
 export default function RedaktionRegister({ token, onSessionExpired }: Props) {
   const queryClient = useQueryClient();
@@ -41,7 +71,7 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
   const [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState("");
   const [draft, setDraft] = useState<Partial<RegisterCompany> | null>(null);
   const [newCompany, setNewCompany] = useState<{ name: string; is_partner: boolean; is_isv: boolean } | null>(null);
-  const [contactForm, setContactForm] = useState<(typeof emptyContact & { id?: string; company_id: string }) | null>(null);
+  const [contactForm, setContactForm] = useState<ContactFormState | null>(null);
   const [confirm, setConfirm] = useState<{ title: string; text: string; run: () => Promise<void> } | null>(null);
   const [history, setHistory] = useState<{ contact: RegisterContact; rows: HistoryRow[] | null } | null>(null);
 
@@ -158,41 +188,55 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
                     {!c.partner_slug && !c.vendor_slug && people.length === 0 && <Button variant="outline" onClick={() => setConfirm({ title: `Ta bort ${c.name}?`, text: "Företaget tas bort ur registret.", run: async () => { if (await act(`company:${c.id}`, { action: "delete_company", id: c.id }, "Företaget är borttaget.")) setOpen(null); } })}><Trash2 className="mr-2 h-4 w-4" />Ta bort företaget</Button>}
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold">Kontaktpersoner ({people.length})</h3>
-                      <Button size="sm" variant="outline" onClick={() => setContactForm({ ...emptyContact, company_id: c.id })}><Plus className="mr-2 h-4 w-4" />Ny kontaktperson</Button>
+                  <div className="space-y-3 rounded-lg border bg-background p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div><h3 className="text-sm font-semibold">Kontaktpersoner ({people.length})</h3><p className="text-xs text-muted-foreground">Lägg till och redigera personerna direkt här under företaget.</p></div>
+                      <Button size="sm" variant={contactForm?.company_id === c.id && !contactForm.id ? "secondary" : "default"} aria-expanded={contactForm?.company_id === c.id && !contactForm.id} onClick={() => setContactForm(contactForm?.company_id === c.id && !contactForm.id ? null : { ...emptyContact, company_id: c.id })}><Plus className="mr-2 h-4 w-4" />Ny kontaktperson</Button>
                     </div>
-                    {people.length === 0 && <p className="text-sm text-muted-foreground">Inga kontaktpersoner ännu.</p>}
+                    {contactForm?.company_id === c.id && !contactForm.id && <ContactEditor value={contactForm} companyName={c.name} busy={busy === "contact-form"} onChange={setContactForm} onCancel={() => setContactForm(null)} onSave={() => act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")} />}
+                    {people.length === 0 && contactForm?.company_id !== c.id && <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Inga kontaktpersoner ännu. Lägg till den första med knappen ovan.</p>}
                     <ul className="space-y-2">
-                      {people.map((k) => (
-                        <li key={k.id} className="rounded-md border bg-background p-3" data-testid="register-contact">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="min-w-0 text-sm">
-                              <p className="font-medium">{k.contact_name || "Namn saknas"}{k.title ? <span className="font-normal text-muted-foreground">, {k.title}</span> : null}</p>
-                              <p className="break-all text-muted-foreground">{k.email || "E-post saknas"}{k.phone ? ` · ${k.phone}` : ""}</p>
-                              {k.linkedin && <a className="text-primary underline" href={k.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
-                              {k.note && <p className="text-muted-foreground">{k.note}</p>}
-                            </div>
-                            <div className="flex gap-1">
-                              <Button size="sm" variant="ghost" disabled={!k.email} onClick={() => showHistory(k)}><History className="mr-1 h-4 w-4" />Utskick</Button>
-                              <Button size="icon" variant="ghost" aria-label={`Ändra ${k.contact_name || k.email}`} onClick={() => setContactForm({ id: k.id, company_id: c.id, contact_name: k.contact_name, email: k.email ?? "", phone: k.phone ?? "", title: k.title ?? "", linkedin: k.linkedin ?? "", note: k.note ?? "" })}><Pencil className="h-4 w-4" /></Button>
-                              <Button size="icon" variant="ghost" aria-label={`Ta bort ${k.contact_name || k.email}`} onClick={() => setConfirm({ title: `Ta bort ${k.contact_name || k.email}?`, text: "Personen tas bort ur registret. En prenumeration eller ett eget nej till utskick ligger kvar.", run: async () => { await act(`contact:${k.id}`, { action: "delete_contact", id: k.id }, "Kontakten är borttagen."); } })}><Trash2 className="h-4 w-4" /></Button>
-                            </div>
-                          </div>
-                          {k.email && (
-                            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                              {REGISTER_LISTS.filter((l) => (l.needs === "partner" ? roles.partner : roles.isv) || k.lists[l.id] !== "saknas").map((l) => {
-                                const state = k.lists[l.id];
-                                return <label key={l.id} className="flex items-center gap-2 text-sm">
-                                  <Checkbox checked={state === "aktiv"} disabled={state === "sparrad" || busy === `list:${k.id}:${l.id}`} onCheckedChange={(v) => act(`list:${k.id}:${l.id}`, { action: "set_list", contact_id: k.id, list: l.id, on: v === true })} />
-                                  {l.label}{state === "sparrad" ? " (har tackat nej)" : state === "pausad" ? " (pausad)" : ""}
-                                </label>;
-                              })}
-                            </div>
-                          )}
-                        </li>
-                      ))}
+                      {people.map((k) => {
+                        const editing = contactForm?.company_id === c.id && contactForm.id === k.id;
+                        const editContact = () => setContactForm({ id: k.id, company_id: c.id, contact_name: k.contact_name, email: k.email ?? "", phone: k.phone ?? "", title: k.title ?? "", linkedin: k.linkedin ?? "", note: k.note ?? "" });
+                        return (
+                          <li key={k.id} className="rounded-md border bg-background" data-testid="register-contact">
+                            {editing ? <ContactEditor value={contactForm} companyName={c.name} busy={busy === "contact-form"} onChange={setContactForm} onCancel={() => setContactForm(null)} onSave={() => act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")} /> : (
+                              <div className="p-3">
+                                <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+                                  <div className="min-w-0 text-sm">
+                                    <p className="font-medium">{k.contact_name || "Namn saknas"}</p>
+                                    {k.title && <p className="text-muted-foreground">{k.title}</p>}
+                                    {k.linkedin && <a className="text-primary underline" href={k.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+                                  </div>
+                                  <div className="min-w-0 text-sm">
+                                    <p className="break-all">{k.email || <span className="text-muted-foreground">E-post saknas</span>}</p>
+                                    <p className="text-muted-foreground">{k.phone || "Telefon saknas"}</p>
+                                    {k.note && <p className="mt-1 text-muted-foreground">{k.note}</p>}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    <Button size="sm" variant="ghost" disabled={!k.email} onClick={() => showHistory(k)}><History className="mr-1 h-4 w-4" />Utskick</Button>
+                                    {!k.email && <Button size="sm" variant="outline" onClick={editContact}><MailPlus className="mr-1 h-4 w-4" />Lägg till e-post</Button>}
+                                    <Button size="sm" variant="outline" aria-label={`Ändra ${k.contact_name || k.email}`} onClick={editContact}><Pencil className="mr-1 h-4 w-4" />Ändra</Button>
+                                    <Button size="icon" variant="ghost" aria-label={`Ta bort ${k.contact_name || k.email}`} onClick={() => setConfirm({ title: `Ta bort ${k.contact_name || k.email}?`, text: "Personen tas bort ur registret. En prenumeration eller ett eget nej till utskick ligger kvar.", run: async () => { await act(`contact:${k.id}`, { action: "delete_contact", id: k.id }, "Kontakten är borttagen."); } })}><Trash2 className="h-4 w-4" /></Button>
+                                  </div>
+                                </div>
+                                {k.email && (
+                                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t pt-3">
+                                    {REGISTER_LISTS.filter((l) => (l.needs === "partner" ? roles.partner : roles.isv) || k.lists[l.id] !== "saknas").map((l) => {
+                                      const state = k.lists[l.id];
+                                      return <label key={l.id} className="flex items-center gap-2 text-sm">
+                                        <Checkbox checked={state === "aktiv"} disabled={state === "sparrad" || busy === `list:${k.id}:${l.id}`} onCheckedChange={(v) => act(`list:${k.id}:${l.id}`, { action: "set_list", contact_id: k.id, list: l.id, on: v === true })} />
+                                        {l.label}{state === "sparrad" ? " (har tackat nej)" : state === "pausad" ? " (pausad)" : ""}
+                                      </label>;
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </div>
@@ -211,21 +255,6 @@ export default function RedaktionRegister({ token, onSessionExpired }: Props) {
             <label className="flex items-center gap-2 text-sm"><Checkbox checked={newCompany.is_isv} onCheckedChange={(v) => setNewCompany({ ...newCompany, is_isv: v === true })} />ISV</label>
             <p className="text-xs text-muted-foreground">Företaget läggs bara i registret. Det skapar ingen profil på sajten.</p>
             <Button type="submit" disabled={busy === "new-company"}>Lägg till</Button>
-          </form>}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!contactForm} onOpenChange={(v) => !v && setContactForm(null)}>
-        <DialogContent><DialogHeader><DialogTitle>{contactForm?.id ? "Ändra kontaktperson" : "Ny kontaktperson"}</DialogTitle></DialogHeader>
-          {contactForm && <form className="grid gap-3 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); if (await act("contact-form", { action: "save_contact", ...contactForm }, "Kontakten är sparad.")) setContactForm(null); }}>
-            <div><Label htmlFor="contact-name">Namn</Label><Input id="contact-name" maxLength={120} value={contactForm.contact_name} onChange={(e) => setContactForm({ ...contactForm, contact_name: e.target.value })} /></div>
-            <div><Label htmlFor="contact-title">Titel</Label><Input id="contact-title" maxLength={120} value={contactForm.title} onChange={(e) => setContactForm({ ...contactForm, title: e.target.value })} /></div>
-            <div><Label htmlFor="contact-email">E-post</Label><Input id="contact-email" type="email" maxLength={255} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} /></div>
-            <div><Label htmlFor="contact-phone">Telefon</Label><Input id="contact-phone" maxLength={40} value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} /></div>
-            <div className="sm:col-span-2"><Label htmlFor="contact-linkedin">LinkedIn</Label><Input id="contact-linkedin" maxLength={300} placeholder="https://" value={contactForm.linkedin} onChange={(e) => setContactForm({ ...contactForm, linkedin: e.target.value })} /></div>
-            <div className="sm:col-span-2"><Label htmlFor="contact-note">Anteckning</Label><Textarea id="contact-note" rows={2} maxLength={1000} value={contactForm.note} onChange={(e) => setContactForm({ ...contactForm, note: e.target.value })} /></div>
-            <p className="text-xs text-muted-foreground sm:col-span-2">Ange namn eller e-post. Att spara en kontakt lägger inte personen på någon utskickslista.</p>
-            <Button type="submit" className="sm:col-span-2" disabled={busy === "contact-form"}>Spara</Button>
           </form>}
         </DialogContent>
       </Dialog>

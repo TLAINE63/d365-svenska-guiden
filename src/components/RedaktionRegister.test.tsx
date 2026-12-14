@@ -55,4 +55,35 @@ describe("RedaktionRegister", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fortsätt" }));
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("manage-register", { body: { action: "set_level", id: "c1", role: "partner", level: "basic", token: "t" } }));
   });
+
+  it("lägger till en kontakt med e-post direkt under företaget", async () => {
+    renderRegister();
+    fireEvent.click(await screen.findByRole("button", { name: /Gamma AB/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ny kontaktperson" }));
+    const form = screen.getByTestId("contact-editor");
+    expect(form).toHaveAccessibleName("Lägg till kontaktperson hos Gamma AB");
+    fireEvent.change(within(form).getByLabelText("Namn"), { target: { value: "Nya Namnet" } });
+    fireEvent.change(within(form).getByLabelText("E-post"), { target: { value: "nya@gamma.se" } });
+    fireEvent.change(within(form).getByLabelText("Telefon"), { target: { value: "070-123 45 67" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Spara kontakt" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("manage-register", { body: {
+      action: "save_contact", company_id: "c3", contact_name: "Nya Namnet", email: "nya@gamma.se", phone: "070-123 45 67", title: "", linkedin: "", note: "", token: "t",
+    } }));
+    await waitFor(() => expect(screen.queryByTestId("contact-editor")).not.toBeInTheDocument());
+  });
+
+  it("öppnar e-postfältet för en befintlig kontakt utan att ändra utskickslistor", async () => {
+    renderRegister();
+    fireEvent.click(await screen.findByRole("button", { name: /Beta ISV/ }));
+    const row = screen.getByTestId("register-contact");
+    fireEvent.click(within(row).getByRole("button", { name: "Lägg till e-post" }));
+    const form = within(row).getByTestId("contact-editor");
+    expect(within(form).getByLabelText("E-post")).toHaveFocus();
+    fireEvent.change(within(form).getByLabelText("E-post"), { target: { value: "cia@beta.se" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Spara kontakt" }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("manage-register", { body: {
+      action: "save_contact", id: "k3", company_id: "c2", contact_name: "Cia Ny", email: "cia@beta.se", phone: "", title: "", linkedin: "", note: "", token: "t",
+    } }));
+    expect(invoke.mock.calls.some(([, o]) => o.body.action === "set_list")).toBe(false);
+  });
 });

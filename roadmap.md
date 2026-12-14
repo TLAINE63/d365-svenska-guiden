@@ -1,9 +1,11 @@
 ## Huvudregister för partnerföretag och kontakter (Thomas 2026-12-14)
 - [x] Register i Redaktionen (Partners & ISV → Huvudregister): 208 företag med roller, sajtens nivåer och egen säljstatus per roll.
 - [x] Kontaktpersoner under varje företag med e-post, telefon, titel, LinkedIn och anteckning; dagens mottagare inlästa (776 personer, 155 med e-post).
+- [x] Nya och befintliga kontakter redigeras direkt i företagslistan, med särskild genväg för att lägga till e-post.
 - [x] Partnerbrev, ISV-brev och månadsrapport slås av och på per kontakt i registret; ett eget nej kan inte slås på igen.
 - [x] Utskickshistorik per kontakt ur sajtens mejllogg.
-- [ ] Väntar på Thomas: se vyn inloggad och publicera. Regler och vy är testade, men inte provade inloggat mot riktiga uppgifter.
+- [x] Vyn är kontrollerad inloggad mot riktiga uppgifter på dator och mobil, utan sparade teständringar.
+- [ ] Väntar på Thomas: publicera.
 - [ ] Inte byggt: mejl från eget mejlprogram (hämtade mejlunderlag) syns inte i historiken; de äldre mottagarvyerna under Nyhetsbrev, Statistik och Wrapped finns kvar parallellt.
 
 ## Kontaktregister från fil (Thomas 2026-12-14)
