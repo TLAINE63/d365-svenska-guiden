@@ -74,6 +74,7 @@ import AdminAdvisoryTab from "@/components/admin/AdminAdvisoryTab";
 import AdminVideosTab from "@/components/AdminVideosTab";
 import AdminIsvCatalogTab from "@/components/AdminIsvCatalogTab";
 import IsvCampaignTab from "@/components/isv/IsvCampaignTab";
+import RedaktionRegister from "@/components/RedaktionRegister";
 import { Link, useLocation } from "react-router-dom";
 import DemandExportsPanel from "@/components/DemandExportsPanel";
 import { Lock, Loader2, LogOut, PenLine } from "lucide-react";
@@ -283,6 +284,7 @@ export default function Redaktion() {
                 ["exports", "Export till CRM", "Ladda ned leads och signaler som CSV"]] },
               { id: "partners", label: "2. Partners & ISV", hint: "Verifiera, publicera och profilera leverantörer", tabs: [
                 ...(isAdmin ? [["verify", "Snabbverifiering", "Verifiera allt en partner skickat in, med ett klick"] as [string, string, string]] : []),
+                ["register", "Huvudregister", "Alla partnerföretag och ISV:er med status, kontaktpersoner och utskick"],
                 ["partners", "Partnerprofiler", "Publicering, profileringslänkar och aktualitet"],
                 ...(isAdmin ? [["partner-admin", "Detaljredigering", "Öppna en partner och ändra enskilda uppgifter"] as [string, string, string]] : []),
                 ["isv", "ISV-katalog", "Tilläggslösningar och leverantörer"],
@@ -346,6 +348,10 @@ export default function Redaktion() {
 
           <TabsContent value="isv">
             <AdminIsvCatalogTab token={token || null} onSessionExpired={logout} />
+          </TabsContent>
+
+          <TabsContent value="register">
+            <RedaktionRegister token={token || null} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="isv-campaign">

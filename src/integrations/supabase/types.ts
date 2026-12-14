@@ -6112,6 +6112,116 @@ export type Database = {
         }
         Relationships: []
       }
+      register_companies: {
+        Row: {
+          created_at: string
+          id: string
+          is_isv: boolean
+          is_partner: boolean
+          isv_sales_status: string
+          name: string
+          note: string | null
+          partner_sales_status: string
+          partner_slug: string | null
+          updated_at: string
+          vendor_slug: string | null
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_isv?: boolean
+          is_partner?: boolean
+          isv_sales_status?: string
+          name: string
+          note?: string | null
+          partner_sales_status?: string
+          partner_slug?: string | null
+          updated_at?: string
+          vendor_slug?: string | null
+          website?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_isv?: boolean
+          is_partner?: boolean
+          isv_sales_status?: string
+          name?: string
+          note?: string | null
+          partner_sales_status?: string
+          partner_slug?: string | null
+          updated_at?: string
+          vendor_slug?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "assignment_profiles_public"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "bc_partners_v1"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "export_bc_partner_v1"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "partners_basic_public"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "partners_mcp_v1"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "register_companies_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: true
+            referencedRelation: "partners_public"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "register_companies_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: true
+            referencedRelation: "isv_vendors"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "register_companies_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: true
+            referencedRelation: "isv_vendors_d365_public"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       report_recipients: {
         Row: {
           contact_name: string | null
@@ -7417,42 +7527,61 @@ export type Database = {
       wrapped_report_contacts: {
         Row: {
           audience: string
+          company_id: string | null
           company_name: string
           contact_name: string
           created_at: string
           email: string | null
           id: string
+          linkedin: string | null
+          note: string | null
           partner_slug: string | null
           phone: string | null
+          title: string | null
           updated_at: string
           vendor_slug: string | null
         }
         ComputedFields: never
         Insert: {
           audience?: string
+          company_id?: string | null
           company_name: string
           contact_name?: string
           created_at?: string
           email?: string | null
           id?: string
+          linkedin?: string | null
+          note?: string | null
           partner_slug?: string | null
           phone?: string | null
+          title?: string | null
           updated_at?: string
           vendor_slug?: string | null
         }
         Update: {
           audience?: string
+          company_id?: string | null
           company_name?: string
           contact_name?: string
           created_at?: string
           email?: string | null
           id?: string
+          linkedin?: string | null
+          note?: string | null
           partner_slug?: string | null
           phone?: string | null
+          title?: string | null
           updated_at?: string
           vendor_slug?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "wrapped_report_contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "register_companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
             columns: ["partner_slug"]
