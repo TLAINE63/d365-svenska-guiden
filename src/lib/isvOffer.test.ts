@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isvOrderConfirmation } from './isvOrder';
 import { isCampaignPath, isIsolatedPreviewPath } from './previewPaths';
-import { contactDone, contactLineError, contactListRows, normalizeContactLine, campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferRef, isvOfferUrl, type CampaignRow } from './isvOffer';
+import { registerSuggestions, contactDone, contactLineError, contactListRows, normalizeContactLine, campaignCsv, campaignEmailText, campaignLogoLabel, campaignOrderSteps, campaignReadiness, offerInterestShares, parseContactImport, campaignSegments, campaignStage, isvOfferPeriod, isvOfferPriceFacts, isvOfferStart, isvOfferRef, isvOfferUrl, type CampaignRow } from './isvOffer';
 
 const offer = { token: 't'.repeat(43), revoked_at: null, sent_at: null, note: null, first_viewed_at: null, last_viewed_at: null, view_count: 0, pdf_downloaded_at: null, order_started_at: null, ordered_at: null, order_id: null };
 const row = (o: Partial<typeof offer> = {}, presence = false): CampaignRow => ({ vendor_slug: 'acme', vendor_name: 'Acme', website: null, logo_url: null, presence_active: presence, contact: null, offer: { ...offer, ...o }, products: [{ id: 'acme-pay', name: 'Acme Pay', category: 'Finance', apps: ['Business Central', 'Sales'], geo: [], short_description: null }] });
@@ -148,4 +148,18 @@ describe('Snabbregistrering av kontakter', () => {
     expect(csv.split('\r\n')[0].endsWith('"Fler kontakter"')).toBe(true);
     expect(csv.split('\r\n')[1].endsWith('"Eva Al, VD, eva@acme.se"')).toBe(true);
   });
+});
+
+describe('registerSuggestions', () => {
+  const reg = [
+    { id: 'a', name: 'Bo Ek', email: 'bo@acme.se', phone: null },
+    { id: 'b', name: 'Eva Al', email: null, phone: null },
+    { id: 'c', name: 'Eva Al', email: 'eva@acme.se', phone: '070' },
+    { id: 'd', name: 'Ida Ny', email: null, phone: null },
+  ];
+  it('visar inte den som redan är kontakt och visar en person en gång, med e-post först', () => {
+    const out = registerSuggestions({ contact: { name: 'Bo Ek', email: 'bo@acme.se', source: 'Leverantörskontakt' }, extra_contacts: [], register_contacts: reg });
+    expect(out.map((c) => c.id)).toEqual(['c', 'd']);
+  });
+  it('är tom utan registerpersoner', () => expect(registerSuggestions({ contact: null })).toEqual([]));
 });

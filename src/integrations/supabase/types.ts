@@ -7420,9 +7420,12 @@ export type Database = {
           company_name: string
           contact_name: string
           created_at: string
-          email: string
+          email: string | null
           id: string
+          partner_slug: string | null
+          phone: string | null
           updated_at: string
+          vendor_slug: string | null
         }
         ComputedFields: never
         Insert: {
@@ -7430,20 +7433,90 @@ export type Database = {
           company_name: string
           contact_name?: string
           created_at?: string
-          email: string
+          email?: string | null
           id?: string
+          partner_slug?: string | null
+          phone?: string | null
           updated_at?: string
+          vendor_slug?: string | null
         }
         Update: {
           audience?: string
           company_name?: string
           contact_name?: string
           created_at?: string
-          email?: string
+          email?: string | null
           id?: string
+          partner_slug?: string | null
+          phone?: string | null
           updated_at?: string
+          vendor_slug?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "assignment_profiles_public"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "bc_partners_v1"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "export_bc_partner_v1"
+            referencedColumns: ["partner_slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "partners_basic_public"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "partners_mcp_v1"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_partner_slug_fkey"
+            columns: ["partner_slug"]
+            isOneToOne: false
+            referencedRelation: "partners_public"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: false
+            referencedRelation: "isv_vendors"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "wrapped_report_contacts_vendor_slug_fkey"
+            columns: ["vendor_slug"]
+            isOneToOne: false
+            referencedRelation: "isv_vendors_d365_public"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
     }
     Views: {

@@ -26,7 +26,22 @@ export const isvOfferKr = kr;
 
 export interface CampaignProduct { id: string; name: string; category: string; apps: string[]; geo: string[]; short_description: string | null }
 export interface CampaignOffer { token: string; revoked_at: string | null; sent_at: string | null; note: string | null; first_viewed_at: string | null; last_viewed_at: string | null; view_count: number; pdf_downloaded_at: string | null; order_started_at: string | null; ordered_at: string | null; order_id: string | null; declined_at?: string | null; company_checked_at?: string | null; contact_checked_at?: string | null; confirmation_sent_at?: string | null }
-export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null; verified?: boolean; details?: CampaignDetails; extra_contacts?: CampaignExtraContact[] }
+export interface CampaignRow { vendor_slug: string; vendor_name: string; website: string | null; logo_url: string | null; presence_active: boolean; products: CampaignProduct[]; contact: { name: string | null; email: string; source: string } | null; offer: CampaignOffer | null; verified?: boolean; details?: CampaignDetails; extra_contacts?: CampaignExtraContact[]; register_contacts?: RegisterContact[] }
+/** En person i det gemensamma kontaktregistret som hör till leverantören. Blir kampanjkontakt först när redaktören lägger till den. */
+export interface RegisterContact { id: string; name: string; email: string | null; phone: string | null }
+/** Registerpersoner som ännu inte är kontakt hos leverantören: samma e-post eller samma namn som en befintlig kontakt visas inte, och en person visas en gång (med e-post om den finns). */
+export function registerSuggestions(row: Pick<CampaignRow, 'contact' | 'extra_contacts' | 'register_contacts'>): RegisterContact[] {
+  const low = (v?: string | null) => (v ?? '').trim().toLowerCase();
+  const used = [row.contact, ...(row.extra_contacts ?? [])].filter(Boolean) as { name: string | null; email: string | null }[];
+  const emails = new Set(used.map((c) => low(c.email)).filter(Boolean)); const names = new Set(used.map((c) => low(c.name)).filter(Boolean));
+  const byName = new Map<string, RegisterContact>();
+  for (const c of row.register_contacts ?? []) {
+    if ((c.email && emails.has(low(c.email))) || names.has(low(c.name))) continue;
+    const k = low(c.name) || low(c.email); const prev = byName.get(k);
+    if (!prev || (!prev.email && c.email)) byName.set(k, c);
+  }
+  return [...byName.values()].sort((a, b) => Number(!a.email) - Number(!b.email) || a.name.localeCompare(b.name, 'sv'));
+}
 /** Fler kontaktpersoner hos samma leverantör. Huvudkontakten (contact) är den som räknas för "Redo för utskick". */
 export interface CampaignExtraContact { id: string; name: string | null; email: string | null; title: string | null; linkedin: string | null }
 export type LogoStatus = 'saknas' | 'forslag' | 'godkand' | 'avbojd';
@@ -211,7 +226,7 @@ export function contactListRows(rows: CampaignRow[], opts: { filter?: ContactLis
   const { filter = 'alla', sort = 'namn', search = '', frozen } = opts;
   const done = (r: CampaignRow) => frozen?.get(r.vendor_slug) ?? contactDone(r);
   const q = search.trim().toLowerCase();
-  const text = (r: CampaignRow) => [r.vendor_name, r.contact?.name, r.contact?.email, ...(r.extra_contacts ?? []).flatMap((c) => [c.name, c.email])].filter(Boolean).join(' ').toLowerCase();
+  const text = (r: CampaignRow) => [r.vendor_name, r.contact?.name, r.contact?.email, ...(r.extra_contacts ?? []).flatMap((c) => [c.name, c.email]), ...(r.register_contacts ?? []).flatMap((c) => [c.name, c.email])].filter(Boolean).join(' ').toLowerCase();
   const byName = (a: CampaignRow, b: CampaignRow) => a.vendor_name.localeCompare(b.vendor_name, 'sv');
   return rows
     .filter((r) => (filter === 'alla' || (filter === 'klara') === done(r)) && (!q || text(r).includes(q)))

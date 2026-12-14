@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reportRange, identifiedSummary, allowedPartnerRecipients, appPageviews } from '../../supabase/functions/manage-partner-reports/wrappedModel';
-import { emailDraft, recipientGroup, wrappedContactSchema } from '../lib/wrappedReports';
+import { emailDraft, recipientGroup, registerRecipients, wrappedContactSchema } from '../lib/wrappedReports';
 
 describe('Wrapped, perioder och mottagare', () => {
   it('visar tre månader', () => expect(reportRange('quarter','2026-12-09').start).toBe('2026-09-09'));
@@ -16,6 +16,11 @@ describe('Wrapped, perioder och mottagare', () => {
   it('flera registrerade personer hos samma partner får samma rapport', () => expect(allowedPartnerRecipients(['a@partner.se','b@partner.se','A@partner.se'],['a@partner.se','b@partner.se'],[])).toEqual(['a@partner.se','b@partner.se']));
   it('en annan partners kontakt får aldrig en privat rapport', () => expect(()=>allowedPartnerRecipients(['a@annan.se'],['a@partner.se'],[])).toThrow());
   it('avregistrerade mottagare får inte rapporten', () => expect(()=>allowedPartnerRecipients(['a@partner.se'],['a@partner.se'],['a@partner.se'])).toThrow());
+  it('kontaktregistret tar emot personer utan e-post men kräver namn eller e-post', () => {
+    expect(wrappedContactSchema.safeParse({company_name:'Exempelbolaget',contact_name:'Testperson',email:'',phone:'070-000 00 00',audience:'partner'}).success).toBe(true);
+    expect(wrappedContactSchema.safeParse({company_name:'Exempelbolaget',contact_name:'',email:'',audience:'partner'}).success).toBe(false);
+  });
+  it('bara registerkontakter med e-post blir rapportmottagare', () => expect(registerRecipients([{email:'a@exempel.se'},{email:null}])).toEqual([{email:'a@exempel.se'}]));
   it('externa företag registreras utan partnerprofil', () => expect(wrappedContactSchema.parse({company_name:'Exempelbolaget',contact_name:'Testperson',email:'test@exempel.se',audience:'other'})).toEqual({company_name:'Exempelbolaget',contact_name:'Testperson',email:'test@exempel.se',audience:'other'}));
   it('externa kontakter döljs för varandra i mejlunderlaget', () => {
     const eml=emailDraft('<p>Test</p>','Wrapped',['a@exempel.se','b@annan.se'],true);

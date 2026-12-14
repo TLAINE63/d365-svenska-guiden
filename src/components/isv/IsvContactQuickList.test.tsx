@@ -42,4 +42,13 @@ describe("Snabbregistrering av ISV-kontakter", () => {
     fireEvent.blur(emails[2]);
     await waitFor(() => expect(call).toHaveBeenCalledWith({ action: "save_extra_contact", vendor_slug: "beta", contact_name: "", contact_email: "kim@beta.se", contact_title: "", contact_linkedin: "" }));
   });
+
+  it("en person ur kontaktregistret blir kontakt först när man väljer Lägg till", async () => {
+    const call = vi.fn().mockResolvedValue({ ok: true });
+    render(<IsvContactQuickList rows={[row("acme", "Acme", { register_contacts: [{ id: "r1", name: "Ida Ny", email: "ida@acme.se", phone: "070-1" }] })]} call={call} onChanged={vi.fn()} />);
+    expect(screen.getByText("Ida Ny · ida@acme.se · 070-1")).toBeInTheDocument();
+    expect(call).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Lägg till Ida Ny som kontakt hos Acme" }));
+    await waitFor(() => expect(call).toHaveBeenCalledWith({ action: "save_contact", vendor_slug: "acme", contact_name: "Ida Ny", contact_email: "ida@acme.se" }));
+  });
 });

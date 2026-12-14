@@ -1,3 +1,7 @@
+## Kontaktregister från fil (Thomas 2026-12-14)
+- [x] 743 personer inlästa i kontaktregistret med telefon och koppling till partner eller ISV-leverantör; personer utan e-post sparas som namn.
+- [x] ISV-kontakter visas som förslag per leverantör i ISV-kampanjen och läggs till med ett klick; ingen läggs automatiskt på månadsbrevets lista.
+
 ## Enkla profileringslänkar (Thomas 2026-12-11)
 - [x] En gemensam knapp högst upp i Redaktionen för partner, ISV och Premiumpartner med egna appar.
 - [x] Ny partner eller ISV behöver inte läggas upp i förväg; appvarumärket kopplas till vald Premiumpartner.

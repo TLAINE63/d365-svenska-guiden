@@ -1,5 +1,7 @@
 import { z } from 'zod';
-export const wrappedContactSchema = z.object({ company_name: z.string().trim().min(1, 'Ange företagsnamn.').max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email('Ange en giltig e-postadress.').max(255), audience: z.enum(['partner','isv','microsoft','csp','other']) });
+export const wrappedContactSchema = z.object({ company_name: z.string().trim().min(1, 'Ange företagsnamn.').max(160), contact_name: z.string().trim().max(120), email: z.union([z.literal(''), z.string().trim().email('Ange en giltig e-postadress.').max(255)]), phone: z.string().trim().max(40).optional(), audience: z.enum(['partner','isv','microsoft','csp','other']) }).refine(v => Boolean(v.contact_name || v.email), 'Ange kontaktperson eller e-post.');
+/** A register contact is a report recipient only when it has an e-mail address; people without one are kept to be completed later. */
+export const registerRecipients = <T extends { email: string | null }>(contacts: T[]) => contacts.filter((c): c is T & { email: string } => Boolean(c.email));
 /** Most mail services stop a message with more recipients than this. */
 export const DRAFT_MAX_RECIPIENTS = 500;
 export type RecipientGroup = 'premium' | 'basic' | 'isv' | 'other';

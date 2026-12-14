@@ -12,7 +12,7 @@ import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock, isRepor
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pageStage.ts';
 import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
 
-const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.string().trim().email().max(255).transform(v=>v.toLowerCase()), audience: z.enum(['partner','isv','microsoft','csp','other']) });
+const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.union([z.literal(''), z.string().trim().email().max(255)]).transform(v=>v.toLowerCase() || null), phone: z.string().trim().max(40).optional().transform(v=>v || null), audience: z.enum(['partner','isv','microsoft','csp','other']) }).refine(v=>Boolean(v.contact_name || v.email));
 const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom','addons']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
 // Paginate every source. A long Wrapped must not silently stop at the API's first 1,000 rows.
 async function all(db: any, table: string, columns: string, time?: string, start?: string, until?: string) {

@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  contactDone, contactLineError, contactListRows, normalizeContactLine,
+  contactDone, contactLineError, contactListRows, normalizeContactLine, registerSuggestions,
   type CampaignRow, type ContactLineValues, type ContactListFilter, type ContactListSort,
 } from "@/lib/isvOffer";
 
@@ -64,6 +64,17 @@ function VendorContacts({ row, call, onChanged, onTouched }: { row: CampaignRow;
   const touch = () => onTouched(row.vendor_slug, done);
   const main: ContactLineValues = { name: row.contact?.name ?? "", title: row.details?.contact_title ?? "", email: row.contact?.email ?? "", linkedin: row.details?.contact_linkedin ?? "" };
   const inherited = row.contact && row.contact.source !== "Leverantörskontakt" ? row.contact.source : "";
+  const suggestions = registerSuggestions(row);
+  const [adding, setAdding] = useState("");
+  // En registerperson med e-post blir första kontakt när leverantören saknar egen, annars ytterligare kontakt.
+  async function addSuggestion(c: { id: string; name: string; email: string | null }) {
+    if (adding) return; setAdding(c.id); touch();
+    try {
+      const asMain = Boolean(c.email) && !main.email;
+      await call(asMain ? { action: "save_contact", vendor_slug: row.vendor_slug, contact_name: c.name, contact_email: c.email } : { action: "save_extra_contact", vendor_slug: row.vendor_slug, contact_name: c.name, contact_email: c.email ?? "", contact_title: "", contact_linkedin: "" });
+      await onChanged();
+    } catch { /* förslaget står kvar och kan väljas igen */ } finally { setAdding(""); }
+  }
   const body = (v: ContactLineValues) => ({ vendor_slug: row.vendor_slug, contact_name: v.name, contact_email: v.email, contact_title: v.title, contact_linkedin: v.linkedin });
 
   return (
@@ -91,6 +102,19 @@ function VendorContacts({ row, call, onChanged, onTouched }: { row: CampaignRow;
             onSave={async (v) => { touch(); await call({ action: "save_extra_contact", ...body(v) }); await onChanged(); setDrafts((d) => d.filter((x) => x !== id)); }}
             onDelete={() => setDrafts((d) => d.filter((x) => x !== id))} />
         ))}
+        {suggestions.length > 0 && (
+          <div data-register-suggestions className="rounded-md border border-border bg-muted/40 p-3">
+            <p className="text-sm font-medium">I kontaktregistret ({suggestions.length})</p>
+            <ul className="mt-1 divide-y divide-border">
+              {suggestions.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 text-sm">
+                  <span className="min-w-0 break-words">{[c.name, c.email || "e-post saknas", c.phone].filter(Boolean).join(" · ")}</span>
+                  <Button variant="outline" size="sm" disabled={Boolean(adding)} aria-label={`Lägg till ${c.name || c.email} som kontakt hos ${row.vendor_name}`} onClick={() => void addSuggestion(c)}>{adding === c.id ? "Lägger till…" : "Lägg till"}</Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <button type="button" className="inline-flex items-center gap-1 text-sm text-primary underline" onClick={() => { touch(); setDrafts((d) => [...d, `${Date.now()}-${d.length}`]); }}>
           <Plus className="h-3.5 w-3.5" />Fler kontakter hos {row.vendor_name}
         </button>

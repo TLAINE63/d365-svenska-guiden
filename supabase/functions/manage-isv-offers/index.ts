@@ -111,7 +111,9 @@ Deno.serve(async (req) => {
     }
 
     // list
-    const [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR] = await Promise.all([
+    const [registerR, vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR] = await Promise.all([
+      // Kontaktregistret: visas som förslag per leverantör och blir kampanjkontakt först när redaktören väljer det.
+      db.from('wrapped_report_contacts').select('id, vendor_slug, contact_name, email, phone').not('vendor_slug', 'is', null).order('contact_name'),
       db.from('isv_vendors').select('slug, name, website, logo_url, premium_vendor, information_status').order('name'),
       db.from('isv_solutions').select('solution_id, name, vendor_slug, category, products, geo, short_description, premium_product, sort_order').eq('is_published', true).eq('publish_d365', true).order('sort_order').order('name'),
       db.from('isv_vendor_internal').select('vendor_slug, contact_name, contact_email, contact_title, contact_linkedin, logo_candidate_url, logo_source, logo_status'),
@@ -120,7 +122,9 @@ Deno.serve(async (req) => {
       db.from('isv_offers').select('*'),
       db.from('isv_vendor_contacts').select('id, vendor_slug, contact_name, contact_email, contact_title, contact_linkedin').order('created_at'),
     ]);
-    for (const r of [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR]) if (r.error) throw r.error;
+    for (const r of [vendorsR, solutionsR, internalR, overridesR, invitesR, offersR, extraR, registerR]) if (r.error) throw r.error;
+    const register = new Map<string, { id: string; name: string; email: string | null; phone: string | null }[]>();
+    for (const c of registerR.data ?? []) { const list = register.get(c.vendor_slug) ?? []; list.push({ id: c.id, name: c.contact_name, email: c.email, phone: c.phone }); register.set(c.vendor_slug, list); }
     const extras = new Map<string, { id: string; name: string | null; email: string | null; title: string | null; linkedin: string | null }[]>();
     for (const c of extraR.data ?? []) { const list = extras.get(c.vendor_slug) ?? []; list.push({ id: c.id, name: c.contact_name, email: c.contact_email, title: c.contact_title, linkedin: c.contact_linkedin }); extras.set(c.vendor_slug, list); }
     const solutions = solutionsR.data ?? [];
@@ -154,6 +158,7 @@ Deno.serve(async (req) => {
         products: products.map((p) => ({ id: p.solution_id, name: p.name, category: p.category, apps: p.products ?? [], geo: p.geo ?? [], short_description: p.short_description })),
         contact,
         extra_contacts: extras.get(v.slug) ?? [],
+        register_contacts: register.get(v.slug) ?? [],
         verified: v.information_status === 'verified',
         details: { contact_title: i?.contact_title ?? null, contact_linkedin: i?.contact_linkedin ?? null, logo_candidate_url: i?.logo_candidate_url ?? null, logo_source: i?.logo_source ?? null, logo_status: i?.logo_status ?? 'saknas' },
         offer: o ? { token: o.token, revoked_at: o.revoked_at, sent_at: o.sent_at, note: o.note, first_viewed_at: o.first_viewed_at, last_viewed_at: o.last_viewed_at, view_count: o.view_count, pdf_downloaded_at: o.pdf_downloaded_at, order_started_at: o.order_started_at, ordered_at: o.ordered_at, order_id: o.order_id, declined_at: o.declined_at ?? null, company_checked_at: o.company_checked_at ?? null, contact_checked_at: o.contact_checked_at ?? null, confirmation_sent_at: o.confirmation_sent_at ?? null } : null,
