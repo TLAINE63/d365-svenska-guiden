@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -101,7 +101,17 @@ export default function IsvProfile() {
   const baseUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/isv-profile`;
   const apikey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const isVendor = invitation?.scope === "vendor";
-  const [view, setView] = useState<"profile" | "stats">("profile");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedView = searchParams.get("vy");
+  const view = requestedView === "stats" ? "stats" : requestedView === "products" && isVendor ? "products" : "profile";
+  const setView = (next: "profile" | "products" | "stats") => {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous);
+      if (next === "profile") params.delete("vy");
+      else params.set("vy", next);
+      return params;
+    });
+  };
 
   const load = async () => {
     if (!token) return;
@@ -256,7 +266,7 @@ export default function IsvProfile() {
           {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
           {isNew ? "Skicka in produkten" : "Skicka in ändringen"}
         </Button>
-        {isVendor && <Button variant="outline" onClick={() => setEditing(null)}>Tillbaka till översikten</Button>}
+        {isVendor && <Button variant="outline" onClick={() => setEditing(null)}>Tillbaka till era produkter</Button>}
         {!productFormValid(form, isNew) && (
           <Badge variant="outline">{isNew ? "Ange namn, minst en produkt och en beskrivning" : "Välj minst en produkt och skriv en beskrivning"}</Badge>
         )}
@@ -301,10 +311,10 @@ export default function IsvProfile() {
         )}
 
         {!loading && !error && !done && invitation && (
-          <div role="tablist" aria-label="Profilvy" className="mx-auto mb-8 flex w-full max-w-md rounded-full border border-border bg-card p-1 shadow-sm">
-            {([["profile", "Er profil"], ["stats", "Statistik & marknad"]] as const).map(([k, l]) => (
+          <div role="tablist" aria-label="Profilvy" className="mx-auto mb-8 flex w-full max-w-2xl rounded-full border border-border bg-card p-1 shadow-sm">
+            {([["profile", isVendor ? "Leverantörsprofil" : "Er profil"], ...(isVendor ? [["products", "Era produkter"] as const] : []), ["stats", "Statistik & marknad"]] as const).map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}
-                className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${view === k ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
+                className={`flex-1 rounded-full px-2 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${view === k ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
                 {l}
               </button>
             ))}
@@ -316,10 +326,10 @@ export default function IsvProfile() {
         <div hidden={view === "stats"}>
         {!loading && !error && !done && invitation && !isVendor && productEditor(false, `Beskriv ${invitation.solution_name}`)}
 
-        {!loading && !error && !done && invitation && isVendor && editing && productEditor(editing.id === null, editing.id === null ? "Lägg till en produkt" : `Uppdatera ${editing.name}`)}
+        {!loading && !error && !done && invitation && isVendor && editing && view === "products" && productEditor(editing.id === null, editing.id === null ? "Lägg till en produkt" : `Uppdatera ${editing.name}`)}
 
-        {!loading && !error && !done && invitation && isVendor && !editing && (
-          <div className="space-y-8">
+        {!loading && !error && !done && invitation && isVendor && (
+          <div hidden={view === "products" && !!editing} className="space-y-8">
             <div>
               <h1 className="text-3xl font-semibold text-foreground mb-2">{vendor?.name || invitation.solution_name} på d365.se</h1>
               <p className="text-muted-foreground">
@@ -327,7 +337,7 @@ export default function IsvProfile() {
               </p>
             </div>
 
-            <Card>
+            <Card hidden={view !== "profile"}>
               <CardHeader>
                 <CardTitle className="text-lg flex flex-wrap items-center gap-2">
                   Leverantörsprofil
@@ -385,7 +395,7 @@ export default function IsvProfile() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card hidden={view !== "products"}>
               <CardHeader>
                 <CardTitle className="text-lg">Era produkter</CardTitle>
                 <CardDescription>Varje produkt har egen informationsstatus. Uppdatera eller bekräfta dem var för sig.</CardDescription>
