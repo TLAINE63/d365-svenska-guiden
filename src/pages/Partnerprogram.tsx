@@ -372,11 +372,8 @@ const Partnerprogram = () => {
               </Button>
               <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
             </div>
-            <div className="mt-8 grid gap-5 lg:grid-cols-2 text-muted-foreground">
-              <p>Köpresan börjar långt innan en potentiell kund kontaktar en Microsoftpartner. Företag söker information, jämför lösningar, undersöker kostnader, identifierar krav och utvärderar vilka partners som har rätt kompetens. På d365.se möter vi företag under hela den processen.</p>
-              <p>Som Premiumpartner presenterar ni er kompetens, era kundreferenser och ert erbjudande i en relevant miljö utanför era egna marknadskanaler, samtidigt som ni får insikter i vad potentiella kunder faktiskt efterfrågar. Vi arbetar dessutom aktivt med att identifiera kundbehov och förmedla kvalificerade affärsmöjligheter till relevanta partners.</p>
-            </div>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-3 text-sm text-foreground">
+            <p className="mt-4 text-muted-foreground">Kunden jämför lösningar, kostnader och partners långt innan ni blir kontaktade. Som Premiumpartner möter ni köparen redan då med er kompetens och era kundcase, och ser vad kunderna efterfrågar. Vi förmedlar dessutom kvalificerade affärsmöjligheter till relevanta partners.</p>
+            <ul className="mt-3 grid gap-x-3 gap-y-1.5 sm:grid-cols-3 text-sm text-foreground">
               {[["Synlighet", "Genom hela köpresan"], ["Marknadsinsikter", "Förstå kundernas intresse"], ["Affärsförmedling", "Kvalificerade affärsmöjligheter"]].map(([t, d]) => (
                 <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" /><span><strong>{t}</strong> · {d}</span></li>
               ))}
