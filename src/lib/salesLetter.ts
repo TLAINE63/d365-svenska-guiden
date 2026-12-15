@@ -1,7 +1,7 @@
 import { FINDERS_FEE_CAP_TEXT, ORDER_PRICES } from "@/lib/partnerOrder";
 import { ORGANIZATION } from "@/data/organization";
 import purposeImage from "@/assets/partner-mail-kopare-och-partner.jpg.asset.json";
-import shortOffer from "@/assets/partnererbjudande-2027-centrerad.pdf.asset.json";
+import shortOffer from "@/assets/partnererbjudande-2027-ny-framsida.pdf.asset.json";
 
 /**
  * Säljbrev Premium: samma siffror och villkor som Säljunderlaget, som mejlsäker HTML.
