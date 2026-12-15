@@ -67,7 +67,14 @@ const IsvProgram = () => {
       <FAQSchema faqs={faqs} />
       <Navbar />
       <main>
-        <ProgramNavigation audience="isv" sections={programSections} />
+        <ProgramNavigation audience="isv" sections={programSections} action={
+          <Button asChild variant="outline" className="ml-auto">
+            <a href={PARTNER_BOOKING_URL} target="_blank" rel="noopener noreferrer">
+              <Calendar className="w-4 h-4 mr-2" aria-hidden="true" />
+              Boka avtalsmöte med Thomas
+            </a>
+          </Button>
+        } />
 
         <section className="bg-secondary text-foreground pb-10 lg:pb-12 border-b border-border">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 lg:pt-5">
