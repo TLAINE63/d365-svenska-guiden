@@ -12,6 +12,7 @@ import IsvProfileCheck from "@/components/isv/IsvProfileCheck";
 import IsvOrderDialog from "@/components/IsvOrderDialog";
 import ProgramNavigation from "@/components/ProgramNavigation";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
+import isvOfferPdf from "@/assets/isv-erbjudande-2027.pdf.asset.json";
 
 const breadcrumbs = [
   { name: "Hem", url: "https://d365.se/" },
@@ -88,7 +89,7 @@ const IsvProgram = () => {
                 </a>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <a href="/downloads/d365_isv_erbjudande_2027_v3.pdf" download="d365_isv_erbjudande_2027.pdf">Ladda ner ISV-erbjudandet (PDF)</a>
+                <a href={isvOfferPdf.url} download="d365-isv-erbjudande-2027.pdf">Ladda ner ISV-erbjudandet (PDF)</a>
               </Button>
             </div>
           </div>
