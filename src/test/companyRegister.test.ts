@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { companyRoles, listChange, matchesRole, matchesSalesStatus, reportState, subscriptionState, uniqueEmails } from '@/lib/companyRegister';
+import { canReceiveIsvNewsletter, companyRoles, listChange, matchesRole, matchesSalesStatus, reportState, subscriptionState, uniqueEmails } from '@/lib/companyRegister';
 
 describe('huvudregistret', () => {
+  it('låter ISV-prospekt få ISV-brevet utan en publik katalogpost', () => {
+    expect(canReceiveIsvNewsletter({ is_isv: true, vendor_slug: null })).toBe(true);
+    expect(canReceiveIsvNewsletter({ vendor_slug: '4ps', is_isv: false })).toBe(true);
+    expect(canReceiveIsvNewsletter({ is_partner: true, is_isv: false })).toBe(false);
+    expect(canReceiveIsvNewsletter({})).toBe(false);
+    expect(canReceiveIsvNewsletter(null)).toBe(false);
+  });
   it('låter ett företag vara både Solution Partner och ISV', () => {
     expect(companyRoles({ partner_slug: 'a', vendor_slug: 'b' })).toEqual({ partner: true, isv: true });
     expect(companyRoles({ is_partner: true })).toEqual({ partner: true, isv: false });

@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3.23.8';
 import { verifyAdminJWT } from '../_shared/isvAuth.ts';
 import { isvLevel, isvLevelFields, partnerLevel, partnerLevelFields } from '../_shared/publicationLevel.ts';
-import { listChange, reportState, subscriptionState, REGISTER_LIST_IDS, SALES_STATUS_IDS, type ListState } from '../_shared/companyRegister.ts';
+import { canReceiveIsvNewsletter, listChange, reportState, subscriptionState, REGISTER_LIST_IDS, SALES_STATUS_IDS, type ListState } from '../_shared/companyRegister.ts';
 
 /**
  * Huvudregistret för partnerföretag och kontakter (admin och redaktör).
@@ -64,7 +64,7 @@ async function contactWithCompany(db: any, id: string) {
   const { data: contact, error } = await db.from('wrapped_report_contacts').select('id,email,contact_name,company_id').eq('id', id).maybeSingle();
   if (error) throw error;
   if (!contact) throw new Refusal('Kontakten hittades inte.', 404);
-  const { data: company, error: cErr } = await db.from('register_companies').select('id,name,partner_slug,vendor_slug').eq('id', contact.company_id).maybeSingle();
+  const { data: company, error: cErr } = await db.from('register_companies').select('id,name,partner_slug,vendor_slug,is_isv').eq('id', contact.company_id).maybeSingle();
   if (cErr) throw cErr;
   return { contact, company };
 }
@@ -80,7 +80,7 @@ async function setNewsletter(db: any, list: 'partner' | 'isv', email: string, sl
   const change = listChange(subscriptionState(row, await isSuppressed(db, email)), on);
   if (change === 'blocked') throw new Refusal('Personen har själv avregistrerat sig eller adressen är spärrad. Det går inte att ändra härifrån.', 409);
   if (change === 'add') {
-    if (!slug) throw new Refusal(list === 'partner' ? 'Företaget saknar partnerpost på sajten, så partnerbrevet har inget innehåll för det.' : 'Företaget saknar leverantörspost på sajten, så ISV-brevet kan inte kopplas.');
+    if (list === 'partner' && !slug) throw new Refusal('Företaget saknar partnerpost på sajten, så partnerbrevet har inget innehåll för det.');
     const { error: addError } = await db.rpc('newsletter_register_contact', { _email: email, _list: list, _slug: slug, _company: company, _name: name || null });
     if (addError) throw addError;
     const { data: saved } = await db.from('newsletter_subscribers').select('id').eq('email', email).eq('list', list).maybeSingle();
@@ -186,7 +186,10 @@ Deno.serve(async (req) => {
       const { contact, company } = await contactWithCompany(db, d.contact_id);
       if (!contact.email) throw new Refusal('Kontakten saknar e-postadress.');
       if (d.list === 'partner_newsletter') await setNewsletter(db, 'partner', contact.email, company?.partner_slug ?? null, company?.name ?? '', contact.contact_name, d.on);
-      else if (d.list === 'isv_newsletter') await setNewsletter(db, 'isv', contact.email, company?.vendor_slug ?? null, company?.name ?? '', contact.contact_name, d.on);
+      else if (d.list === 'isv_newsletter') {
+        if (d.on && !canReceiveIsvNewsletter(company)) throw new Refusal('Markera företaget som ISV i Huvudregistret för att lägga till kontakten i ISV-brevet.');
+        await setNewsletter(db, 'isv', contact.email, company?.vendor_slug ?? null, company?.name ?? '', contact.contact_name, d.on);
+      }
       else await setMonthlyReport(db, contact.email, company?.partner_slug ?? null, contact.contact_name, d.on);
       return response({ ok: true });
     }

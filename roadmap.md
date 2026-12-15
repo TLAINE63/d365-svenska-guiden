@@ -855,3 +855,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Profileringslänken: ett fält för leverantörens namn (känd leverantör används, ny läggs upp utan produkter) och ett för e-post; hela leverantören är förvalet.
 - [x] Relevans Business Central i lösningsformuläret och i katalogens detaljvy.
 - [ ] Inte kontrollerat inloggad: formuläret i Redaktionen (kräver inloggning).
+
+## ISV-brev för prospekt (Thomas 2026-12-15)
+- [x] Tillåt markerade ISV-företag utan publik katalogpost, med kvarvarande spärrar och avregistrering.
+- [x] Sex regeltester godkända, funktionen driftsatt och Pontus Haglund hos Numberskills vald på ISV-brevet i inloggad Redaktion, valet kvar efter omladdning. Inget mejl skickat.

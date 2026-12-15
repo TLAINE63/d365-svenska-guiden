@@ -50,6 +50,10 @@ export interface RegisterCompanyRoles { is_partner?: boolean | null; is_isv?: bo
 export function companyRoles(c: RegisterCompanyRoles) {
   return { partner: Boolean(c.partner_slug || c.is_partner), isv: Boolean(c.vendor_slug || c.is_isv) };
 }
+/** ISV-brevet används även för prospekt; en publik katalogpost krävs inte. */
+export function canReceiveIsvNewsletter(c: RegisterCompanyRoles | null | undefined) {
+  return Boolean(c && companyRoles(c).isv);
+}
 export type RoleFilter = 'all' | 'partner' | 'isv' | 'other';
 export function matchesRole(c: RegisterCompanyRoles, role: RoleFilter) {
   const r = companyRoles(c);
