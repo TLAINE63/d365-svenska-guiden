@@ -1,3 +1,7 @@
+## Köparkompassen (Thomas 2026-12-15)
+- [x] Uppladdad bild ersätter sida 4 i partnererbjudandet. Alla sidor visuellt granskade, sida 1–3 oförändrade och nedladdning kontrollerad.
+- [ ] Partnerprograms bildserie: väntar på Thomas val av plats, ersätta en bild eller lägga till som bild 8.
+
 ## Behovsbaserad katalogsökning (Thomas 2026-12-15)
 - [x] Problemfraser och flerordsökning med befintliga produktuppgifter, utan AI-påståenden eller ändrad ordning.
 - [x] 20 tester godkända. Problemsökning, produkt + funktion, produktnamn, nollträffar, rensning och de tre systemvyerna provade i webbläsaren. Mobil utan sidöverbredd.
