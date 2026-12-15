@@ -7,6 +7,7 @@ import ContactFormDialog from "@/components/ContactFormDialog";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { BreadcrumbSchema, FAQSchema, WebPageSchema } from "@/components/StructuredData";
+import IsvPresentation from "@/components/isv/IsvPresentation";
 import IsvProfileCheck from "@/components/isv/IsvProfileCheck";
 import IsvOrderDialog from "@/components/IsvOrderDialog";
 import ProgramNavigation from "@/components/ProgramNavigation";
@@ -42,6 +43,7 @@ const faqs = [
 
 const programSections = [
   { id: "for-isver", label: "Översikt" },
+  { id: "isv-presentation", label: "Inspiration" },
   { id: "priser-innehall", label: "Prislista" },
   { id: "isv-profilkoll", label: "Profiler & jämförelser" },
   { id: "verifiering", label: "Verifiering" },
@@ -57,7 +59,7 @@ const IsvProgram = () => {
         description="Visa er Dynamics 365-tilläggslösning med logotyp, webblänk och kontakt. ISV Presence 5 000 kr/år inkl. tre produkter, introduktionspris 3 500 kr första året."
         webPageSchema={false}
         canonicalPath="/isvprogram"
-        dateModified="2026-11-24"
+        dateModified="2026-12-15"
       />
       <BreadcrumbSchema items={breadcrumbs} />
       <WebPageSchema name="För ISV-leverantörer" description="ISV Presence för leverantörer av Dynamics 365-tilläggslösningar." url="https://d365.se/isvprogram/" />
@@ -107,6 +109,8 @@ const IsvProgram = () => {
             </ul>
           </div>
         </section>
+
+        <IsvPresentation />
 
         <section id="priser-innehall" className="pt-8 pb-14 scroll-mt-64">
           <div className="max-w-6xl mx-auto px-4">

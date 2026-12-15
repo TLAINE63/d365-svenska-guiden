@@ -1,3 +1,7 @@
+## ISV-presentation (Thomas 2026-12-15)
+- [x] Åtta inspirationsbilder om Det osynliga produktvalet på ISV-programsidan, manuell bläddring och förstoring. Priser, orderflöden och neutralitet oförändrade.
+- [x] Samtliga åtta bildval, gränsknappar, tangentbord, prisankare och förstoring kontrollerade på dator och mobil utan sidöverbredd; partnerpresentationen behåller sju bilder.
+
 ## Bläddringsbar partnerpresentation (Thomas 2026-12-15)
 - [x] Sju godkända bilder samlade på Partnerprogram före Premiumavsnittet, utspridda inspirationsbilder ersatta och profileringslänken behållen.
 - [x] Alla sju bildval, gränsknappar, prisankare, förstoring, tangentbord och svep provade i webbläsaren på dator och mobil. Ingen sidöverbredd; ambitioner och illustrationer tydligt skilda från mätdata.
