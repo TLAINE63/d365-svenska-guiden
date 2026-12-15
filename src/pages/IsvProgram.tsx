@@ -67,68 +67,63 @@ const IsvProgram = () => {
       <FAQSchema faqs={faqs} />
       <Navbar />
       <main>
-        <section className="nav-offset bg-secondary text-foreground pb-10 lg:pb-14 border-b border-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 md:pt-12">
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent border-b border-primary pb-4 mb-4">ISV-program 2027</p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight [text-wrap:balance]">
+        <ProgramNavigation audience="isv" sections={programSections} />
+
+        <section className="bg-secondary text-foreground pb-10 lg:pb-12 border-b border-border">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 lg:pt-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent border-b border-primary pb-2 mb-3">ISV-program 2027</p>
+            <h1 className="text-3xl sm:text-4xl font-bold leading-tight [text-wrap:balance]">
               När behovet uppstår, vilken lösning rekommenderar partnern?
             </h1>
-            <p className="mt-5 mb-8 text-lg sm:text-xl font-medium leading-snug border-l-4 border-primary pl-5">
+            <p className="mt-3 mb-5 text-base sm:text-lg font-medium leading-snug border-l-4 border-primary pl-4">
               Kunden söker en lösning på ett verksamhetsbehov. Partnern utvärderar alternativen, ofta med flera vägar framåt.
             </p>
             <div aria-label="Kundens köpprocess och partnerns val av lösning">
-              <h2 className="text-xl sm:text-2xl font-bold mb-4">Kundens köpprocess <span className="font-normal text-base">(förenklad)</span></h2>
-              <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <h2 className="text-lg sm:text-xl font-bold mb-2">Kundens köpprocess <span className="font-normal text-sm">(förenklad)</span></h2>
+              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   { title: "Research", text: "Identifiera behov och möjliga lösningar.", icon: Search },
                   { title: "Utvärdering", text: "Jämföra alternativ, nytta och totalekonomi.", icon: Layers },
                   { title: "Förankring", text: "Säkerställa värde, intern enighet och resurser.", icon: Users },
                   { title: "Beslut", text: "Välja lösning, partner och införande.", icon: ClipboardCheck },
                 ].map(({ title, text, icon: Icon }) => (
-                  <li key={title} className="flex items-center gap-4 rounded-lg bg-foreground text-background p-5">
-                    <Icon className="h-9 w-9 shrink-0" aria-hidden="true" />
-                    <div className="border-l border-background/40 pl-4"><h3 className="text-lg font-semibold text-inherit mb-1">{title}</h3><p className="text-sm leading-snug">{text}</p></div>
+                  <li key={title} className="flex items-center gap-3 rounded-lg bg-foreground text-background px-4 py-3">
+                    <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
+                    <div className="border-l border-background/40 pl-3"><h3 className="text-base font-semibold text-inherit mb-0.5">{title}</h3><p className="text-xs leading-snug">{text}</p></div>
                   </li>
                 ))}
               </ol>
-              <div className="mt-4 mb-7 flex items-center justify-between gap-3 rounded-lg bg-accent/10 px-4 py-4 text-accent">
-                <ArrowLeft className="w-8 h-8 shrink-0 hidden sm:block" aria-hidden="true" />
-                <p className="text-center text-lg sm:text-2xl font-bold flex-1">d365.se, gör er lösning synlig och relevant genom hela köpresan</p>
-                <ArrowRight className="w-8 h-8 shrink-0 hidden sm:block" aria-hidden="true" />
+              <div className="mt-2 mb-4 flex items-center justify-between gap-3 rounded-lg bg-accent/10 px-4 py-2 text-accent">
+                <ArrowLeft className="w-6 h-6 shrink-0 hidden sm:block" aria-hidden="true" />
+                <p className="text-center text-base sm:text-lg font-bold flex-1">d365.se, gör er lösning synlig och relevant genom hela köpresan</p>
+                <ArrowRight className="w-6 h-6 shrink-0 hidden sm:block" aria-hidden="true" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold mb-4">Partnerns val av lösning <span className="font-normal text-base">(i dialog med kunden)</span></h2>
-              <div className="grid gap-4 lg:grid-cols-[1fr_2fr_1.1fr] items-center">
-                <div className="rounded-lg border border-border bg-card p-5 flex items-center gap-4">
-                  <Handshake className="h-10 w-10 shrink-0 text-accent" aria-hidden="true" />
-                  <p className="font-semibold">Partnern analyserar behovet och lämnar förslag.</p>
+              <h2 className="text-lg sm:text-xl font-bold mb-2">Partnerns val av lösning <span className="font-normal text-sm">(i dialog med kunden)</span></h2>
+              <div className="grid gap-2 lg:grid-cols-[1fr_2fr_1.1fr] lg:items-stretch">
+                <div className="rounded-lg border border-border bg-card p-3 flex items-center gap-3">
+                  <Handshake className="h-8 w-8 shrink-0 text-accent" aria-hidden="true" />
+                  <p className="text-sm font-semibold">Partnern analyserar behovet och lämnar förslag.</p>
                 </div>
-                <ol className="space-y-3">
+                <ol className="space-y-2">
                   {[
                     { title: "ISV-lösning", text: "Etablerad tilläggslösning som kan lösa behovet utan egenutveckling.", icon: Box, highlighted: true },
                     { title: "Kundanpassning", text: "Skräddarsydd lösning vid unika eller mer komplexa behov.", icon: Code, highlighted: false },
                     { title: "Standard", text: "Ny funktionalitet i Dynamics\u00a0365 eller anpassning av befintlig funktion.", icon: Settings, highlighted: false },
                   ].map(({ title, text, icon: Icon, highlighted }) => (
-                    <li key={title} className={`flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border p-4 ${highlighted ? "bg-accent/10 border-accent/20" : "bg-card border-border"}`}>
-                      <div className={`flex gap-3 items-center sm:w-44 sm:shrink-0 ${highlighted ? "text-accent" : "text-foreground"}`}><Icon className="w-7 h-7 shrink-0" aria-hidden="true" /><h3 className="text-base font-semibold text-inherit">{title}</h3></div>
-                      <p className="text-sm sm:border-l sm:border-border sm:pl-4">{text}</p>
+                    <li key={title} className={`flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-lg border px-3 py-2 ${highlighted ? "bg-accent/10 border-accent/20" : "bg-card border-border"}`}>
+                      <div className={`flex gap-2 items-center sm:w-40 sm:shrink-0 ${highlighted ? "text-accent" : "text-foreground"}`}><Icon className="w-5 h-5 shrink-0" aria-hidden="true" /><h3 className="text-sm font-semibold text-inherit">{title}</h3></div>
+                      <p className="text-[13px] leading-snug sm:border-l sm:border-border sm:pl-3">{text}</p>
                     </li>
                   ))}
                 </ol>
-                <div className="rounded-lg bg-accent/10 p-5">
-                  <Target className="h-9 w-9 text-accent mb-3" aria-hidden="true" />
-                  <h3 className="text-xl font-bold text-accent mb-2">Er lösning på d365.se</h3>
-                  <p className="text-sm">Hjälp partnern att förstå när just er lösning passar och ta med den i kundens beslutsunderlag.</p>
+                <div className="rounded-lg bg-accent/10 p-3 flex flex-col justify-center">
+                  <div className="flex items-center gap-2 mb-1"><Target className="h-6 w-6 shrink-0 text-accent" aria-hidden="true" /><h3 className="text-base font-bold text-accent">Er lösning på d365.se</h3></div>
+                  <p className="text-[13px] leading-snug">Hjälp partnern att förstå när just er lösning passar och ta med den i kundens beslutsunderlag.</p>
                 </div>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">Illustration av möjliga lösningsval. Alternativen kan kombineras. Synlighet innebär inte garanterade rekommendationer eller affärer.</p>
-              <ul className="mt-6 pt-5 border-t border-border grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
-                {["Synlighet hos både kunder och partners", "Produktinformation i rätt köpfas", "Underlag för dialog om relevanta behov"].map((text) => <li key={text} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />{text}</li>)}
-              </ul>
+              <p className="mt-2 text-xs text-muted-foreground">Illustration av möjliga lösningsval. Alternativen kan kombineras. Synlighet innebär inte garanterade rekommendationer eller affärer.</p>
             </div>
-            <p className="mt-7 text-muted-foreground max-w-5xl">
-              d365.se hjälper företag att upptäcka och utvärdera tilläggslösningar för Microsoft&nbsp;Dynamics&nbsp;365. Genom vårt ISV-program kan du presentera din lösning för potentiella kunder och partners som söker information, jämför alternativ och undersöker hur de kan utveckla sin Dynamics&nbsp;365-miljö.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap gap-3">
               <ContactFormDialog subject="ISV Presence" buyerForm={false}>
                 <Button size="lg">
                   Anmäl intresse <ArrowRight className="w-4 h-4 ml-1" />
@@ -144,10 +139,14 @@ const IsvProgram = () => {
                 <a href={isvOfferPdf.url} download="d365-isv-erbjudande-2027.pdf"><Download className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" />Ladda ner ISV-erbjudandet (PDF)</a>
               </Button>
             </div>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+              {["Synlighet hos både kunder och partners", "Produktinformation i rätt köpfas", "Underlag för dialog om relevanta behov"].map((text) => <li key={text} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />{text}</li>)}
+            </ul>
+            <p className="mt-5 text-muted-foreground max-w-5xl">
+              d365.se hjälper företag att upptäcka och utvärdera tilläggslösningar för Microsoft&nbsp;Dynamics&nbsp;365. Genom vårt ISV-program kan du presentera din lösning för potentiella kunder och partners som söker information, jämför alternativ och undersöker hur de kan utveckla sin Dynamics&nbsp;365-miljö.
+            </p>
           </div>
         </section>
-
-        <ProgramNavigation audience="isv" sections={programSections} />
 
         <section id="for-isver" className="py-10 md:py-14 scroll-mt-64">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">

@@ -902,3 +902,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Säljbrev som beslutsunderlag
 - [x] Bild, två erbjudanden, rollruta och valfritt extra erbjudande i säljbrevet
 - [x] Förstasida med köpresebild enligt Thomas PDF (d365-partnererbjudande-2027-kort.pdf)
+
+## Programsidornas inledningar (Thomas 2026-12-15)
+- [x] Programväljaren överst, pil från Första kundkontakt till säljprocessens start och lägre inledningar på Partnerprogram och ISV-program; kontrollerat vid 1536x900, 1280 och 390 px.

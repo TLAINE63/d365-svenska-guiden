@@ -9,6 +9,7 @@ type ProgramNavigationProps = {
   sections: readonly { id: string; label: string }[];
 };
 
+/** Programmenyn ligger alltid först på sidan, direkt under sajtmenyn (egen marginal = menyhöjden). */
 /** Rullar så att avsnittets rubrik hamnar med luft under sajtmenyn och programmenyn. */
 function scrollToSection(id: string, bar: HTMLElement | null, smooth: boolean) {
   const target = document.getElementById(id);
@@ -47,9 +48,9 @@ export default function ProgramNavigation({ audience, sections, action }: Progra
   }, [sections]);
 
   return (
-    <div ref={barRef} className="relative lg:sticky lg:top-[104px] z-40 border-b border-border bg-background/95 backdrop-blur">
+    <div ref={barRef} className="relative mt-[var(--site-nav-h)] lg:sticky lg:top-[var(--site-nav-h)] z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        <nav aria-label="Välj program" className="flex flex-wrap items-center gap-2 border-b border-border py-3">
+        <nav aria-label="Välj program" className="flex flex-wrap items-center gap-2 border-b border-border py-2">
           <Button asChild variant={audience === "partners" ? "default" : "outline"}>
             <Link to="/partnerprogram/" aria-current={audience === "partners" ? "page" : undefined}>Dynamics&nbsp;365-partners</Link>
           </Button>
@@ -58,7 +59,7 @@ export default function ProgramNavigation({ audience, sections, action }: Progra
           </Button>
           {action}
         </nav>
-        <nav aria-label={audience === "partners" ? "Partnerprogrammets avsnitt" : "ISV-programmets avsnitt"} className="-mx-4 flex gap-1 overflow-x-auto whitespace-nowrap px-4 py-2 sm:mx-0 sm:px-0 lg:flex-wrap lg:py-3">
+        <nav aria-label={audience === "partners" ? "Partnerprogrammets avsnitt" : "ISV-programmets avsnitt"} className="-mx-4 flex gap-1 overflow-x-auto whitespace-nowrap px-4 py-1.5 sm:mx-0 sm:px-0 lg:flex-wrap">
           {sections.map((section) => (
             <Button key={section.id} asChild variant="ghost" size="sm" className="shrink-0">
               <a href={`#${section.id}`} onClick={(e) => {

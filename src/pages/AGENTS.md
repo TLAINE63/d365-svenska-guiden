@@ -29,3 +29,4 @@
 - Partnerprogram opens with the approved invisible buyer journey as responsive HTML (buyer stages, guidance band and partner sales stages), not a text-bearing raster; retain its existing offer download and actions so mobile readers and assistive tools can use the same content.
 
 - IsvProgram opens with responsive HTML for the approved buyer stages and three solution paths (ISV, customization, standard); its illustration is not a recommendation guarantee and never changes catalogue logic, terms or the approved PDF download.
+- Partnerprogram and IsvProgram render ProgramNavigation first, directly under the site menu (it carries its own menu-height margin), and keep the opening compact so the heading, process graphic and buttons fit one desktop screen; longer intro copy sits below the buttons, and "Första kundkontakt" points to the first sales step (Thomas 2026-12-15).
