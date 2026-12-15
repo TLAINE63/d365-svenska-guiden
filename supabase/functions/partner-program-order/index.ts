@@ -50,10 +50,16 @@ Deno.serve(async req=>{
     let vendorName:string|null=null;let productNames:string[]=[];let offerSlug:string|null=null;
     if(d.offer_vendor||d.offer_token){
      // Erbjudandet pekas ut med leverantörens kortnamn; äldre sidor skickar länkens nyckel.
-     const q=db.from('isv_offers').select('vendor_slug,revoked_at');
+     const q=db.from('isv_offers').select('vendor_slug,revoked_at,order_started_at');
      const {data:offer}=await (d.offer_vendor?q.eq('vendor_slug',d.offer_vendor):q.eq('token',d.offer_token!)).maybeSingle();
      if(offer&&!offer.revoked_at){
       offerSlug=offer.vendor_slug;
+      // Only the handler that created this order may attribute it. Replays cannot retarget an existing order.
+      if(!prior){
+       const now=new Date().toISOString();
+       const {error:trackingError}=await db.from('isv_offers').update({order_id:row.id,ordered_at:now,order_started_at:offer.order_started_at??now}).eq('vendor_slug',offerSlug).is('order_id',null).is('revoked_at',null);
+       if(trackingError)throw trackingError;
+      }
       const [{data:v},{data:ps}]=await Promise.all([db.from('isv_vendors').select('name').eq('slug',offer.vendor_slug).maybeSingle(),db.from('isv_solutions').select('name').eq('vendor_slug',offer.vendor_slug).eq('is_published',true).eq('publish_d365',true).order('sort_order').order('name')]);
       vendorName=v?.name??null;productNames=(ps??[]).map(p=>p.name);
      }

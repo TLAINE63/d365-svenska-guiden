@@ -1,3 +1,8 @@
+## Fem valda säkerhetsfynd (Thomas 2026-12-15)
+- [x] Privat IP-uppslag borttaget från köparhändelser. ISV-orderkoppling flyttad till faktisk nyskapad beställning, inte besökarens ordernummer eller upprepade anrop.
+- [x] 39 tester godkända, driftsatta tjänster stoppar obehöriga anrop utan testärenden eller mejl. Tre fynd gäller avsiktliga flöden och avfärdas: öppet underlagsformulär och partnerns egna bekräftade uppgifter, inte redaktionell verifiering.
+- [ ] ISV-fyndet är delvis åtgärdat men kvarstår för offentliga besöks- och nedladdningsräknare. Att stänga av dessa väntar på Thomas beslut; inga nya nycklar införs och historiken lämnas oförändrad.
+
 ## Köparkompassen (Thomas 2026-12-15)
 - [x] Uppladdad bild ersätter sida 4 i partnererbjudandet. Alla sidor visuellt granskade, sida 1–3 oförändrade och nedladdning kontrollerad.
 - [x] Köparkompassen tillagd som ny bild 3 i Partnerprograms åttabildsserie, tidigare bilder behållna.

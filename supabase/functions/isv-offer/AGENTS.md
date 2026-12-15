@@ -1,0 +1,2 @@
+# Public ISV offers
+- Keep name-only offer reads and interest counters public; reject visitor-supplied order attribution because only partner-program-order may associate a newly created order with its offer.

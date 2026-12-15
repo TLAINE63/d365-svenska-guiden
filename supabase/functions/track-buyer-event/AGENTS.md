@@ -1,0 +1,2 @@
+# Buyer event ingestion
+- Mark internal activity only from a verified signed staff marker, never a private IP lookup, so anonymous activity cannot query staff network rules; track-visitor retains its separate network classification.

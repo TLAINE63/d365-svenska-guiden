@@ -26,6 +26,8 @@ Deno.serve(async (req) => {
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return response({ error: 'Ogiltig begäran.' }, 400);
     const d = parsed.data; const db = createClient(url, key);
+    // Orders are attributed by the order handler, never by a visitor supplying an order id.
+    if (d.action === 'event' && d.event === 'ordered') return response({ error: 'Beställningar registreras vid beställningen.' }, 403);
     const find = (column: 'token' | 'vendor_slug', value: string) => db.from('isv_offers').select('vendor_slug, revoked_at, view_count, first_viewed_at, pdf_downloaded_at, order_started_at, order_id').eq(column, value).maybeSingle();
     let { data: offer, error } = d.token ? await find('token', d.token) : { data: null, error: null };
     if (error) throw error;
@@ -46,13 +48,6 @@ Deno.serve(async (req) => {
       if (!offer.pdf_downloaded_at) await db.from('isv_offers').update({ pdf_downloaded_at: now }).eq('vendor_slug', offer.vendor_slug);
     } else if (d.event === 'order_started') {
       if (!offer.order_started_at) await db.from('isv_offers').update({ order_started_at: now }).eq('vendor_slug', offer.vendor_slug);
-    } else if (d.event === 'ordered') {
-      // Räknas bara när beställningen verkligen finns: en ISV-beställning skapad den senaste timmen.
-      if (!d.order_id) return response({ error: 'Beställningsnummer saknas.' }, 400);
-      const { data: order } = await db.from('partner_program_orders').select('id, selection, created_at').eq('id', d.order_id).maybeSingle();
-      const fresh = order && (order.selection as { kind?: string })?.kind === 'isv' && Date.now() - new Date(order.created_at).getTime() < 3600000;
-      if (!fresh) return response({ error: 'Beställningen kunde inte kopplas.' }, 400);
-      if (!offer.order_id) await db.from('isv_offers').update({ order_id: order.id, ordered_at: now, order_started_at: offer.order_started_at ?? now }).eq('vendor_slug', offer.vendor_slug);
     } else return response({ error: 'Händelse saknas.' }, 400);
     return response({ ok: true });
   } catch {

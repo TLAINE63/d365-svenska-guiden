@@ -52,14 +52,11 @@ Deno.serve(async (req) => {
     if (!path) return json({ error: { event_type: ["Händelsen stöds inte för verktyget."] } }, 400);
 
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-    // Adressen som plattformens sista led har satt jämförs med admins lista, samma ordning som i track-visitor.
-    const rawIp = (req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "").toLowerCase();
-    const ip = /^[0-9a-f:.]{3,45}$/.test(rawIp) ? rawIp : "";
+    // Public buyer events never query the private staff IP list. Only a signed staff marker counts.
     const marked = await internalMarkerOk(internal);
-    const [stageRules, tagRules, ips] = await Promise.all([
+    const [stageRules, tagRules] = await Promise.all([
       db.from("page_stage_rules").select("pattern,stage,priority,active,existing_customer_context"),
       db.from("page_tag_rules").select("pattern,tags,active"),
-      ip && !marked ? db.from("internal_traffic_ips").select("ip").eq("ip", ip).limit(1) : Promise.resolve({ data: [], error: null }),
     ]);
     if (stageRules.error || tagRules.error) throw stageRules.error || tagRules.error;
     const rules = sortStageRules((stageRules.data ?? []) as PageStageRule[]);
@@ -72,7 +69,7 @@ Deno.serve(async (req) => {
       stage: activityStage(rules, { path, base: BUYER_EVENT_TOOLS[tool].base }),
       product_tags: tagsForPath((tagRules.data ?? []) as PageTagRule[], path),
       existing_customer_context: existingCustomerContextForPath(rules, path) || existingCustomerContextForPath(rules, BUYER_EVENT_TOOLS[tool].base),
-      is_internal: marked || (ips.data ?? []).length > 0,
+      is_internal: marked,
     }, { onConflict: "session_id,event_type,tool,step", ignoreDuplicates: true }).select("id");
     if (error) throw error;
     return json({ ok: true, recorded: (data ?? []).length > 0 });

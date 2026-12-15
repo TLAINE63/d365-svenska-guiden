@@ -64,10 +64,10 @@ export default function IsvOffer() {
 
   // Kampanjens egna steg. Interna granskningar från Redaktionen räknas inte.
   const sent = useRef(new Set<string>());
-  const event = (name: 'viewed' | 'pdf' | 'order_started' | 'ordered', order_id?: string) => {
-    if (internal || !vendor || (sent.current.has(name) && name !== 'ordered')) return;
+  const event = (name: 'viewed' | 'pdf' | 'order_started') => {
+    if (internal || !vendor || sent.current.has(name)) return;
     sent.current.add(name);
-    void supabase.functions.invoke('isv-offer', { body: { vendor: vendor.slug, action: 'event', event: name, ...(order_id ? { order_id } : {}) } }).catch(() => undefined);
+    void supabase.functions.invoke('isv-offer', { body: { vendor: vendor.slug, action: 'event', event: name } }).catch(() => undefined);
   };
   // Adressen är bara leverantörens kortnamn. Äldre länkar med nyckel rättas utan nytt besök.
   const named = !!vendor && vendorSlug === vendor.slug && !token;
@@ -260,7 +260,7 @@ export default function IsvOffer() {
           <p>{ORGANIZATION.name} drivs av {ORGANIZATION.legalName}.</p>
         </section>
       </main>
-      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} offerVendor={vendor.slug} defaultStart={start} onPdf={() => event('pdf')} onOrdered={(id) => event('ordered', id)} />
+      <IsvOrderDialog open={order} onOpenChange={setOrder} company={vendor.name} offerVendor={vendor.slug} defaultStart={start} onPdf={() => event('pdf')} />
     </div>
   );
 }
