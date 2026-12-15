@@ -372,7 +372,7 @@ const Partnerprogram = () => {
               </Button>
               <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
             </div>
-            <p className="mt-4 text-muted-foreground">Kunden jämför lösningar, kostnader och partners långt innan ni blir kontaktade. Som Premiumpartner möter ni köparen redan då med er kompetens och era kundcase, och ser vad kunderna efterfrågar. Vi förmedlar dessutom kvalificerade affärsmöjligheter till relevanta partners.</p>
+            <p className="mt-4 text-muted-foreground">Kunden jämför lösningar, kostnader och partners långt innan ni blir kontaktade. Som Premiumpartner möter ni köparen redan då med er kompetens och era kundcase och ser vad kunderna efterfrågar. Vi förmedlar dessutom kvalificerade affärsmöjligheter till relevanta partners.</p>
             <ul className="mt-3 grid gap-x-3 gap-y-1.5 sm:grid-cols-3 text-sm text-foreground">
               {[["Synlighet", "Genom hela köpresan"], ["Marknadsinsikter", "Förstå kundernas intresse"], ["Affärsförmedling", "Kvalificerade affärsmöjligheter"]].map(([t, d]) => (
                 <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" /><span><strong>{t}</strong> · {d}</span></li>
