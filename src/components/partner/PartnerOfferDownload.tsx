@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ORDER_PRICES } from "@/lib/partnerOrder";
+import shortOffer from "@/assets/partnererbjudande-2027-fyra-sidor.pdf.asset.json";
 
 /** Generates the partner offer PDF from the same story, prices and terms as the page, so it never goes stale. */
 export function PartnerOfferDownload() {
@@ -19,7 +20,7 @@ export function PartnerOfferDownload() {
   return (
     <>
       <Button size="lg" variant="outline" asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center">
-        <a href="/downloads/d365-partnererbjudande-2027-kort.pdf" download="d365-partnererbjudande-2027-kort.pdf">Ladda ner erbjudandet i korthet (3 sidor, PDF)</a>
+        <a href={shortOffer.url} download="d365-partnererbjudande-2027-kort.pdf">Ladda ner erbjudandet i korthet (4 sidor, PDF)</a>
       </Button>
       <Button size="lg" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" onClick={download} disabled={busy}>{busy ? "Skapar PDF …" : "Ladda ner partnererbjudandet (PDF)"}</Button>
     </>
