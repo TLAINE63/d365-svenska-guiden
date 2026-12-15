@@ -349,6 +349,19 @@ const Partnerprogram = () => {
                   </li>
                 ))}
               </ol>
+              {/* Efter avtal: leveransen, där d365.se fortsatt är relevant för kunden */}
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2">
+                <p className="text-[13px] font-bold text-foreground">Efter avtal</p>
+                <ol aria-label="Efter avtal" className="flex flex-wrap items-center gap-1.5">
+                  {["Projekt", "Go Live", "Förvaltning & vidareutveckling"].map((step, i) => (
+                    <li key={step} className="flex items-center gap-1.5">
+                      {i > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />}
+                      <span className="rounded-md border border-border bg-card px-2.5 py-1 text-[13px] font-semibold leading-tight">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-[13px] font-semibold text-accent lg:ml-auto">d365.se, stöd även efter avtal: tillägg, nya behov och vidareutveckling</p>
+              </div>
               <p className="mt-2 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</p>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
