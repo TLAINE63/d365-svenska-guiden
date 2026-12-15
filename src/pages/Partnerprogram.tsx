@@ -1,5 +1,5 @@
 import { PartnerOfferDownload } from "@/components/partner/PartnerOfferDownload";
-import partnerOffer from "@/assets/partnererbjudande-2027-premium-grundprofil.pdf.asset.json";
+import partnerOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {

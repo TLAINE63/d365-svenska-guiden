@@ -1,7 +1,7 @@
 import { FINDERS_FEE_CAP_TEXT, ORDER_PRICES } from "@/lib/partnerOrder";
 import { ORGANIZATION } from "@/data/organization";
 import purposeImage from "@/assets/partner-mail-kopare-och-partner.jpg.asset.json";
-import shortOffer from "@/assets/partnererbjudande-2027-premium-grundprofil.pdf.asset.json";
+import shortOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
 import { BUYER_CHOICE, DEAL_EXAMPLE_VALUE, PREMIUM_VS_BASIC } from "@/data/premiumVsBasic";
 import { premiumDealExample } from "@/lib/premiumValue";
 
