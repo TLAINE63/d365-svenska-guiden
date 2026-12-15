@@ -238,8 +238,8 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
         </div>
         <div className="overflow-x-auto"><table className="w-full min-w-[840px] text-sm">
           <caption className="pb-2 text-left text-sm text-muted-foreground">{FINDERS_FEE_CAP_TEXT}</caption>
-          <thead><tr><th className="text-left py-2">Produktområde</th><th>Möte Premium, kr</th><th>Möte Grundprofil, kr</th><th>Vid affär Premium, %</th><th>Vid affär Grundprofil, %</th><th>Lägst, kr</th></tr></thead>
-          <tbody>{FUNNEL_DEAL_TYPES.map(({ band, label }) => <tr key={band} className="border-t"><th className="text-left py-3 font-medium">{label}</th>{(["premiumMeeting", "basicMeeting", "percent", "basicPercent", "minimum"] as const).map((key) => <td key={key} className="px-2"><BudgetNumberInput aria-label={`${band} ${key}`} min={0} max={key.endsWith("ercent") ? 100 : undefined} step={key.endsWith("ercent") ? 0.1 : 1} className="h-8 w-24" value={pricing.bands[band][key]} onValueChange={(value) => setPricing({ bands: { ...pricing.bands, [band]: { ...pricing.bands[band], [key]: value } } })} /></td>)}</tr>)}</tbody>
+          <thead><tr><th className="text-left py-2">Produktområde</th><th>Vid affär Premium, %</th><th>Vid affär Grundprofil, %</th><th>Lägst, kr</th></tr></thead>
+          <tbody>{FUNNEL_DEAL_TYPES.map(({ band, label }) => <tr key={band} className="border-t"><th className="text-left py-3 font-medium">{label}</th>{(["percent", "basicPercent", "minimum"] as const).map((key) => <td key={key} className="px-2"><BudgetNumberInput aria-label={`${band} ${key}`} min={0} max={key.endsWith("ercent") ? 100 : undefined} step={key.endsWith("ercent") ? 0.1 : 1} className="h-8 w-24" value={pricing.bands[band][key]} onValueChange={(value) => setPricing({ bands: { ...pricing.bands, [band]: { ...pricing.bands[band], [key]: value } } })} /></td>)}</tr>)}</tbody>
         </table></div>
         <p className="text-sm text-muted-foreground">Inga mötesavgifter för något produktområde, även vid partnerbyte och expertförmedling.</p>
         <details className="text-sm"><summary className="cursor-pointer font-medium">Tidsgränser (utkast 2026-11-17)</summary>
@@ -270,7 +270,7 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
             <dl className="mt-3 grid gap-3 sm:grid-cols-2 text-muted-foreground">
               {[
                 ["Kategori", "Typ av prenumeration eller affärshändelse. Beskrivningen på varje rad anger vad som ska räknas."],
-                ["Pris/st (årsbelopp)", "Årspris per prenumeration eller app, alternativt engångsavgift per möte eller avtal. Premium månad visas som månadspris × 12. För expertförmedling anges priset per tillsatt uppdrag i stället, och antalet är då budgeterade uppdrag."],
+                ["Pris/st (årsbelopp)", "Årspris per prenumeration eller app, alternativt ersättning vid vunnen affär. Premium månad visas som månadspris × 12. För expertförmedling anges priset per tillsatt uppdrag i stället, och antalet är då budgeterade uppdrag."],
                 ["Uppskattning antal", "Din grova uppskattning av antal partners, appar, möten eller avtal under 2027, utan krav på namngivna partners."],
                 ["Uppskattad årsintäkt", "Din uppskattning antal × pris/st, före eventuella rabatter. Denna summa används i resultatet tillsammans med övriga intäkter."],
                 ["Detaljer antal", "Antal från prognoserna i partner- och ISV-listorna, inklusive förifyllda partnerprognoser. Alla räknas, även när detaljlistorna är dolda eller filtrerade."],
@@ -571,20 +571,19 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
           <table className="w-full min-w-[860px] text-sm">
             <caption className="pb-2 text-left font-semibold text-foreground">CV- och expertförsäljning<span className="ml-3 text-xs font-normal text-muted-foreground">Snittvärde per uppdrag (12 mån) <BudgetNumberInput aria-label="Snittvärde per expertuppdrag" min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={successValue("successExpert", values)} placeholder="0" onValueChange={(value) => setValue("successExpert", value)} /> kr</span></caption>
             <thead className="text-xs text-muted-foreground"><tr>
-              <th className="py-2 pr-3 text-left font-normal">Uppdragstyp</th><th className={th}>Intervjuavgift<br />kr</th><th className={th}>Vid affär<br />kr per uppdrag</th><th className={th}>Antal tillsatta<br />uppdrag</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
+              <th className="py-2 pr-3 text-left font-normal">Uppdragstyp</th><th className={th}>Vid affär<br />kr per uppdrag</th><th className={th}>Antal tillsatta<br />uppdrag</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
             </tr></thead>
             <tbody>{EXPERT_FUNNEL.map((e) => <Fragment key={e.key}>
-              <tr className="border-t bg-muted/50"><th colSpan={4} className="py-2 pr-3 text-left font-semibold">{e.label}</th><td className="border-l bg-muted" /></tr>
+              <tr className="border-t bg-muted/50"><th colSpan={3} className="py-2 pr-3 text-left font-semibold">{e.label}</th><td className="border-l bg-muted" /></tr>
               {(["basic", "premium"] as const).map((tier) => { const k = `${e.key}_${tier}`; const r = f[k] ?? {}; const x = expertFunnelRow(e, tier, r, pricing, values); return (
                 <tr key={k} className="border-t">
                   <td className="py-2 pr-3 pl-4">{tier === "basic" ? "Grundprofil" : "Premium"}</td>
-                  <td className="px-2 text-right whitespace-nowrap">{fmt(x.fee)} kr</td>
-                  <td className="px-2 text-right whitespace-nowrap" title={`${tier === "basic" ? "5" : "2,5"} % av ${fmt(x.value)} kr`}>{fmt(x.perAssignment - x.fee)} kr</td>
+                  <td className="px-2 text-right whitespace-nowrap" title={`${tier === "basic" ? "5" : "2,5"} % av ${fmt(x.value)} kr`}>{fmt(x.perAssignment)} kr</td>
                   <td className="px-2">{field(`Uppdrag ${e.label} ${tier === "basic" ? "Grundprofil" : "Premium"}`, r.assignments, (v) => set(k, { assignments: v }))}</td>
                   <td className="border-l bg-muted px-3 text-right font-semibold whitespace-nowrap">{fmt(x.total)} kr</td>
                 </tr>); })}
             </Fragment>)}</tbody>
-            <tfoot className="border-t-2 font-semibold"><tr><th colSpan={4} className="py-2 text-left">Delsumma expertförsäljning</th><td className="border-l bg-muted px-3 text-right">{fmt(ft.expert)} kr</td></tr></tfoot>
+            <tfoot className="border-t-2 font-semibold"><tr><th colSpan={3} className="py-2 text-left">Delsumma expertförsäljning</th><td className="border-l bg-muted px-3 text-right">{fmt(ft.expert)} kr</td></tr></tfoot>
           </table>
         </div>
 
@@ -611,21 +610,20 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
             <caption className="pb-2 text-left font-semibold text-foreground">Partnerbyten</caption>
             <caption className="pb-2 text-left text-sm text-muted-foreground">{FINDERS_FEE_CAP_TEXT}</caption>
             <thead className="text-xs text-muted-foreground"><tr>
-              <th className="py-2 pr-3 text-left font-normal">Typ av affär</th><th className={th}>Mötesavgift<br />kr per möte</th><th className={th}>Antal möten</th><th className={th}>Antal affärer<br />(avgift vid affär)</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
+              <th className="py-2 pr-3 text-left font-normal">Typ av affär</th><th className={th}>Antal möten</th><th className={th}>Antal affärer<br />(avgift vid affär)</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
             </tr></thead>
             <tbody>{SWITCH_FUNNEL.map((s) => <Fragment key={s.key}>
-              <tr className="border-t bg-muted/50"><th colSpan={4} className="py-2 pr-3 text-left font-semibold">{s.label}
+              <tr className="border-t bg-muted/50"><th colSpan={3} className="py-2 pr-3 text-left font-semibold">{s.label}
                 <span className="ml-3 text-xs font-normal text-muted-foreground">Snittvärde per affär (12 mån) <BudgetNumberInput aria-label={`Snittvärde per affär: ${s.label}`} min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={values[s.key] ?? s.value} placeholder="0" onValueChange={(value) => setValue(s.key, value)} /> kr</span></th><td className="border-l bg-muted" /></tr>
               {(["basic", "premium"] as const).map((tier) => { const k = `${s.key}_${tier}`; const r = f[k] ?? {}; const x = switchFunnelRow(s, tier, r, pricing, values); return (
                 <tr key={k} className="border-t">
                   <td className="py-2 pr-3 pl-4">{tier === "basic" ? "Grundprofil" : "Premium"}</td>
-                  <td className="px-2 text-right whitespace-nowrap">{fmt(x.fee)} kr</td>
                   <td className="px-2">{field(`Möten ${s.label} ${tier === "basic" ? "Grundprofil" : "Premium"}`, r.meetings, (v) => set(k, { meetings: v }))}{sub(x.meetings)}</td>
                   <td className="px-2" title={`${tier === "basic" ? "5" : "2,5"} % av ${fmt(x.value)} kr`}>{field(`Affärer ${s.label} ${tier === "basic" ? "Grundprofil" : "Premium"}`, r.wins, (v) => set(k, { wins: v }))}{sub(x.wins)}</td>
                   <td className="border-l bg-muted px-3 text-right font-semibold whitespace-nowrap">{fmt(x.total)} kr</td>
                 </tr>); })}
             </Fragment>)}</tbody>
-            <tfoot className="border-t-2 font-semibold"><tr><th colSpan={4} className="py-2 text-left">Delsumma partnerbyten</th><td className="border-l bg-muted px-3 text-right">{fmt(ft.partnerSwitch)} kr</td></tr></tfoot>
+            <tfoot className="border-t-2 font-semibold"><tr><th colSpan={3} className="py-2 text-left">Delsumma partnerbyten</th><td className="border-l bg-muted px-3 text-right">{fmt(ft.partnerSwitch)} kr</td></tr></tfoot>
           </table>
         </div>
         <div className="flex justify-between gap-4 [&>span:last-child]:whitespace-nowrap border-t pt-3 text-base font-semibold"><span>Affärsförmedling totalt (funnel)</span><span>{fmt(ft.total)} kr</span></div>

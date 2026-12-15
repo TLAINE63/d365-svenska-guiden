@@ -1,3 +1,7 @@
+## Mötesavgift, kvarvarande säljunderlag (Thomas 2026-12-15)
+- [x] Felaktig avgiftsrad i Säljunderlag och gammal erbjudande-PDF-text borttagna. Budgetens mötes- och intervjuavgifter kan inte anges och beräknas alltid som noll, även med äldre sparade antaganden. 62 tester godkända och Säljunderlag/Budget kontrollerade inloggat, inga budgetar eller avtal sparade.
+- [x] Lästa övriga vägar: Partnerprogram, Affärsförmedling, partnerjämförelser, adminvillkor, avtals-PDF, ordervillkor, ordermejl och Wrapped följer kostnadsfria möten. Ingen aktuell databasfunktion innehåller mötesavgiftslogik. Tidigare avtal och skickade dokument lämnas oförändrade.
+
 ## Branschstatistik i Redaktionen (Thomas 2026-12-15)
 - [x] Branschrutor och detaljer med korrekt avgränsning till d365.se; månadsobservationer tydligt skilda från innehållstrafik.
 - [x] Skyddad statistik, regeltester och inloggad kontroll på dator och mobil; inga uppgifter ändrades.

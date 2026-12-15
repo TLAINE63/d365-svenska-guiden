@@ -24,8 +24,20 @@ describe("Budget 2027 editable assumptions", () => {
   });
   it("editable assumptions apply below the fixed cap", () => {
     const p = budgetPricing(); p.bands.small = p.bands.medium = { premiumMeeting: 2000, basicMeeting: 4000, percent: 1, minimum: 6000, maximum: 7000 };
-    expect(partnerFunnelRow(FUNNEL_PRODUCTS[0], "premium", { meetings: 2, deals: 10, wins: 1 }, {}, p)).toEqual({ meetings: 4000, deals: 0, wins: 6000, total: 10000 });
+    expect(partnerFunnelRow(FUNNEL_PRODUCTS[0], "premium", { meetings: 2, deals: 10, wins: 1 }, {}, p)).toEqual({ meetings: 0, deals: 0, wins: 6000, total: 6000 });
     expect(dealPricing(900000, "basic", p).commission).toBe(9000);
+  });
+  it("never restores meeting charges from saved pricing, without mutating saved assumptions", () => {
+    const saved = budgetPricing();
+    saved.bands.small.premiumMeeting = 3500;
+    saved.bands.small.basicMeeting = 3500;
+    const current = budgetPricing(saved);
+    expect(current.bands.small).toMatchObject({ premiumMeeting: 0, basicMeeting: 0 });
+    expect(current.switchMeeting.std).toEqual({ premium: 0, basic: 0 });
+    expect(current.expertFee.short).toEqual({ premium: 0, basic: 0 });
+    expect(saved.bands.small.basicMeeting).toBe(3500);
+    current.expertFee.short.basic = 3500;
+    expect(expertFunnelRow(EXPERT_FUNNEL[0], "basic", { assignments: 1 }, current).fee).toBe(0);
   });
   it("agreements are pipeline volume, not another fee", () => {
     expect(partnerFunnelRow(FUNNEL_PRODUCTS[0], "basic", { meetings: 1, deals: 1, wins: 1 }).total).toBe(20000);
@@ -80,9 +92,9 @@ describe("Budget 2027 editable assumptions", () => {
     expect(switchFunnelRow(SWITCH_FUNNEL[1], "premium", { meetings: 1 }).total).toBe(0);
     expect(switchFunnelRow(SWITCH_FUNNEL[1], "basic", { meetings: 1 }).total).toBe(0);
   });
-  it("partner switch fees are editable and included in funnel totals", () => {
+  it("partner switch ignores meeting fees, including previously saved assumptions", () => {
     const p = budgetPricing(); p.switchMeeting.std.premium = 4000; p.switchMeeting.fscm.basic = 12000;
-    expect(funnelTotals({ switchStd_premium: { meetings: 1 }, switchFscm_basic: { meetings: 1 } }, {}, p).partnerSwitch).toBe(16000);
+    expect(funnelTotals({ switchStd_premium: { meetings: 1 }, switchFscm_basic: { meetings: 1 } }, {}, p).partnerSwitch).toBe(0);
   });
   it("catalog counts distinct products", () => {
     expect(budgetIsvVendors([{ id: "a", vendor: "Truvio", name: "A" }, { id: "a", vendor: "Truvio", name: "A" }, { id: "b", vendor: "Truvio", name: "B" }])[0].apps).toBe(2);

@@ -182,7 +182,6 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
             <table className="mt-2 w-full text-xs">
               <thead><tr className="text-muted-foreground"><th className="text-left font-normal py-1">Villkor</th><th className="text-right font-normal">Premium / Grundprofil</th></tr></thead>
               <tbody>
-                <tr className="border-t"><td className="py-1">Kvalificerat kundmöte</td><td className="text-right whitespace-nowrap">0 / 3{NB}500 kr</td></tr>
                 <tr className="border-t"><td className="py-1">Vid vunnen affär</td><td className="text-right whitespace-nowrap">2,5 % / 5 %</td></tr>
                 
               </tbody>

@@ -291,8 +291,8 @@ export function partnerFunnelRow(product: (typeof FUNNEL_PRODUCTS)[number], tier
 /** Billable hours per full-time month. */
 export const HOURS_PER_MONTH = 165;
 export function expertFunnelRow(e: (typeof EXPERT_FUNNEL)[number], tier: "basic" | "premium", r: FunnelRow = {}, pricing = budgetPricing(), values: Record<string, number> = {}) {
-  // Same terms as other brokerage: interview fee (Grundprofil) plus 2,5 % / 5 % of assignment value, fee credited in full.
-  const fee = pricing.expertFee[e.scope][tier];
+  // Interviews are free for both levels; only won assignments contribute commission.
+  const fee = 0;
   const value = successValue("successExpert", values);
   const rate = (tier === "premium" ? pricing.bands.small.percent : pricing.bands.small.basicPercent) / 100;
   const commission = Math.min(FINDERS_FEE_CAP, Math.max(0, Math.round(value * rate)));
@@ -307,7 +307,7 @@ export function isvFunnelRow(i: (typeof ISV_FUNNEL)[number], r: FunnelRow = {}, 
 }
 /** Partnerbyte: 2,5 % (Premium) / 5 % (Grundprofil) av snittvärdet per vunnen affär; möten är kostnadsfria. */
 export function switchFunnelRow(s: (typeof SWITCH_FUNNEL)[number], tier: "basic" | "premium", r: FunnelRow = {}, pricing = budgetPricing(), values: Record<string, number> = {}) {
-  const fee = pricing.switchMeeting[s.band][tier];
+  const fee = 0;
   const value = values[s.key] ?? s.value;
   const rate = (tier === "premium" ? pricing.bands.small.percent : pricing.bands.small.basicPercent) / 100;
   const commission = Math.min(FINDERS_FEE_CAP, Math.max(0, Math.round(value * rate)));

@@ -134,7 +134,7 @@ export async function generateOfferDecisionPdf(input: OfferPdfInput): Promise<Bl
       if (input.period === "month") priceRows.push(["Motsvarar per år", kr(input.price * 12)]);
       headline = `${kr(input.price)} / ${per}`;
     } else { priceRows.push(["Premiumabonnemang", "Ingår inte (Grundprofil 0 kr)"]); headline = "Ingen fast avgift"; }
-    priceRows.push(["Affärsförmedlingsavtal", input.mediation ? "Ingår, avgift endast per möte, affär eller uppdrag" : "Ej valt"]);
+    priceRows.push(["Affärsförmedlingsavtal", input.mediation ? "Ingår, ersättning endast vid vunnen affär" : "Ej valt"]);
   } else {
     priceRows.push(["ISV Presence inkl. tre produkter, första året (introduktionspris)", kr(ISV_ORDER_FEES.introFirstYear)]);
     if (input.extraApps) priceRows.push([`Extra produkter (${input.extraApps} × ${kr(ISV_ORDER_FEES.extraApp)})`, `${kr(input.extraApps * ISV_ORDER_FEES.extraApp)} / år`]);

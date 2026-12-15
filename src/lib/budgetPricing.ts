@@ -15,7 +15,7 @@ export interface BudgetPricing {
   bands: { small: DealBand; medium: DealBand; large: DealBand };
   /** Partnerbyte: mötesavgift per nivå (0 kr sedan 2026-11-27); avgiften vid affär följer bands.small. */
   switchMeeting: { std: SwitchMeetingFee; fscm: SwitchMeetingFee };
-  /** Expertförmedling: fast avgift per tillsatt uppdrag (utkast 2026-11-17). */
+  /** Legacy meeting fields retained for saved budgets; expert interviews are always free. */
   expertFee: { short: SwitchMeetingFee; long: SwitchMeetingFee };
 }
 export const DEFAULT_PRICING: BudgetPricing = {
@@ -37,15 +37,15 @@ export function budgetPricing(input?: Partial<BudgetPricing>): BudgetPricing {
   // Price assumptions saved before the latest price change are dropped; limits stay.
   const saved: Partial<BudgetPricing> | undefined = input && input.version !== PRICING_VERSION ? { smallLimit: input.smallLimit, largeLimit: input.largeLimit } : input;
   return { ...DEFAULT_PRICING, ...saved, units: { ...DEFAULT_PRICING.units, ...saved?.units }, bands: {
-    small: { ...DEFAULT_PRICING.bands.small, ...saved?.bands?.small, maximum: FINDERS_FEE_CAP },
-    medium: { ...DEFAULT_PRICING.bands.medium, ...saved?.bands?.small, maximum: FINDERS_FEE_CAP },
-    large: { ...DEFAULT_PRICING.bands.small, ...saved?.bands?.small, maximum: FINDERS_FEE_CAP },
+    small: { ...DEFAULT_PRICING.bands.small, ...saved?.bands?.small, premiumMeeting: 0, basicMeeting: 0, maximum: FINDERS_FEE_CAP },
+    medium: { ...DEFAULT_PRICING.bands.medium, ...saved?.bands?.small, premiumMeeting: 0, basicMeeting: 0, maximum: FINDERS_FEE_CAP },
+    large: { ...DEFAULT_PRICING.bands.small, ...saved?.bands?.small, premiumMeeting: 0, basicMeeting: 0, maximum: FINDERS_FEE_CAP },
   }, switchMeeting: {
-    std: { premium: saved?.bands?.small?.premiumMeeting ?? 0, basic: saved?.bands?.small?.basicMeeting ?? 0 },
-    fscm: { premium: saved?.bands?.small?.premiumMeeting ?? 0, basic: saved?.bands?.small?.basicMeeting ?? 0 },
+    std: { premium: 0, basic: 0 },
+    fscm: { premium: 0, basic: 0 },
   }, expertFee: {
-    short: { premium: saved?.bands?.small?.premiumMeeting ?? 0, basic: saved?.bands?.small?.basicMeeting ?? 0 },
-    long: { premium: saved?.bands?.small?.premiumMeeting ?? 0, basic: saved?.bands?.small?.basicMeeting ?? 0 },
+    short: { premium: 0, basic: 0 },
+    long: { premium: 0, basic: 0 },
   },
   // ISV Finder's fee is paused: always 0 % regardless of older saved budgets.
   isvLicensePercent: 0, isvConsultPercent: 0, version: PRICING_VERSION };
@@ -57,5 +57,5 @@ export function dealBandPricing(value: number, tier: "basic" | "premium", band: 
   const percent = tier === "basic" ? (band.basicPercent ?? band.percent) : band.percent;
   const raw = Math.max(0, value) * percent / 100;
   const commission = value > 0 && percent > 0 ? Math.min(FINDERS_FEE_CAP, Math.max(band.minimum, raw)) : 0;
-  return { meeting: tier === "basic" ? band.basicMeeting : band.premiumMeeting, commission };
+  return { meeting: 0, commission };
 }
