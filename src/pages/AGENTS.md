@@ -25,3 +25,5 @@
 - Industry hero CTA (2027) comes only from src/lib/industryPartnerCta.ts: one count of verified profiles plus basic profiles with the split on the line below (a category without hits is left out), else the advisory dialog (PlanContactDialog advisory, placement partner_search); the prerendered page and the time before both partner sources are loaded show no count, because the number must equal the cards in the list.
 - Industry leads in industryThemePrototype.ts are Thomas-approved texts (2026-12-08) describing the business, not ERP only; never state that a product is needed because of the industry.
 - IsvProfile keeps vendor profile and products in separate URL-selected tabs; switching tabs preserves local form edits and the active product editor, so returning to the vendor never discards work or submits data.
+
+- Partnerprogram opens with the approved invisible buyer journey as responsive HTML (buyer stages, guidance band and partner sales stages), not a text-bearing raster; retain its existing offer download and actions so mobile readers and assistive tools can use the same content.

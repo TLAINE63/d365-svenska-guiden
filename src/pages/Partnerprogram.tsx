@@ -11,6 +11,15 @@ import {
   BadgeCheck,
   Video,
   Download,
+  Search,
+  FileText,
+  Users,
+  ClipboardCheck,
+  Layers,
+  Settings,
+  Handshake,
+  FileCheck2,
+  ArrowLeft,
 } from "lucide-react";
 
 import Navbar from "@/components/Navbar";
@@ -43,7 +52,6 @@ import PremiumValueStory from "@/components/partner/PremiumValueStory";
 import PartnerPresentation from "@/components/partner/PartnerPresentation";
 import D365InsideSection from "@/components/D365InsideSection";
 import { PremiumInsights, PremiumInvestment } from "@/components/partner/PremiumInsightsAndInvestment";
-import heroScene from "@/assets/journey/scene5-partner.jpg";
 
 import partnerData from "@/data/partnerData.json";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
@@ -270,32 +278,70 @@ const Partnerprogram = () => {
       <main>
 
       {/* 1. HERO */}
-      <header className="pt-28 pb-14 md:pt-32 md:pb-20 bg-gradient-to-b from-secondary/40 to-background border-b border-border">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-3xl lg:max-w-none">
+      <header className="nav-offset pb-14 md:pb-20 bg-secondary border-b border-border">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-8 md:pt-12">
+          <div>
             {matchedPartner && (
               <Badge variant="secondary" className="mb-4 text-sm">
                 {matchedPartner.name} finns redan på d365.se – se hur profilen kan utvecklas
               </Badge>
             )}
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent mb-3">d365.se partnerprogram</p>
-            <h1 className="text-[1.3rem] [text-wrap:balance] sm:whitespace-nowrap sm:text-[min(3.5vw,1.85rem)] lg:text-[clamp(1.9rem,3.5vw,2.5rem)] font-bold leading-tight text-foreground mb-5">När kunderna utvärderar sina alternativ – finns ni med?</h1>
-            <p className="text-lg sm:text-xl font-medium leading-snug text-foreground border-l-4 border-primary pl-5 mb-6">Var med i köparnas beslutsprocess. Förstå marknadens efterfrågan. Skapa nya affärsmöjligheter.</p>
-            <div className="grid gap-6 lg:grid-cols-2 items-start">
-              <div className="space-y-3 text-muted-foreground">
-                <p>Köpresan börjar långt innan en potentiell kund kontaktar en Microsoftpartner. Företag söker information, jämför lösningar, undersöker kostnader, identifierar krav och utvärderar vilka partners som har rätt kompetens. På d365.se möter vi företag under hela den processen.</p>
-                <p>Som Premiumpartner presenterar ni er kompetens, era kundreferenser och ert erbjudande i en relevant miljö utanför era egna marknadskanaler, samtidigt som ni får insikter i vad potentiella kunder faktiskt efterfrågar. Vi arbetar dessutom aktivt med att identifiera kundbehov och förmedla kvalificerade affärsmöjligheter till relevanta partners.</p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Button asChild size="lg"><a href="#varfor-premium">Utforska Premium<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
-                  <Button asChild size="lg" variant="outline"><a href="#priser-innehall">Priser och innehåll</a></Button>
-                  <Button asChild size="lg" variant="outline" className="h-auto min-h-11 whitespace-normal py-2 text-left">
-                    <a href={partnerOffer.url} download="d365-partnererbjudande-2027.pdf"><Download className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" />Partnererbjudandet (PDF)</a>
-                  </Button>
+            <p className="text-sm font-semibold uppercase tracking-wide text-accent mb-4 border-b border-primary pb-4">Partnerprogram 2027 · Den osynliga köpresan</p>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-foreground mb-5 [text-wrap:balance]">Vid första kundkontakten kan det redan vara för sent.</h1>
+            <p className="text-lg sm:text-xl font-medium leading-snug text-foreground border-l-4 border-primary pl-5 mb-8">Kunden söker, jämför och förankrar sina alternativ långt innan ni blir kontaktade.</p>
+            <div aria-label="Kundens köpprocess och partnerns säljprocess" className="mb-8">
+              <h2 className="text-xl sm:text-2xl font-bold mb-4">Kundens köpprocess</h2>
+              <div className="relative">
+                <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {[
+                    { title: "Research", text: "Kartlägga behov och hitta alternativ.", icon: Search },
+                    { title: "Utvärdering", text: "Jämföra lösningar, partners och kostnader.", icon: FileText },
+                    { title: "Förankring", text: "Bygga intern enighet och beslutsunderlag.", icon: Users },
+                    { title: "Beslut", text: "Välja partner, starta projekt och avtal.", icon: ClipboardCheck },
+                  ].map(({ title, text, icon: Icon }) => (
+                    <li key={title} className="flex items-center gap-4 rounded-lg bg-foreground text-background p-5">
+                      <Icon className="h-9 w-9 shrink-0" aria-hidden="true" />
+                      <div className="border-l border-background/40 pl-4"><h3 className="text-lg font-semibold text-inherit mb-1">{title}</h3><p className="text-sm leading-snug">{text}</p></div>
+                    </li>
+                  ))}
+                </ol>
+                <div className="pointer-events-none absolute left-3/4 top-0 bottom-[-4rem] hidden lg:block border-l-2 border-dashed border-primary" aria-hidden="true" />
+                <div className="relative mt-4 flex items-center justify-between gap-3 rounded-lg bg-accent/10 px-4 py-4 text-accent">
+                  <ArrowLeft className="w-8 h-8 shrink-0 hidden sm:block" aria-hidden="true" />
+                  <p className="text-center text-lg sm:text-2xl font-bold flex-1">d365.se, stöd genom hela beslutsprocessen</p>
+                  <ArrowRight className="w-8 h-8 shrink-0 hidden sm:block" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
+                <div className="relative flex lg:justify-end mt-4 mb-5 lg:pr-[13%]"><p className="rounded-md bg-primary px-4 py-2 text-primary-foreground font-semibold text-sm">Första kundkontakt</p></div>
               </div>
-              <img src={heroScene} alt="Partner och kund i ett möte om Dynamics\u00a0365" width={960} height={540} className="w-full rounded-xl aspect-video object-cover border border-border" fetchPriority="high" />
+              <h2 className="text-xl sm:text-2xl font-bold mb-4">Partnerns säljprocess</h2>
+              <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+                {[
+                  { title: "Kvalificering", icon: ClipboardCheck },
+                  { title: "Behovsanalys", icon: Search },
+                  { title: "Lösningsförslag", icon: Layers },
+                  { title: "Lösningsvalidering", icon: Settings },
+                  { title: "Offert & förhandling", icon: Handshake },
+                  { title: "Avtal", icon: FileCheck2 },
+                ].map(({ title, icon: Icon }) => (
+                  <li key={title} className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 min-w-0">
+                    <Icon className="h-6 w-6 shrink-0 text-accent" aria-hidden="true" /><span className="text-sm font-semibold break-words min-w-0">{title}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</p>
             </div>
+            <div className="grid gap-5 lg:grid-cols-2 text-muted-foreground mb-6">
+              <p>Köpresan börjar långt innan en potentiell kund kontaktar en Microsoftpartner. Företag söker information, jämför lösningar, undersöker kostnader, identifierar krav och utvärderar vilka partners som har rätt kompetens. På d365.se möter vi företag under hela den processen.</p>
+              <p>Som Premiumpartner presenterar ni er kompetens, era kundreferenser och ert erbjudande i en relevant miljö utanför era egna marknadskanaler, samtidigt som ni får insikter i vad potentiella kunder faktiskt efterfrågar. Vi arbetar dessutom aktivt med att identifiera kundbehov och förmedla kvalificerade affärsmöjligheter till relevanta partners.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild size="lg"><a href="#varfor-premium">Utforska Premium<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
+              <Button asChild size="lg" variant="outline"><a href="#priser-innehall">Priser och innehåll</a></Button>
+              <Button asChild size="lg" variant="outline" className="h-auto min-h-11 whitespace-normal py-2 text-left">
+                <a href={partnerOffer.url} download="d365-partnererbjudande-2027.pdf"><Download className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" />Partnererbjudandet (PDF)</a>
+              </Button>
+            </div>
+            <p className="mt-4 text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
             <ul className="mt-7 grid gap-3 sm:grid-cols-3 text-sm text-foreground">
               {[["Synlighet", "Genom hela köpresan"], ["Marknadsinsikter", "Förstå kundernas intresse"], ["Affärsförmedling", "Kvalificerade affärsmöjligheter"]].map(([t, d]) => (
                 <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" /><span><strong>{t}</strong> · {d}</span></li>
