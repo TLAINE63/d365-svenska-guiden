@@ -43,7 +43,7 @@ export default function InspirationPresentation({ slides, id, eyebrow, title, in
         <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>
         <h2 id={`${id}-title`} className="mb-3 text-2xl font-bold md:text-3xl">{title}</h2>
         <p className="mb-6 text-muted-foreground">{intro}</p>
-        <div className="mx-auto w-full max-w-[min(100%,calc((100dvh-20rem)*16/9))] scroll-mt-28 overflow-hidden rounded-xl border border-border bg-card lg:scroll-mt-64" role="region" aria-label={regionLabel} aria-roledescription="bildspel" tabIndex={0} onKeyDown={keyboard}>
+        <div className="mx-auto w-full max-w-[min(100%,calc((100dvh-20rem)*16/9))] scroll-mt-28 lg:scroll-mt-64" role="region" aria-label={regionLabel} aria-roledescription="bildspel" tabIndex={0} onKeyDown={keyboard}>
           <div ref={viewport} className="overflow-hidden scroll-mt-28 lg:scroll-mt-64">
             <div className="flex touch-pan-y">
               {slides.map((slide, index) => (
@@ -53,10 +53,10 @@ export default function InspirationPresentation({ slides, id, eyebrow, title, in
               ))}
             </div>
           </div>
-          <div className="border-t border-border px-4 py-2">
+          <div className="py-2">
             {controls()}
           </div>
-          <div className="space-y-4 border-t border-border p-4 sm:p-6">
+          <div className="space-y-4 pt-2">
             <div className="flex flex-wrap justify-center gap-0 sm:gap-1" aria-label="Välj bild">
               {slides.map((slide, index) => <button key={slide.title} type="button" aria-label={`Visa bild ${index + 1}: ${slide.title}`} aria-current={index === selected ? "true" : undefined} onClick={() => go(index)} className="flex h-10 w-9 sm:w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span className={`h-2.5 w-2.5 rounded-full ${index === selected ? "bg-primary" : "bg-muted-foreground/40"}`} /></button>)}
             </div>
