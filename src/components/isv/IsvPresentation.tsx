@@ -1,5 +1,5 @@
 import InspirationPresentation from "@/components/InspirationPresentation";
-import image1 from "@/assets/isv-deck-01.webp.asset.json";
+import image1 from "@/assets/isv-deck-01-kundanpassning.webp.asset.json";
 import image2 from "@/assets/isv-deck-02.webp.asset.json";
 import image3 from "@/assets/isv-deck-03.webp.asset.json";
 import image4 from "@/assets/isv-deck-04.webp.asset.json";
