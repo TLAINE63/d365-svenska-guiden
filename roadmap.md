@@ -1,3 +1,7 @@
+## Inspirationsbilder för partners (Thomas 2026-12-15)
+- [x] Tre bilder i Partnerprogram och en utfällbar inspirationsbild i profileringslänken, med förstoring och tydlig åtskillnad från mätdata och ranking.
+- [x] Kontroll på dator och mobil: bilder laddar, förstoring öppnas/stängs och detaljbilden scrollar utan sidöverbredd. Profileringslänk provad med fiktiv inbjudan, inga uppgifter sparade. Ny Partnerpitch-bild bedömd endast som inspiration, ingen ny sida eller PDF.
+
 ## Mötesavgift, kvarvarande säljunderlag (Thomas 2026-12-15)
 - [x] Felaktig avgiftsrad i Säljunderlag och gammal erbjudande-PDF-text borttagna. Budgetens mötes- och intervjuavgifter kan inte anges och beräknas alltid som noll, även med äldre sparade antaganden. 62 tester godkända och Säljunderlag/Budget kontrollerade inloggat, inga budgetar eller avtal sparade.
 - [x] Lästa övriga vägar: Partnerprogram, Affärsförmedling, partnerjämförelser, adminvillkor, avtals-PDF, ordervillkor, ordermejl och Wrapped följer kostnadsfria möten. Ingen aktuell databasfunktion innehåller mötesavgiftslogik. Tidigare avtal och skickade dokument lämnas oförändrade.

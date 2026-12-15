@@ -24,6 +24,7 @@ import { EMPTY_STRUCTURED_PROFILE, normalizeStructuredProfile, type StructuredPr
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PartnerStatsDashboard from "@/components/partner-update/PartnerStatsDashboard";
+import PartnerInspiration from "@/components/partner/PartnerInspiration";
 import PartnerIndustryPitchesEditor, { type IndustryPitch } from "@/components/PartnerIndustryPitchesEditor";
 import ExtendedCompetencyInputSection from "@/components/partner/ExtendedCompetencyInputSection";
 import { COMPETENCY_AREAS, normalizeCompetencies, type ExtendedCompetencies } from "@/lib/extendedCompetencies";
@@ -1255,6 +1256,10 @@ const PartnerUpdate = () => {
         {view === "stats" && token && <PartnerStatsDashboard token={token} />}
 
         <div hidden={view === "stats"}>
+        <details className="mb-8 rounded-xl border border-border bg-card p-4 sm:p-6">
+          <summary className="cursor-pointer text-lg font-semibold text-foreground">Varför är en tydlig partnerprofil viktig?</summary>
+          <div className="mt-4"><PartnerInspiration variant="early" /></div>
+        </details>
         {/* Progress & Value */}
         <Card className="mb-8 border-cta-orange/20 bg-cta-orange/5">
           <CardContent className="p-6">

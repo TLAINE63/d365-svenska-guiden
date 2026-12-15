@@ -4,6 +4,7 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/partner-update/": "2026-12-15",
   "/isv-profil/": "2026-12-14",
   "/admin/stadier/": "2026-12-04",
   "/aktuellt/": "2026-12-08",
@@ -340,7 +341,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/valjdynamics365partner/": "2026-12-09",
   "/jamfor-partners/": "2026-12-04",
   "/partnerstatistik/": "2026-12-06",
-  "/partnerprogram/": "2026-12-07",
+  "/partnerprogram/": "2026-12-15",
   "/partnerprogram/affarsformedling/": "2026-12-07",
   "/isvprogram/": "2026-12-06",
   "/redaktion/": "2026-12-15",
