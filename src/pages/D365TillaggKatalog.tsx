@@ -69,7 +69,7 @@ const D365TillaggKatalog = () => {
             </h1>
             <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
               Lösningar som kompletterar <span className="whitespace-nowrap">Dynamics&nbsp;365</span>, från fakturahantering och
-              lagerstyrning till e-faktura, lokalisering och branschlösningar. {scopeName ? <>Här visas bara tillägg för {scopeName}.</> : "Sök direkt på produkt eller leverantör, eller välj system och behov."}
+              lagerstyrning till e-faktura, lokalisering och branschlösningar. {scopeName ? <>Här visas bara tillägg för {scopeName}.</> : "Beskriv ert problem, sök en funktion, produkt eller leverantör eller välj system och behov."}
             </p>
 
             <nav aria-label="Välj system" className="mt-8">

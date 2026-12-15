@@ -1,3 +1,7 @@
+## Behovsbaserad katalogsökning (Thomas 2026-12-15)
+- [x] Problemfraser och flerordsökning med befintliga produktuppgifter, utan AI-påståenden eller ändrad ordning.
+- [x] 20 tester godkända. Problemsökning, produkt + funktion, produktnamn, nollträffar, rensning och de tre systemvyerna provade i webbläsaren. Mobil utan sidöverbredd.
+
 ## ISV-presentation (Thomas 2026-12-15)
 - [x] Åtta inspirationsbilder om Det osynliga produktvalet på ISV-programsidan, manuell bläddring och förstoring. Priser, orderflöden och neutralitet oförändrade.
 - [x] Samtliga åtta bildval, gränsknappar, tangentbord, prisankare och förstoring kontrollerade på dator och mobil utan sidöverbredd; partnerpresentationen behåller sju bilder.

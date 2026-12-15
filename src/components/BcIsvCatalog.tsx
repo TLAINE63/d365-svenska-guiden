@@ -29,7 +29,8 @@ import { D365_PRODUCT_BRANDING } from "@/data/d365ProductBranding";
 import { INDUSTRY_IMAGES } from "@/data/industryImages";
 import { STANDARD_INDUSTRIES } from "@/data/standardIndustries";
 import { ISV_PRODUCT_GROUPS, ISV_TOP_NEEDS } from "@/lib/isvProductGroups";
-import { ISV_BUYER_NEEDS, needForCategory, categoriesForQuery } from "@/lib/isvBuyerNeeds";
+import { ISV_BUYER_NEEDS, needForCategory } from "@/lib/isvBuyerNeeds";
+import { catalogueSearch, matchesCatalogueSearch, ISV_PROBLEM_SEARCHES } from "@/lib/isv/catalogSearch";
 import { standardIndustriesFor } from "@/lib/isvIndustries";
 import { categoryLabelSv } from "@/lib/isvCategoryLabels";
 import { ISV_SOLUTION_KINDS, ISV_SOLUTION_KIND_LABEL, solutionKindOf, type IsvSolutionKind } from "@/lib/isvSolutionKind";
@@ -636,7 +637,7 @@ const BcIsvCatalog = ({
   // skip = facetten vars egna knappar räknas, så antal speglar övriga aktiva val.
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const synCats = categoriesForQuery(q);
+    const search = catalogueSearch(q);
     return (s: IsvSolution, skip?: Facet) => {
       if (skip !== "vendor" && vendorSel && s.vendor.trim() !== vendorSel) return false;
       if (skip !== "cats" && cats.size && !cats.has(s.category)) return false;
@@ -682,7 +683,7 @@ const BcIsvCatalog = ({
         ]
           .join(" ")
           .toLowerCase();
-        if (!hay.includes(q) && !synCats.has(s.category)) return false;
+        if (!matchesCatalogueSearch(search, hay, s.category)) return false;
       }
       return true;
     };
@@ -812,7 +813,7 @@ const BcIsvCatalog = ({
         <div className="space-y-7">
             <div>
               <label htmlFor="isv-search" className="mb-3 block text-lg font-semibold text-foreground sm:text-xl">
-                Sök tillägg eller leverantör
+                Beskriv ert problem eller sök produkt och funktion
               </label>
               <div className="relative">
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" aria-hidden="true" />
@@ -821,7 +822,8 @@ const BcIsvCatalog = ({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Produkt, leverantör eller behov"
+                  placeholder="Till exempel: för mycket manuell fakturahantering"
+                  aria-describedby="isv-search-help"
                   className="w-full rounded-2xl border-2 border-border bg-background py-4 pl-14 pr-12 text-base text-foreground shadow-sm placeholder:text-muted-foreground focus:border-foreground/60 focus:outline-none focus:ring-4 focus:ring-primary/15 sm:text-lg"
                 />
                 {query && (
@@ -835,7 +837,11 @@ const BcIsvCatalog = ({
                   </button>
                 )}
               </div>
-              <p className="mt-2.5 text-sm text-muted-foreground">Till exempel Document Capture, Continia eller e-faktura.</p>
+              <p id="isv-search-help" className="mt-2.5 text-sm text-muted-foreground">Sök med egna ord, en funktion, produkt eller leverantör. Problemfraser kopplas till möjliga behovsområden, inte till en garanti om produktens funktioner.</p>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Exempel på problem att söka efter">
+                {ISV_PROBLEM_SEARCHES.slice(0, 4).map((problem) => <Button key={problem.label} type="button" variant="outline" size="sm" className="h-auto whitespace-normal text-left" onClick={() => setQuery(problem.label)}>{problem.label}</Button>)}
+              </div>
+              {catalogueSearch(query).problems.length > 0 && <p className="mt-3 text-sm text-muted-foreground" role="status">Söktolkat behov: {catalogueSearch(query).problems.map((problem) => problem.label).join("; ")}. Kontrollera lösningarnas beskrivningar för att se vad som passar.</p>}
             </div>
           {showSystemStep && (
             <section aria-labelledby="isv-step-system">
