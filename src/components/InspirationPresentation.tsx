@@ -21,6 +21,7 @@ export default function InspirationPresentation({ slides, id, eyebrow, title, in
   const go = (index: number) => {
     const next = Math.max(0, Math.min(slides.length - 1, index));
     api?.scrollTo(next, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!expanded) api?.rootNode().scrollIntoView({ block: "start", behavior: "instant" });
   };
   const item = slides[selected];
   const controls = () => (
@@ -43,11 +44,11 @@ export default function InspirationPresentation({ slides, id, eyebrow, title, in
         <h2 id={`${id}-title`} className="mb-3 text-2xl font-bold md:text-3xl">{title}</h2>
         <p className="mb-6 text-muted-foreground">{intro}</p>
         <div className="overflow-hidden rounded-xl border border-border bg-card" role="region" aria-label={regionLabel} aria-roledescription="bildspel" tabIndex={0} onKeyDown={keyboard}>
-          <div ref={viewport} className="overflow-hidden">
+          <div ref={viewport} className="overflow-hidden scroll-mt-28 lg:scroll-mt-64">
             <div className="flex touch-pan-y">
               {slides.map((slide, index) => (
                 <div key={slide.title} className="min-w-0 flex-[0_0_100%]" aria-hidden={index !== selected}>
-                  <img src={slide.image.url} alt={index === selected ? slide.title : ""} width={1200} height={675} loading="lazy" className="aspect-video w-full object-contain" />
+                  <img src={slide.image.url} alt={index === selected ? slide.title : ""} width={1200} height={675} loading="lazy" className="h-auto max-h-[calc(100dvh-22rem)] w-full object-contain" />
                 </div>
               ))}
             </div>
@@ -70,9 +71,9 @@ export default function InspirationPresentation({ slides, id, eyebrow, title, in
         </div>
         <Dialog open={expanded} onOpenChange={setExpanded}>
           <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[95dvh] overflow-y-auto" onKeyDown={keyboard}>
-            <DialogHeader><DialogTitle>{item.title}</DialogTitle><DialogDescription>{item.text} På liten skärm kan ni dra bilden åt sidan för att läsa detaljerna.</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>{item.title}</DialogTitle><DialogDescription>{item.text}</DialogDescription></DialogHeader>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Förstorad presentationsbild">
-              <img src={item.image.url} alt={item.title} width={1200} height={675} className="h-auto w-full min-w-[960px]" />
+              <img src={item.image.url} alt={item.title} width={1200} height={675} className="h-auto max-h-[calc(100dvh-16rem)] w-full object-contain" />
             </div>
             {controls()}
           </DialogContent>
