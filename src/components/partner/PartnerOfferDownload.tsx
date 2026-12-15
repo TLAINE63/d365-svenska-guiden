@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ORDER_PRICES } from "@/lib/partnerOrder";
-import shortOffer from "@/assets/partnererbjudande-2027-enhetlig-bakgrund.pdf.asset.json";
+import shortOffer from "@/assets/partnererbjudande-2027-slutlig-layout.pdf.asset.json";
 
 /** Generates the partner offer PDF from the same story, prices and terms as the page, so it never goes stale. */
 export function PartnerOfferDownload() {
