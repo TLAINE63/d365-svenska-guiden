@@ -1,4 +1,5 @@
 import { PartnerOfferDownload } from "@/components/partner/PartnerOfferDownload";
+import partnerOffer from "@/assets/partnererbjudande-2027-premium-grundprofil.pdf.asset.json";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -9,6 +10,7 @@ import {
   Eye,
   BadgeCheck,
   Video,
+  Download,
 } from "lucide-react";
 
 import Navbar from "@/components/Navbar";
@@ -286,6 +288,9 @@ const Partnerprogram = () => {
                 <div className="flex flex-wrap gap-3 pt-2">
                   <Button asChild size="lg"><a href="#varfor-premium">Utforska Premium<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
                   <Button asChild size="lg" variant="outline"><a href="#priser-innehall">Priser och innehåll</a></Button>
+                  <Button asChild size="lg" variant="outline" className="h-auto min-h-11 whitespace-normal py-2 text-left">
+                    <a href={partnerOffer.url} download="d365-partnererbjudande-2027.pdf"><Download className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" />Partnererbjudandet (PDF)</a>
+                  </Button>
                 </div>
                 <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
               </div>
