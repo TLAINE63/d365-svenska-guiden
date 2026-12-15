@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { MARKET_PULSE } from "@/data/marketPulse";
 import { mapMarketPulse } from "@/lib/marketPulse";
 import { supabase } from "@/integrations/supabase/client";
-import MarketInterestCharts from "@/components/partner/MarketInterestCharts";
+import MarketInterestCharts, { partnerChoiceShare, useMarketInterest } from "@/components/partner/MarketInterestCharts";
+import SourceNote from "@/components/SourceNote";
+import { BUYER_STUDY } from "@/data/premiumVsBasic";
 
 const fmt = (n: number) => n.toLocaleString("sv-SE");
 
 export default function MarketPulseSection() {
   const [m, setM] = useState(MARKET_PULSE);
+  const interest = useMarketInterest();
+  const share = partnerChoiceShare(interest.situations);
   useEffect(() => {
     let alive = true;
     (supabase.rpc as any)("public_market_pulse").then(({ data }: any) => {
@@ -38,6 +42,21 @@ export default function MarketPulseSection() {
             </div>
           ))}
         </div>
+        <div className="grid md:grid-cols-2 gap-4 mb-3">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">Den europeiska B2B-marknaden</p>
+            <p className="mt-2 text-4xl font-bold">{BUYER_STUDY.value.replace(" ", "\u00A0")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{BUYER_STUDY.text}</p>
+            <SourceNote className="mt-3" source={BUYER_STUDY.source} href={BUYER_STUDY.href} updated={BUYER_STUDY.checked} />
+          </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">d365.se Marknadspuls</p>
+            <p className="mt-2 text-4xl font-bold">{share}{"\u00A0"}%</p>
+            <p className="mt-1 text-sm text-muted-foreground">av sidvisningarna som kan kopplas till köparens situation gäller partnerval.</p>
+            <p className="mt-3 text-xs text-muted-foreground border-l-2 border-border pl-3">Källa: d365.se besöksstatistik, senaste 90 dagarna.</p>
+          </div>
+        </div>
+        <p className="mb-8 text-xs text-muted-foreground">Studien förklarar varför ni behöver synas tidigt. Vår egen statistik visar att partnervalet förbereds på d365.se. Underlagen och mätperioderna är olika. Siffrorna visar inte antal köpbeslut eller kvalificerade förfrågningar.</p>
         <div className="grid md:grid-cols-2 gap-4 mb-6">
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="font-semibold mb-3">Företagens storlek</h3>
@@ -52,7 +71,7 @@ export default function MarketPulseSection() {
             <p className="text-sm">{m.industries.join(", ")}</p>
           </div>
         </div>
-        <div className="mb-6"><MarketInterestCharts /></div>
+        <div className="mb-6"><MarketInterestCharts data={interest} /></div>
         <p className="max-w-3xl lg:max-w-none font-medium">
           Era grunduppgifter kan redan visas när köpare filtrerar. Med en verifierad profil ser köparen även referenser, expertområden och kontaktvägar.
         </p>

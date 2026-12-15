@@ -46,15 +46,30 @@ function Bars({ title, rows, max = 6, unit = "percent", subtitle }: { title: str
   );
 }
 
-export default function MarketInterestCharts() {
+/** Aktuella intressesiffror; reservvärdena står kvar tills de öppna totalsiffrorna har hämtats. */
+export function useMarketInterest(enabled = true) {
   const [d, setD] = useState(MARKET_INTEREST);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     (supabase.rpc as any)("public_market_interest").then(({ data }: any) => {
       if (alive && data && isRows(data.products) && isRows(data.situations) && isRows(data.tools) && data.products.length) setD(data);
     });
     return () => { alive = false; };
-  }, []);
+  }, [enabled]);
+  return d;
+}
+
+/** Andel av sidvisningarna i köparnas situation som gäller partnerval, i hela procent. */
+export function partnerChoiceShare(situations: InterestRow[]) {
+  const total = situations.reduce((s, r) => s + r.count, 0);
+  const hit = situations.find((r) => r.label === "Partnerval")?.count ?? 0;
+  return total ? Math.round((hit / total) * 100) : 0;
+}
+
+export default function MarketInterestCharts({ data }: { data?: typeof MARKET_INTEREST }) {
+  const own = useMarketInterest(!data);
+  const d = data ?? own;
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
       <Bars title="Intresse per produktområde" subtitle="Andel av sidvisningarna" rows={d.products} />

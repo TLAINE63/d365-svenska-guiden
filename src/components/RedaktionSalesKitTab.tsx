@@ -17,6 +17,9 @@ import type { RegisterCompany, RegisterContact } from "@/components/RedaktionReg
 import { toast } from "sonner";
 import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { useSiteTrafficStats } from "@/hooks/useSiteTrafficStats";
+import { PRODUCT_LABEL, useBasicPartners } from "@/hooks/useBasicPartners";
+import { documentedProductKeys } from "@/components/partner/PartnerBasicCard";
+import { ORGANIZATION } from "@/data/organization";
 
 /**
  * Säljunderlag Premium (inspirerat av "Premium Partner – nytt erbjudande 2026").
@@ -84,19 +87,28 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
   const [offerDeadline, setOfferDeadline] = useState("");
   const [preview, setPreview] = useState(false);
   useEffect(() => { setPicked([]); setExtra(""); setIntro(sel ? defaultSalesLetterIntro(sel.name, sel.is_featured) : ""); }, [sel?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Grundprofilens faktiska uppgifter, så att brevet bara nämner det som visas i mottagarens profil.
+  const basicPartners = useBasicPartners();
+  const profile = useMemo(() => {
+    if (!sel) return undefined;
+    if (sel.is_featured) return { url: `${ORGANIZATION.url}/partner/${sel.slug}/`, products: [], industries: [] };
+    const basic = basicPartners.data?.find((b) => b.slug === sel.slug);
+    if (!basic) return undefined;
+    return { url: `${ORGANIZATION.url}/basic/${basic.slug}/`, products: documentedProductKeys(basic).map((k) => PRODUCT_LABEL[k]), industries: basic.display_industries || [] };
+  }, [sel, basicPartners.data]);
   const pickedContacts = contacts.filter((k) => picked.includes(k.id));
   const recipients = [...new Set([...pickedContacts.map((k) => (k.email as string).toLowerCase()), ...(extra.trim() ? [extra.trim().toLowerCase()] : [])])];
   const letterHtml = () => salesLetterHtml({
     partnerName: sel!.name, isPremium: sel!.is_featured, month: data?.month || month,
     site: { uniqueVisitors: t30.uniqueVisitors, pageViews: t30.pageViews }, metrics: m || null,
     greetingName: pickedContacts.length === 1 && !extra.trim() ? (pickedContacts[0].contact_name || "").trim().split(/\s+/)[0] || undefined : undefined,
-    intro, offerText, offerDeadline,
+    intro, offerText, offerDeadline, profile,
   });
   const downloadLetter = () => {
     if (!sel) return;
     if (extra.trim() && !z.string().email().safeParse(extra.trim()).success) { toast.error("Kontrollera e-postadressen under Annan mottagare."); return; }
     if (!recipients.length) { toast.error("Välj minst en mottagare eller ange en e-postadress."); return; }
-    if (traffic.loading || loading) { toast.error("Vänta tills siffrorna har hämtats."); return; }
+    if (traffic.loading || loading || basicPartners.isLoading) { toast.error("Vänta tills siffrorna har hämtats."); return; }
     downloadReport(emailDraft(letterHtml(), salesLetterSubject(sel.name, data?.month || month), recipients, false), `saljbrev-${sel.slug}.eml`, "message/rfc822");
     toast.success("Mejlutkastet är hämtat. Öppna filen i ditt mejlprogram och skicka därifrån.");
   };
@@ -112,7 +124,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
     }
     lines.push(
       "",
-      "57 % av köpresan har passerat när första leverantörskontakten sker, och 84 % väljer sin förstahandsleverantör före första kontakten (6sense 2026, europeiskt urval).",
+      "57 % av köpresan har passerat när första leverantörskontakten sker. 84 % av europeiska B2B-köpgrupper väljer slutligen den leverantör de föredrog redan före första leverantörskontakten (6sense 2026).",
       "",
       `Premium: 1 000 kr/mån eller 8 000 kr/år för ett produktområde, 1 300 kr/mån eller 10 500 kr/år för två och 1 500 kr/mån eller 12 000 kr/år för tre, exkl. moms (årspris sparar 33 %). Premium och affärsförmedling kan tecknas var för sig. Affärsförmedling, samma för alla produktområden, nya projekt, partnerbyte och expertförmedling: kvalificerade kundmöten är kostnadsfria för alla. Vid vunnen affär 2,5 % (Premium) eller 5 % (Grundprofil) av fakturerat konsult- och projektvärde. ${FINDERS_FEE_CAP_TEXT}`,
       "Ingår även: direktlänk till er webbplats med UTM-mätning, månadsrapport med visningar, jämförelser och klick, samt INSIDE-intervju som endast kan bokas av Premiumpartners (4 900 kr, exklusive moms).",
@@ -217,7 +229,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
           <Stat label="Unika besökare, 30 dagar" value={fmt(t30.uniqueVisitors)} />
           <Stat label="Sidvisningar, 30 dagar" value={fmt(t30.pageViews)} />
           <Stat label="57 %" value="av köpresan" note="har passerat före första leverantörskontakt" />
-          <Stat label="84 %" value="förstahandsval" note="väljs före första kontakten" />
+          <Stat label="84 %" value="förstahandsval" note="vinner slutligen affären, enligt europeiska B2B-köpgrupper" />
           <p className="md:col-span-4 text-xs text-muted-foreground">Trafik: d365.se, anonym och cookiefri mätning. Köpresa: 6sense, 2026 B2B Buyer Experience Report – European Edition.</p>
         </section>
 

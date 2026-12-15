@@ -24,7 +24,7 @@ describe('Säljbrev Premium', () => {
   it('utelämnar partnersiffror som saknas och grundprofiltexten för Premiumpartners', () => {
     const html = salesLetterHtml({ ...base, metrics: null, isPremium: true, greetingName: undefined });
     expect(html).not.toContain('Visad i listan');
-    expect(html).not.toContain('Som grundprofil syns ni');
+    expect(html).not.toContain('grundprofil som d365.se har sammanställt');
     expect(html).toContain('Hej,');
   });
   it('visar extra erbjudande endast när Thomas har angett det', () => {
@@ -39,6 +39,28 @@ describe('Säljbrev Premium', () => {
     expect(html).toMatch(/<img src="https:\/\/d365\.se\/[^"]+\.jpg"[^>]+alt="[^"]+"/);
     for (const role of ['VD', 'Säljchef', 'Marknadschef', 'Affärsområdeschef']) expect(html).toContain(`>${role}<`);
     expect(html).toContain('Ingen affär, ingen avgift för Affärsförmedling');
+  });
+  it('jämför Grundprofil och Premium med mottagarens faktiska profiluppgifter och räkneexemplet', () => {
+    const html = salesLetterHtml({ ...base, profile: { url: 'https://d365.se/basic/exempel/', products: ['Business Central', 'Sales & Marketing'], industries: ['Bygg'] } });
+    expect(html).toContain('Vad möter köparen när de jämför er med andra partners?');
+    expect(html).toContain('Den visar produktområdena Business Central och Sales &amp; Marketing samt branscherna Bygg.');
+    expect(html).toContain('href="https://d365.se/basic/exempel/"');
+    expect(html).toMatch(/25\s000\skr/);
+    expect(html).toMatch(/12\s500\skr/);
+    expect(html).toMatch(/4\s500\skr/);
+    expect(html).toContain('kan betala sig redan vid en enda förmedlad affär');
+    expect(html).toContain('personlig genomgång av er profil');
+  });
+  it('påstår inget om profilens innehåll när uppgifterna saknas och visar ingen jämförelse för Premiumpartners', () => {
+    const bare = salesLetterHtml(base);
+    expect(bare).not.toContain('Den visar');
+    expect(bare).not.toContain('Se er nuvarande profil');
+    expect(salesLetterHtml({ ...base, isPremium: true })).not.toContain('Vad möter köparen');
+  });
+  it('lovar varken köpt verifiering, placering eller att Premium alltid lönar sig', () => {
+    const html = salesLetterHtml(base);
+    expect(html).toContain('först efter godkänd redaktionell granskning');
+    expect(html).not.toMatch(/betalar normalt|garanterar fler|sorteras bort/);
   });
   it('följer skrivreglerna: inget långt tankestreck', () => expect(salesLetterHtml(base)).not.toContain('—'));
   it('blir ett osänt utkast adresserat till partnerns kontakt', () => {
