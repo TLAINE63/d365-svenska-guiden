@@ -1,7 +1,7 @@
 import { FINDERS_FEE_CAP_TEXT, ORDER_PRICES } from "@/lib/partnerOrder";
 import { ORGANIZATION } from "@/data/organization";
 import purposeImage from "@/assets/partner-mail-kopare-och-partner.jpg.asset.json";
-import shortOffer from "@/assets/partnererbjudande-2027-ny-framsida.pdf.asset.json";
+import shortOffer from "@/assets/partnererbjudande-2027-fem-sidor.pdf.asset.json";
 
 /**
  * Säljbrev Premium: samma siffror och villkor som Säljunderlaget, som mejlsäker HTML.
@@ -141,7 +141,7 @@ ${p(`<strong>Affärsförmedling</strong> tecknas separat från Premium. Inga mö
 ${p("Verifierad är en kontroll, Premium är ett erbjudande. Matchning styrs av kundens behov, inte betalnivå. Vi lovar inte ett visst antal leads.", "font-size:12px;color:#5b6b75;")}
 ${p("Svara gärna på det här mejlet, så går vi igenom underlaget tillsammans, gärna med hela er beslutsgrupp.")}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;"><tr><td style="background:#d64a1f;border-radius:6px;"><a href="${ORGANIZATION.url}/partnerprogram/#priser-innehall" style="display:inline-block;padding:12px 20px;${FONT}font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">Se priser och villkor</a></td></tr></table>
-${p(`Erbjudandet i korthet finns också som PDF att dela internt: <a href="${ORGANIZATION.url}${shortOffer.url}" style="color:#0e7c86;">Partnererbjudande 2027 (4 sidor)</a>`, "font-size:14px;color:#22323c;")}
+${p(`Erbjudandet i korthet finns också som PDF att dela internt: <a href="${ORGANIZATION.url}${shortOffer.url}" style="color:#0e7c86;">Partnererbjudande 2027 (5 sidor)</a>`, "font-size:14px;color:#22323c;")}
 ${p(`Vänliga hälsningar<br><strong>${esc(thomas.name)}</strong><br>${esc(thomas.telephoneDisplay)}<br><a href="mailto:${esc(thomas.email)}" style="color:#0e7c86;">${esc(thomas.email)}</a><br><a href="${ORGANIZATION.url}" style="color:#0e7c86;">d365.se</a>`)}
 </td></tr>
 <tr><td style="border-top:1px solid #d9e2e7;padding:14px 28px;${FONT}font-size:12px;color:#5b6b75;">${esc(ORGANIZATION.legalName)} · D365.SE</td></tr>
