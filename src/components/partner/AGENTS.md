@@ -1,3 +1,3 @@
 # Partner components
 
-- PartnerInspiration shares uploaded editorial illustrations on Partnerprogram and PartnerUpdate; captions separate hypothetical journeys/AI answers from evidence, and the dialog keeps small text readable without changing forms or ranking.
+- PartnerInspiration keeps the optional illustration on PartnerUpdate; PartnerPresentation gathers the approved seven-image deck on Partnerprogram using manual Embla navigation and a shared enlargement dialog. Captions distinguish illustrative models and ambitions from evidence; neither view adds tracking or alters partner ranking.

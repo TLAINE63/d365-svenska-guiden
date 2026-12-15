@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, HelpCircle, Search, BadgeCheck, Calculator } from "lucide-react";
 import { PREMIUM_REASONS, JOURNEY_PRESENCE, VISIBILITY_QUESTIONS, AI_SEARCH_BOX } from "@/data/premiumValueStory";
-import PartnerInspiration from "./PartnerInspiration";
 
 const AI_ICONS = [Search, BadgeCheck, Calculator];
 
@@ -53,7 +52,6 @@ export default function PremiumValueStory() {
             </ul>
             <p className="mt-6 text-sm font-medium text-foreground"><a href="#priser-innehall" className="text-primary underline underline-offset-2">{AI_SEARCH_BOX.closingLink}</a>{AI_SEARCH_BOX.closing}</p>
           </div>
-          <div className="mt-6"><PartnerInspiration variant="ai" /></div>
         </div>
       </section>
 

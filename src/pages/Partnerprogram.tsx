@@ -38,7 +38,7 @@ import BuyerQuestionsSection from "@/components/partner/BuyerQuestionsSection";
 import TwoWaysSection from "@/components/partner/TwoWaysSection";
 import MarketPulseSection from "@/components/partner/MarketPulseSection";
 import PremiumValueStory from "@/components/partner/PremiumValueStory";
-import PartnerInspiration from "@/components/partner/PartnerInspiration";
+import PartnerPresentation from "@/components/partner/PartnerPresentation";
 import D365InsideSection from "@/components/D365InsideSection";
 import { PremiumInsights, PremiumInvestment } from "@/components/partner/PremiumInsightsAndInvestment";
 import heroScene from "@/assets/journey/scene5-partner.jpg";
@@ -355,12 +355,11 @@ const Partnerprogram = () => {
         </div>
       </section>
 
+      <PartnerPresentation />
       <PremiumValueStory />
       <MarketPulseSection />
       <PremiumInsights />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 pb-8"><PartnerInspiration variant="journey" /></div>
       <BuyerJourneyStory />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 pb-8"><PartnerInspiration variant="comparison" /></div>
       <BuyerQuestionsSection />
       <TwoWaysSection />
       <PremiumInvestment />

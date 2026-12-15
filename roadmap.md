@@ -1,3 +1,7 @@
+## Bläddringsbar partnerpresentation (Thomas 2026-12-15)
+- [x] Sju godkända bilder samlade på Partnerprogram före Premiumavsnittet, utspridda inspirationsbilder ersatta och profileringslänken behållen.
+- [x] Alla sju bildval, gränsknappar, prisankare, förstoring, tangentbord och svep provade i webbläsaren på dator och mobil. Ingen sidöverbredd; ambitioner och illustrationer tydligt skilda från mätdata.
+
 ## Inspirationsbilder för partners (Thomas 2026-12-15)
 - [x] Tre bilder i Partnerprogram och en utfällbar inspirationsbild i profileringslänken, med förstoring och tydlig åtskillnad från mätdata och ranking.
 - [x] Kontroll på dator och mobil: bilder laddar, förstoring öppnas/stängs och detaljbilden scrollar utan sidöverbredd. Profileringslänk provad med fiktiv inbjudan, inga uppgifter sparade. Ny Partnerpitch-bild bedömd endast som inspiration, ingen ny sida eller PDF.
