@@ -885,3 +885,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## ISV-brev för prospekt (Thomas 2026-12-15)
 - [x] Tillåt markerade ISV-företag utan publik katalogpost, med kvarvarande spärrar och avregistrering.
 - [x] Sex regeltester godkända, funktionen driftsatt och Pontus Haglund hos Numberskills vald på ISV-brevet i inloggad Redaktion, valet kvar efter omladdning. Inget mejl skickat.
+
+## Säljbrev som beslutsunderlag
+- [x] Bild, två erbjudanden, rollruta och valfritt extra erbjudande i säljbrevet
+- [x] Förstasida med köpresebild enligt Thomas PDF (d365-partnererbjudande-2027-kort.pdf)

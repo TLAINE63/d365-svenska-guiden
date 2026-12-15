@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useQuery } from "@tanstack/react-query";
 import { Copy, Printer, Loader2, Eye, Download } from "lucide-react";
 import { z } from "zod";
-import { SALES_KIT_INCLUDED, defaultSalesLetterIntro, salesLetterHtml, salesLetterSubject } from "@/lib/salesLetter";
+import { SALES_KIT_INCLUDED, SALES_LETTER_DEFAULT_OFFER, defaultSalesLetterIntro, salesLetterHtml, salesLetterSubject } from "@/lib/salesLetter";
 import { downloadReport, emailDraft } from "@/lib/wrappedReports";
 import type { RegisterCompany, RegisterContact } from "@/components/RedaktionRegister";
 import { toast } from "sonner";
@@ -80,6 +80,8 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
   const [picked, setPicked] = useState<string[]>([]);
   const [extra, setExtra] = useState("");
   const [intro, setIntro] = useState("");
+  const [offerText, setOfferText] = useState(SALES_LETTER_DEFAULT_OFFER);
+  const [offerDeadline, setOfferDeadline] = useState("");
   const [preview, setPreview] = useState(false);
   useEffect(() => { setPicked([]); setExtra(""); setIntro(sel ? defaultSalesLetterIntro(sel.name, sel.is_featured) : ""); }, [sel?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickedContacts = contacts.filter((k) => picked.includes(k.id));
@@ -88,7 +90,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
     partnerName: sel!.name, isPremium: sel!.is_featured, month: data?.month || month,
     site: { uniqueVisitors: t30.uniqueVisitors, pageViews: t30.pageViews }, metrics: m || null,
     greetingName: pickedContacts.length === 1 && !extra.trim() ? (pickedContacts[0].contact_name || "").trim().split(/\s+/)[0] || undefined : undefined,
-    intro,
+    intro, offerText, offerDeadline,
   });
   const downloadLetter = () => {
     if (!sel) return;
@@ -174,6 +176,17 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
               <Label htmlFor="letter-intro">Personlig inledning</Label>
               <Textarea id="letter-intro" rows={4} value={intro} onChange={(e) => setIntro(e.target.value)} />
               <p className="text-xs text-muted-foreground">Brevet inleds med förnamnet när du valt en mottagare, annars med ”Hej,”. Siffror, innehåll, priser och signatur läggs till automatiskt.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+              <div className="space-y-1">
+                <Label htmlFor="letter-offer">Extra som ingår (valfritt)</Label>
+                <Input id="letter-offer" value={offerText} onChange={(e) => setOfferText(e.target.value)} maxLength={160} placeholder="Till exempel: INSIDE-intervju ingår utan kostnad" />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="letter-deadline">Beställning senast</Label>
+                <Input id="letter-deadline" type="date" value={offerDeadline} onChange={(e) => setOfferDeadline(e.target.value)} />
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">Visas som en markerad ruta i brevet. Förifyllt med introduktionsbonusen i Partnererbjudande 2027. Töm fältet för ett brev utan extra erbjudande. Det du skriver här är ett löfte till partnern och ändrar inga priser på sajten.</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="outline" size="sm" onClick={() => setPreview(true)}><Eye className="w-4 h-4 mr-1" />Förhandsgranska säljbrev</Button>

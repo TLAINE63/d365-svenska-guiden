@@ -52,3 +52,4 @@
 - InspirationPresentation caps inline and enlarged images against viewport height and aligns inline slide changes below the program menus, so the complete image and previous/next controls remain reachable together.
 
 - RedaktionSalesKitTab builds the partner sales letter from src/lib/salesLetter.ts (same included list, prices from partnerOrder and the partner's own monthly figures), takes recipients from Huvudregistret and leaves the app only as an unsent .eml draft, because a sales letter is cold outreach and must never go through the site's own sending.
+- Sales letter (src/lib/salesLetter.ts) is a forwardable decision brief: its image is a JPG asset with an absolute d365.se URL (Outlook does not render WebP), the time-limited extra is free text typed per letter and never changes prices, and the short offer PDF in public/downloads is a static file whose cover page is prepended by hand.

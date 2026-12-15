@@ -27,6 +27,19 @@ describe('Säljbrev Premium', () => {
     expect(html).not.toContain('Som grundprofil syns ni');
     expect(html).toContain('Hej,');
   });
+  it('visar extra erbjudande endast när Thomas har angett det', () => {
+    expect(salesLetterHtml(base)).not.toContain('Ingår just nu');
+    const html = salesLetterHtml({ ...base, offerText: 'INSIDE-intervju <ingår>', offerDeadline: '2027-01-31' });
+    expect(html).toContain('INSIDE-intervju &lt;ingår&gt;');
+    expect(html).toContain('senast 2027-01-31');
+    expect(salesLetterHtml({ ...base, offerText: 'Extra', offerDeadline: '31/1' })).not.toContain('Gäller vid beställning');
+  });
+  it('fungerar som vidarebefordrat beslutsunderlag med bild i ett format som mejlprogram visar', () => {
+    const html = salesLetterHtml(base);
+    expect(html).toMatch(/<img src="https:\/\/d365\.se\/[^"]+\.jpg"[^>]+alt="[^"]+"/);
+    for (const role of ['VD', 'Säljchef', 'Marknadschef', 'Affärsområdeschef']) expect(html).toContain(`>${role}<`);
+    expect(html).toContain('Ingen affär, ingen avgift för Affärsförmedling');
+  });
   it('följer skrivreglerna: inget långt tankestreck', () => expect(salesLetterHtml(base)).not.toContain('—'));
   it('blir ett osänt utkast adresserat till partnerns kontakt', () => {
     const eml = emailDraft(salesLetterHtml(base), salesLetterSubject('Exempel', '2026-11'), ['anna@exempel.se'], false);
