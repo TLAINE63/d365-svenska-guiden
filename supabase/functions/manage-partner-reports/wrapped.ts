@@ -11,6 +11,7 @@ import { WRAPPED_THEME_IDS, wrappedTheme } from './wrappedThemes.ts';
 import { insightArea, marketInsight, INSIGHT_AREAS, insightArchiveBlock, isReportBot } from './marketInsightModel.ts';
 import { DEFAULT_STAGE_RULES, sortStageRules, stageForPath } from '../_shared/pageStage.ts';
 import { renderMarketInsight, renderMarketInsightMail } from './marketInsightReport.ts';
+import { saveWrappedContact } from './wrappedContact.ts';
 
 const contact = z.object({ company_name: z.string().trim().min(1).max(160), contact_name: z.string().trim().max(120), email: z.union([z.literal(''), z.string().trim().email().max(255)]).transform(v=>v.toLowerCase() || null), phone: z.string().trim().max(40).optional().transform(v=>v || null), audience: z.enum(['partner','isv','microsoft','csp','other']) }).refine(v=>Boolean(v.contact_name || v.email));
 const reportInput = z.object({ kind: z.enum(['partner','total','ecosystem','isv']), partner_slug: z.string().max(120).optional(), vendor_slug: z.string().max(160).optional(), period: z.enum(['quarter','half','year','since','custom','addons']), start: z.string().max(10).optional(), end: z.string().max(10).optional(), intro: z.string().trim().max(3000).default(''), theme: z.enum(WRAPPED_THEME_IDS).default('standard'), recipients: z.array(z.string().email().max(255)).max(100).default([]), request_id: z.string().uuid().optional() });
@@ -201,9 +202,7 @@ export async function handleWrapped(db: any, action: string, raw: any): Promise<
   if (action==='wrapped_context') { const c=await recipientContext(db); const {blocked,...visible}=c; return visible; }
   if (action==='wrapped_contact_save') {
     const v=contact.parse(raw); const id=z.string().uuid().optional().parse(raw.id);
-    const q = id ? db.from('wrapped_report_contacts').update({...v,updated_at:new Date().toISOString()}).eq('id',id) : db.from('wrapped_report_contacts').insert(v);
-    const {data,error}=await q.select('id').single(); if(error) throw new Error(error.code==='23505' ? 'Adressen finns redan i kontaktlistan.' : 'Kontakten kunde inte sparas.');
-    return {ok:true,id:data.id};
+    return await saveWrappedContact(db, v, id);
   }
   if (action==='wrapped_contact_delete') { const id=z.string().uuid().parse(raw.id); const {error}=await db.from('wrapped_report_contacts').delete().eq('id',id); if(error) throw new Error('Kontakten kunde inte tas bort.'); return {ok:true}; }
   if (action==='wrapped_partner_overview') return await overview(db, overviewInput.parse(raw));

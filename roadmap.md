@@ -4,6 +4,7 @@
 - [ ] Publicering väntar på Thomas.
 
 ## Huvudregister för partnerföretag och kontakter (Thomas 2026-12-14)
+- [x] Wrapped-sparandet kopplar nya och redigerade kontakter till rätt företag, även efter namnändring på sajten; regressionstest från Wrapped-formulär till Huvudregistrets kontaktvy. Driftsatt och kontrollerat inloggat utan skrivningar, inget mejl skickat.
 - [x] Register i Redaktionen (Partners & ISV → Huvudregister): 208 företag med roller, sajtens nivåer och egen säljstatus per roll.
 - [x] Kontaktpersoner under varje företag med e-post, telefon, titel, LinkedIn och anteckning; dagens mottagare inlästa (776 personer, 155 med e-post).
 - [x] Nya och befintliga kontakter redigeras direkt i företagslistan, med särskild genväg för att lägga till e-post.
