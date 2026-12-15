@@ -50,12 +50,12 @@ export default function RedaktionIndustryStats({ token, onSessionExpired }: { to
       </div>
       {!selected ? <>
         {slug && <p role="alert">Branschen finns inte. Välj en ruta nedan.</p>}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Branscher med statistik">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5" aria-label="Branscher med statistik">
           {STANDARD_INDUSTRIES.map(industry => {
             const group = data.groups.find(g => g.slug === industry.slug);
             return <button key={industry.slug} type="button" aria-label={`Visa statistik för ${industry.name}`} onClick={() => choose(industry.slug)} className="overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               {INDUSTRY_IMAGES[industry.slug] && <img src={INDUSTRY_IMAGES[industry.slug]} alt="" className="h-28 w-full object-cover" loading="lazy" />}
-              <div className="p-4"><h3 className="font-semibold">{industry.name}</h3><p className="mt-2 text-3xl font-semibold">{number(group?.companies || 0)}</p><p className="text-sm text-muted-foreground">identifierade företag</p><p className="mt-3 flex items-center justify-between text-sm"><span>Storlek, månader och besökta sidor</span><ChevronRight className="h-4 w-4 shrink-0" /></p></div>
+              <div className="p-3"><h3 className="font-semibold">{industry.name}</h3><p className="mt-2 text-3xl font-semibold">{number(group?.companies || 0)}</p><p className="text-sm text-muted-foreground">identifierade företag</p><p className="mt-3 flex items-center justify-between gap-2 text-sm"><span>Storlek, månader och besökta sidor</span><ChevronRight className="h-4 w-4 shrink-0" /></p></div>
             </button>;
           })}
         </div>
