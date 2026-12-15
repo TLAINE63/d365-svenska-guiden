@@ -27,3 +27,5 @@
 - IsvProfile keeps vendor profile and products in separate URL-selected tabs; switching tabs preserves local form edits and the active product editor, so returning to the vendor never discards work or submits data.
 
 - Partnerprogram opens with the approved invisible buyer journey as responsive HTML (buyer stages, guidance band and partner sales stages), not a text-bearing raster; retain its existing offer download and actions so mobile readers and assistive tools can use the same content.
+
+- IsvProgram opens with responsive HTML for the approved buyer stages and three solution paths (ISV, customization, standard); its illustration is not a recommendation guarantee and never changes catalogue logic, terms or the approved PDF download.
