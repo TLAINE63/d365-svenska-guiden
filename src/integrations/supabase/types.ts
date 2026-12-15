@@ -8699,6 +8699,7 @@ export type Database = {
         Args: { _email: string; _object: string; _path: string; _type: string }
         Returns: undefined
       }
+      editor_industry_stats: { Args: { _groups: Json }; Returns: Json }
       get_all_partner_names: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8717,6 +8718,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      industry_stats_path: { Args: { _url: string }; Returns: string }
       inquiry_followup_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: number

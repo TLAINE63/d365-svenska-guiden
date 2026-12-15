@@ -57,6 +57,7 @@ import RedaktionPartnerLinksTab from "@/components/RedaktionPartnerLinksTab";
 import RedaktionProfileLinkQuickSend from "@/components/RedaktionProfileLinkQuickSend";
 import RedaktionBacklinksTab from "@/components/RedaktionBacklinksTab";
 import RedaktionAssignmentProfilesTab from "@/components/RedaktionAssignmentProfilesTab";
+import RedaktionIndustryStats from "@/components/RedaktionIndustryStats";
 import SiteTrafficStatsCard from "@/components/SiteTrafficStatsCard";
 import AdminStatsSummary from "@/components/AdminStatsSummary";
 import AdminAiVisibilityTab from "@/components/AdminAiVisibilityTab";
@@ -307,6 +308,7 @@ export default function Redaktion() {
                 ...(isAdmin ? [["budget", "Budget 2027", "Prognos och utfall"] as [string, string, string]] : [])] },
               { id: "insikter", label: "5. Statistik & synlighet", hint: "Hur sajten och partners presterar", tabs: [
                 ["stats", "Statistik", "Besök, köpresor och rapporter"],
+                ["industry-stats", "Branschstatistik", "Branschens företag, storlek, månader och besökta sidor"],
                 ["wrapped", "Wrapped & Rapporter", "Periodrapporter och externa kontaktpersoner"],
                 ...(isAdmin ? [["stages", "Stadier", "Köpresestadier, produkttaggar och signalpoäng"] as [string, string, string]] : []),
                 ["ai", "AI-synlighet", "Hur AI-tjänster nämner sajten"],
@@ -396,6 +398,10 @@ export default function Redaktion() {
 
           <TabsContent value="sales-kit">
             <RedaktionSalesKitTab token={token || null} />
+          </TabsContent>
+
+          <TabsContent value="industry-stats">
+            <RedaktionIndustryStats token={token} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="stats" className="space-y-6">

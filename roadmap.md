@@ -1,3 +1,8 @@
+## Branschstatistik i Redaktionen (Thomas 2026-12-15)
+- [x] Branschrutor och detaljer med korrekt avgränsning till d365.se; månadsobservationer tydligt skilda från innehållstrafik.
+- [x] Skyddad statistik, regeltester och inloggad kontroll på dator och mobil; inga uppgifter ändrades.
+- [ ] Publicering väntar på Thomas.
+
 ## Huvudregister för partnerföretag och kontakter (Thomas 2026-12-14)
 - [x] Register i Redaktionen (Partners & ISV → Huvudregister): 208 företag med roller, sajtens nivåer och egen säljstatus per roll.
 - [x] Kontaktpersoner under varje företag med e-post, telefon, titel, LinkedIn och anteckning; dagens mottagare inlästa (776 personer, 155 med e-post).
