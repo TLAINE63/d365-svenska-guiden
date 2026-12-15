@@ -1,3 +1,7 @@
+## Avtalsförslagets nedladdning (Thomas 2026-12-15)
+- [x] Tillfällig nedladdningslänk ansluts och städas säkert; laddningsfel får tydligt besked utan automatisk omladdning eller förlorade val.
+- [x] 14 tester godkända och inloggad nedladdning med Finance & Supply Chain Management kontrollerad. Alla fem PDF-sidor granskade, inga uppgifter sparade eller mejl skickade.
+
 ## Fem valda säkerhetsfynd (Thomas 2026-12-15)
 - [x] Privat IP-uppslag borttaget från köparhändelser. ISV-orderkoppling flyttad till faktisk nyskapad beställning, inte besökarens ordernummer eller upprepade anrop.
 - [x] 39 tester godkända, driftsatta tjänster stoppar obehöriga anrop utan testärenden eller mejl. Tre fynd gäller avsiktliga flöden och avfärdas: öppet underlagsformulär och partnerns egna bekräftade uppgifter, inte redaktionell verifiering.

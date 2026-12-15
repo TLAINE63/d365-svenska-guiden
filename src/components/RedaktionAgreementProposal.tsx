@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ORDER_AREAS } from "@/lib/partnerOrder";
-import { generateAgreementProposalPdf, proposalEmail, proposalError, proposalFileName, proposalDefaultPeriodEnd, proposalPeriodLine, proposalPremiumPrice, proposalReplyWord, type AgreementProposal, type ProposalArea, type ProposalPeriod } from "@/utils/agreementProposal";
+import { generateAgreementProposalPdf, proposalDownloadError, proposalEmail, proposalError, proposalFileName, proposalDefaultPeriodEnd, proposalPeriodLine, proposalPremiumPrice, proposalReplyWord, type AgreementProposal, type ProposalArea, type ProposalPeriod } from "@/utils/agreementProposal";
 
 const day = (offset = 0) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 const PERIODS: { id: ProposalPeriod; label: string }[] = [
@@ -36,9 +36,14 @@ export default function RedaktionAgreementProposal() {
       const blob = await generateAgreementProposalPdf(p);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url; link.download = proposalFileName(p); link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch { toast.error("Kunde inte skapa avtalsförslaget. Försök igen."); }
+      link.href = url; link.download = proposalFileName(p);
+      document.body.appendChild(link);
+      try { link.click(); }
+      finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+    } catch (cause) { toast.error(proposalDownloadError(cause)); }
     finally { setPending(false); }
   }
   function openEmail() {

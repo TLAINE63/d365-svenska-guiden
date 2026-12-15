@@ -156,6 +156,16 @@ export function proposalFileName(p: AgreementProposal): string {
   return `d365se-avtalsforslag-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`;
 }
 
+/** Covers both the generator import and its nested PDF-library import without discarding form answers. */
+export function proposalDownloadError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  const name = error instanceof Error ? error.name : "";
+  if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading (CSS )?chunk|Unable to preload CSS|ChunkLoadError/i.test(`${name} ${message}`)) {
+    return "PDF-funktionen kunde inte laddas. Sidan kan ha uppdaterats eller anslutningen brutits. Notera dina val, ladda om sidan och försök igen.";
+  }
+  return "Kunde inte skapa avtalsförslaget. Dina val finns kvar. Försök igen. Om felet kvarstår, ladda om sidan.";
+}
+
 export async function generateAgreementProposalPdf(p: AgreementProposal): Promise<Blob> {
   const error = proposalError(p);
   if (error) throw new Error(error);
