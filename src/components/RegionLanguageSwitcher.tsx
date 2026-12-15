@@ -7,25 +7,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Globe, ChevronDown } from "lucide-react";
 
-type Locale = "sv" | "no" | "fi" | "dk" | "en";
+type Locale = "sv" | "en";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const OPTION_LABELS: Record<Locale, string> = {
   sv: "Sverige | SV",
-  no: "Norge | NO",
-  fi: "Suomi | FI",
-  dk: "Danmark | DA",
   en: "Nordics | EN",
 };
 
-const OPTION_ORDER: Locale[] = ["sv", "no", "dk", "fi", "en"];
+// Bara Sverige och den engelska nordiska utgåvan visas: övriga landsutgåvor uppdateras inte just nu.
+const OPTION_ORDER: Locale[] = ["sv", "en"];
 
 const FLAG_CC: Record<Locale, string | null> = {
   sv: "se",
-  no: "no",
-  fi: "fi",
-  dk: "dk",
   en: null,
 };
 
