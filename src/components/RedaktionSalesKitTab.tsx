@@ -4,7 +4,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Copy, Printer, Loader2 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useQuery } from "@tanstack/react-query";
+import { Copy, Printer, Loader2, Eye, Download } from "lucide-react";
+import { z } from "zod";
+import { SALES_KIT_INCLUDED, defaultSalesLetterIntro, salesLetterHtml, salesLetterSubject } from "@/lib/salesLetter";
+import { downloadReport, emailDraft } from "@/lib/wrappedReports";
+import type { RegisterCompany, RegisterContact } from "@/components/RedaktionRegister";
 import { toast } from "sonner";
 import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
 import { useSiteTrafficStats } from "@/hooks/useSiteTrafficStats";
@@ -27,17 +36,7 @@ function lastFullMonth() {
 }
 
 const JOURNEY = ["Behov", "Utforska", "Jämföra", "Ta kontakt", "Välja", "Utveckla"];
-const INCLUDED = [
-  ["Synlighet & egen profillänk", `En mer detaljerad presentation av företaget och er ${D365}-kompetens.`],
-  ["Verifierad partner", "Kontrollerade uppgifter med datum för senaste verifiering. Ingen kvalitetsgaranti."],
-  ["Nyheter som får spridning", "Vi bevakar LinkedIn-inlägg, kundcase och events från er verksamhet."],
-  ["Vi lär känna era prioriteringar", "Löpande dialog om kompetens, målgrupper och uppdrag ni söker."],
-  ["Aktivt arbete med affärer", "Vi fångar förfrågningar, identifierar intressesignaler och skapar relevanta kontakter."],
-  ["Direktlänk till er webbplats", "Knappen \"Till partnerns webbplats\" med UTM-mätning, så ni ser varje besök från d365.se i er egen statistik."],
-  ["Månadsrapport", "Varje månad: visningar i listan, profilvisningar, jämförelser och klick till er webbplats."],
-  ["INSIDE-intervju, endast Premium", `Redaktionell videointervju för 4${"\u00A0"}900 kr (exkl. moms), publicerad på d365.se och YouTube. INSIDE gäller endast partners med Premium.`],
-  ["Resultatbaserad förmedling", "Inga mötesavgifter för någon partner. Premium: 2,5 % vid affär. Grundprofil: 5 % vid affär. Premium innehåller inga utlovade möten."],
-];
+const INCLUDED = SALES_KIT_INCLUDED;
 
 export default function RedaktionSalesKitTab({ token }: { token: string | null }) {
   const traffic = useSiteTrafficStats(token, true, "admin");
@@ -67,6 +66,39 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
   const topPages = traffic.topPages.d30.filter((p) => p.views > 0).slice(0, 6);
   const m = sel?.current;
 
+  // Säljbrev: mottagare hämtas från Huvudregistret och brevet lämnar sajten endast som mejlutkast.
+  const register = useQuery({ queryKey: ["company-register", token], enabled: !!token, queryFn: async () => {
+    const { data: res, error } = await supabase.functions.invoke("manage-register", { body: { action: "list", token } });
+    if (error) throw error;
+    return res as { companies: RegisterCompany[]; contacts: RegisterContact[] };
+  } });
+  const contacts = useMemo(() => {
+    if (!sel || !register.data) return [];
+    const ids = new Set(register.data.companies.filter((c) => c.partner_slug === sel.slug).map((c) => c.id));
+    return register.data.contacts.filter((k) => ids.has(k.company_id) && k.email);
+  }, [sel, register.data]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [extra, setExtra] = useState("");
+  const [intro, setIntro] = useState("");
+  const [preview, setPreview] = useState(false);
+  useEffect(() => { setPicked([]); setExtra(""); setIntro(sel ? defaultSalesLetterIntro(sel.name, sel.is_featured) : ""); }, [sel?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pickedContacts = contacts.filter((k) => picked.includes(k.id));
+  const recipients = [...new Set([...pickedContacts.map((k) => (k.email as string).toLowerCase()), ...(extra.trim() ? [extra.trim().toLowerCase()] : [])])];
+  const letterHtml = () => salesLetterHtml({
+    partnerName: sel!.name, isPremium: sel!.is_featured, month: data?.month || month,
+    site: { uniqueVisitors: t30.uniqueVisitors, pageViews: t30.pageViews }, metrics: m || null,
+    greetingName: pickedContacts.length === 1 && !extra.trim() ? (pickedContacts[0].contact_name || "").trim().split(/\s+/)[0] || undefined : undefined,
+    intro,
+  });
+  const downloadLetter = () => {
+    if (!sel) return;
+    if (extra.trim() && !z.string().email().safeParse(extra.trim()).success) { toast.error("Kontrollera e-postadressen under Annan mottagare."); return; }
+    if (!recipients.length) { toast.error("Välj minst en mottagare eller ange en e-postadress."); return; }
+    if (traffic.loading || loading) { toast.error("Vänta tills siffrorna har hämtats."); return; }
+    downloadReport(emailDraft(letterHtml(), salesLetterSubject(sel.name, data?.month || month), recipients, false), `saljbrev-${sel.slug}.eml`, "message/rfc822");
+    toast.success("Mejlutkastet är hämtat. Öppna filen i ditt mejlprogram och skicka därifrån.");
+  };
+
   const pitchText = () => {
     const lines = [
       `${sel ? sel.name + " – " : ""}Premium Partner på d365.se`,
@@ -94,7 +126,7 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
       <Card className="print:hidden">
         <CardHeader>
           <CardTitle>Säljunderlag Premium</CardTitle>
-          <CardDescription>Välj partner för att lägga in deras egna siffror. Skriv ut som PDF eller kopiera texten till ett mejl.</CardDescription>
+          <CardDescription>Välj partner för att lägga in deras egna siffror. Skriv ut som PDF, kopiera texten eller skapa ett säljbrev till partnern.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-3">
           <Select value={slug} onValueChange={setSlug}>
@@ -110,6 +142,56 @@ export default function RedaktionSalesKitTab({ token }: { token: string | null }
           <Button size="sm" onClick={() => window.print()}><Printer className="w-4 h-4 mr-1" />Skriv ut / spara som PDF</Button>
         </CardContent>
       </Card>
+
+      {sel && (
+        <Card className="print:hidden">
+          <CardHeader>
+            <CardTitle>Säljbrev till {sel.name}</CardTitle>
+            <CardDescription>Brevet bygger på underlaget nedan med partnerns egna siffror. Du hämtar ett mejlutkast som öppnas i ditt mejlprogram. Ingenting skickas från sajten.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <fieldset>
+              <legend className="text-sm font-medium">Mottagare från Huvudregistret</legend>
+              {register.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Hämtar kontaktpersoner…</p>
+                : register.isError ? <p className="mt-2 text-sm text-muted-foreground">Kontaktpersonerna kunde inte hämtas. Ange en adress nedan.</p>
+                : contacts.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Inga kontaktpersoner med e-post finns för {sel.name}. Lägg till en under Partners & ISV, Huvudregister, eller ange en adress nedan.</p>
+                : (
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {contacts.map((k) => (
+                      <li key={k.id} className="flex items-start gap-2">
+                        <Checkbox id={`letter-${k.id}`} className="mt-1" checked={picked.includes(k.id)} onCheckedChange={(on) => setPicked((prev) => on ? [...prev, k.id] : prev.filter((id) => id !== k.id))} />
+                        <Label htmlFor={`letter-${k.id}`} className="font-normal leading-snug">{k.contact_name || k.email}{k.title ? `, ${k.title}` : ""}<span className="block text-xs text-muted-foreground break-all">{k.email}</span></Label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+            </fieldset>
+            <div className="max-w-md space-y-1">
+              <Label htmlFor="letter-extra">Annan mottagare (valfritt)</Label>
+              <Input id="letter-extra" type="email" value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="namn@partner.se" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="letter-intro">Personlig inledning</Label>
+              <Textarea id="letter-intro" rows={4} value={intro} onChange={(e) => setIntro(e.target.value)} />
+              <p className="text-xs text-muted-foreground">Brevet inleds med förnamnet när du valt en mottagare, annars med ”Hej,”. Siffror, innehåll, priser och signatur läggs till automatiskt.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" size="sm" onClick={() => setPreview(true)}><Eye className="w-4 h-4 mr-1" />Förhandsgranska säljbrev</Button>
+              <Button size="sm" onClick={downloadLetter}><Download className="w-4 h-4 mr-1" />Hämta mejlutkast</Button>
+              <p className="text-sm text-muted-foreground" role="status">{recipients.length} {recipients.length === 1 ? "mottagare vald" : "mottagare valda"}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+      <Dialog open={preview && !!sel} onOpenChange={setPreview}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Säljbrev till {sel?.name}</DialogTitle>
+            <DialogDescription>Ämne: {sel ? salesLetterSubject(sel.name, data?.month || month) : ""}</DialogDescription>
+          </DialogHeader>
+          {preview && sel && <iframe title="Förhandsvisning av säljbrev" srcDoc={letterHtml()} sandbox="" className="h-[70vh] w-full rounded border bg-white" />}
+        </DialogContent>
+      </Dialog>
 
       <article data-sales-kit className="rounded-xl border bg-card overflow-hidden print:border-0">
         <header className="bg-primary text-primary-foreground p-8">

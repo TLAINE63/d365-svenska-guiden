@@ -50,3 +50,5 @@
 - RedaktionProfileLinkQuickSend is the shared quick entry for partner, ISV and Premium-partner app invitations; it reuses the existing invitation endpoints and vendor partner_slug link, because one simple send must not create parallel profile, publication, Presence or review flows.
 
 - InspirationPresentation caps inline and enlarged images against viewport height and aligns inline slide changes below the program menus, so the complete image and previous/next controls remain reachable together.
+
+- RedaktionSalesKitTab builds the partner sales letter from src/lib/salesLetter.ts (same included list, prices from partnerOrder and the partner's own monthly figures), takes recipients from Huvudregistret and leaves the app only as an unsent .eml draft, because a sales letter is cold outreach and must never go through the site's own sending.
