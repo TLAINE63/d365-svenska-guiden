@@ -32,6 +32,9 @@ export type LegacyRedirect = {
 };
 
 export const LEGACY_REDIRECTS: LegacyRedirect[] = [
+  // Shareable guide names; keep the existing canonical guide address.
+  { from: "/behovsguide", to: "/kom-igang/", intendedStatus: 301, keepQuery: true },
+  { from: "/behovsguiden", to: "/kom-igang/", intendedStatus: 301, keepQuery: true },
   // Renamed needs-analysis tools
   { from: "/behovsanalys",              to: "/ERPbehovsanalys", intendedStatus: 301 },
   { from: "/salj-marknad-behovsanalys", to: "/CRMbehovsanalys", intendedStatus: 301 },

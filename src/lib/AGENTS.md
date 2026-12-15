@@ -1,5 +1,7 @@
 # src/lib rules
 
+- Behovsguide name aliases redirect to the existing canonical guide path in App.tsx and LEGACY_REDIRECTS with query/hash preservation; the prerender emits noindex redirect HTML, not HTTP 301, so sharing names never creates duplicate guide pages.
+
 - ISV catalogue rules: see src/lib/isv/AGENTS.md; Behovsguiden (/kom-igang/): see src/lib/behovsguide/AGENTS.md; older Systemval engine: see src/lib/systemval/AGENTS.md.
 - Beslutsmognadsindex v2 and Demand Engine signals rules: see supabase/functions/_shared/AGENTS.md.
 - Min D365-plan reuses buyerProfile and buyerContext, with d365Plan storing only local priorities and investigation area; keeps anonymous persistence without server data.
