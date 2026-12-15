@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { safeDecode } from "@/lib/safeDecode";
@@ -24,6 +24,12 @@ function scrollToSection(id: string, bar: HTMLElement | null, smooth: boolean) {
 
 export default function ProgramNavigation({ audience, sections, action }: ProgramNavigationProps) {
   const barRef = useRef<HTMLDivElement>(null);
+  const scrollActiveProgramToTop = (event: ReactMouseEvent<HTMLAnchorElement>, target: ProgramNavigationProps["audience"]) => {
+    if (audience !== target || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
 
   useEffect(() => {
     const id = safeDecode(window.location.hash.slice(1));
@@ -52,10 +58,10 @@ export default function ProgramNavigation({ audience, sections, action }: Progra
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <nav aria-label="Välj program" className="flex flex-wrap items-center gap-2 border-b border-border py-2">
           <Button asChild variant={audience === "partners" ? "default" : "outline"}>
-            <Link to="/partnerprogram/" aria-current={audience === "partners" ? "page" : undefined}>Dynamics&nbsp;365-partners</Link>
+            <Link to="/partnerprogram/" onClick={(event) => scrollActiveProgramToTop(event, "partners")} aria-current={audience === "partners" ? "page" : undefined}>Dynamics&nbsp;365-partners</Link>
           </Button>
           <Button asChild variant={audience === "isv" ? "default" : "outline"}>
-            <Link to="/isvprogram/" aria-current={audience === "isv" ? "page" : undefined}>ISV-leverantörer</Link>
+            <Link to="/isvprogram/" onClick={(event) => scrollActiveProgramToTop(event, "isv")} aria-current={audience === "isv" ? "page" : undefined}>ISV-leverantörer</Link>
           </Button>
           {action}
         </nav>
