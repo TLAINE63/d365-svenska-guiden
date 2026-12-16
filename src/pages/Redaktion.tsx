@@ -8,6 +8,7 @@ import RedaktionSiteTextsTab from "@/components/RedaktionSiteTextsTab";
 import RedaktionBudgetTab from "@/components/RedaktionBudgetTab";
 import RedaktionSalesKitTab from "@/components/RedaktionSalesKitTab";
 import RedaktionLinkedInImage from "@/components/RedaktionLinkedInImage";
+import RedaktionMiljonfragan from "@/components/RedaktionMiljonfragan";
 import RedaktionPartnerTeaser from "@/components/RedaktionPartnerTeaser";
 import RedaktionTermsTab from "@/components/RedaktionTermsTab";
 import RedaktionPartnerMonthlyReport from "@/components/RedaktionPartnerMonthlyReport";
@@ -300,6 +301,7 @@ export default function Redaktion() {
                 ["partner-news", "Partnernytt", "Partners egna nyheter"],
                 ["events", "Event", "Partners event"],
                 ["webinar", "Webinar", "Egna webinar och anmälningar"],
+                ["miljonfragan", "Miljonfrågan", "Frågor, omröstningar, Thomas kommentar och grundbilder"],
                 ["subscribers", "Nyhetsbrev", "Prenumeranter, paket och utskick"],
                 ["linkedin", "LinkedIn-bilder", "Skapa en bild till ett inlägg: välj motiv, skriv rubrik och ladda ned"],
                 ["texts", "Textbank", "Centrala texter på sajten"]] },
@@ -396,6 +398,10 @@ export default function Redaktion() {
 
           <TabsContent value="partner-teaser">
             <RedaktionPartnerTeaser token={token || null} initialSlug={teaserSlug} />
+          </TabsContent>
+
+          <TabsContent value="miljonfragan">
+            <RedaktionMiljonfragan token={token || null} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="linkedin">

@@ -124,3 +124,9 @@ verify_jwt = false
 
 [functions.vaam-webhook]
 verify_jwt = false
+
+[functions.miljonfragan]
+verify_jwt = false
+
+[functions.manage-miljonfragan]
+verify_jwt = false

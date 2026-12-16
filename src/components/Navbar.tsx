@@ -368,6 +368,7 @@ const Navbar = () => {
               Fråga d365.se
             </Link>
             <Link to="/kunskapscenter" className={utilityLink}>Kunskapscenter</Link>
+            <Link to="/miljonfragan/" className={utilityLink}>Miljonfrågan</Link>
             <DropdownMenu>
               <DropdownMenuTrigger onClick={() => track("nav_menu_open", { menu: "Aktuellt" })} className={`inline-flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--signature))] ${utilityLink}`}>
                 Aktuellt
@@ -455,6 +456,7 @@ const Navbar = () => {
                   <SheetClose asChild><Link to="/befintlig-kund/" className={mobileLink}>Redan Dynamics-kund?</Link></SheetClose>
                   <SheetClose asChild><Link to="/fraga/" className={`inline-flex items-center gap-2 ${mobileLink}`}><Sparkles className="h-4 w-4" aria-hidden="true" />Fråga d365.se</Link></SheetClose>
                   <SheetClose asChild><Link to="/kunskapscenter" className={mobileLink}>Kunskapscenter</Link></SheetClose>
+                  <SheetClose asChild><Link to="/miljonfragan/" className={mobileLink}>Miljonfrågan</Link></SheetClose>
                   <Accordion type="single" collapsible className="w-full">
                     <AccordionItem value="aktuellt" className="border-b-0">
                       <AccordionTrigger className="py-1.5 font-bm-body text-base font-medium text-muted-foreground hover:no-underline">Aktuellt</AccordionTrigger>

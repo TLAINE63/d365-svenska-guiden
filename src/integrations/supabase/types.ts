@@ -2896,6 +2896,164 @@ export type Database = {
         }
         Relationships: []
       }
+      miljonfraga_images: {
+        Row: {
+          created_at: string
+          focus_x: number
+          focus_y: number
+          id: string
+          name: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          focus_x?: number
+          focus_y?: number
+          id?: string
+          name: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          focus_x?: number
+          focus_y?: number
+          id?: string
+          name?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      miljonfraga_votes: {
+        Row: {
+          choice: string
+          created_at: string
+          id: string
+          net_hash: string | null
+          question_id: string
+          voter_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: string
+          created_at?: string
+          id?: string
+          net_hash?: string | null
+          question_id: string
+          voter_hash: string
+        }
+        Update: {
+          choice?: string
+          created_at?: string
+          id?: string
+          net_hash?: string | null
+          question_id?: string
+          voter_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "miljonfraga_votes_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "miljonfragor"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "miljonfraga_votes_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "miljonfragor_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      miljonfragor: {
+        Row: {
+          answer_a: string
+          answer_b: string
+          answer_c: string
+          answer_d: string
+          category: string
+          comment: string | null
+          comment_published: boolean
+          created_at: string
+          id: string
+          image_id: string | null
+          internal_title: string
+          linkedin_text: string | null
+          number: number
+          published_at: string | null
+          question: string
+          related_links: NonNullable<Json>
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: string
+          updated_at: string
+          voting_open: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          answer_a?: string
+          answer_b?: string
+          answer_c?: string
+          answer_d?: string
+          category?: string
+          comment?: string | null
+          comment_published?: boolean
+          created_at?: string
+          id?: string
+          image_id?: string | null
+          internal_title?: string
+          linkedin_text?: string | null
+          number?: number
+          published_at?: string | null
+          question?: string
+          related_links?: NonNullable<Json>
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: string
+          updated_at?: string
+          voting_open?: boolean
+        }
+        Update: {
+          answer_a?: string
+          answer_b?: string
+          answer_c?: string
+          answer_d?: string
+          category?: string
+          comment?: string | null
+          comment_published?: boolean
+          created_at?: string
+          id?: string
+          image_id?: string | null
+          internal_title?: string
+          linkedin_text?: string | null
+          number?: number
+          published_at?: string | null
+          question?: string
+          related_links?: NonNullable<Json>
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: string
+          updated_at?: string
+          voting_open?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "miljonfragor_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "miljonfraga_images"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       needs_analysis_submissions: {
         Row: {
           analysis: string
@@ -8002,6 +8160,31 @@ export type Database = {
         }
         Relationships: []
       }
+      miljonfragor_public: {
+        Row: {
+          answer_a: string | null
+          answer_b: string | null
+          answer_c: string | null
+          answer_d: string | null
+          category: string | null
+          comment: string | null
+          id: string | null
+          image_focus_x: number | null
+          image_focus_y: number | null
+          image_url: string | null
+          number: number | null
+          published_at: string | null
+          question: string | null
+          related_links: Json | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string | null
+          updated_at: string | null
+          voting_open: boolean | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       partner_card_event_monthly: {
         Row: {
           card_type: string | null
@@ -8731,6 +8914,14 @@ export type Database = {
         Args: { _placement: string }
         Returns: string
       }
+      miljonfraga_vote_counts: {
+        Args: { _question?: string }
+        Returns: {
+          choice: string
+          question_id: string
+          votes: number
+        }[]
+      }
       newsletter_claim_confirmation: {
         Args: { _details: Json; _email: string; _hash: string }
         Returns: boolean
@@ -8831,6 +9022,13 @@ export type Database = {
         Returns: Json
       }
       public_market_pulse: { Args: Record<PropertyKey, never>; Returns: Json }
+      public_miljonfraga_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          question_id: string
+          votes: number
+        }[]
+      }
       public_verified_isv_contacts: {
         Args: Record<PropertyKey, never>
         Returns: {

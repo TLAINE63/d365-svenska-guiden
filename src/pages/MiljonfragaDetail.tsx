@@ -1,0 +1,75 @@
+import { Link, Navigate, useParams } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
+import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
+import { MiljonfragaCard, MiljonfragaReflection, MiljonfragaRelated } from "@/components/miljonfragan/MiljonfragaExtras";
+import { useMiljonfraga, useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
+import { mfAnswers, type PublicMiljonfraga } from "@/lib/miljonfragan";
+
+interface Props { initialQuestion?: PublicMiljonfraga | null; initialQuestions?: PublicMiljonfraga[] | null }
+
+export default function MiljonfragaDetail({ initialQuestion = null, initialQuestions = null }: Props) {
+  const { slug } = useParams();
+  const { data: question, isLoading } = useMiljonfraga(slug, initialQuestion);
+  const { data: all = [] } = useMiljonfragor(initialQuestions);
+  const { data: totals } = useMiljonfragaTotals();
+
+  if (!question && isLoading && !initialQuestion) {
+    return <><Navbar /><main className="min-h-screen pt-32 text-center text-muted-foreground">Hämtar Miljonfrågan…</main><Footer /></>;
+  }
+  // Utkast och avpublicerade frågor har ingen publik sida.
+  if (!question) return <Navigate to="/miljonfragan/" replace />;
+
+  const canonicalPath = `/miljonfragan/${question.slug}`;
+  const others = all.filter((q) => q.id !== question.id).slice(0, 3);
+  const description = question.seo_description
+    || `Miljonfråga ${question.number} från d365.se: ${question.question} Alternativ: ${mfAnswers(question).map((a) => a.text).join(", ")}.`;
+
+  return (
+    <div className="miljonfragan min-h-screen bg-background">
+      <SEOHead
+        title={question.seo_title || `${question.question} | Miljonfrågan`}
+        description={description}
+        canonicalPath={canonicalPath}
+        ogType="article"
+        articlePublishedTime={question.published_at || undefined}
+        articleModifiedTime={question.updated_at}
+        breadcrumbs={[
+          { name: "Hem", url: "https://d365.se/" },
+          { name: "Miljonfrågan", url: "https://d365.se/miljonfragan/" },
+          { name: `Miljonfråga ${question.number}`, url: `https://d365.se${canonicalPath}/` },
+        ]}
+      />
+      <Navbar />
+      <main className="nav-offset">
+        <section className="mf-dark">
+          <div className="container mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+            <Link to="/miljonfragan/" className="mf-eyebrow hover:underline">← Miljonfrågan från d365.se</Link>
+            <div className="mt-6">
+              <MiljonfragaStage question={question} headingAs="h1" />
+            </div>
+          </div>
+        </section>
+
+        <div className="container mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
+          <MiljonfragaReflection comment={question.comment} />
+          <MiljonfragaRelated links={question.related_links} />
+          {others.length > 0 && (
+            <section aria-labelledby="mf-fler">
+              <h2 id="mf-fler" className="text-3xl font-bold text-foreground">Fler Miljonfrågor</h2>
+              <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {others.map((q) => <li key={q.id}><MiljonfragaCard question={q} votes={totals?.[q.id]} /></li>)}
+              </ul>
+              <p className="mt-6"><Link to="/miljonfragan/#tidigare" className="font-semibold text-primary hover:underline">Alla Miljonfrågor</Link></p>
+            </section>
+          )}
+          {others.length === 0 && (
+            <p><Link to="/miljonfragan/" className="font-semibold text-primary hover:underline">Till Miljonfrågans startsida</Link></p>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

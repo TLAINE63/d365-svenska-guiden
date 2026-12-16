@@ -8,6 +8,9 @@ import Webinars from './pages/Webinars';
 import WebinarDetail from './pages/WebinarDetail';
 import WebinarThanks from './pages/WebinarThanks';
 import WebinarCancel from './pages/WebinarCancel';
+import Miljonfragan from './pages/Miljonfragan';
+import MiljonfragaDetail from './pages/MiljonfragaDetail';
+import { MF_PUBLIC_SELECT, type PublicMiljonfraga } from './lib/miljonfragan';
 import NewsletterTokenAction from './pages/NewsletterTokenAction';
 import { ContentInviteProvider } from './components/ContentInviteProvider';
 import type { ContentInviteData } from './lib/contentInvite';
@@ -25,6 +28,8 @@ const PARTNER_NEWS_BY_ID: Record<string, PartnerNewsItem> = {};
 const AKTUELLT_BY_SLUG: Record<string, AktuelltArticleData> = {};
 const EDITOR_ARTICLES_BY_SLUG: Record<string, EditorArticleRow> = {};
 const WEBINARS_BY_SLUG: Record<string, PublicWebinar> = {};
+/** Publicerade Miljonfrågor, nyast först; fylls av getDynamicRoutes(). */
+const MILJONFRAGOR: PublicMiljonfraga[] = [];
 const CONTENT_INVITES: ContentInviteData = { webinars: [], articles: [] };
 import { Routes, Route, Navigate } from 'react-router-dom';
 
@@ -283,6 +288,7 @@ export const routes: PrerenderRoute[] = [
   
   { path: '/events', priority: '0.8', changefreq: 'weekly' },
   { path: '/webinar', priority: '0.8', changefreq: 'weekly' },
+  { path: '/miljonfragan', priority: '0.7', changefreq: 'weekly' },
   { path: '/webinar/avanmal', priority: '0.1', changefreq: 'yearly', sitemap: false },
   { path: '/nyhetsbrev/bekrafta', priority: '0.1', changefreq: 'yearly', sitemap: false },
   { path: '/nyhetsbrev/avregistrera', priority: '0.1', changefreq: 'yearly', sitemap: false },
@@ -574,6 +580,10 @@ export function render(url: string) {
   const webinarInitialData = webinarSlug ? WEBINARS_BY_SLUG[webinarSlug] || null : null;
   const webinarListInitialData = Object.values(WEBINARS_BY_SLUG);
 
+  const miljonfragaMatch = url.match(/^\/miljonfragan\/([^/?#]+)/);
+  const miljonfragaSlug = miljonfragaMatch ? miljonfragaMatch[1].replace(/\/$/, '') : null;
+  const miljonfragaInitialData = miljonfragaSlug ? MILJONFRAGOR.find((q) => q.slug === miljonfragaSlug) || null : null;
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, enabled: false },
@@ -725,6 +735,8 @@ export function render(url: string) {
               <Route path="/webinar/avanmal" element={<WebinarCancel />} />
               <Route path="/webinar/:slug" element={<WebinarDetail initialWebinar={webinarInitialData} />} />
               <Route path="/tack/webinar/:slug" element={<WebinarThanks initialWebinar={webinarInitialData} />} />
+              <Route path="/miljonfragan" element={<Miljonfragan initialQuestions={MILJONFRAGOR} />} />
+              <Route path="/miljonfragan/:slug" element={<MiljonfragaDetail initialQuestion={miljonfragaInitialData} initialQuestions={MILJONFRAGOR} />} />
               <Route path="/nyhetsbrev/bekrafta" element={<NewsletterTokenAction mode="confirm" />} />
               <Route path="/nyhetsbrev/avregistrera" element={<NewsletterTokenAction mode="unsubscribe" />} />
               <Route path="/events/:eventId" element={<EventDetail initialData={eventInitialData} />} />
@@ -927,6 +939,7 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
   // ── Events: fetch published/upcoming events from Supabase REST ──────
   const eventRoutes: PrerenderRoute[] = [];
   const webinarRoutes: PrerenderRoute[] = [];
+  const miljonfragaRoutes: PrerenderRoute[] = [];
   const articleRoutes: PrerenderRoute[] = [];
   const partnerNewsRoutes: PrerenderRoute[] = [];
   const aktuelltRoutes: PrerenderRoute[] = [];
@@ -1015,6 +1028,26 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
         console.log(`  📦 Found ${rows.length} webinar routes from Supabase`);
       } else {
         console.warn(`  ⚠️  Webinars fetch failed: ${webinarRes.status}`);
+      }
+
+      // ── Miljonfrågan: bara publicerade frågor (vyn döljer utkast och opublicerade kommentarer) ──
+      const mfRes = await fetch(`${supaUrl}/rest/v1/miljonfragor_public?select=${MF_PUBLIC_SELECT}&order=published_at.desc,number.desc`, { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } });
+      if (mfRes.ok) {
+        const rows = (await mfRes.json()) as PublicMiljonfraga[];
+        MILJONFRAGOR.length = 0;
+        MILJONFRAGOR.push(...rows);
+        for (const q of rows) {
+          miljonfragaRoutes.push({
+            path: `/miljonfragan/${q.slug}`,
+            priority: '0.6',
+            changefreq: 'weekly',
+            lastmod: (q.updated_at || q.published_at || '').slice(0, 10) || undefined,
+            meta: { title: q.seo_title || `${q.question} | Miljonfrågan`, description: (q.seo_description || `Miljonfråga ${q.number} från d365.se: ${q.question}`).slice(0, 155) },
+          });
+        }
+        console.log(`  📦 Found ${rows.length} Miljonfrågan routes from Supabase`);
+      } else {
+        console.warn(`  ⚠️  Miljonfrågan fetch failed: ${mfRes.status}`);
       }
 
       const inviteUrl = `${supaUrl}/rest/v1/knowledge_articles?select=id,title,description,url,slug,theme,published_at,created_at&is_published=eq.true&theme=not.is.null&order=published_at.desc`;
@@ -1147,5 +1180,5 @@ export async function getDynamicRoutes(): Promise<PrerenderRoute[]> {
   const isvVendorRoutes: PrerenderRoute[] = (isvSnapshot.vendors as { slug: string; name: string; description?: string | null; premium_vendor?: boolean | null }[])
     .filter(v => v.premium_vendor === true && isvSnapshot.products.some(p => (p as { vendor_slug?: string | null }).vendor_slug === v.slug))
     .map(v => ({ path: `/isv/leverantor/${v.slug}`, priority: '0.6', changefreq: 'monthly', meta: { title: `${v.name} | Tilläggslösningar för Dynamics 365`, description: (v.description || `${v.name} levererar tilläggslösningar för Dynamics 365.`).replace(/\s+/g, ' ').trim() } }));
-  return [...partnerRoutes, ...basicPartnerRoutes, ...eventRoutes, ...webinarRoutes, ...articleRoutes, ...partnerNewsRoutes, ...aktuelltRoutes, ...isvRoutes, ...isvVendorRoutes];
+  return [...partnerRoutes, ...basicPartnerRoutes, ...eventRoutes, ...webinarRoutes, ...miljonfragaRoutes, ...articleRoutes, ...partnerNewsRoutes, ...aktuelltRoutes, ...isvRoutes, ...isvVendorRoutes];
 }

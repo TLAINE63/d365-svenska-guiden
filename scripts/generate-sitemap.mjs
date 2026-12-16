@@ -114,6 +114,7 @@ const STATIC_ROUTES = [
   { path: "/kunskapscenter/video/partners-skillnader/", changefreq: "monthly", priority: "0.6" },
   { path: "/events/", changefreq: "weekly", priority: "0.7" },
   { path: "/webinar/", changefreq: "weekly", priority: "0.8" },
+  { path: "/miljonfragan/", changefreq: "weekly", priority: "0.7" },
   { path: "/kravspecifikation/", changefreq: "monthly", priority: "0.7" },
   { path: "/kravspecifikation-sales/", changefreq: "monthly", priority: "0.7" },
   { path: "/kravspecifikation-marketing/", changefreq: "monthly", priority: "0.7" },
@@ -297,6 +298,28 @@ if (_supaUrl && _supaKey) {
   }
 }
 
+// Miljonfrågan: publicerade frågor (vyn döljer utkast).
+let miljonfragaEntries = [];
+if (_supaUrl && _supaKey) {
+  try {
+    const res = await fetch(
+      `${_supaUrl}/rest/v1/miljonfragor_public?select=slug,updated_at&order=published_at.desc`,
+      { headers: { apikey: _supaKey, Authorization: `Bearer ${_supaKey}` } },
+    );
+    if (res.ok) {
+      const rows = await res.json();
+      miljonfragaEntries = (rows || []).filter((r) => r?.slug).map((r) => ({
+        path: `/miljonfragan/${r.slug}/`,
+        changefreq: "weekly",
+        priority: "0.6",
+        lastmod: (r.updated_at || "").slice(0, 10) || undefined,
+      }));
+    }
+  } catch (e) {
+    console.warn(`[sitemap] miljonfragan fetch failed: ${e.message}`);
+  }
+}
+
 // Aktuellt: d365.se:s publicerade analyser (endast is_published, egna URL:er)
 let aktuelltEntries = [];
 if (_supaUrl && _supaKey) {
@@ -404,7 +427,7 @@ function sitemapindex(items) {
 const groups = [
   { file: "sitemap-pages.xml", entries: [...pagesEntries, ...JSON.parse(readText('src/data/isvPublicSnapshot.json')).products.filter(s => !['power-bi', 'fabric'].includes(s.solution_id)).map(s => ({ path: `/isv/produkt/${s.solution_id}/`, changefreq: 'monthly', priority: '0.6', lastmod: s.updated_at?.slice(0, 10) || undefined })), ...(() => { const d = JSON.parse(readText('src/data/isvPublicSnapshot.json')); return d.vendors.filter(v => v.premium_vendor === true && d.products.some(p => p.vendor_slug === v.slug)).map(v => ({ path: `/isv/leverantor/${v.slug}/`, changefreq: 'monthly', priority: '0.6' })); })()] },
   { file: "sitemap-branscher.xml", entries: industryEntries },
-  { file: "sitemap-articles.xml", entries: [...articleEntries, ...editorArticleEntries, ...aktuelltEntries] },
+  { file: "sitemap-articles.xml", entries: [...articleEntries, ...editorArticleEntries, ...aktuelltEntries, ...miljonfragaEntries] },
   { file: "sitemap-partners.xml", entries: allPartnerEntries },
   { file: "sitemap-jamfor.xml", entries: jamforEntries },
   { file: "sitemap-events.xml", entries: [...eventEntries, ...webinarEntries] },
