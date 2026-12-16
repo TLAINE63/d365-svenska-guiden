@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
+import MiljonfragaStage, { MiljonfragaMeta } from "@/components/miljonfragan/MiljonfragaStage";
 import { MiljonfragaCard, MiljonfragaReflection, MiljonfragaRelated } from "@/components/miljonfragan/MiljonfragaExtras";
 import { useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
 import { MF_CATEGORIES, mfPath, type PublicMiljonfraga } from "@/lib/miljonfragan";
@@ -37,24 +37,32 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
       <Navbar />
       <main className="nav-offset">
         <section className="mf-dark">
-          <div className="container mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <p className="mf-eyebrow">d365.se – Miljonfrågan</p>
-            <h1 className="mt-3 text-4xl font-bold sm:text-6xl">Vad skulle du välja?</h1>
-            <p className="mf-soft mt-5 max-w-2xl text-lg sm:text-xl">
-              Verkliga dilemman kring affärssystem, CRM, partnerval och AI. Fyra alternativ – men sällan ett enkelt svar.
-            </p>
+          <div className={`container mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:items-center lg:gap-12 lg:py-7 ${current ? "lg:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
+            <div>
+              <p className="mf-eyebrow">d365.se – Miljonfrågan</p>
+              <h1 className="mt-3 text-4xl font-bold lg:text-5xl">Vad skulle du välja?</h1>
+              <p className="mf-soft mt-4 max-w-xl text-lg">
+                Verkliga dilemman kring affärssystem, CRM, partnerval och AI. Fyra alternativ – men sällan ett enkelt svar.
+              </p>
+              {current && (
+                <div className="mt-6 max-w-xl space-y-2 mf-rule pt-5">
+                  <MiljonfragaMeta question={current} />
+                  <p className="mf-soft text-sm">Välj ett alternativ och bekräfta. Så har andra svarat visas när du har röstat. Ingen inloggning behövs.</p>
+                  <p className="text-sm"><Link to={mfPath(current.slug)} className="mf-link">Öppna Miljonfråga {current.number} på egen adress</Link></p>
+                </div>
+              )}
+            </div>
+            {current && (
+              <section aria-label="Aktuell Miljonfråga">
+                <MiljonfragaStage question={current} />
+              </section>
+            )}
           </div>
         </section>
 
         <div className="container mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
           {current ? (
             <>
-              <section aria-label="Aktuell Miljonfråga" className="space-y-4">
-                <MiljonfragaStage question={current} />
-                <p className="text-sm text-muted-foreground">
-                  Frågan har en egen adress som går att dela: <Link to={mfPath(current.slug)} className="font-semibold text-primary hover:underline">öppna Miljonfråga {current.number}</Link>.
-                </p>
-              </section>
               <MiljonfragaReflection comment={current.comment} />
               <MiljonfragaRelated links={current.related_links} />
             </>

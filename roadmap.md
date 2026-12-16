@@ -937,3 +937,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Autentiska anonyma exponeringar: teknisk begränsning, inga besökarkonton finns för att verifiera händelser.
 - [ ] Fem ISV-kampanjanmärkningar: väntar på godkännande att stoppa privata statusändringar via namn-only länkar.
 - [ ] Fyra avsiktliga funktioner (tre redaktörstexter och tokenbunden AI): väntar på besked om de ska behållas.
+
+## Miljonfrågan (Thomas 2026-12-16)
+- [x] Lodrät studiovy med rubrik och text vid sidan; ryms utan rullning på dator.
+- [ ] Nya fält i Redaktionen: Mitt val, relaterat innehåll med förklarande text (högst fyra), rekommenderat nästa steg, reflektion efter röstning med möjlighet att läsa utan att rösta. Väntar på Thomas klartecken.
+- [ ] Länkfälten ska ta emot hela d365.se-adresser och felmeddelandet ska peka ut fältet.

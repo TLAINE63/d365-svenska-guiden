@@ -11,7 +11,22 @@ interface Props {
   preview?: boolean;
 }
 
-/** Studiovyn för en Miljonfråga: bild, frågeruta, fyra likvärdiga alternativ och resultat efter röstning. */
+/** Nummer, kategori och datum för en fråga. Visas bredvid studiovyn, inte i den. */
+export function MiljonfragaMeta({ question }: { question: MfStageQuestion }) {
+  return (
+    <p className="mf-soft flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+      <span className="mf-eyebrow">{question.number ? `Miljonfråga ${question.number}` : "Ny Miljonfråga"}</span>
+      <span>{mfCategoryLabel(question.category)}</span>
+      {question.published_at && <time dateTime={question.published_at}>{mfDate(question.published_at)}</time>}
+    </p>
+  );
+}
+
+/**
+ * Den lodräta studiovyn för en Miljonfråga: hela bilden överst, frågerutan och fyra likvärdiga
+ * alternativ över bildens nedre del och resultat efter röstning. Bredden följer fönstrets höjd,
+ * så att hela vyn ryms utan att rulla på dator.
+ */
 export default function MiljonfragaStage({ question, headingAs = "h2", preview = false }: Props) {
   const Heading = headingAs;
   const { state, vote } = useMiljonfragaVote(preview ? undefined : question.id);
@@ -31,8 +46,8 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
   };
 
   return (
-    <div className={`mf-stage mf-dark grid ${preview ? "" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"}`}>
-      <div className={`mf-photo aspect-[4/3] ${preview ? "" : "lg:aspect-auto"}`}>
+    <div className="mf-stage mf-dark" data-fit={preview ? undefined : "screen"}>
+      <div className="mf-stage-photo">
         {question.image_url && (
           <img
             src={question.image_url}
@@ -42,34 +57,28 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
             decoding="async"
           />
         )}
-        <div className="absolute right-4 top-4 z-10">
-          <span className="mf-hex mf-badge"><span className="mf-hex-in">MILJONFRÅGAN</span></span>
-        </div>
+      </div>
+      <div className="absolute right-3 top-3 z-10">
+        <span className="mf-hex mf-badge"><span className="mf-hex-in">MILJONFRÅGAN</span></span>
       </div>
 
-      <div className="flex flex-col gap-5 p-5 sm:p-8">
-        <p className="mf-soft flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          <span className="mf-eyebrow">{question.number ? `Miljonfråga ${question.number}` : "Ny Miljonfråga"}</span>
-          <span>{mfCategoryLabel(question.category)}</span>
-          {question.published_at && <time dateTime={question.published_at}>{mfDate(question.published_at)}</time>}
-        </p>
-
+      <div className="mf-stage-body">
         <div className="mf-hex mf-question">
           <div className="mf-hex-in">
-            <Heading id={groupId} className="mf-question-text text-xl sm:text-2xl">{question.question || "Skriv frågeställningen"}</Heading>
+            <Heading id={groupId} className="mf-question-text">{question.question || "Skriv frågeställningen"}</Heading>
           </div>
         </div>
 
         {showResults ? (
           <div>
-            <ul className="space-y-4" aria-label="Så har besökarna svarat">
+            <ul className="space-y-2.5" aria-label="Så har besökarna svarat">
               {shares.map((share, i) => {
                 const own = result?.choice === share.choice;
                 return (
                   <li key={share.choice}>
-                    <div className="mb-1.5 flex items-baseline gap-2">
+                    <div className="mb-1 flex items-baseline gap-2 text-sm">
                       <span className="mf-letter">{share.choice}:</span>
-                      <span className="min-w-0 flex-1 font-medium">{answers[i].text}</span>
+                      <span className="min-w-0 flex-1 font-medium leading-snug">{answers[i].text}</span>
                       {own && <span className="mf-own">Ditt val</span>}
                       <span className="font-bold tabular-nums">{share.percent}&nbsp;%</span>
                     </div>
@@ -78,13 +87,13 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
                 );
               })}
             </ul>
-            <p className="mf-soft mt-5 text-sm">
+            <p className="mf-soft mt-3 text-center text-sm">
               {total === 1 ? "1 röst" : `${total} röster`}{closed ? ". Omröstningen är avslutad." : ""}
             </p>
           </div>
         ) : (
           <div>
-            <div role="radiogroup" aria-labelledby={groupId} className={`grid gap-3 ${preview ? "" : "sm:grid-cols-2"}`}>
+            <div role="radiogroup" aria-labelledby={groupId} className="mf-options">
               {answers.map(({ choice, text }) => (
                 <button
                   key={choice}
@@ -103,16 +112,15 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
               ))}
             </div>
             {!preview && (closed ? (
-              <p className="mf-soft mt-5 text-sm">Omröstningen är avslutad.</p>
+              <p className="mf-soft mt-3 text-center text-sm">Omröstningen är avslutad.</p>
             ) : (
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="mt-3 flex justify-center">
                 <button type="button" className="mf-confirm" disabled={!selected || vote.isPending} onClick={confirm}>
                   {vote.isPending ? "Sparar ditt svar…" : "Bekräfta mitt svar"}
                 </button>
-                <p className="mf-soft text-sm">Så har andra svarat visas när du har röstat. Ingen inloggning behövs.</p>
               </div>
             ))}
-            {vote.isError && <p role="alert" className="mt-3 text-sm font-semibold">{(vote.error as Error).message}</p>}
+            {vote.isError && <p role="alert" className="mt-3 text-center text-sm font-semibold">{(vote.error as Error).message}</p>}
           </div>
         )}
       </div>

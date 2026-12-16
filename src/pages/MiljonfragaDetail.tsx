@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
+import MiljonfragaStage, { MiljonfragaMeta } from "@/components/miljonfragan/MiljonfragaStage";
 import { MiljonfragaCard, MiljonfragaReflection, MiljonfragaRelated } from "@/components/miljonfragan/MiljonfragaExtras";
 import { useMiljonfraga, useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
 import { mfAnswers, type PublicMiljonfraga } from "@/lib/miljonfragan";
@@ -44,11 +44,16 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
       <Navbar />
       <main className="nav-offset">
         <section className="mf-dark">
-          <div className="container mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-            <Link to="/miljonfragan/" className="mf-eyebrow hover:underline">← Miljonfrågan från d365.se</Link>
-            <div className="mt-6">
-              <MiljonfragaStage question={question} headingAs="h1" />
+          <div className="container mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-7">
+            <div>
+              <Link to="/miljonfragan/" className="mf-eyebrow hover:underline">← Miljonfrågan från d365.se</Link>
+              <p className="mt-4 text-3xl font-bold lg:text-4xl" data-heading>Vad skulle du välja?</p>
+              <div className="mt-5 max-w-xl space-y-2 mf-rule pt-5">
+                <MiljonfragaMeta question={question} />
+                <p className="mf-soft text-sm">Välj ett alternativ och bekräfta. Så har andra svarat visas när du har röstat. Ingen inloggning behövs.</p>
+              </div>
             </div>
+            <MiljonfragaStage question={question} headingAs="h1" />
           </div>
         </section>
 
