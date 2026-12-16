@@ -34,5 +34,5 @@ export const BUYER_STUDY = {
   checked: "2026-12-15",
 };
 
-/** Förmedlat projektvärde i räkneexemplet om Premium och Affärsförmedling. */
+/** Fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal i räkneexemplet om Premium och Affärsförmedling. */
 export const DEAL_EXAMPLE_VALUE = 500000;

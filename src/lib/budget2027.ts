@@ -1,5 +1,5 @@
 import { budgetPricing, dealPricing, dealBandPricing, type BudgetPricing } from "./budgetPricing";
-import { FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "./partnerOrder";
+import { FINDERS_FEE_VARIANTS, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_VALUE_TEXT } from "./partnerOrder";
 // Budget 2027: pure calculation helpers, prices from the partner program (excl. VAT).
 export const BUDGET_KEY = "budget_2027";
 export type Forecast = "none" | "basic" | "month" | "year";
@@ -29,7 +29,7 @@ export function partnerDeals(r: PartnerForecast, pricing = budgetPricing()): Rec
   if (b > 0 && out.small.wins + out.large.wins === 0) out.small.wins += 1;
   return out;
 }
-/** Finder's fee per partner with the funnel's band rules: meeting fee, deal fee minus paid meeting (never negative). */
+/** Affärsförmedling per partner: kostnadsfria möten och provision på fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal. */
 export function partnerFinders(r: PartnerForecast, b?: Budget) {
   const pricing = budgetPricing(b?.pricing);
   const tier = r.forecast === "basic" ? "basic" : "premium";
@@ -65,7 +65,7 @@ export interface Budget {
   partners: Record<string, PartnerForecast>; isvs?: Record<string, IsvForecast>; otherRevenue?: RevenueLine[];
   costs: CostLine[]; ownHours: number; hourlyRate: number;
   estimates?: Record<string, number>;
-  /** Average eligible revenue per won deal; legacy value keys retained for saved budgets. */
+  /** Average invoiced consulting/project value per won deal during 12 months from the signed customer agreement; legacy value keys retained for saved budgets. */
   successValues?: Record<string, number>;
   /** Finders fee funnel per deal band, expert selling and ISV. */
   funnel?: Funnel;
@@ -150,7 +150,7 @@ export const CATEGORIES: Category[] = [
   { key: "isvExtra", label: "ISV extra appar", description: "Totalt antal extra appar utöver de tre appar som ingår per ISV-leverantör med Presence. Årspris per extra app, före rabatt.", unit: ISV_FEES.extraApp, group: "isv", income: "subscription" },
   { key: "isvIntroStd", label: "ISV Business Referral: licenser (5 %)", description: "Business Referral räknas i ISV-tratten som 5 % av ISV:ns nettointäkter från licenser eller abonnemang under affärens första 12 månader. Raden ger 0 kr och finns kvar för sparade budgetar.", unit: ISV_FEES.introStd, group: "isv", income: "finders" },
   { key: "isvIntroFscm", label: "ISV Business Referral: konsult (2,5 %)", description: "Business Referral räknas i ISV-tratten som 2,5 % av nettointäkterna från ett förmedlat konsultuppdrag. Raden ger 0 kr och finns kvar för sparade budgetar.", unit: ISV_FEES.introFscm, group: "isv", income: "finders" },
-  ...SUCCESS_AREAS.map((a) => ({ key: a.key, label: `Success fee: ${a.label}`, description: `Antal vunna affärer. Ange ett antaget snittbelopp per affär; Premium betalar 2,5 % och Grundprofil 5 % av fakturerat värde. ${FINDERS_FEE_CAP_TEXT}`, unit: 0, group: "partner" as const, income: "finders" as const, success: true })),
+  ...SUCCESS_AREAS.map((a) => ({ key: a.key, label: `Success fee: ${a.label}`, description: `Antal vunna affärer. Ange ett antaget snittbelopp per affär för ${FINDERS_FEE_VALUE_TEXT}; Premium betalar 2,5 % och Grundprofil 5 %. ${FINDERS_FEE_CAP_TEXT}`, unit: 0, group: "partner" as const, income: "finders" as const, success: true })),
 ];
 
 /** Count and revenue (after discounts) per category from the detail rows. Success fees are not categories. */
@@ -227,6 +227,7 @@ export const FUNNEL_PRODUCTS = [
 export const FUNNEL_DEAL_TYPES = [
   { key: "dealSmall", band: "small", valueKey: "maxSmall", label: `Alla produktområden: ${FINDERS_FEE_VARIANTS[0].scope}` },
 ] as const;
+/** Provisionsunderlag per vunnen affär: fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal. */
 export function funnelMaxValue(p: (typeof FUNNEL_DEAL_TYPES)[number], values: Record<string, number> = {}, pricing = budgetPricing()) {
   return values[p.valueKey] ?? (p.band === "small" ? 400000 : 3000000);
 }
@@ -305,7 +306,7 @@ export function isvFunnelRow(i: (typeof ISV_FUNNEL)[number], r: FunnelRow = {}, 
   const deals = n(r.deals) * fee;
   return { fee, deals, wins: 0, total: deals };
 }
-/** Partnerbyte: 2,5 % (Premium) / 5 % (Grundprofil) av snittvärdet per vunnen affär; möten är kostnadsfria. */
+/** Partnerbyte: 2,5 % (Premium) / 5 % (Grundprofil) av fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal; möten är kostnadsfria. */
 export function switchFunnelRow(s: (typeof SWITCH_FUNNEL)[number], tier: "basic" | "premium", r: FunnelRow = {}, pricing = budgetPricing(), values: Record<string, number> = {}) {
   const fee = 0;
   const value = values[s.key] ?? s.value;

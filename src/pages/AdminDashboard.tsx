@@ -1,4 +1,4 @@
-import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { FINDERS_FEE_CAP_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import PartnerPublicationControls from "@/components/PartnerPublicationControls";
 import RedaktionPartnerLinksTab from "@/components/RedaktionPartnerLinksTab";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
@@ -4522,10 +4522,10 @@ Thomas`,
  <thead><tr><th className="py-1">Villkor</th><th>Premium / Grundprofil</th></tr></thead>
  <tbody>
  <tr><td className="py-1 pr-2">Kvalificerat kundmöte</td><td>0 kr / 0 kr</td></tr>
- <tr><td className="py-1 pr-2">Vid vunnen affär (fakturerat konsult- och projektvärde)</td><td>2,5 % / 5 %</td></tr>
+ <tr><td className="py-1 pr-2">Vid vunnen affär ({FINDERS_FEE_VALUE_TEXT})</td><td>2,5 % / 5 %</td></tr>
   </tbody>
  </table>
- <p className="mt-2">Prislista 2027. En variant för alla produktområden, nya projekt, partnerbyte och expertförmedling. {FINDERS_FEE_CAP_TEXT} Kundavtalet ska tecknas inom 6 månader från mötet (vid expertförmedling från intervjun) och avgiften beräknas under 12 månader från kundavtalet. Premium och affärsförmedling tecknas var för sig. Alla belopp exkl. moms.</p>
+ <p className="mt-2">Prislista 2027. En variant för alla produktområden, nya projekt, partnerbyte och expertförmedling. {FINDERS_FEE_CAP_TEXT} Kundavtalet ska tecknas inom 6 månader från mötet (vid expertförmedling från intervjun) och avgiften beräknas på {FINDERS_FEE_VALUE_TEXT}. Premium och affärsförmedling tecknas var för sig. Alla belopp exkl. moms.</p>
  </details>
  </div>
   <div>

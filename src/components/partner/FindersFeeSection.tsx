@@ -4,7 +4,7 @@ import { ArrowDown, Calculator, Check, Clock, FileDown, ShieldCheck } from "luci
 import { Button } from "@/components/ui/button";
 import { downloadProgramTerms, type TermsArea } from "@/utils/programTerms";
 import { TIDSGRANSER } from "@/utils/programTerms";
-import { PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_AFFAR, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { PREMIUM_MEETING_TERMS, FINDERS_FEE_VARIANTS, FINDERS_FEE_AFFAR, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import adviceImg from "@/assets/journey/scene4-advice.jpg";
 import discussionImg from "@/assets/journey/scene2-discussion.jpg";
 import partnerImg from "@/assets/journey/scene5-partner.jpg";
@@ -27,7 +27,7 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-accent mb-2">{eyebrow}</p>
         <h2 id="ff-rubrik" className="text-2xl md:text-3xl font-bold mb-4">Vi hittar och kvalificerar kunder. Ni väljer affärsmöjligheterna.</h2>
-        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-10">Vi identifierar företag med konkreta behov, kvalificerar deras projekt och hjälper dem att hitta rätt partner. Ni ser varje förfrågan först och tackar ja eller nej. Kundmöten är kostnadsfria. Ni betalar en provision bara när ni vinner en affär: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna. {FINDERS_FEE_CAP_TEXT}</p>
+        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-10">Vi identifierar företag med konkreta behov, kvalificerar deras projekt och hjälper dem att hitta rätt partner. Ni ser varje förfrågan först och tackar ja eller nej. Kundmöten är kostnadsfria. Ni betalar en provision bara när ni vinner en affär: 2,5 % med Premium och 5 % med Grundprofil, på {FINDERS_FEE_VALUE_TEXT}. {FINDERS_FEE_CAP_TEXT}</p>
 
         <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-12">
           {STEPS.map((s, i) => (
@@ -50,13 +50,13 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
           <div className="rounded-xl border-2 border-primary bg-card p-6">
             <Calculator className="w-7 h-7 text-primary mb-3" aria-hidden="true" />
             <h3 className="text-xl font-bold mb-1">Så ser kalkylen ut</h3>
-            <p className="text-sm text-muted-foreground mb-4">Exempel (Premium, CRM): en vunnen affär där partnern fakturerar {nb("600 000 kr")} i konsult- och projektvärde under de första 12 månaderna.</p>
+            <p className="text-sm text-muted-foreground mb-4">Exempel (Premium, CRM): en vunnen affär där partnern fakturerar {nb("600 000 kr")} i konsult- och projektvärde under {FINDERS_FEE_PERIOD_TEXT}.</p>
             <dl className="text-sm divide-y divide-border">
               <div className="flex justify-between py-2"><dt>Kundmötet</dt><dd className="font-semibold">{nb("0 kr")}</dd></div>
               <div className="flex justify-between py-2"><dt>Avgift vid affär (2,5 %)</dt><dd className="font-semibold">{nb("15 000 kr")}</dd></div>
                             <div className="flex justify-between py-2 text-base"><dt className="font-semibold">Slutbetalning vid affär</dt><dd className="font-bold">{nb("15 000 kr")}</dd></div>
             </dl>
-            <p className="mt-4 rounded-md bg-secondary/60 p-3 text-sm text-foreground">Exempel (Premium, CRM): en vunnen affär där partnern fakturerar 600 000 kr i konsult- och projektvärde under de första 12 månaderna. Kundmötet är kostnadsfritt och avgiften vid affär 15 000 kr. Med Grundprofil hade mötet också varit kostnadsfritt och avgiften vid affär blivit 30 000 kr. Totalkostnaden med Premium är <strong>15 000 kr</strong>.</p>
+            <p className="mt-4 rounded-md bg-secondary/60 p-3 text-sm text-foreground">Exempel (Premium, CRM): en vunnen affär där partnern fakturerar 600 000 kr i konsult- och projektvärde under {FINDERS_FEE_PERIOD_TEXT}. Kundmötet är kostnadsfritt och avgiften vid affär 15 000 kr. Med Grundprofil hade mötet också varit kostnadsfritt och avgiften vid affär blivit 30 000 kr. Totalkostnaden med Premium är <strong>15 000 kr</strong>.</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-6">
             <ShieldCheck className="w-7 h-7 text-accent mb-3" aria-hidden="true" />
@@ -83,7 +83,7 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
             <caption className="text-left px-3 pt-3 font-semibold text-foreground">Samma villkor för alla produktområden (nya projekt, partnerbyte och expertförmedling)</caption>
             <thead className="bg-muted/50"><tr><th scope="col" className="text-left px-3 py-2">Ersättning</th><th scope="col" className="text-right px-3 py-2">Med Premium</th><th scope="col" className="text-right px-3 py-2">Med Grundprofil</th></tr></thead>
             <tbody>
-              {[["Mötesavgift", "0 kr", "0 kr"], ["Provision vid vunnen affär", "2,5 %", "5 %"], ["Högsta avgift per affär", `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`, `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`], ["Period för provisionen", "12 månader", "12 månader"]].map(([a, b, c]) => (
+              {[["Mötesavgift", "0 kr", "0 kr"], ["Provision vid vunnen affär", "2,5 %", "5 %"], ["Högsta avgift per affär", `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`, `${FINDERS_FEE_CAP.toLocaleString("sv-SE")} kr`], ["Period för provisionen", FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_PERIOD_TEXT]].map(([a, b, c]) => (
                 <tr key={a} className="border-t border-border"><th scope="row" className="text-left px-3 py-2 font-normal">{a}</th><td className="text-right px-3 py-2 font-semibold whitespace-nowrap">{nb(b)}</td><td className="text-right px-3 py-2 font-semibold whitespace-nowrap">{nb(c)}</td></tr>
               ))}
             </tbody>
@@ -92,7 +92,7 @@ export default function FindersFeeSection({ cta, eyebrow = "Erbjudande 2 · Aff�
         <p className="mb-4 text-sm text-muted-foreground"><strong className="text-foreground">Produkter och produktområden:</strong> {FINDERS_FEE_VARIANTS[0].scope}</p>
         <ul className="mb-4 space-y-1 text-sm text-muted-foreground list-disc pl-5">
           <li>{PREMIUM_MEETING_TERMS}</li>
-          <li>Provisionen räknas på fakturerat konsult- och projektvärde under de första 12 månaderna från kundavtalet, för kundavtal som tecknas inom 6 månader från mötet. Licenser och tredjepartskostnader ingår inte. Betalning påverkar aldrig vilka partners köparen föreslås.</li>
+          <li>Provisionen räknas på {FINDERS_FEE_VALUE_TEXT}, för kundavtal som tecknas inom 6 månader från mötet. Licenser och tredjepartskostnader ingår inte. Betalning påverkar aldrig vilka partners köparen föreslås.</li>
         </ul>
         <p className="mb-4 text-sm text-foreground">{FINDERS_FEE_AFFAR}</p>
         <details className="mb-6 text-xs text-muted-foreground">

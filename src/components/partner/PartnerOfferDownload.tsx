@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import partnerOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
+import partnerOffer from "@/assets/partnererbjudande-2027-kundavtal-12-manader.pdf.asset.json";
 
 /** Both public downloads use the approved designed PDF, not the order-specific PDF generator. */
 export function PartnerOfferDownload() {

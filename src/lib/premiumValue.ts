@@ -5,12 +5,12 @@ export function effectiveMonthly(areas: 1 | 2 | 3): number {
   return Math.round(ORDER_PRICES.year[areas] / 12);
 }
 
-/** Affärsvärde där den lägre ersättningen (5 % mot 2,5 %) täcker Premiums årsavgift. */
+/** Fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal där den lägre ersättningen (5 % mot 2,5 %) täcker Premiums årsavgift. */
 export function premiumBreakEvenDealValue(areas: 1 | 2 | 3 = 1): number {
   return Math.round(ORDER_PRICES.year[areas] / (FINDERS_FEE_RATE_GRUND - FINDERS_FEE_RATE));
 }
 
-/** Räkneexempel för en förmedlad affär: avgift med Grundprofil och Premium (med tak), besparing och netto efter Premiums årsavgift. */
+/** Räkneexempel där dealValue är fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal. Avgift med Grundprofil och Premium (med tak), besparing och netto efter Premiums årsavgift. */
 export function premiumDealExample(dealValue: number, areas: 1 | 2 | 3 = 1) {
   const fee = (rate: number) => Math.min(Math.round(dealValue * rate), FINDERS_FEE_CAP);
   const basicFee = fee(FINDERS_FEE_RATE_GRUND);

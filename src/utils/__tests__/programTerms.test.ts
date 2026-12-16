@@ -25,6 +25,11 @@ describe("områdesspecifika prisbilagor", () => {
     expect(v["Avgift vid affär"]).toMatch(/^2,5 %/);
     expect(v["Avräkning"]).toBeUndefined();
   });
+  it.each(["commission", "commission_premium", "commission_grund"] as const)("anger 12 månader från tecknat kundavtal i pris och fullständiga villkor för %s", (area) => {
+    const content = JSON.stringify([termsPriceRows(area), termsSections(area)]).replace(/\s/g, " ");
+    expect(content).toContain("12 månader från tecknat kundavtal");
+    expect(content).not.toContain("de första 12 månaderna från kundavtalet");
+  });
   it("Grundprofilavtalet: kostnadsfria möten, 5 % och ingen avräkning", () => {
     const v = Object.fromEntries(termsPriceRows("commission_grund").map(([k, val]) => [k, val.replace(/\s/g, " ")]));
     expect(v["Kvalificerat möte"]).toBe("Kostnadsfritt");

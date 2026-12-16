@@ -1,3 +1,8 @@
+## Affärsförmedling: 12 månader från tecknat kundavtal (Thomas 2026-12-16)
+- [x] Inventerat publika texter, admin, mejl, PDF:er, beställningsvillkor och budgetberäkningar. Sparad textbank och månadsbrev innehöll ingen avvikande regel; ISV-förmedling är fortsatt pausad.
+- [x] Samma uttryckliga startpunkt i aktiva texter och beräkningsunderlag för nya projekt, expertuppdrag och partnerbyte. Ny partnererbjudande-PDF är text- och bildkontrollerad; sparade avtalsögonblicksbilder är oförändrade.
+- [x] 74 tester godkända, oberoende granskning utan fynd, publika sidor och inloggad budget kontrollerade utan sparade ändringar. Fyra faktiska PDF-nedladdningar granskade, beställningstjänsten driftsatt utan testbeställning eller mejl.
+
 ## Porträtt och LinkedIn-mall (Thomas 2026-12-16)
 - [x] Nya porträtt i business casual på rådgivningsrutor, författarbilder, Kontakt, Välj partner, Om oss och Om Thomas Laine. Provat på dator och mobil.
 - [x] Fliken LinkedIn-bilder i Redaktionen: motiv ur Thomas porträtt, bildbiblioteket eller egen bild, etikett, rubrik, underrubrik och nedladdning 1080 × 1350. 7 regeltester, inloggad nedladdning med fem motiv och egen bild granskad. Tömd rubrik och trasig bildfil ger ingen nedladdning.

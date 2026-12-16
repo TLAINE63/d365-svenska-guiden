@@ -50,6 +50,7 @@ export function budgetPricing(input?: Partial<BudgetPricing>): BudgetPricing {
   // ISV Finder's fee is paused: always 0 % regardless of older saved budgets.
   isvLicensePercent: 0, isvConsultPercent: 0, version: PRICING_VERSION };
 }
+/** value är fakturerat konsult- och projektvärde under 12 månader från tecknat kundavtal. */
 export function dealPricing(value: number, tier: "basic" | "premium", pricing: BudgetPricing) {
   return dealBandPricing(value, tier, pricing.bands.small);
 }

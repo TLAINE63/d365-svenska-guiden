@@ -1,5 +1,5 @@
 import { INSIGHT_COLUMNS } from "@/data/premiumValueStory";
-import { ORDER_PRICES, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { ORDER_PRICES, FINDERS_FEE_CAP, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import { effectiveMonthly, premiumBreakEvenDealValue, premiumDealExample } from "@/lib/premiumValue";
 import { BUYER_CHOICE, DEAL_EXAMPLE_VALUE, PREMIUM_VS_BASIC } from "@/data/premiumVsBasic";
 
@@ -86,10 +86,10 @@ export function PremiumInvestment() {
           ))}
         </div>
         <h3 className="text-xl font-bold mb-3">Premium kan betala sig redan vid en enda förmedlad affär</h3>
-        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-5">Utöver synlighet och marknadsinsikter får Premiumpartners halverad provisionssats vid affärsförmedling. Kundmöten är kostnadsfria för alla partners. Först när en förmedlad kontakt leder till affär utgår en ersättning på 2,5 procent, jämfört med 5 procent för partners med Grundprofil. Ett förmedlat projektvärde på {kr(breakEven)} täcker därmed hela årsavgiften för ett produktområde genom enbart den lägre ersättningen.</p>
+        <p className="max-w-3xl lg:max-w-none text-muted-foreground mb-5">Utöver synlighet och marknadsinsikter får Premiumpartners halverad provisionssats vid affärsförmedling. Kundmöten är kostnadsfria för alla partners. Först när en förmedlad kontakt leder till affär utgår en ersättning på 2,5 procent, jämfört med 5 procent för partners med Grundprofil. Ett provisionsunderlag på {kr(breakEven)}, med {FINDERS_FEE_VALUE_TEXT}, täcker därmed hela årsavgiften för ett produktområde genom enbart den lägre ersättningen.</p>
         <div className="grid gap-4 lg:grid-cols-2 mb-6">
           <div className="rounded-xl border-2 border-accent bg-card p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-accent">En förmedlad affär på {kr(ex.dealValue)}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">En förmedlad affär med {kr(ex.dealValue)} i fakturerat konsult- och projektvärde under {FINDERS_FEE_PERIOD_TEXT}</p>
             <dl className="mt-4 grid grid-cols-2 gap-4">
               <div><dt className="text-sm text-muted-foreground">Grundprofil</dt><dd className="text-2xl font-bold whitespace-nowrap">{kr(ex.basicFee)}</dd><dd className="text-xs text-muted-foreground">5 % förmedlingsavgift</dd></div>
               <div><dt className="text-sm text-muted-foreground">Premium</dt><dd className="text-2xl font-bold whitespace-nowrap">{kr(ex.premiumFee)}</dd><dd className="text-xs text-muted-foreground">2,5 % förmedlingsavgift</dd></div>
@@ -104,7 +104,7 @@ export function PremiumInvestment() {
           </div>
           <div className="overflow-x-auto rounded-xl border border-border bg-card self-start">
             <table className="w-full text-sm">
-              <caption className="text-left px-3 pt-3 font-semibold text-foreground">Förmedlat projektvärde som täcker årsavgiften</caption>
+              <caption className="text-left px-3 pt-3 font-semibold text-foreground">Förmedlat projektvärde under {FINDERS_FEE_PERIOD_TEXT} som täcker årsavgiften</caption>
               <thead className="bg-muted/50"><tr><th scope="col" className="text-left px-3 py-2">Premiumavtal</th><th scope="col" className="text-right px-3 py-2">Årsavgift</th><th scope="col" className="text-right px-3 py-2">Projektvärde</th></tr></thead>
               <tbody>
                 {([1, 2, 3] as const).map((n) => (
@@ -124,7 +124,7 @@ export function PremiumInvestment() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Kalkylen förutsätter ett separat affärsförmedlingsavtal och en vunnen förmedlad affär. Underlaget är fakturerat konsult- och projektvärde enligt avtalsvillkoren. Inga mötesavgifter tas ut. {FINDERS_FEE_CAP_TEXT} Ingen garanterad volym av kundmöten. Priser exklusive moms; ordinarie priser kan indexregleras årligen.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Kalkylen förutsätter ett separat affärsförmedlingsavtal och en vunnen förmedlad affär. Underlaget är {FINDERS_FEE_VALUE_TEXT}. Inga mötesavgifter tas ut. {FINDERS_FEE_CAP_TEXT} Ingen garanterad volym av kundmöten. Priser exklusive moms; ordinarie priser kan indexregleras årligen.</p>
       </div>
     </section>
   );

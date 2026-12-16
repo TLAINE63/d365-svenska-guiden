@@ -1,7 +1,7 @@
-import { FINDERS_FEE_CAP_TEXT, ORDER_PRICES } from "@/lib/partnerOrder";
+import { FINDERS_FEE_CAP_TEXT, FINDERS_FEE_VALUE_TEXT, ORDER_PRICES } from "@/lib/partnerOrder";
 import { ORGANIZATION } from "@/data/organization";
 import purposeImage from "@/assets/partner-mail-kopare-och-partner.jpg.asset.json";
-import shortOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
+import shortOffer from "@/assets/partnererbjudande-2027-kundavtal-12-manader.pdf.asset.json";
 import { BUYER_CHOICE, DEAL_EXAMPLE_VALUE, PREMIUM_VS_BASIC } from "@/data/premiumVsBasic";
 import { premiumDealExample } from "@/lib/premiumValue";
 
@@ -176,7 +176,7 @@ ${h2("Pris och villkor")}
 <div style="font-size:26px;font-weight:bold;color:#0f2a3d;white-space:nowrap;">${kr(y1)}/år</div>
 <div style="font-size:13px;line-height:1.5;color:#22323c;">För ett produktområde, exkl. moms (${kr(m1)}/mån vid månadsbetalning). Två produktområden ${kr(y2)}/år (${kr(m2)}/mån), tre ${kr(y3)}/år (${kr(m3)}/mån).</div>
 </td></tr></table>
-${p(`<strong>Affärsförmedling</strong> tecknas separat från Premium. Inga mötesavgifter. Vid vunnen affär 2,5 % med Premium eller 5 % med Grundprofil av fakturerat konsult- och projektvärde. ${esc(FINDERS_FEE_CAP_TEXT)}`, "font-size:14px;color:#22323c;margin-top:14px;")}
+${p(`<strong>Affärsförmedling</strong> tecknas separat från Premium. Inga mötesavgifter. Vid vunnen affär 2,5 % med Premium eller 5 % med Grundprofil av ${esc(FINDERS_FEE_VALUE_TEXT)}. ${esc(FINDERS_FEE_CAP_TEXT)}`, "font-size:14px;color:#22323c;margin-top:14px;")}
 ${p("Verifierad är en kontroll, Premium är ett erbjudande. Matchning styrs av kundens behov, inte betalnivå. Vi lovar inte ett visst antal leads.", "font-size:12px;color:#5b6b75;")}
 ${h2("Förslag: en personlig genomgång av er profil")}
 ${p("Jag går gärna igenom er profil tillsammans med er på cirka 20 minuter: vad köparen ser idag, vad Premium skulle tillföra och hur Affärsförmedling fungerar. Svara på det här mejlet så hittar vi en tid, gärna med hela er beslutsgrupp.")}

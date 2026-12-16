@@ -1,6 +1,6 @@
 import { PartnerOfferDownload } from "@/components/partner/PartnerOfferDownload";
 import PartnerSalesJourney from "@/components/partner/PartnerSalesJourney";
-import partnerOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
+import partnerOffer from "@/assets/partnererbjudande-2027-kundavtal-12-manader.pdf.asset.json";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight,
@@ -46,7 +46,7 @@ import { PremiumInsights, PremiumInvestment } from "@/components/partner/Premium
 
 import partnerData from "@/data/partnerData.json";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
-import { premiumPriceComparison, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, COMMERCIAL_PRINCIPLES, FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { premiumPriceComparison, MONTHLY_BILLING_TERMS, PREMIUM_MEETING_TERMS, COMMERCIAL_PRINCIPLES, FINDERS_FEE_CAP_TEXT, FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 
 type SimplePartner = { slug: string; name: string; is_featured: boolean; logo_url?: string | null };
 
@@ -69,7 +69,7 @@ const faqs = [
   {
     question: "Vad kostar ett möte?",
     answer:
-      `Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på fakturerat konsult- och projektvärde under de första 12 månaderna. ${FINDERS_FEE_CAP_TEXT}`,
+      `Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären: 2,5 % med Premium och 5 % med Grundprofil, på ${FINDERS_FEE_VALUE_TEXT}. ${FINDERS_FEE_CAP_TEXT}`,
   },
   {
     question: "Måste vi tacka ja till alla förfrågningar?",
@@ -78,7 +78,7 @@ const faqs = [
   {
     question: "Hur vet ni vad vi har fakturerat?",
     answer:
-      "När ni tackar ja registreras introduktionen. Vunnen affär rapporteras inom 14 dagar och fakturerat värde kvartalsvis under de första 12 månaderna. Vi kan be om underlag som styrker det rapporterade värdet.",
+      `När ni tackar ja registreras introduktionen. Vunnen affär rapporteras inom 14 dagar och fakturerat värde kvartalsvis under ${FINDERS_FEE_PERIOD_TEXT}. Vi kan be om underlag som styrker det rapporterade värdet.`,
   },
   {
     question: "Finns vi på d365.se även om vi inte profilerar oss?",

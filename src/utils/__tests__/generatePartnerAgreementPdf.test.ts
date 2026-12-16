@@ -8,6 +8,10 @@ describe("partneravtalets prisbilaga", () => {
   it("visar ISV Presence 5 000 kr/år", () => {
     expect(agreementPriceRows()[3][1].replace(/\s/g, " ")).toBe("5 000 kr/år");
   });
+  it("anger provisionsperioden från tecknat kundavtal", () => {
+    const rows = agreementPriceRows().map((r) => r[1].replace(/\s/g, " "));
+    expect(rows.find((r) => r.startsWith("2,5 % (Premium)"))).toContain("12 månader från tecknat kundavtal");
+  });
   it("visar gemensam mötesavgift och inga fasta expertavgifter", () => {
     const rows = agreementPriceRows().map((r) => r[1].replace(/\s/g, " "));
     expect(rows).toContain("Mötesavgift 0 kr (Premium och Grundprofil)");

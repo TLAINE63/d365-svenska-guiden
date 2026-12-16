@@ -1,4 +1,4 @@
-import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { FINDERS_FEE_CAP_TEXT, FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import { budgetPricing } from "@/lib/budgetPricing";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -232,7 +232,7 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
 
       <section id="budget-pricing" className="scroll-mt-32 space-y-4">
         <h3 className="text-lg font-semibold">Priser och provision, budgetantaganden</h3>
-        <p className="text-sm text-muted-foreground">Endast Budget 2027. Publika priser och avtal ändras inte. Inga mötesavgifter tas ut. Ersättning är provision vid vunnen affär.</p>
+        <p className="text-sm text-muted-foreground">Endast Budget 2027. Publika priser och avtal ändras inte. Inga mötesavgifter tas ut. Ersättning är provision vid vunnen affär på {FINDERS_FEE_VALUE_TEXT}.</p>
         <div className="grid gap-4 sm:grid-cols-3">
           {[["isvAnnual", "ISV ordinarie årsavgift, kr"]].map(([key, label]) => <label key={key} className="space-y-1 text-sm"><span>{label}</span><BudgetNumberInput aria-label={label} min={0} max={key.includes("Percent") ? 100 : undefined} step={key.includes("Percent") ? 0.1 : 1} value={pricing[key as "isvAnnual"]} onValueChange={(value) => setPricing({ [key]: value })} /></label>)}
         </div>
@@ -250,6 +250,7 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
             <li>Tidsfönster, nya projekt: 6 månader från mötet till kundavtal</li>
             <li>Tidsfönster, partnerbyte: 6 månader från mötet till kundavtal</li>
             <li>Tidsfönster, expertförmedling: 6 månader från intervjun till kundavtal</li>
+            <li>Provisionsperiod: {FINDERS_FEE_PERIOD_TEXT}</li>
             <li>Befintlig kundrelation, partnern visar aktiv dialog inom: 5 arbetsdagar</li>
           </ul>
         </details>
@@ -300,8 +301,8 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
                     <td className="py-3 pr-3"><p className="font-medium">{c.label}</p><p className="mt-1 text-xs text-muted-foreground leading-relaxed">{c.description}</p></td>
                     <td className="text-right whitespace-nowrap pr-2">{c.success ? (
                       <div className="flex flex-col items-end gap-1">
-                        <label className="text-xs text-muted-foreground">Snittintäkt per affär</label>
-                        <BudgetNumberInput aria-label={`Snittintäkt per affär: ${c.label}`} min={0} step={10000} className="h-8 w-28 text-right" value={successValue(c.key, budget.successValues) || ""} placeholder="0" onValueChange={(value) => setBudget((b) => ({ ...b, successValues: { ...(b.successValues ?? {}), [c.key]: value } }))} />
+                        <label className="text-xs text-muted-foreground">Provisionsunderlag per affär (12 månader från tecknat kundavtal)</label>
+                        <BudgetNumberInput aria-label={`Provisionsunderlag per affär (12 månader från tecknat kundavtal): ${c.label}`} min={0} step={10000} className="h-8 w-28 text-right" value={successValue(c.key, budget.successValues) || ""} placeholder="0" onValueChange={(value) => setBudget((b) => ({ ...b, successValues: { ...(b.successValues ?? {}), [c.key]: value } }))} />
                         <span>= {fmt(unit)} kr</span>
                       </div>
                     ) : <div className="flex flex-col items-end gap-1"><BudgetNumberInput aria-label={`Pris: ${c.label}`} min={0} className="h-8 w-28" value={pricing.units[c.key] ?? c.unit} onValueChange={(value) => setUnit(c.key, value)} /><span className="text-xs text-muted-foreground">{c.key.startsWith("month") ? "kr/månad ×12" : "kr/år"}</span></div>}</td>
@@ -356,7 +357,7 @@ export default function RedaktionBudgetTab({ token, partners }: { token: string 
             <CardTitle className="text-base">Intäktsbudget per partner</CardTitle>
             <Button variant="outline" size="sm" onClick={() => setShowPartners((v) => !v)}>{showPartners ? "Dölj partnerdetaljer" : `Visa partnerdetaljer (${partners.length})`}</Button>
           </div>
-          <CardDescription>Priser följer budgetantagandena. Provision beräknas på snittaffären för BC respektive F&amp;SCM. Avtal är volymuppgifter utan separat avgift; provision tas en gång på success-underlaget.</CardDescription>
+          <CardDescription>Priser följer budgetantagandena. Provision beräknas på {FINDERS_FEE_VALUE_TEXT} per vunnen affär. Avtal är volymuppgifter utan separat avgift; provision tas en gång på provisionsunderlaget.</CardDescription>
         </CardHeader>
         {showPartners && <CardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
@@ -540,7 +541,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Affärsförmedlingsbudget som funnel</CardTitle>
-        <CardDescription>Fyll i möten, avtal och affärer per typ av affär. Snittintäkten används som provisionsunderlag per vunnen affär. Summan ingår i resultatet. Procent och minimum följer respektive variant i tabellen ovan. Provisionen har inget tak. Avtal är ett volymsteg utan extra avgift.</CardDescription>
+        <CardDescription>Fyll i möten, avtal och affärer per typ av affär. Provisionsunderlaget per vunnen affär är {FINDERS_FEE_VALUE_TEXT}. Summan ingår i resultatet. Procent och minimum följer respektive variant i tabellen ovan. {FINDERS_FEE_CAP_TEXT} Avtal är ett volymsteg utan extra avgift.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
         <div id="budget-partner-funnel" className="scroll-mt-32 overflow-x-auto">
@@ -552,7 +553,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
             </tr></thead>
             <tbody>{FUNNEL_DEAL_TYPES.map((p) => <Fragment key={p.key}>
               <tr className="border-t bg-muted/50"><th colSpan={4} className="py-2 pr-3 text-left font-semibold">{p.label}
-                <span className="ml-3 text-xs font-normal text-muted-foreground">Snittintäkt per affär <BudgetNumberInput aria-label={`Snittintäkt per affär: ${p.label}`} min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={funnelMaxValue(p, values, pricing)} placeholder="0" onValueChange={(value) => setValue(p.valueKey, value)} /> kr</span>
+                <span className="ml-3 text-xs font-normal text-muted-foreground">Provisionsunderlag per affär (12 månader från tecknat kundavtal) <BudgetNumberInput aria-label={`Provisionsunderlag per affär (12 månader från tecknat kundavtal): ${p.label}`} min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={funnelMaxValue(p, values, pricing)} placeholder="0" onValueChange={(value) => setValue(p.valueKey, value)} /> kr</span>
               </th><td className="border-l bg-muted" /></tr>
               {(["basic", "premium"] as const).map((tier) => { const k = `${p.key}_${tier}`; const r = f[k] ?? {}; const x = dealFunnelRow(p, tier, r, values, pricing); return (
                 <tr key={k} className="border-t">
@@ -569,7 +570,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
 
         <div id="budget-expert-funnel" className="scroll-mt-32 overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
-            <caption className="pb-2 text-left font-semibold text-foreground">CV- och expertförsäljning<span className="ml-3 text-xs font-normal text-muted-foreground">Snittvärde per uppdrag (12 mån) <BudgetNumberInput aria-label="Snittvärde per expertuppdrag" min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={successValue("successExpert", values)} placeholder="0" onValueChange={(value) => setValue("successExpert", value)} /> kr</span></caption>
+            <caption className="pb-2 text-left font-semibold text-foreground">CV- och expertförsäljning<span className="ml-3 text-xs font-normal text-muted-foreground">Provisionsunderlag per uppdrag (12 månader från tecknat kundavtal) <BudgetNumberInput aria-label="Provisionsunderlag per expertuppdrag under 12 månader från tecknat kundavtal" min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={successValue("successExpert", values)} placeholder="0" onValueChange={(value) => setValue("successExpert", value)} /> kr</span></caption>
             <thead className="text-xs text-muted-foreground"><tr>
               <th className="py-2 pr-3 text-left font-normal">Uppdragstyp</th><th className={th}>Vid affär<br />kr per uppdrag</th><th className={th}>Antal tillsatta<br />uppdrag</th><th className="border-l bg-muted px-3 text-right font-normal">Totalt kr/år</th>
             </tr></thead>
@@ -614,7 +615,7 @@ function FunnelBudget({ budget, setBudget }: { budget: Budget; setBudget: React.
             </tr></thead>
             <tbody>{SWITCH_FUNNEL.map((s) => <Fragment key={s.key}>
               <tr className="border-t bg-muted/50"><th colSpan={3} className="py-2 pr-3 text-left font-semibold">{s.label}
-                <span className="ml-3 text-xs font-normal text-muted-foreground">Snittvärde per affär (12 mån) <BudgetNumberInput aria-label={`Snittvärde per affär: ${s.label}`} min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={values[s.key] ?? s.value} placeholder="0" onValueChange={(value) => setValue(s.key, value)} /> kr</span></th><td className="border-l bg-muted" /></tr>
+                <span className="ml-3 text-xs font-normal text-muted-foreground">Provisionsunderlag per affär (12 månader från tecknat kundavtal) <BudgetNumberInput aria-label={`Provisionsunderlag under 12 månader från tecknat kundavtal: ${s.label}`} min={0} step={10000} className="inline-flex h-7 w-28 text-right" value={values[s.key] ?? s.value} placeholder="0" onValueChange={(value) => setValue(s.key, value)} /> kr</span></th><td className="border-l bg-muted" /></tr>
               {(["basic", "premium"] as const).map((tier) => { const k = `${s.key}_${tier}`; const r = f[k] ?? {}; const x = switchFunnelRow(s, tier, r, pricing, values); return (
                 <tr key={k} className="border-t">
                   <td className="py-2 pr-3 pl-4">{tier === "basic" ? "Grundprofil" : "Premium"}</td>

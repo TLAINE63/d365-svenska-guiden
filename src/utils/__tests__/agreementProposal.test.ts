@@ -15,6 +15,7 @@ describe("avtalsförslag", () => {
     expect(premium).toContain("2,5 % av fakturerat"); expect(premium).not.toMatch(/(?<!2,)5 % av fakturerat/);
     expect(grund).toContain("5 % av fakturerat"); expect(grund).not.toContain("2,5 % av fakturerat");
     expect(premium).toContain("100 000 kr per förmedlad affär"); expect(grund).toContain("100 000 kr per förmedlad affär");
+    expect(premium).toContain("12 månader från tecknat kundavtal"); expect(grund).toContain("12 månader från tecknat kundavtal");
   });
   it("tar bara med affärsförmedlingens villkor när den är vald", () => {
     expect(flat({ ...base, mediation: false })).not.toContain("Affärsförmedling: ");

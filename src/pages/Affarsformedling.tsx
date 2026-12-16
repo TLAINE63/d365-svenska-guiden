@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { BreadcrumbSchema, FAQSchema } from "@/components/StructuredData";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
-import { FINDERS_FEE_CAP_TEXT } from "@/lib/partnerOrder";
+import { FINDERS_FEE_CAP_TEXT, FINDERS_FEE_PERIOD_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import heroScene from "@/assets/journey/scene6-agreement.jpg";
 
 /** Fokuserad sida för Affärsförmedling. Villkor, priser och räkneexempel kommer från FindersFeeSection, samma som på Partnerprogram. */
@@ -37,11 +37,11 @@ const FITS = [
 ];
 
 const faqs = [
-  { question: "Finns det ett tak för avgiften?", answer: `${FINDERS_FEE_CAP_TEXT} Med Premium nås taket vid 4 miljoner kr i fakturerat konsult- och projektvärde och med Grundprofil vid 2 miljoner kr. Högre värde ger ingen ytterligare provision för samma affär.` },
+  { question: "Finns det ett tak för avgiften?", answer: `${FINDERS_FEE_CAP_TEXT} Med Premium nås taket vid 4 miljoner kr och med Grundprofil vid 2 miljoner kr i ${FINDERS_FEE_VALUE_TEXT}. Högre värde ger ingen ytterligare provision för samma affär.` },
   { question: "Behöver vi Premium för att vara med?", answer: "Nej. Det räcker med en kostnadsfri Grundprofil. Med Premium halveras provisionssatsen från 5 % till 2,5 %, men Premium är inget krav." },
-  { question: "Vad kostar ett möte?", answer: "Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären, på fakturerat konsult- och projektvärde under de första 12 månaderna. " + FINDERS_FEE_CAP_TEXT },
+  { question: "Vad kostar ett möte?", answer: `Ingenting. Kundmöten är kostnadsfria för både Premium och Grundprofil. Ni betalar bara en provision om ni vinner affären, på ${FINDERS_FEE_VALUE_TEXT}. ${FINDERS_FEE_CAP_TEXT}` },
   { question: "Måste vi tacka ja till alla förfrågningar?", answer: "Nej. Ni får se behovsanalysen först och tackar ja eller nej till varje förfrågan." },
-  { question: "Hur vet ni vad vi har fakturerat?", answer: "När ni tackar ja registreras introduktionen. Vunnen affär rapporteras inom 14 dagar och fakturerat värde kvartalsvis under de första 12 månaderna. Vi kan be om underlag som styrker det rapporterade värdet." },
+  { question: "Hur vet ni vad vi har fakturerat?", answer: `När ni tackar ja registreras introduktionen. Vunnen affär rapporteras inom 14 dagar och fakturerat värde kvartalsvis under ${FINDERS_FEE_PERIOD_TEXT}. Vi kan be om underlag som styrker det rapporterade värdet.` },
   { question: "Kan ni lova ett visst antal affärsmöjligheter?", answer: "Nej. d365.se lovar inga volymer. Vi förmedlar en förfrågan när en köpare har ett konkret behov som passar er kompetens och själv vill bli introducerad." },
   { question: "Påverkar avtalet hur vi visas för köpare?", answer: "Nej. Kommersiella avtal påverkar aldrig relevansordningen i partnersökningen eller vilka partners köparen föreslås." },
 ];
