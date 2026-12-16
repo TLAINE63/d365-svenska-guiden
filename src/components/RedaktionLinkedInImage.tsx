@@ -58,8 +58,11 @@ export default function RedaktionLinkedInImage() {
 
   // Förhandsvisningen ritas om kort efter senaste ändringen; ett äldre resultat får aldrig ersätta ett nyare.
   useEffect(() => {
-    if (!motif || !headline.trim()) { setPreview((old) => { if (old) URL.revokeObjectURL(old.url); return null; }); setError(null); return; }
-    const id = ++run.current; setBusy(true);
+    // Varje ändring ogiltigförklarar pågående ritningar, även när rubriken töms.
+    const id = ++run.current;
+    const clear = () => setPreview((old) => { if (old) URL.revokeObjectURL(old.url); return null; });
+    if (!motif || !headline.trim()) { clear(); setError(null); setBusy(false); return; }
+    setBusy(true);
     const timer = window.setTimeout(async () => {
       try {
         const { blob, headlineFits } = await renderLinkedInImage({ imageUrl: motif.url, bakedOverlay: motif.bakedOverlay, focus, eyebrow, headline, sub, footer });
@@ -67,10 +70,10 @@ export default function RedaktionLinkedInImage() {
         setPreview((old) => { if (old) URL.revokeObjectURL(old.url); return { url: URL.createObjectURL(blob), blob, fits: headlineFits }; }); setError(null);
       } catch {
         if (id !== run.current) return;
-        setError("Bilden kunde inte skapas. Prova ett annat motiv eller ladda om sidan.");
+        clear(); setError("Bilden kunde inte skapas. Prova ett annat motiv eller ladda om sidan.");
       } finally { if (id === run.current) setBusy(false); }
     }, 250);
-    return () => window.clearTimeout(timer);
+    return () => { window.clearTimeout(timer); if (run.current === id) run.current++; };
   }, [motif, focus, eyebrow, headline, sub, footer]);
 
   return (
@@ -128,7 +131,7 @@ export default function RedaktionLinkedInImage() {
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             {preview && !preview.fits && <p role="alert" className="text-sm text-destructive">Rubriken är för lång för bilden. Korta den så att den ryms på fyra rader.</p>}
-            <Button type="button" className="w-full gap-2" disabled={!preview || !preview.fits || busy} onClick={() => preview && downloadBlob(preview.blob, linkedinFilename(headline))}>
+            <Button type="button" className="w-full gap-2" disabled={!preview || !preview.fits || busy || !headline.trim()} onClick={() => preview && downloadBlob(preview.blob, linkedinFilename(headline))}>
               <Download className="h-4 w-4" /> Ladda ned bild (PNG)
             </Button>
           </div>

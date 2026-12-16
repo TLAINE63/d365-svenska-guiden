@@ -1,6 +1,6 @@
 ## Porträtt och LinkedIn-mall (Thomas 2026-12-16)
 - [x] Nya porträtt i business casual på rådgivningsrutor, författarbilder, Kontakt, Välj partner, Om oss och Om Thomas Laine. Provat på dator och mobil.
-- [x] Fliken LinkedIn-bilder i Redaktionen: motiv ur Thomas porträtt, bildbiblioteket eller egen bild, etikett, rubrik, underrubrik och nedladdning 1080 × 1350. 7 regeltester, inloggad nedladdning med fem motiv granskad.
+- [x] Fliken LinkedIn-bilder i Redaktionen: motiv ur Thomas porträtt, bildbiblioteket eller egen bild, etikett, rubrik, underrubrik och nedladdning 1080 × 1350. 7 regeltester, inloggad nedladdning med fem motiv och egen bild granskad. Tömd rubrik och trasig bildfil ger ingen nedladdning.
 - [ ] Kontaktsidans breda toppbild visar fortfarande det äldre fotot bredvid Michael. Väntar på Thomas besked.
 
 ## Huvudnyhet på startsidan (Thomas 2026-12-16)
