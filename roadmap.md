@@ -925,3 +925,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Editorial Image System v1 (Thomas 2026-12-16)
 - [x] Gemensamt bildval, bildbibliotek med 11 kategorier, automatisk standardbild för befintligt och nytt innehåll, delningsbild och bildval i Redaktionen.
 - [ ] Thomas godkänner eller byter de elva nya standardbilderna; Field Service saknar egen bild.
+
+## Tolv valda säkerhetsanmärkningar (Thomas 2026-12-16)
+- [x] Skydd mot interna partnernamn i två förfrågningsflöden, bevarade publika grundprofiler.
+- [x] Exponeringsidentiteter hämtas från publika partneruppgifter, inte inskickade identiteter.
+- [ ] Autentiska anonyma exponeringar: teknisk begränsning, inga besökarkonton finns för att verifiera händelser.
+- [ ] Fem ISV-kampanjanmärkningar: väntar på godkännande att stoppa privata statusändringar via namn-only länkar.
+- [ ] Fyra avsiktliga funktioner (tre redaktörstexter och tokenbunden AI): väntar på besked om de ska behållas.

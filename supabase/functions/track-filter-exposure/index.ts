@@ -1,3 +1,4 @@
+import { publicPartnerTargets, bindPublicExposures } from "../_shared/publicPartnerTargets.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
     }
 
     // Cap to avoid abuse
-    const capped = exposures.slice(0, 200);
+    const capped = exposures.slice(0, 200).filter(e => typeof e?.partner_slug === "string" && /^[a-z0-9-]{1,120}$/.test(e.partner_slug) && typeof e.page_path === "string" && e.page_path.startsWith("/") && !e.page_path.startsWith("//"));
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
     const ua = req.headers.get("user-agent") || null;
@@ -64,7 +65,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const rows = capped
+    const targets = await publicPartnerTargets(supabase, capped.map(e => e.partner_slug));
+    const rows = bindPublicExposures(capped, targets)
       .filter((e) => e.partner_slug && e.page_path)
       .map((e) => ({
         partner_slug: String(e.partner_slug).slice(0, 200),

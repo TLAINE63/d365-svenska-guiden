@@ -1,3 +1,4 @@
+import { publicPartnerTargets } from "../_shared/publicPartnerTargets.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { cleanToolContext, formContextFields } from "../_shared/formContext.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
@@ -647,7 +648,7 @@ const handler = async (req: Request): Promise<Response> => {
           const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, "0")).join("");
           const { error: tokErr } = await supabase.from("lead_partner_confirmations").insert({ lead_id: lead.id, token_hash: await sha256Hex(token) });
           if (tokErr) throw tokErr;
-          const { data: names } = await supabase.from("partners").select("name").in("slug", sanitizedData.assigned_partners);
+          const names = await publicPartnerTargets(supabase, sanitizedData.assigned_partners);
           const partnersLabel = (names || []).map((n: { name: string }) => sanitizeInput(String(n.name || ""))).filter(Boolean).join(", ") || "valda partners";
           const link = `https://d365.se/bekrafta-forfragan/?t=${token}`;
           await resend.emails.send({

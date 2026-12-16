@@ -1,3 +1,4 @@
+import { publicPartnerTargets } from "../_shared/publicPartnerTargets.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { Resend } from "../_shared/branded-resend.ts";
@@ -143,13 +144,16 @@ Deno.serve(async (req) => {
     }
 
     if (!approved.length) return json({ error: "Välj minst en partner som ska få er förfrågan." }, 400, cors);
-    const { data: partnerRows } = await sb.from("partners").select("slug, name, email, contactPerson, product_filters, is_featured").in("slug", approved);
+    const publicTargets = await publicPartnerTargets(sb, approved);
+    const visible = approved.filter(slug => publicTargets.some(partner => partner.slug === slug));
+    const { data: partnerRows, error: partnerError } = await sb.from("partners").select("slug, name, email, contactPerson, product_filters, is_featured").eq("is_featured", true).in("slug", visible);
+    if (partnerError) throw partnerError;
     const all = partnerRows || [];
     // Grundprofiler får aldrig köparens uppgifter automatiskt: introduktion via d365.se.
     const partners = all.filter((p: any) => p.is_featured === true);
-    const intros = approved.filter((s) => !partners.some((p) => p.slug === s));
+    const intros = visible.filter((s) => !partners.some((p) => p.slug === s));
     if (!partners.length && !intros.length) return json({ error: "Partnern kunde inte hittas." }, 400, cors);
-    const introNames = intros.map((s) => all.find((p) => p.slug === s)?.name || d.partners.find((p) => p.slug === s)?.name || s);
+    const introNames = intros.map((s) => publicTargets.find((p) => p.slug === s)!.name);
     const dbProject = d.include_project ? { ...(d.project || {}), ...(intros.length ? { introduktion_begard: intros } : {}) } : (intros.length ? { introduktion_begard: intros } : null);
 
     const { partners: _p, advisory: _adv, advisory_context: _ctx, ...rest } = d;
