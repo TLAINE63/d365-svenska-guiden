@@ -17,7 +17,8 @@ export default function InquiryThanks() {
         <h1 className="text-3xl font-bold mb-4">Tack, er förfrågan är skickad</h1>
         {partners && <p className="text-lg mb-4">Den har skickats till: {partners}.</p>}
         {intros && <p className="text-lg mb-4">För {intros} har d365.se tagit emot en introduktionsförfrågan. Partnern har inte fått era uppgifter, vi återkommer om nästa steg.</p>}
-        <p className="text-lg mb-8">En bekräftelse har skickats till {email}.</p>
+        <p className="text-lg mb-4">En bekräftelse har skickats till {email}.</p>
+        <p className="text-muted-foreground mb-8">Den här sidan bekräftar en förfrågan till Dynamics&nbsp;365-partners som skickats via d365.se. Partnern svarar er direkt, d365.se lovar ingen svarstid.</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild><Link to="/kortlista/">Tillbaka till kortlistan</Link></Button>
           <Button asChild variant="outline"><Link to="/kunskapscenter/">Till kunskapscentret</Link></Button>

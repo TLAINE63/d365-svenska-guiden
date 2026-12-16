@@ -4,6 +4,7 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/lankar-till-d365/": "2026-12-16",
   "/partner-update/": "2026-12-15",
   "/isv-profil/": "2026-12-14",
   "/admin/stadier/": "2026-12-04",
@@ -149,7 +150,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/business-central-partners-sverige/": "2026-12-10",
   "/dynamics-365-ai-copilot-partners-sverige/": "2026-12-09",
   "/finance-supply-chain-partners-sverige/": "2026-12-10",
-  "/forfragan/": "2026-11-16",
+  "/forfragan/": "2026-12-16",
   "/kunskapscenter/": "2026-12-16",
   "/kunskapscenter/agents/agenter-i-praktiken-roi-och-implementation/": "2026-11-16",
   "/kunskapscenter/agents/bygg-och-anpassa-egna-agenter/": "2026-11-16",
@@ -274,7 +275,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/partner/update-affarssystem/": "2026-12-04",
   "/partner/vivicta/": "2026-12-04",
   "/partners-per-bransch/": "2026-12-10",
-  "/businesscentral/matchningstest/": "2026-11-16",
+  "/businesscentral/matchningstest/": "2026-12-16",
   "/finance-supply-chain-management/matchningstest/": "2026-11-16",
   "/kundservice-behovsanalys/": "2026-12-10",
   "/crm/matchningstest/": "2026-11-16",

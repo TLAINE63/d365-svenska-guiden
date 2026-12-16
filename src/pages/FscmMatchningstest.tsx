@@ -250,7 +250,7 @@ const FscmMatchningstest = () => {
  Finance & Supply Chain Management
  </span>
  <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold leading-tight text-white mt-3 mb-3">
- Matchar F&SCM dina behov?
+ {showResult ? "Resultat: så väl matchar F&SCM behoven" : "Matchar F&SCM dina behov?"}
  </h1>
  <p className="text-white/70 text-base sm:text-lg max-w-3xl leading-relaxed">
  Ett funktionsorienterat matchningstest – inte ett mognadsbetyg. Vi tittar på vilka konkreta

@@ -9,7 +9,7 @@ export default function Backlankar() {
     <div className="min-h-screen bg-background flex flex-col">
       <SEOHead
         breadcrumbs={[{ name: "Hem", url: "/" }, { name: "Länkar till d365.se", url: "/lankar-till-d365/" }]}
-        title="Länkar till d365.se | d365.se"
+        title="Vilka webbplatser länkar till d365.se? | d365.se"
         description="Så många webbplatser länkar till d365.se. Siffrorna hämtas från Semrush och visar antal refererande domäner och antal länkar."
         canonicalPath="/lankar-till-d365"
       />
@@ -19,7 +19,7 @@ export default function Backlankar() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-primary/10 text-primary text-sm font-medium mb-4">
             <Link2 className="h-4 w-4" /> Länkprofil
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Länkar till d365.se</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">Vilka webbplatser länkar till d365.se?</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             När andra webbplatser länkar till d365.se blir innehållet lättare att hitta, både i Google och
             i AI-tjänster som hämtar sitt underlag från öppna källor. Nedan visas hur många webbplatser som

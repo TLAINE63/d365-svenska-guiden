@@ -174,7 +174,7 @@ const BcMatchningstest = () => {
               Business Central
             </span>
             <h1 className="text-2xl sm:text-3xl md:text-[40px] font-semibold leading-tight text-white mt-3 mb-3">
-              Matchar Business Central dina behov?
+              {showResult ? "Resultat: så väl matchar Business Central behoven" : "Matchar Business Central dina behov?"}
             </h1>
             <p className="text-white/70 text-base sm:text-lg max-w-3xl leading-relaxed">
               Ett funktionsorienterat matchningstest. Först några generella frågor om storlek och bransch,
