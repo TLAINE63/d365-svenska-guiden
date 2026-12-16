@@ -44,7 +44,7 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
       <Navbar />
       <main className="nav-offset">
         <section className="mf-dark">
-          <div className="container mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-7">
+          <div className="container mx-auto grid max-w-6xl gap-6 px-4 pb-6 pt-3 sm:px-6 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-7">
             <div>
               <Link to="/miljonfragan/" className="mf-eyebrow hover:underline">← Miljonfrågan från d365.se</Link>
               <p className="mt-4 text-3xl font-bold lg:text-4xl" data-heading>Vad skulle du välja?</p>

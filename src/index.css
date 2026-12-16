@@ -1075,6 +1075,19 @@ html, body {
     margin-inline: 0;
   }
 }
+/* På mobil och surfplatta ligger studiovyn först och är tätare, så att bild, fråga och svar ryms på skärmen. */
+@media (max-width: 1023px) {
+  .miljonfragan .mf-stage[data-fit="screen"] { order: -1; width: min(100%, max(20rem, calc((100svh - var(--site-nav-h) - 1.5rem) * 0.8))); }
+}
+@media (max-width: 479px) {
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-stage-body { gap: 0.4rem; padding: 40% 0.7rem 0.6rem; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-question .mf-hex-in { padding: 0.5rem 1.6rem; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-question-text { font-size: 0.9375rem; line-height: 1.2; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-options { --g: 0.3rem; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-option .mf-hex-in { min-height: 2.3rem; padding: 0.3rem 1.1rem; font-size: 0.8125rem; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-confirm { padding: 0.4rem 1.25rem; font-size: 0.875rem; }
+  .miljonfragan .mf-stage[data-fit="screen"] .mf-confirm-row { margin-top: 0.4rem; }
+}
 /* Hela bilden (4:5) ligger överst; rutorna läggs över dess nedre del och vyn växer nedåt vid lång text. */
 .miljonfragan .mf-stage-photo { position: absolute; inset: 0 0 auto 0; aspect-ratio: 4 / 5; background: hsl(var(--mf-ink)); }
 .miljonfragan .mf-stage-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

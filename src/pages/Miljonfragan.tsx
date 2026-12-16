@@ -37,7 +37,7 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
       <Navbar />
       <main className="nav-offset">
         <section className="mf-dark">
-          <div className={`container mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:items-center lg:gap-12 lg:py-7 ${current ? "lg:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
+          <div className={`container mx-auto grid max-w-6xl gap-6 px-4 pb-6 pt-3 sm:px-6 sm:pt-6 lg:items-center lg:gap-12 lg:py-7 ${current ? "lg:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
             <div>
               <p className="mf-eyebrow">d365.se – Miljonfrågan</p>
               <h1 className="mt-3 text-4xl font-bold lg:text-5xl">Vad skulle du välja?</h1>
@@ -53,7 +53,7 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
               )}
             </div>
             {current && (
-              <section aria-label="Aktuell Miljonfråga">
+              <section aria-label="Aktuell Miljonfråga" className="max-lg:order-first">
                 <MiljonfragaStage question={current} />
               </section>
             )}

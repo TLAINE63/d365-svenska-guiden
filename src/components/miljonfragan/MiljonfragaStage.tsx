@@ -116,7 +116,7 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
             {!preview && (closed ? (
               <p className="mf-soft mt-3 text-center text-sm">Omröstningen är avslutad.</p>
             ) : (
-              <div className="mt-3 flex justify-center">
+              <div className="mf-confirm-row mt-3 flex justify-center">
                 <button type="button" className="mf-confirm" disabled={!selected || vote.isPending} onClick={confirm}>
                   {vote.isPending ? "Sparar ditt svar…" : "Bekräfta mitt svar"}
                 </button>
