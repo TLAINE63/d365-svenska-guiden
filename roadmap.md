@@ -1,7 +1,8 @@
 ## AI-agenter: fakta och kostnadskalkyl (Thomas 2026-12-16)
 - [x] B: Agenttabell med Microsofts uppskattade förbrukning på sex produktsidor och agentsidan, Payables Agent och Expense Agent i Business Centrals AI-avsnitt och exempelbibliotek, Sales Close Agent borttagen, agentsidans svar om kostnad rättat.
 - [x] C: Kalkyl för löpande agentkostnad på Kostnad, sju produkter, volymer från noll, kronor först när besökaren anger kurs. 9 regeltester och webbläsarkontroll på dator och mobil.
-- [ ] Thomas avgör om omvärldsbevakningen ska bli artikel i Redaktionen eller analys på Aktuellt (A). Samlat AI-nav (D) är inte beslutat.
+- [x] A: Omvärldsbevakningen är förberedd som opublicerat artikelutkast i Redaktionen. Thomas granskar källor, avsändare och bild innan han själv publicerar.
+- [x] D: Befintliga /ai/ är nu den gemensamma AI- och agentsamlingen med fem vägar, direktlänk till agentkalkylen och AI-partners, produktgenvägar och publicerade artiklar. Huvudmeny och sidfot leder dit. Provat på dator och mobil.
 - [ ] Mognadsgrad (GA/Preview) för agenter utanför Business Central är inte kontrollerad per agent och visas därför inte.
 
 ## Avtalsförslagets nedladdning (Thomas 2026-12-15)
