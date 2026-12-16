@@ -1,3 +1,7 @@
+## Huvudnyhet på startsidan (Thomas 2026-12-16)
+- [x] Publicerad AI-artikel som I fokus efter verktygsrutorna, med originalbild, ingress, datum och länkar till analys och agentkalkyl. Förgenererade artikeldata återanvänds.
+- [x] Två tester av publiceringsgränsen godkända. Dator och mobil visuellt granskade, bild laddad och länken till hela artikeln provad utan sidfel eller sidöverbredd.
+
 ## AI-agenter: fakta och kostnadskalkyl (Thomas 2026-12-16)
 - [x] B: Agenttabell med Microsofts uppskattade förbrukning på sex produktsidor och agentsidan, Payables Agent och Expense Agent i Business Centrals AI-avsnitt och exempelbibliotek, Sales Close Agent borttagen, agentsidans svar om kostnad rättat.
 - [x] C: Kalkyl för löpande agentkostnad på Kostnad, sju produkter, volymer från noll, kronor först när besökaren anger kurs. 9 regeltester och webbläsarkontroll på dator och mobil.

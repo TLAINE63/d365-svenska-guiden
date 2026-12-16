@@ -586,6 +586,12 @@ export function render(url: string) {
     queryClient.setQueryData(["partner-news-public", {}], Object.values(PARTNER_NEWS_BY_ID));
   }
 
+  // The homepage uses the same published article registry and query as the article page.
+  if (/^\/(?:[?#]|$)/.test(url)) {
+    const slug = "dynamics-365-ai-agenter-2027";
+    queryClient.setQueryData(["editor-article", slug], EDITOR_ARTICLES_BY_SLUG[slug] || null);
+  }
+
   const helmetContext: { helmet?: any } = {};
 
   // Extract partner slug from URL for SSR data injection
