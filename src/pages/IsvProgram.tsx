@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Expand, BadgeCheck, Calendar, Check, Download } from "lucide-react";
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ArrowRight, BadgeCheck, Calendar, Check, Download } from "lucide-react";
+import PartnerSalesJourney from "@/components/partner/PartnerSalesJourney";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -14,7 +14,6 @@ import IsvOrderDialog from "@/components/IsvOrderDialog";
 import ProgramNavigation from "@/components/ProgramNavigation";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
 import isvOfferPdf from "@/assets/isv-erbjudande-2027.pdf.asset.json";
-import processImage from "@/assets/partner-kopprocess-saljprocess-2027-v2.png.asset.json";
 
 const breadcrumbs = [
   { name: "Hem", url: "https://d365.se/" },
@@ -80,7 +79,7 @@ const IsvProgram = () => {
 
         <section className="bg-secondary text-foreground pb-10 lg:pb-12 border-b border-border">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 lg:pt-5">
-            <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
               <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent border-b border-primary pb-2 mb-3">ISV-program 2027</p>
             <h1 className="text-3xl sm:text-4xl font-bold leading-tight [text-wrap:balance]">
@@ -109,24 +108,7 @@ const IsvProgram = () => {
               </Button>
             </div>
               </div>
-              <figure className="min-w-0">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <button type="button" aria-label="Förstora bilden av köpprocessen" className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-                      <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med en sammanhängande linje från första kundkontakten till kvalificering" width={1774} height={887} fetchPriority="high" className="h-auto w-full rounded-xl border border-border" />
-                      <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Expand className="h-4 w-4" aria-hidden="true" />Förstora processbilden</span>
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[95dvh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle>Kundens köpprocess och partnerns säljprocess</DialogTitle>
-                      <DialogDescription>Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</DialogDescription>
-                    </DialogHeader>
-                    <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med första kundkontakten som leder till kvalificering" width={1774} height={887} className="h-auto w-full object-contain" />
-                  </DialogContent>
-                </Dialog>
-                <figcaption className="mt-2 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</figcaption>
-              </figure>
+              <PartnerSalesJourney />
             </div>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
               {["Synlighet hos både kunder och partners", "Produktinformation i rätt köpfas", "Underlag för dialog om relevanta behov"].map((text) => <li key={text} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />{text}</li>)}

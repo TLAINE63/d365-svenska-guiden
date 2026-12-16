@@ -1,11 +1,9 @@
 import { PartnerOfferDownload } from "@/components/partner/PartnerOfferDownload";
-import processImage from "@/assets/partner-kopprocess-saljprocess-2027-v2.png.asset.json";
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import PartnerSalesJourney from "@/components/partner/PartnerSalesJourney";
 import partnerOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Expand,
-  ArrowRight,
+import { ArrowRight,
   Calendar,
   Check,
   Mail,
@@ -289,7 +287,7 @@ const Partnerprogram = () => {
                 {matchedPartner.name} finns redan på d365.se – se hur profilen kan utvecklas
               </Badge>
             )}
-            <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
               <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent mb-3 border-b border-primary pb-2">Partnerprogram 2027 · Den osynliga köpresan</p>
             <h1 className="text-3xl sm:text-4xl font-bold leading-tight text-foreground mb-3 [text-wrap:balance]">Vid första kundkontakten kan det redan vara för sent.</h1>
@@ -304,24 +302,7 @@ const Partnerprogram = () => {
               <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
             </div>
               </div>
-              <figure className="min-w-0">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <button type="button" aria-label="Förstora bilden av köpprocessen" className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-                      <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med en sammanhängande linje från första kundkontakten till kvalificering" width={1774} height={887} fetchPriority="high" className="h-auto w-full rounded-xl border border-border" />
-                      <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Expand className="h-4 w-4" aria-hidden="true" />Förstora processbilden</span>
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[95dvh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle>Kundens köpprocess och partnerns säljprocess</DialogTitle>
-                      <DialogDescription>Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</DialogDescription>
-                    </DialogHeader>
-                    <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med första kundkontakten som leder till kvalificering" width={1774} height={887} className="h-auto w-full object-contain" />
-                  </DialogContent>
-                </Dialog>
-                <figcaption className="mt-2 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</figcaption>
-              </figure>
+              <PartnerSalesJourney />
             </div>
             <ul className="mt-3 grid gap-x-3 gap-y-1.5 sm:grid-cols-3 text-sm text-foreground">
               {[["Synlighet", "Genom hela köpresan"], ["Marknadsinsikter", "Förstå kundernas intresse"], ["Affärsförmedling", "Kvalificerade affärsmöjligheter"]].map(([t, d]) => (
