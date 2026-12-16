@@ -54,14 +54,14 @@ describe("redaktionellt bildval", () => {
   it("delar aldrig en bildadress som inte är HTTPS", () => {
     const r = resolveEditorialImage({ image: "http://exempel.se/bild.jpg", title: "Copilot i vardagen" });
     expect(r.src).toBe("http://exempel.se/bild.jpg");
-    expect(r.og).toMatch(/^https:\/\/d365\.se\/.+editorial-ai-og\.jpg$/);
+    expect(r.og).toMatch(/^https:\/\/d365\.se\/.+editorial-ai-v2-og\.jpg$/);
   });
 
   it("låter porträtt och partnerlogotyp ersätta standardbilden i listkort, men aldrig en egen bild", () => {
     expect(editorialCardImage({ title: "Copilot" }, true).image).toBeNull();
-    expect(editorialCardImage({ title: "Copilot" }, false).image).toMatch(/editorial-ai\.webp$/);
+    expect(editorialCardImage({ title: "Copilot" }, false).image).toMatch(/editorial-ai-v2\.webp$/);
     expect(editorialCardImage({ image: "https://exempel.se/a.jpg", title: "Copilot" }, true)).toMatchObject({ image: "https://exempel.se/a.jpg" });
-    expect(editorialCardImage({ image: "trasig adress", title: "Copilot" }).image).toMatch(/editorial-ai\.webp$/);
+    expect(editorialCardImage({ image: "trasig adress", title: "Copilot" }).image).toMatch(/editorial-ai-v2\.webp$/);
   });
 
   it("samlar flera ERP-produkter under affärssystem", () => {
