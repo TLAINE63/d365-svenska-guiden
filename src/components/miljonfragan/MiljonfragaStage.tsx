@@ -63,9 +63,11 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
       </div>
 
       <div className="mf-stage-body">
-        <div className="mf-hex mf-question">
-          <div className="mf-hex-in">
-            <Heading id={groupId} className="mf-question-text">{question.question || "Skriv frågeställningen"}</Heading>
+        <div className="mf-line">
+          <div className="mf-hex mf-question">
+            <div className="mf-hex-in">
+              <Heading id={groupId} className="mf-question-text">{question.question || "Skriv frågeställningen"}</Heading>
+            </div>
           </div>
         </div>
 

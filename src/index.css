@@ -1032,21 +1032,29 @@ html, body {
 
 /* Miljonfrågan: eget redaktionellt koncept med studiokänsla. Färgerna gäller bara inom .miljonfragan. */
 .miljonfragan {
-  --mf-forest: 164 69% 14%;
-  --mf-mint: 164 100% 43%;
-  --mf-lime: 78 95% 63%;
-  --mf-ink: 168 62% 7%;
+  --mf-deep: 224 70% 16%;
+  --mf-glow: 205 100% 56%;
+  --mf-accent: 36 96% 56%;
+  --mf-ink: 230 75% 7%;
   --mf-light: 0 0% 100%;
+  /* Rutorna i studiovyn: djupblå yta, metallisk kant och bärnstensfärgade bokstäver, som i en tv-frågesport. */
+  --mf-box-top: 221 72% 25%;
+  --mf-box-bottom: 228 78% 10%;
+  --mf-metal-light: 214 32% 90%;
+  --mf-metal: 215 16% 58%;
+  --mf-amber: 36 96% 56%;
+  --mf-metal-edge: linear-gradient(180deg, hsl(var(--mf-metal-light)), hsl(var(--mf-metal)) 48%, hsl(var(--mf-metal-light)));
+  --mf-box-fill: linear-gradient(180deg, hsl(var(--mf-box-top)), hsl(var(--mf-box-bottom)));
 }
 .miljonfragan .mf-dark {
   background:
-    radial-gradient(60% 80% at 85% 0%, hsl(var(--mf-mint) / 0.16), transparent 70%),
-    radial-gradient(50% 70% at 0% 100%, hsl(var(--mf-mint) / 0.1), transparent 70%),
-    linear-gradient(160deg, hsl(var(--mf-forest)), hsl(var(--mf-ink)));
+    radial-gradient(60% 80% at 85% 0%, hsl(var(--mf-glow) / 0.16), transparent 70%),
+    radial-gradient(50% 70% at 0% 100%, hsl(var(--mf-glow) / 0.1), transparent 70%),
+    linear-gradient(160deg, hsl(var(--mf-deep)), hsl(var(--mf-ink)));
   color: hsl(var(--mf-light));
 }
 .miljonfragan .mf-dark h1, .miljonfragan .mf-dark h2, .miljonfragan .mf-dark h3 { color: hsl(var(--mf-light)); }
-.miljonfragan .mf-eyebrow { color: hsl(var(--mf-lime)); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; font-size: 0.8125rem; }
+.miljonfragan .mf-eyebrow { color: hsl(var(--mf-accent)); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; font-size: 0.8125rem; }
 .miljonfragan .mf-soft { color: hsl(var(--mf-light) / 0.78); }
 .miljonfragan .mf-stage {
   position: relative;
@@ -1057,8 +1065,8 @@ html, body {
   border-radius: 1rem;
   overflow: hidden;
   background: hsl(var(--mf-ink));
-  border: 1px solid hsl(var(--mf-mint) / 0.4);
-  box-shadow: 0 0 0 1px hsl(var(--mf-ink)), 0 30px 70px -40px hsl(var(--mf-mint) / 0.55);
+  border: 1px solid hsl(var(--mf-glow) / 0.4);
+  box-shadow: 0 0 0 1px hsl(var(--mf-ink)), 0 30px 70px -40px hsl(var(--mf-glow) / 0.55);
 }
 /* På dator följer bredden fönstrets höjd, så att hela den lodräta vyn ryms under menyn utan att rulla. */
 @media (min-width: 1024px) {
@@ -1074,9 +1082,18 @@ html, body {
 /* Minst 4:5; längre text gör vyn högre i stället för att täcka ansiktet. */
 .miljonfragan .mf-stage::before { content: ""; grid-area: 1 / 1; padding-top: 125%; }
 .miljonfragan .mf-stage-body { grid-area: 1 / 1; align-self: end; position: relative; display: flex; flex-direction: column; gap: 0.65rem; padding: 52% 0.9rem 0.9rem; }
-.miljonfragan .mf-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+/* Linjerna löper från rutornas spetsar ut till vyns kanter. */
+.miljonfragan .mf-line { margin-inline: -0.9rem; padding-inline: 0.9rem; background: linear-gradient(hsl(var(--mf-metal)), hsl(var(--mf-metal))) 0 50% / 100% 2px no-repeat; }
+.miljonfragan .mf-options {
+  --g: 0.5rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--g);
+  margin-inline: -0.9rem; padding-inline: 0.9rem;
+  background:
+    linear-gradient(hsl(var(--mf-metal)), hsl(var(--mf-metal))) 0 calc((100% - var(--g)) / 4) / 100% 2px no-repeat,
+    linear-gradient(hsl(var(--mf-metal)), hsl(var(--mf-metal))) 0 calc(100% - (100% - var(--g)) / 4) / 100% 2px no-repeat;
+}
 .miljonfragan .mf-option .mf-hex-in > span:last-child { overflow-wrap: anywhere; hyphens: auto; }
-@media (max-width: 479px) { .miljonfragan .mf-options { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 479px) { .miljonfragan .mf-options { grid-template-columns: minmax(0, 1fr); background: none; } }
 .miljonfragan .mf-photo { position: relative; background: hsl(var(--mf-ink)); min-height: 15rem; }
 .miljonfragan .mf-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .miljonfragan .mf-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, hsl(var(--mf-ink) / 0.85)); pointer-events: none; }
@@ -1086,7 +1103,7 @@ html, body {
   display: block;
   width: 100%;
   padding: 2px;
-  background: hsl(var(--mf-mint) / 0.75);
+  background: var(--mf-metal-edge);
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%);
 }
 .miljonfragan .mf-hex-in {
@@ -1094,39 +1111,45 @@ html, body {
   align-items: center;
   gap: 0.75rem;
   height: 100%;
-  background: hsl(var(--mf-ink));
+  background: var(--mf-box-fill);
   color: hsl(var(--mf-light));
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% 50%, calc(100% - var(--c)) 100%, var(--c) 100%, 0 50%);
 }
 .miljonfragan .mf-badge { --c: 0.7rem; width: auto; display: inline-block; }
 .miljonfragan .mf-badge .mf-hex-in { padding: 0.35rem 1.1rem; font-weight: 800; letter-spacing: 0.08em; font-size: 0.8125rem; }
-.miljonfragan .mf-question .mf-hex-in { justify-content: center; text-align: center; padding: 0.8rem 1.4rem; }
+.miljonfragan .mf-question { --c: 1.5rem; }
+.miljonfragan .mf-question .mf-hex-in { justify-content: center; text-align: center; padding: 0.8rem 1.7rem; }
 .miljonfragan .mf-option { text-align: left; cursor: pointer; transition: background-color 0.15s ease; }
-.miljonfragan .mf-option { --c: 0.8rem; }
-.miljonfragan .mf-option .mf-hex-in { gap: 0.45rem; padding: 0.5rem 1rem; min-height: 3.1rem; font-size: 0.875rem; transition: background-color 0.15s ease; }
-.miljonfragan .mf-option:hover:not(:disabled) { background: hsl(var(--mf-lime)); }
+.miljonfragan .mf-option { --c: 1rem; }
+.miljonfragan .mf-option .mf-hex-in { gap: 0.4rem; padding: 0.5rem 1.1rem; min-height: 3.1rem; font-size: 0.875rem; transition: background-color 0.15s ease; }
+.miljonfragan .mf-option:hover:not(:disabled) { background: hsl(var(--mf-amber)); }
 .miljonfragan .mf-option:focus-visible { outline: none; background: hsl(var(--mf-light)); }
-.miljonfragan .mf-option[aria-checked="true"] { background: hsl(var(--mf-lime)); }
-.miljonfragan .mf-option[aria-checked="true"] .mf-hex-in { background: hsl(var(--mf-forest)); }
+/* Valt svar fylls med bärnsten, som när ett svar låses i studion. */
+.miljonfragan .mf-option[aria-checked="true"] { background: hsl(var(--mf-light)); }
+.miljonfragan .mf-option[aria-checked="true"] .mf-hex-in { background: hsl(var(--mf-amber)); color: hsl(var(--mf-box-bottom)); }
+.miljonfragan .mf-option[aria-checked="true"] .mf-letter,
+.miljonfragan .mf-option[aria-checked="true"] .mf-letter::before { color: hsl(var(--mf-box-bottom)); }
 .miljonfragan .mf-option:disabled { cursor: default; opacity: 0.7; }
-.miljonfragan .mf-letter { color: hsl(var(--mf-lime)); font-weight: 800; flex: none; }
+.miljonfragan .mf-option[aria-checked="true"]:disabled { opacity: 1; }
+.miljonfragan .mf-letter { color: hsl(var(--mf-amber)); font-weight: 800; flex: none; }
+.miljonfragan .mf-option .mf-letter::before { content: "\25C6"; color: hsl(var(--mf-light)); font-size: 0.55em; margin-right: 0.4em; vertical-align: 0.2em; }
 .miljonfragan .mf-confirm {
-  background: hsl(var(--mf-lime)); color: hsl(var(--mf-ink)); font-weight: 700;
+  background: hsl(var(--mf-amber)); color: hsl(var(--mf-box-bottom)); font-weight: 700;
   border-radius: 9999px; padding: 0.55rem 1.5rem; transition: opacity 0.15s ease, transform 0.15s ease;
 }
 .miljonfragan .mf-confirm:hover:not(:disabled) { transform: translateY(-1px); }
 .miljonfragan .mf-confirm:focus-visible { outline: 2px solid hsl(var(--mf-light)); outline-offset: 2px; }
 .miljonfragan .mf-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
 .miljonfragan .mf-bar { height: 0.6rem; border-radius: 9999px; background: hsl(var(--mf-light) / 0.12); overflow: hidden; }
-.miljonfragan .mf-bar > span { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--mf-mint)); transition: width 0.6s ease; }
-.miljonfragan .mf-bar[data-own="true"] > span { background: hsl(var(--mf-lime)); }
-.miljonfragan .mf-own { color: hsl(var(--mf-ink)); background: hsl(var(--mf-lime)); border-radius: 9999px; padding: 0.05rem 0.55rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.miljonfragan .mf-bar > span { display: block; height: 100%; border-radius: 9999px; background: hsl(var(--mf-glow)); transition: width 0.6s ease; }
+.miljonfragan .mf-bar[data-own="true"] > span { background: hsl(var(--mf-amber)); }
+.miljonfragan .mf-own { color: hsl(var(--mf-box-bottom)); background: hsl(var(--mf-amber)); border-radius: 9999px; padding: 0.05rem 0.55rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 .miljonfragan .mf-chip { border: 1px solid hsl(var(--border)); border-radius: 9999px; padding: 0.35rem 0.9rem; font-size: 0.875rem; font-weight: 600; color: hsl(var(--foreground)); background: hsl(var(--card)); }
-.miljonfragan .mf-chip[aria-pressed="true"] { background: hsl(var(--mf-forest)); border-color: hsl(var(--mf-forest)); color: hsl(var(--mf-light)); }
+.miljonfragan .mf-chip[aria-pressed="true"] { background: hsl(var(--mf-deep)); border-color: hsl(var(--mf-deep)); color: hsl(var(--mf-light)); }
 @media (prefers-reduced-motion: reduce) {
   .miljonfragan .mf-bar > span, .miljonfragan .mf-confirm { transition: none; }
 }
 .miljonfragan .mf-question-text { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.25; margin: 0; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.2rem); }
-.miljonfragan .mf-link { color: hsl(var(--mf-lime)); font-weight: 600; text-underline-offset: 3px; }
+.miljonfragan .mf-link { color: hsl(var(--mf-accent)); font-weight: 600; text-underline-offset: 3px; }
 .miljonfragan .mf-link:hover { text-decoration: underline; }
 .miljonfragan .mf-rule { border-top: 1px solid hsl(var(--mf-light) / 0.15); }
