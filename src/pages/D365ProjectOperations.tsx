@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import { ProductPageBody } from "@/components/product/ProductSectionNav";
 import { PROJOPS_SECTIONS } from "@/components/product/productSectionNavItems";
 import SystemvalHandoffNote from "@/components/SystemvalHandoffNote";
@@ -158,6 +159,7 @@ savePlan={{ ref: "project-operations", label: "Dynamics 365 Project Operations",
         link={{ to: "/valjdynamics365partner/", label: "Jämför partners för Project Operations" }}
       />
 
+      <ProductAgentCosts products={["po"]} />
       <ContinueEvaluation template="product" />
       <RelatedPages pages={fscRelatedPages} heading="Utforska vidare" />
       <ProductIsvSection product="Project Operations" />

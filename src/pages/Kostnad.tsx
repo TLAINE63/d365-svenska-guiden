@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import CostBreakdown from "@/components/CostBreakdown";
 import CostProjectExamples from "@/components/CostProjectExamples";
 import CostNextSteps from "@/components/cost/CostNextSteps";
+import AgentCostCalculator from "@/components/cost/AgentCostCalculator";
 import { costDrivers, startCostJourney } from "@/lib/costJourney";
 import { useEffect, useState } from "react";
 import LicenseCostTable from "@/components/LicenseCostTable";
@@ -66,6 +67,11 @@ const kostnadFaqs = [
     question: "Vilka kostnader tillkommer efter go-live?",
     answer:
       "Löpande kostnader består av licenser, förvaltningsavtal eller supporttimmar, vidareutveckling vid förändrade processer, integrationsdrift samt konsumtionsbaserade kostnader för Copilot, AI-agenter och Azure-tjänster. Budgetera 15–25% av implementationskostnaden per år för förvaltning och vidareutveckling.",
+  },
+  {
+    question: "Vad kostar AI-agenterna i Dynamics 365?",
+    answer:
+      "Microsofts färdigbyggda agenter debiteras per utförd uppgift med Copilot Credits, utöver användarlicenserna. Från januari 2027 (Business Central och affärssystemen) och februari 2027 (CRM) beror förbrukningen på hur komplex uppgiften är. Microsoft uppskattar till exempel 70–300 credits per leverantörsfaktura för Payables Agent i Business Central, vilket motsvarar 0,70–3,00 USD vid listpriset 0,01 USD per credit. Räkna på era egna volymer i kalkylen för agentkostnad på den här sidan.",
   },
   {
     question: "Hur vet jag om en offert är rimlig?",
@@ -188,6 +194,7 @@ export default function Kostnad() {
                 <li><a href="#snabb-offertfraga" className="underline hover:text-foreground">Snabb offertfråga – ditt kostnadsspann direkt</a></li>
                 <li><a href="#per-applikation" className="underline hover:text-foreground">Implementationskostnad per applikation</a></li>
                 <li><a href="#licenskostnad" className="underline hover:text-foreground">Licenskostnad – vad abonnemanget kostar</a></li>
+                <li><a href="#agentkostnad" className="underline hover:text-foreground">Löpande kostnad för AI-agenter</a></li>
                 <li><a href="#vanliga-fragor" className="underline hover:text-foreground">Vanliga frågor om kostnad</a></li>
               </ol>
             </nav>
@@ -293,6 +300,8 @@ export default function Kostnad() {
         </section>
 
         <LicenseCostTable />
+
+        <AgentCostCalculator />
 
         <section className="py-8 sm:py-12 bg-secondary/30 border-t border-border" id="vanliga-fragor">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">

@@ -10,6 +10,7 @@ import { Sparkles, Zap, Brain, Users, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import SEOHead from "@/components/SEOHead";
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import { ServiceSchema, BreadcrumbSchema, FAQSchema } from "@/components/StructuredData";
 
 // Breadcrumb items
@@ -31,11 +32,11 @@ const agentsFaqs = [
   },
   {
     question: "Vilka Microsoft AI Agents finns i Dynamics 365?",
-    answer: "Dynamics 365 har förbyggda AI-agenter per applikation: Sales Qualification Agent (kvalificerar och prioriterar leads), Customer Intent Agent (förstår och förutser kundbehov), Customer Knowledge Management Agent (underhåller kunskapsbas automatiskt), Case Management Agent (hanterar serviceärenden), Supplier Communications Agent (kommunicerar med leverantörer), Financial Reconciliation Agent (bankavstämning) och Scheduling Operations Agent (optimerar resursplanering). Egna agenter kan byggas via Microsoft Copilot Studio."
+    answer: "Microsoft har färdigbyggda agenter per applikation. Business Central: Sales Order Agent, Payables Agent och Expense Agent. Finance: Account Reconciliation Agent, Expense Agent och Invoice Capture. Supply Chain Management: Procurement Agent. Project Operations: Time Entry Agent, Expense Agent och Approvals Agent. Sales: Sales Qualification Agent, Sales Opportunity Agent och Sales Research Agent. Customer Service: Case Management Agent, Customer Intent Agent, Customer Knowledge Management Agent och Quality Evaluation Agent. Customer Insights: Journey Creation Agent och Outreach Optimization Agent. Field Service: Scheduling Operations Agent. Sales Close Agent avvecklades 2026-10-30 och ersätts av Sales Development Agent. Egna agenter kan byggas i Microsoft Copilot Studio."
   },
   {
     question: "Kostar Microsoft AI Agents extra utöver Dynamics 365-licensen?",
-    answer: "Förbyggda agenter i Dynamics 365 ingår i befintliga licenser för respektive applikation utan extra kostnad. Agenter byggda i Copilot Studio prissätts per meddelande (message capacity) – från ca 0,01 USD/meddelande. Microsoft 365 Copilot (365 kr/mån) ger även tillgång till Copilot Studio för att bygga egna agenter. Kontakta din Microsoft-partner för en exakt kostnadsuppskattning baserad på volym."
+    answer: "Ja, för de flesta färdigbyggda agenterna. De debiteras per utförd uppgift med Copilot Credits, utöver användarlicensen. Från januari 2027 (Business Central och affärssystemen) och februari 2027 (CRM) beror förbrukningen på hur komplex uppgiften är. Microsoft uppskattar till exempel 70–300 credits per leverantörsfaktura för Payables Agent i Business Central, vilket motsvarar 0,70–3,00 USD vid listpriset 0,01 USD per credit. Räkna på era egna volymer i kalkylen för agentkostnad på d365.se/kostnad/."
   },
   {
     question: "Hur implementerar man Microsoft AI Agents i Dynamics 365?",
@@ -405,6 +406,8 @@ const Agents = () => {
           </div>
         </div>
       </section>
+
+      <ProductAgentCosts products={["bc", "finance", "scm", "po", "sales", "service", "ci"]} heading={"Vilka färdiga AI-agenter finns i Dynamics\u00A0365 och vad kostar de?"} />
 
       {/* Videos Section */}
       <section className="py-8 sm:py-12 md:py-16 bg-secondary/30">

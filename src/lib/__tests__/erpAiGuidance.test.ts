@@ -22,8 +22,10 @@ describe("erpAiGuidance", () => {
     expect(c.requiresActivation).toBe(false);
     expect(c.maturity).toBeUndefined();
   });
-  it("only chat is labelled preview, as Microsoft Learn states explicitly", () => {
-    expect(BC_CAPABILITIES.filter((c) => c.maturity === "preview").map((c) => c.example)).toEqual(["bc-hitta-faktura"]);
+  it("only chat and Expense Agent are labelled preview, as Microsoft Learn states explicitly", () => {
+    expect(BC_CAPABILITIES.filter((c) => c.maturity === "preview").map((c) => c.example)).toEqual(["bc-hitta-faktura", "bc-expense-agent"]);
+    expect(BC_CAPABILITIES.filter((c) => c.maturity === "ga").map((c) => c.example)).toEqual(["bc-sales-order-agent", "bc-payables-agent"]);
+    for (const slug of ["bc-payables-agent", "bc-expense-agent"]) expect(BC_CAPABILITIES.find((c) => c.example === slug)!.license).toEqual(["credits"]);
     expect(BC_CAPABILITIES.find((c) => c.example === "bc-sales-order-agent")!.requiresActivation).toBe(true);
   });
   it("included and Copilot Credits are never combined on a standard feature", () => {

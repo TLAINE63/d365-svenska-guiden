@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import ProductExpansionPaths from "@/components/product/ProductExpansionPaths";
 import CrmCopilotAssessmentCard from "@/components/crm/CrmCopilotAssessmentCard";
 import { ProductPageBody } from "@/components/product/ProductSectionNav";
@@ -306,6 +307,7 @@ savePlan={{ ref: "sales", label: "Dynamics 365 Sales", url: "/d365sales/" }}
 
       {/* Sekundärt: relaterat från Partnernytt, långt ned på sidan. */}
       <AktuelltContextSection placement="sales" heading="Aktuellt inom Dynamics 365 Sales" />
+      <ProductAgentCosts products={["sales"]} />
       <ProductPartnerNewsSection productArea="crm-sales" heading="Relaterat om Dynamics 365 Sales" />
       <RelatedPages pages={salesRelatedPages} heading="Utforska vidare" />
       <AiExamplesEntry apps={["sales"]} label={"Se hur AI förändrar arbetet i Dynamics\u00A0365 Sales"} source="d365sales" />

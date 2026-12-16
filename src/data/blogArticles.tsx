@@ -2467,7 +2467,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         </ul>
         <h3>AI, Copilot och agenter idag</h3>
         <p><strong>Copilot:</strong> record summarization, sammanfattningar i lead- och opportunity-formulär, mötesförberedelse, e-postassistans, nyhetssammanfattningar.</p>
-        <p><strong>Agenter:</strong> Sales Qualification Agent, Sales Close Agent (Research &amp; Engage), Sales Research Agent.</p>
+        <p><strong>Agenter:</strong> Sales Qualification Agent och Sales Research Agent. Sales Close Agent avvecklades av Microsoft 2026-10-30 och ersätts av Sales Development Agent.</p>
 
         <h2>Dynamics 365 Customer Service</h2>
         <h3>Nyheter – RW1 2026</h3>

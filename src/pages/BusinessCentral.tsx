@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import ProductExpansionPaths from "@/components/product/ProductExpansionPaths";
 import IndustryIsvPicker from "@/components/IndustryIsvPicker";
 import { prioritizeResellers, isResellerOf } from "@/lib/industryIsvSolutions";
@@ -674,6 +675,7 @@ savePlan={{ ref: "business-central", label: "Business Central", url: "/businessc
  </section>
 
       <BcAiValueSection />
+      <ProductAgentCosts products={["bc"]} />
       <RelevantVideosSection productGroups={["business-central"]} title="Videor om Business Central" />
       <AiExamplesEntry apps={["bc"]} label="Se konkreta AI-exempel för Business Central" source="businesscentral" />
       {/* Sekundärt: relaterat från Partnernytt, långt ned på sidan. */}

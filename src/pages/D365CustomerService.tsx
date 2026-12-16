@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import ProductExpansionPaths from "@/components/product/ProductExpansionPaths";
 import { ProductPageBody } from "@/components/product/ProductSectionNav";
 import { SERVICE_SECTIONS } from "@/components/product/productSectionNavItems";
@@ -316,6 +317,7 @@ savePlan={{ ref: "customer-service", label: "Dynamics 365 Customer Service", url
 
       {/* Sekundärt: relaterat från Partnernytt, långt ned på sidan. */}
       <AktuelltContextSection placement="customerService" heading="Aktuellt inom Customer Service" />
+      <ProductAgentCosts products={["service"]} />
       <ProductPartnerNewsSection productArea="crm-service" heading="Relaterat om Customer Service" />
       <RelatedPages pages={customerServiceRelatedPages} heading="Utforska vidare" />
 

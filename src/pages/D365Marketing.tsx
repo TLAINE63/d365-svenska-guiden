@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import ProductExpansionPaths from "@/components/product/ProductExpansionPaths";
 import { ProductPageBody } from "@/components/product/ProductSectionNav";
 import { INSIGHTS_SECTIONS } from "@/components/product/productSectionNavItems";
@@ -280,6 +281,7 @@ savePlan={{ ref: "customer-insights", label: "Dynamics 365 Customer Insights", u
 
       {/* Sekundärt: relaterat från Partnernytt, långt ned på sidan. */}
       <AktuelltContextSection placement="customerInsights" heading="Aktuellt inom Customer Insights" />
+      <ProductAgentCosts products={["ci"]} />
       <ProductPartnerNewsSection productArea="crm" heading="Relaterat om CRM och marknadsföring" />
       <RelatedPages pages={marketingRelatedPages} heading="Utforska vidare" />
 

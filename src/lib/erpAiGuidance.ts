@@ -9,6 +9,8 @@ import { AI_EXAMPLES, type AiExample } from "@/data/aiExamples";
 import { READINESS_QUESTIONS } from "@/lib/agentReadiness";
 
 export const VERIFIED_AT = "2026-11-19";
+/** Agenternas status och debitering, kontrollerade mot Microsoft Learn och Microsofts prisbesked 2026-12-03. */
+export const AGENTS_VERIFIED_AT = "2026-12-16";
 
 /** Fyra kontrollnivåer i F&SCM. Beskriver roller, aldrig hela processer som alltid autonoma eller manuella. */
 export const FSCM_CONTROL_LEVELS = [
@@ -40,6 +42,8 @@ export interface BcCapability {
   /** Utelämnas när mognadsgraden inte är en fast egenskap (t.ex. partnerlösningar). */
   maturity?: BcMaturity;
   example?: string; sourceUrl?: string;
+  /** Eget kontrolldatum när funktionen har kontrollerats senare än VERIFIED_AT. */
+  verifiedAt?: string;
 }
 
 /** Källa för "Ingår i licensen": Microsofts Copilot-översikt för Business Central (gäller inte agenter). */
@@ -51,7 +55,9 @@ export const BC_CAPABILITIES: BcCapability[] = [
   { title: "Bankavstämning med Copilot", text: "Copilot föreslår matchningar mellan bankrader och poster. Användaren granskar innan bokföring.", license: ["included"], requiresActivation: false, example: "bc-bankavstamning", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/bank-reconciliation-with-copilot" },
   { title: "Analys av listor med naturligt språk", text: "Beskriv analysen med egna ord. Kräver behörighet till analysläget.", license: ["included"], requiresActivation: false, example: "bc-analysera-lista", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/analysis-assist" },
   { title: "Chatt med Copilot i Business Central", text: "Fråga efter kunder, order, fakturor och hur processer fungerar.", license: ["included"], requiresActivation: false, maturity: "preview", example: "bc-hitta-faktura", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/chat-with-copilot" },
-  { title: "Sales Order Agent", text: "Agenten tolkar kundförfrågningar och skapar orderutkast. Utgående meddelanden granskas av en användare. Användningen debiteras med Copilot Credits.", license: ["credits"], requiresActivation: true, example: "bc-sales-order-agent", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/sales-order-agent" },
+  { title: "Sales Order Agent", text: "Agenten tolkar kundförfrågningar och skapar orderutkast. Utgående meddelanden granskas av en användare. Användningen debiteras med Copilot Credits.", license: ["credits"], requiresActivation: true, maturity: "ga", example: "bc-sales-order-agent", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/sales-order-agent", verifiedAt: AGENTS_VERIFIED_AT },
+  { title: "Payables Agent", text: "Agenten läser leverantörsfakturor och kreditnotor från en brevlåda och skapar utkast som en användare granskar. Agenten bokför inte själv. Microsoft har validerat funktionen på engelska. Användningen debiteras med Copilot Credits.", license: ["credits"], requiresActivation: true, maturity: "ga", example: "bc-payables-agent", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/payables-agent", verifiedAt: AGENTS_VERIFIED_AT },
+  { title: "Expense Agent", text: "Agenten läser kvitton, kategoriserar utlägg och samlar dem i utläggsrapporter för granskning och godkännande. Användningen debiteras med Copilot Credits.", license: ["credits"], requiresActivation: false, maturity: "preview", example: "bc-expense-agent", sourceUrl: "https://learn.microsoft.com/sv-se/dynamics365/business-central/expense-management/expense-agent", verifiedAt: AGENTS_VERIFIED_AT },
   { title: "Egna agenter och branschtillägg", text: "Agenter för era egna processer byggs av partner eller ISV, ofta med Copilot Studio. Licens och förbrukning beror på lösningen.", license: ["partner", "credits"], requiresActivation: false },
 ];
 

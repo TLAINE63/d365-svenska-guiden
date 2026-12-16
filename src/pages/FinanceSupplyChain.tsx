@@ -1,3 +1,4 @@
+import ProductAgentCosts from "@/components/cost/ProductAgentCosts";
 import ProductExpansionPaths from "@/components/product/ProductExpansionPaths";
 import IndustryIsvPicker from "@/components/IndustryIsvPicker";
 import { prioritizeResellers, isResellerOf } from "@/lib/industryIsvSolutions";
@@ -436,6 +437,7 @@ savePlan={{ ref: "finance-scm", label: "Finance & Supply Chain Management", url:
 
 
  <FscmAiControlSection />
+ <ProductAgentCosts products={["finance", "scm"]} />
 
 
  {/* Pricing Section */}
