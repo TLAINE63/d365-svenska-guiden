@@ -26,10 +26,6 @@
 - Industry leads in industryThemePrototype.ts are Thomas-approved texts (2026-12-08) describing the business, not ERP only; never state that a product is needed because of the industry.
 - IsvProfile keeps vendor profile and products in separate URL-selected tabs; switching tabs preserves local form edits and the active product editor, so returning to the vendor never discards work or submits data.
 
-- Partnerprogram opens with the approved invisible buyer journey as responsive HTML (buyer stages, guidance band and partner sales stages), not a text-bearing raster; retain its existing offer download and actions so mobile readers and assistive tools can use the same content.
-
-- IsvProgram opens with responsive HTML for the approved buyer stages and three solution paths (ISV, customization, standard); its illustration is not a recommendation guarantee and never changes catalogue logic, terms or the approved PDF download.
+- Partnerprogram and IsvProgram open with the same approved buyer/sales process image beside their page-specific copy, with dialog enlargement and mobile stacking; retain each page's offer download and actions and leave the ISV solution-choice deck below unchanged.
 - Partnerprogram and IsvProgram render ProgramNavigation first, directly under the site menu (it carries its own menu-height margin), and keep the opening compact so the heading, process graphic and buttons fit one desktop screen; longer intro copy sits below the buttons, and "Första kundkontakt" points to the first sales step (Thomas 2026-12-15). Partnerprogram ends the sales steps with an "Efter avtal" row (Projekt, Go Live, Förvaltning & vidareutveckling) showing d365.se stays relevant after signing.
 - AiHub (/ai/) is the only AI & agents hub: link existing guides, examples, readiness, agent costs and AI partners without duplicated content or another hub. /aioversikt/ stays the strategic guide; main nav and footer link to /ai/.
-
-- IsvProgram uses its own solution-choice illustration beside opening copy, compact on-page and expanded in a native Dialog; reuse one renderer to keep both views consistent and leave the existing deck intact.
