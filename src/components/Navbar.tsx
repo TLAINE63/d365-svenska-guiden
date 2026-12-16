@@ -180,6 +180,7 @@ export const MENUS: NavMenu[] = [
     footer: {
       heading: "Fördjupa dig",
       items: [
+        { label: "AI & agenter: samling", path: "/ai/", strong: true },
         { label: "AI med Copilot och agenter", path: "/aioversikt" },
         { label: "Kunskapscenter", path: "/kunskapscenter" },
         { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },

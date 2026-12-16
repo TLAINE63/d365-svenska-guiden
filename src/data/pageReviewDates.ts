@@ -324,6 +324,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/d365projectoperations/": "2026-12-16",
   "/copilot/": "2026-12-10",
   "/agents/": "2026-12-16",
+  "/ai/": "2026-12-16",
   "/aioversikt/": "2026-12-10",
   "/alla-d365-partners/": "2026-12-10",
   "/webinar/": "2026-12-03",

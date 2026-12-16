@@ -94,6 +94,7 @@ const Footer = () => {
           <div>
             <h2 className="text-base font-semibold text-white mb-4">AI & Partner</h2>
             <ul className="space-y-2 text-sm">
+              <li><Link to="/ai/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">AI & agenter: samling</Link></li>
               <li><Link to="/copilot/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Microsoft Copilot</Link></li>
               <li><Link to="/agents/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">Microsoft Agenter</Link></li>
               <li><Link to="/aioversikt/" className="text-[hsl(var(--muted-dark))] hover:text-white transition-colors">AI Översikt</Link></li>
