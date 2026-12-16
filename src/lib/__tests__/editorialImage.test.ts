@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editorialLibraryUrl, matchEditorialKey, resolveEditorialImage } from "@/lib/editorialImage";
+import { editorialCardImage, editorialLibraryUrl, matchEditorialKey, resolveEditorialImage } from "@/lib/editorialImage";
 import { EDITORIAL_IMAGES } from "@/data/editorialImages";
 
 describe("redaktionellt bildval", () => {
@@ -49,6 +49,19 @@ describe("redaktionellt bildval", () => {
 
   it("ger Field Service standardbilden tills en egen bild finns", () => {
     expect(matchEditorialKey({ title: "What’s new in Dynamics 365 Field Service", products: ["field-service"] })).toBe("editorial-default");
+  });
+
+  it("delar aldrig en bildadress som inte är HTTPS", () => {
+    const r = resolveEditorialImage({ image: "http://exempel.se/bild.jpg", title: "Copilot i vardagen" });
+    expect(r.src).toBe("http://exempel.se/bild.jpg");
+    expect(r.og).toMatch(/^https:\/\/d365\.se\/.+editorial-ai-og\.jpg$/);
+  });
+
+  it("låter porträtt och partnerlogotyp ersätta standardbilden i listkort, men aldrig en egen bild", () => {
+    expect(editorialCardImage({ title: "Copilot" }, true).image).toBeNull();
+    expect(editorialCardImage({ title: "Copilot" }, false).image).toMatch(/editorial-ai\.webp$/);
+    expect(editorialCardImage({ image: "https://exempel.se/a.jpg", title: "Copilot" }, true)).toMatchObject({ image: "https://exempel.se/a.jpg" });
+    expect(editorialCardImage({ image: "trasig adress", title: "Copilot" }).image).toMatch(/editorial-ai\.webp$/);
   });
 
   it("samlar flera ERP-produkter under affärssystem", () => {

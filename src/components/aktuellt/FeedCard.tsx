@@ -4,6 +4,7 @@ import { nowrapBrand } from "@/lib/nowrapBrand";
 import { optimizedLogo } from "@/lib/optimizedLogo";
 import { youtubeThumbnail } from "@/lib/youtube";
 import { EVENT_STATE_LABEL, type FeedItem } from "@/lib/aktuelltFeed";
+import { editorialFallbackOnError } from "@/lib/editorialImage";
 import { trackAktuelltOpen } from "@/utils/trackAktuelltEvent";
 import thomasPhoto from "@/assets/thomas-laine.jpeg";
 import { trackPartnerNewsClick } from "@/utils/trackPartnerNewsClick";
@@ -33,7 +34,7 @@ function Media({ item, variant }: { item: FeedItem; variant: Variant }) {
   return (
     <div className={`relative overflow-hidden rounded-md bg-muted ${frame}`}>
       {image ? (
-        <img src={image} alt="" loading="lazy" className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] ${item.ownPost && !item.image ? "object-[center_20%]" : ""}`} />
+        <img src={image} alt="" loading="lazy" onError={item.image && !item.videoId ? editorialFallbackOnError(item.imageFallback) : undefined} className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] ${item.ownPost && !item.image ? "object-[center_20%]" : ""}`} />
       ) : item.logo ? (
         <div className="flex h-full w-full items-center justify-center bg-card">
           <img src={optimizedLogo(item.logo)} alt="" loading="lazy" className="max-h-[50%] max-w-[60%] object-contain" />

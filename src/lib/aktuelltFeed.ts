@@ -17,7 +17,7 @@ import {
 import type { PartnerNewsItem, PartnerNewsType } from "@/hooks/usePartnerNews";
 import type { D365InsideEpisode } from "@/data/d365Inside";
 import { HUB_AREAS, newsGroup } from "@/lib/aktuelltHub";
-import { resolveEditorialImage, articleImageInput, newsImageInput } from "@/lib/editorialImage";
+import { editorialCardImage, articleImageInput, newsImageInput } from "@/lib/editorialImage";
 
 export const FEED_KINDS = [
   { key: "alla", label: "Alla" },
@@ -48,6 +48,8 @@ export interface FeedItem {
   to: string;
   external?: boolean;
   image?: string | null;
+  /** Biblioteksbild som visas om bildadressen inte går att ladda. */
+  imageFallback?: string;
   logo?: string | null;
   videoId?: string;
   /** Thomas Laines egna inlägg saknar bild och visas med hans porträtt, som på övriga sajten. */
@@ -115,6 +117,11 @@ const areasOfNews = (n: Pick<PartnerNewsItem, "product_area" | "product_areas">)
   return HUB_AREAS.filter((h) => own.some((k) => h.news.includes(k))).map((h) => h.key);
 };
 
+const cardImage = (...args: Parameters<typeof editorialCardImage>) => {
+  const c = editorialCardImage(...args);
+  return { image: c.image, imageFallback: c.fallback };
+};
+
 export function articleToFeed(a: AktuelltArticle): FeedItem {
   const community = followedLinkedInSource(a.source_url);
   const productLabel = a.product_keys?.[0] ? aktuelltProductLabel(a.product_keys[0]) : aktuelltTopicLabel(a.topic);
@@ -127,7 +134,7 @@ export function articleToFeed(a: AktuelltArticle): FeedItem {
     date: day(a.published_at),
     to: aktuelltPath(a.slug),
     // Thomas egna inlägg utan bild visas med hans porträtt; övriga får det gemensamma bildvalet.
-    image: a.image_url || isOwnLinkedInQuickPost(a) ? a.image_url : resolveEditorialImage(articleImageInput(a)).src,
+    ...cardImage(articleImageInput(a), isOwnLinkedInQuickPost(a)),
     ownPost: isOwnLinkedInQuickPost(a),
     senderKind: "redaktion",
     sender: `Från ${EDITORIAL}`,
@@ -157,7 +164,7 @@ export function newsToFeed(n: PartnerNewsItem, today: string): FeedItem {
     eventState: group === "event" ? eventState(n.event_date, today) : undefined,
     to: `/partnernytt/artikel/${n.id}/`,
     // Partnerinnehåll utan bild visar partnerns logotyp som tidigare; bara poster utan båda får standardbild.
-    image: n.image_url || n.partner?.logo_url ? n.image_url : resolveEditorialImage(newsImageInput(n)).src,
+    ...cardImage(newsImageInput(n), !!n.partner?.logo_url),
     logo: n.partner?.logo_url,
     senderKind: microsoft ? "microsoft" : "partner",
     sender: microsoft ? "Från Microsoft" : partner ? `Från partner: ${partner}` : "Från partner",

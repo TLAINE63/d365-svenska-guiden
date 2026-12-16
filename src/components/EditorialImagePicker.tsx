@@ -2,7 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EDITORIAL_IMAGES, EDITORIAL_IMAGE_KEYS, type EditorialImageKey } from "@/data/editorialImages";
-import { editorialKeyOfUrl, editorialLibraryUrl, resolveEditorialImage, type EditorialImageInput } from "@/lib/editorialImage";
+import { editorialImageOnError, editorialKeyOfUrl, editorialLibraryUrl, resolveEditorialImage, type EditorialImageInput } from "@/lib/editorialImage";
 
 const SOURCE_TEXT = { own: "Egen bild", manual: "Vald ur bildbiblioteket", auto: "Automatisk bild utifrån ämne", default: "Automatisk standardbild" } as const;
 
@@ -17,7 +17,7 @@ export default function EditorialImagePicker({ input, onChange, id = "editorial-
   return (
     <div className="grid items-start gap-3 sm:grid-cols-[200px_1fr]" data-editorial-image-picker>
       <div>
-        <img src={resolved.src} alt="" className="aspect-video w-full rounded border border-border bg-muted object-cover" />
+        <img src={resolved.src} onError={editorialImageOnError(input)} alt="" className="aspect-video w-full rounded border border-border bg-muted object-cover" />
         <p className="mt-1 text-xs text-muted-foreground" data-editorial-image-source>
           {SOURCE_TEXT[resolved.source]}{resolved.key ? `: ${EDITORIAL_IMAGES[resolved.key].label}` : ""}
         </p>

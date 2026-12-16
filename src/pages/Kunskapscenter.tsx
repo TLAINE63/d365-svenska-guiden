@@ -1,5 +1,5 @@
 import D365InsideSection from "@/components/D365InsideSection";
-import { resolveEditorialImage, articleImageInput } from "@/lib/editorialImage";
+import { resolveEditorialImage, articleImageInput, editorialImageOnError } from "@/lib/editorialImage";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
 import CommunityPostsSection from "@/components/aktuellt/CommunityPostsSection";
 import { usePublishedAktuellt } from "@/hooks/useAktuellt";
@@ -842,6 +842,7 @@ const Kunskapscenter = () => {
  alt={item.title}
  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
  loading="lazy"
+ onError={editorialImageOnError({ title: item.title, seed: item.id })}
  />
  {item.type === "event" && (
  <>

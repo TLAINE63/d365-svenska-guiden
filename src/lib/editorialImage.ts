@@ -137,28 +137,46 @@ export function resolveEditorialImage(input: EditorialImageInput): EditorialImag
   const own = (input.image ?? "").trim();
   const chosen = isKey(input.manualKey) ? input.manualKey : editorialKeyOfUrl(own);
   if (chosen) return fromLibrary(chosen, "manual");
-  if (isValidImageUrl(own)) return { src: own, og: absolute(own), alt: "", key: null, source: "own" };
-  return fromLibrary(matchEditorialKey(input), "auto");
+  const auto = fromLibrary(matchEditorialKey(input), "auto");
+  // Delningsbilden måste vara en absolut HTTPS-adress: en egen bild som inte går att dela ersätts där av biblioteksbilden.
+  const shareable = /^https:\/\//i.test(own) || own.startsWith("/");
+  if (isValidImageUrl(own)) return { src: own, og: shareable ? absolute(own) : auto.og, alt: "", key: null, source: "own" };
+  return auto;
 }
 
 /** Trasig bildadress: byt en gång till den bild artikeln annars skulle ha fått. */
 export function editorialImageOnError(input: EditorialImageInput) {
   return (e: SyntheticEvent<HTMLImageElement>) => {
-    const fallback = resolveEditorialImage({ ...input, image: null }).src;
-    const img = e.currentTarget;
-    if (img.dataset.editorialFallback) return;
-    img.dataset.editorialFallback = "1";
-    img.src = fallback;
+    swapOnce(e.currentTarget, resolveEditorialImage({ ...input, image: null }).src);
   };
+}
+function swapOnce(img: HTMLImageElement, fallback: string) {
+  if (img.dataset.editorialFallback) return;
+  img.dataset.editorialFallback = "1";
+  img.src = fallback;
+}
+/** Samma skydd för kort som bara bär den färdiga reservadressen. */
+export const editorialFallbackOnError = (fallback: string | null | undefined) => (e: SyntheticEvent<HTMLImageElement>) => {
+  if (fallback) swapOnce(e.currentTarget, fallback);
+};
+
+/**
+ * Bild för listkort. `keepEmpty` gäller poster som utan bild ska visa något annat
+ * (Thomas porträtt eller partnerns logotyp): de får ingen standardbild, bara reservadressen.
+ */
+export function editorialCardImage(input: EditorialImageInput, keepEmpty = false): { image: string | null; fallback: string } {
+  const resolved = resolveEditorialImage(input);
+  const fallback = resolveEditorialImage({ ...input, image: null }).src;
+  return { image: resolved.source === "own" || resolved.source === "manual" || !keepEmpty ? resolved.src : null, fallback };
 }
 
 /** Rad ur artikelregistret (Aktuellt-analys eller Word-artikel) som underlag för bildvalet. */
 export interface EditorialArticleFields {
   id?: string | null; slug?: string | null; title?: string | null; image_url?: string | null;
-  product_keys?: string[] | null; tags?: string[] | null; topic?: string | null; theme?: string | null; article_section?: string | null;
+  product_keys?: string[] | null; tags?: string[] | null; topic?: string | null; article_section?: string | null;
 }
 export const articleImageInput = (a: EditorialArticleFields): EditorialImageInput => ({
-  image: a.image_url, products: a.product_keys, topics: [a.topic, a.theme, a.article_section, ...(a.tags ?? [])], title: a.title, seed: a.slug || a.id,
+  image: a.image_url, products: a.product_keys, topics: [a.topic, a.article_section, ...(a.tags ?? [])], title: a.title, seed: a.slug || a.id,
 });
 /** Partnernytt och Microsofts nyheter: produktområden och rubrik. */
 export const newsImageInput = (n: { id?: string; image_url?: string | null; product_area?: string | null; product_areas?: string[] | null; editorial_title?: string | null }): EditorialImageInput => ({
