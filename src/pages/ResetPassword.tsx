@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SEOHead from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,10 +49,10 @@ export default function ResetPassword() {
       />
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5" />
+          <h1 className="flex items-center gap-2 text-2xl font-semibold leading-none tracking-tight">
+            <KeyRound className="h-5 w-5" aria-hidden />
             Välj nytt lösenord
-          </CardTitle>
+          </h1>
           <CardDescription>Ange ett nytt lösenord för ditt konto.</CardDescription>
         </CardHeader>
         <CardContent>

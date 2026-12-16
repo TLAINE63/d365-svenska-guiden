@@ -20,7 +20,7 @@ export default function WebinarThanks({ initialWebinar = null }: { initialWebina
       <Navbar />
       <main className="pt-28 pb-16">
         <div className="container mx-auto max-w-2xl px-4 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-5">Du är anmäld.</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold mb-5">Du är anmäld till webinaret{webinar?.title ? `: ${webinar.title}` : ""}</h1>
           <p className="text-lg text-muted-foreground mb-8">Vi har skickat en bekräftelse till {email || "din e-postadress"}.</p>
           {webinar && <Button onClick={() => downloadPublicWebinarIcs(webinar)} className="bg-[hsl(var(--cta-orange))] hover:bg-[hsl(var(--cta-orange-hover))] text-[hsl(var(--primary-foreground))]">Lägg till i kalendern</Button>}
           <p className="mt-8"><Link to={`/webinar/${slug}/`} className="text-primary hover:underline">Tillbaka till webinaret</Link></p>
