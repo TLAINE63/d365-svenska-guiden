@@ -8,7 +8,7 @@ import { validateBusinessEmail } from "@/lib/validateBusinessEmail";
 import { useToast } from "@/hooks/use-toast";
 import { newsAttributionForLead } from "@/utils/newsAttribution";
 import { useCtaTracking } from "@/hooks/useCtaTracking";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import { ADVISOR_BOOKING_CTA } from "@/data/organization";
 import { trackConsultationLead } from "@/lib/siteIntelligence";
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import AdvisorContactButtons from "@/components/advisory/AdvisorContactButtons";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 
 interface Props {
   id: string;

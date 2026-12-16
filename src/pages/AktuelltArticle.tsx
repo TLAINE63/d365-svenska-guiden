@@ -32,7 +32,8 @@ import {
   type AktuelltArticle as AktuelltArticleType,
 } from "@/lib/aktuellt";
 import { trackAktuelltOutbound, trackAktuelltView } from "@/utils/trackAktuelltEvent";
-import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import thomasPhotoAsset from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
+const thomasPhoto = thomasPhotoAsset.url;
 import { ORGANIZATION } from "@/data/organization";
 
 interface Props {

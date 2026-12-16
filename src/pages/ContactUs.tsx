@@ -15,7 +15,8 @@ const contactBreadcrumbs = [
 import { Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import AdvisorContactButtons from "@/components/advisory/AdvisorContactButtons";
-import thomasLainePhoto from "@/assets/thomas-laine-real.jpg";
+import thomasDeskAsset from "@/assets/thomas/thomas-laine-vid-bordet.webp.asset.json";
+const thomasLainePhoto = thomasDeskAsset.url;
 import thomasLaineHeader from "@/assets/thomas-laine-kokai.jpg.asset.json";
 import michaelUhmanPhoto from "@/assets/michael-uhman.jpg";
 import linkedinLogo from "@/assets/linkedin-logo.jfif";

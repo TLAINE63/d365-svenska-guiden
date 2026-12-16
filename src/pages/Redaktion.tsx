@@ -7,6 +7,7 @@ import ContentReadsCard from "@/components/ContentReadsCard";
 import RedaktionSiteTextsTab from "@/components/RedaktionSiteTextsTab";
 import RedaktionBudgetTab from "@/components/RedaktionBudgetTab";
 import RedaktionSalesKitTab from "@/components/RedaktionSalesKitTab";
+import RedaktionLinkedInImage from "@/components/RedaktionLinkedInImage";
 import RedaktionPartnerTeaser from "@/components/RedaktionPartnerTeaser";
 import RedaktionTermsTab from "@/components/RedaktionTermsTab";
 import RedaktionPartnerMonthlyReport from "@/components/RedaktionPartnerMonthlyReport";
@@ -300,6 +301,7 @@ export default function Redaktion() {
                 ["events", "Event", "Partners event"],
                 ["webinar", "Webinar", "Egna webinar och anmälningar"],
                 ["subscribers", "Nyhetsbrev", "Prenumeranter, paket och utskick"],
+                ["linkedin", "LinkedIn-bilder", "Skapa en bild till ett inlägg: välj motiv, skriv rubrik och ladda ned"],
                 ["texts", "Textbank", "Centrala texter på sajten"]] },
               { id: "salj", label: "4. Sälj & avtal", hint: "Underlag, villkor och budget", tabs: [
                 ["partner-teaser", "Partnerunderlag", "Personligt underlag per partner"],
@@ -394,6 +396,10 @@ export default function Redaktion() {
 
           <TabsContent value="partner-teaser">
             <RedaktionPartnerTeaser token={token || null} initialSlug={teaserSlug} />
+          </TabsContent>
+
+          <TabsContent value="linkedin">
+            <RedaktionLinkedInImage />
           </TabsContent>
 
           <TabsContent value="sales-kit">

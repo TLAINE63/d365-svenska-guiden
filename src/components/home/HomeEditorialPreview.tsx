@@ -8,7 +8,8 @@ import { D365_INSIDE_EPISODES, type D365InsideEpisode } from "@/data/d365Inside"
 import { Button } from "@/components/ui/button";
 import YouTubeLite from "@/components/YouTubeLite";
 import { nowrapBrand } from "@/lib/nowrapBrand";
-import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import thomasPhotoAsset from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
+const thomasPhoto = thomasPhotoAsset.url;
 import { isOwnLinkedInQuickPost } from "@/lib/aktuellt";
 import { editorialCardImage, editorialFallbackOnError, articleImageInput, newsImageInput } from "@/lib/editorialImage";
 

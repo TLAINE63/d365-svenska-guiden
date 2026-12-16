@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { ORGANIZATION, ORGANIZATION_SCHEMA_DESCRIPTION } from "@/data/organization";
+import thomasSeniorAsset from "@/assets/thomas/thomas-laine-senior.webp.asset.json";
 
 
 // Organization Schema
@@ -602,7 +603,7 @@ export const AdvisorsSchema = () => {
         name="Thomas Laine"
         jobTitle="Senior rådgivare och medgrundare, d365.se"
         description="Senior rådgivare med över 30 år i Microsoft Dynamics-ekosystemet – ERP, CRM, partnerlandskap och affärssystemsbeslut i Sverige."
-        image="/src/assets/thomas-laine-real.jpg"
+        image={thomasSeniorAsset.url}
         email="thomas.laine@dynamicfactory.se"
         telephone={ORGANIZATION.advisors[0].telephoneE164}
         sameAs={["https://linkedin.com/in/thomaslaine"]}

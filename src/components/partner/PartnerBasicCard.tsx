@@ -3,7 +3,7 @@ import InformationStatusBadge from "@/components/partner/InformationStatusBadge"
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, Mail, Calendar } from "lucide-react";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import { ADVISOR_BOOKING_URL, ADVISOR_BOOKING_CTA } from "@/data/organization";
 import { trackConsultationLead } from "@/lib/siteIntelligence";
 import {

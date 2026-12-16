@@ -13,7 +13,7 @@ import BuyerManual from "@/components/BuyerManual";
 import CostBreakdown from "@/components/CostBreakdown";
 import { FileText, ArrowRight } from "lucide-react";
 import AdvisorContactButtons from "@/components/advisory/AdvisorContactButtons";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import { useEffect } from "react";
 import HumanResourcesIcon from "@/assets/icons/HumanResources.svg?url";
 import { Link } from "react-router-dom";

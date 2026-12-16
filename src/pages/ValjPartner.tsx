@@ -18,7 +18,8 @@ import { Users, ArrowRight, ArrowLeftRight, Calendar, MessageSquare, Mail, Award
 import { FilterButtons, MultiFilterButtons } from "@/components/FilterButtons";
 import { applicationFilterLabel } from "@/lib/applicationLabels";
 import { SizeFilters } from "@/components/SizeFilters";
-import thomasLainePhoto from "@/assets/thomas-laine.jpg";
+import thomasPortraitAsset from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
+import thomasDeskAsset from "@/assets/thomas/thomas-laine-vid-bordet.webp.asset.json";
 import ProductHero from "@/components/ProductHero";
 import PartnerGuideDialog from "@/components/PartnerGuideDialog";
 import LeadMagnetBanner from "@/components/LeadMagnetBanner";
@@ -757,7 +758,7 @@ const ValjPartner = () => {
    <div className="container mx-auto max-w-6xl px-4 sm:px-6">
     <div className="w-full flex flex-col sm:flex-row gap-5 items-start rounded-xl border-2 border-primary/30 bg-primary/5 p-5 sm:p-6">
      <img
-      src={thomasLainePhoto}
+      src={thomasPortraitAsset.url}
       alt="Thomas Laine, rådgivare på d365.se"
       width={96}
       height={96}
@@ -1677,7 +1678,7 @@ className="text-[10px] px-1.5 py-0 border-primary/30 text-primary bg-primary/5"
  <div className="flex flex-col md:flex-row gap-8 items-center mb-8">
  <div className="flex-shrink-0">
  <img 
- src={thomasLainePhoto} 
+ src={thomasDeskAsset.url} 
  alt="Thomas Laine" 
  className="w-48 h-48 rounded object-cover object-[50%_0%] border-4 border-primary/20"
  />

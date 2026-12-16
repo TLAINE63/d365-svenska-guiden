@@ -13,7 +13,7 @@ import { HOME_PRODUCTS, HOME_INDUSTRIES } from "@/components/home/HomeEntrySecti
 import HomeEditorialPreview from "@/components/home/HomeEditorialPreview";
 import HomeFeaturedArticle from "@/components/home/HomeFeaturedArticle";
 import aiImage from "@/assets/home-preview-ai-business-processes.png.asset.json";
-import thomasPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import thomasPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import michaelPhoto from "@/assets/michael-uhman.jpg";
 import { ORGANIZATION } from "@/data/organization";
 import { siteText } from "@/data/siteTexts";

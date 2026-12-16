@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { nowrapBrand } from "@/lib/nowrapBrand";
-import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import thomasPhotoAsset from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
+const thomasPhoto = thomasPhotoAsset.url;
 import { ORGANIZATION } from "@/data/organization";
 import {
   aktuelltAvailabilityLabel,

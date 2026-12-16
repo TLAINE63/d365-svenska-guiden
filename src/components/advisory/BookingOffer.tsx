@@ -6,7 +6,7 @@ import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { trackAdsBookingConversion } from "@/utils/googleAdsConversion";
 import type { AdvisoryPlacement, ContactSection } from "@/components/plan/PlanContactDialog";
 import { signalBuyerActivity } from "@/lib/buyerEvents";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-vid-bordet.webp.asset.json";
 
 const PlanContactDialog = lazy(() => import("@/components/plan/PlanContactDialog"));
 interface Props {

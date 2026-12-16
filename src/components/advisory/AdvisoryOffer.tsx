@@ -8,7 +8,7 @@ import { nowrapBrand } from "@/lib/nowrapBrand";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 import { ADVISOR_BOOKING_URL } from "@/data/organization";
 import { trackConsultationLead } from "@/lib/siteIntelligence";
-import advisorPhoto from "@/assets/thomas-laine-radgivning.jpg.asset.json";
+import advisorPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import type { AdvisoryPlacement, ContactSection } from "@/components/plan/PlanContactDialog";
 
 const PlanContactDialog = lazy(() => import("@/components/plan/PlanContactDialog"));

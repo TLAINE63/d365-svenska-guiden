@@ -6,7 +6,8 @@ import { youtubeThumbnail } from "@/lib/youtube";
 import { EVENT_STATE_LABEL, type FeedItem } from "@/lib/aktuelltFeed";
 import { editorialFallbackOnError } from "@/lib/editorialImage";
 import { trackAktuelltOpen } from "@/utils/trackAktuelltEvent";
-import thomasPhoto from "@/assets/thomas-laine.jpeg";
+import thomasPhotoAsset from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
+const thomasPhoto = thomasPhotoAsset.url;
 import { trackPartnerNewsClick } from "@/utils/trackPartnerNewsClick";
 
 type Variant = "standard" | "lead" | "row" | "event";

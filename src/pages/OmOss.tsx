@@ -7,7 +7,8 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { ORGANIZATION, BUYER_SIDE_DESCRIPTION, BUYER_SIDE_EXPLAINER, BUYER_SIDE_LINK_TEXT } from "@/data/organization";
 import { siteText } from "@/data/siteTexts";
 import SiteTextParagraphs from "@/components/SiteTextParagraphs";
-import thomasLaine from "@/assets/thomas-laine.jpeg";
+import thomasSeniorAsset from "@/assets/thomas/thomas-laine-senior.webp.asset.json";
+const thomasLaine = thomasSeniorAsset.url;
 import michaelUhman from "@/assets/michael-uhman.jpg";
 
 const D365 = "Dynamics\u00A0365";
