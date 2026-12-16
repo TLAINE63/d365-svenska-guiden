@@ -44,6 +44,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/artiklar/ai-skiftet-dynamics-365-build-2026/": "2026-11-16",
   "/artiklar/ai-sok-dynamics-365-partners/": "2026-11-16",
   "/artiklar/branschkunskap-konkurrensfordelen/": "2026-12-03",
+  "/artiklar/dynamics-365-ai-agenter-2027/": "2026-12-16",
   "/artiklar/copilot-affarssystem-work-iq/": "2026-12-03",
   "/artiklar/copilot-cowork-dynamics-365/": "2026-12-03",
   "/artiklar/dynamics-365-bygg-entreprenad/": "2026-12-03",
