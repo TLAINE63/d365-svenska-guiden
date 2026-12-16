@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeCheck, Calendar, Check, Download } from "lucide-react";
-import PartnerSalesJourney from "@/components/partner/PartnerSalesJourney";
+import { ArrowLeft, ArrowRight, BadgeCheck, Box, Calendar, Check, ClipboardCheck, Code, Download, Expand, Handshake, Layers, Search, Settings, Target, Users } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -53,6 +53,63 @@ const programSections = [
   { id: "vanliga-fragor", label: "Vanliga frågor" },
 ];
 
+const IsvProcessVisual = ({ compact = false }: { compact?: boolean }) => (
+  <div className={compact ? "isv-process-compact" : ""} aria-label="Kundens köpprocess och partnerns val av lösning">
+    <h2 className="mb-2 text-lg font-bold sm:text-xl">Kundens köpprocess <span className="text-sm font-normal">(förenklad)</span></h2>
+    <ol className="grid gap-2 sm:grid-cols-4">
+      {[
+        { title: "Research", text: "Identifiera behov och möjliga lösningar.", icon: Search },
+        { title: "Utvärdering", text: "Jämföra alternativ, nytta och totalekonomi.", icon: Layers },
+        { title: "Förankring", text: "Säkerställa värde, intern enighet och resurser.", icon: Users },
+        { title: "Beslut", text: "Välja lösning, partner och införande.", icon: ClipboardCheck },
+      ].map(({ title, text, icon: Icon }) => (
+        <li key={title} className="flex flex-col items-center gap-2 rounded-lg bg-foreground px-2 py-3 text-background">
+          <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
+          <div className="text-center">
+            <h3 className="mb-0.5 text-base font-semibold text-inherit">{title}</h3>
+            {!compact && <p className="text-xs leading-snug">{text}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div className="mb-4 mt-2 flex items-center justify-between gap-3 rounded-lg bg-accent/10 px-4 py-2 text-accent">
+      <ArrowLeft className="hidden h-6 w-6 shrink-0 sm:block" aria-hidden="true" />
+      <p className="flex-1 text-center text-base font-bold sm:text-lg">d365.se, gör er lösning synlig och relevant genom hela köpresan</p>
+      <ArrowRight className="hidden h-6 w-6 shrink-0 sm:block" aria-hidden="true" />
+    </div>
+    <h2 className="mb-2 text-lg font-bold sm:text-xl">Partnerns val av lösning <span className="text-sm font-normal">(i dialog med kunden)</span></h2>
+    <div className="grid grid-cols-1 gap-2">
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+        <Handshake className="h-8 w-8 shrink-0 text-accent" aria-hidden="true" />
+        <p className="text-sm font-semibold">Partnern analyserar behovet och lämnar förslag.</p>
+      </div>
+      <ol className="space-y-2">
+        {[
+          { title: "ISV-lösning", text: "Etablerad tilläggslösning som kan lösa behovet utan egenutveckling.", icon: Box, highlighted: true },
+          { title: "Kundanpassning", text: "Skräddarsydd lösning vid unika eller mer komplexa behov.", icon: Code, highlighted: false },
+          { title: "Standard", text: "Ny funktionalitet i Dynamics\u00a0365 eller anpassning av befintlig funktion.", icon: Settings, highlighted: false },
+        ].map(({ title, text, icon: Icon, highlighted }) => (
+          <li key={title} className={`flex flex-col gap-2 rounded-lg border px-3 py-2 sm:flex-row sm:items-center sm:gap-3 ${highlighted ? "border-accent/20 bg-accent/10" : "border-border bg-card"}`}>
+            <div className={`flex items-center gap-2 sm:w-40 sm:shrink-0 ${highlighted ? "text-accent" : "text-foreground"}`}>
+              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-inherit">{title}</h3>
+            </div>
+            {!compact && <p className="text-[13px] leading-snug sm:border-l sm:border-border sm:pl-3">{text}</p>}
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-col justify-center rounded-lg bg-accent/10 p-3">
+        <div className="mb-1 flex items-center gap-2">
+          <Target className="h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+          <h3 className="text-base font-bold text-accent">Er lösning på d365.se</h3>
+        </div>
+        <p className="text-[13px] leading-snug">Hjälp partnern att förstå när just er lösning passar och ta med den i kundens beslutsunderlag.</p>
+      </div>
+    </div>
+    <p className="mt-2 text-xs text-muted-foreground">Illustration av möjliga lösningsval. Alternativen kan kombineras. Synlighet innebär inte garanterade rekommendationer eller affärer.</p>
+  </div>
+);
+
 const IsvProgram = () => {
   return (
     <div className="min-h-screen bg-background">
@@ -79,7 +136,7 @@ const IsvProgram = () => {
 
         <section className="bg-secondary text-foreground pb-10 lg:pb-12 border-b border-border">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 lg:pt-5">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
               <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent border-b border-primary pb-2 mb-3">ISV-program 2027</p>
             <h1 className="text-3xl sm:text-4xl font-bold leading-tight [text-wrap:balance]">
@@ -108,7 +165,23 @@ const IsvProgram = () => {
               </Button>
             </div>
               </div>
-              <PartnerSalesJourney />
+              <div className="min-w-0">
+                <IsvProcessVisual compact />
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="mt-3">
+                      <Expand className="mr-2 h-4 w-4" aria-hidden="true" />Förstora ISV-processen
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-h-[95dvh] w-[calc(100%-2rem)] max-w-6xl overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Kundens köpprocess och partnerns lösningsval</DialogTitle>
+                      <DialogDescription>Illustration av möjliga lösningsval. Alternativen kan kombineras. Synlighet innebär inte garanterade rekommendationer eller affärer.</DialogDescription>
+                    </DialogHeader>
+                    <IsvProcessVisual />
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
               {["Synlighet hos både kunder och partners", "Produktinformation i rätt köpfas", "Underlag för dialog om relevanta behov"].map((text) => <li key={text} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />{text}</li>)}
