@@ -1,8 +1,10 @@
 import { PartnerOfferDownload } from "@/components/partner/PartnerOfferDownload";
+import processImage from "@/assets/partner-kopprocess-saljprocess-2027-v2.png.asset.json";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import partnerOffer from "@/assets/partnererbjudande-2027-utan-gamla-sidnummer.pdf.asset.json";
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowDown,
+import { Expand,
   ArrowRight,
   Calendar,
   Check,
@@ -11,15 +13,6 @@ import { ArrowDown,
   BadgeCheck,
   Video,
   Download,
-  Search,
-  FileText,
-  Users,
-  ClipboardCheck,
-  Layers,
-  Settings,
-  Handshake,
-  FileCheck2,
-  ArrowLeft,
 } from "lucide-react";
 
 import Navbar from "@/components/Navbar";
@@ -296,74 +289,12 @@ const Partnerprogram = () => {
                 {matchedPartner.name} finns redan på d365.se – se hur profilen kan utvecklas
               </Badge>
             )}
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+              <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent mb-3 border-b border-primary pb-2">Partnerprogram 2027 · Den osynliga köpresan</p>
             <h1 className="text-3xl sm:text-4xl font-bold leading-tight text-foreground mb-3 [text-wrap:balance]">Vid första kundkontakten kan det redan vara för sent.</h1>
             <p className="text-base sm:text-lg font-medium leading-snug text-foreground border-l-4 border-primary pl-4 mb-5">Kunden söker, jämför och förankrar sina alternativ långt innan ni blir kontaktade.</p>
-            <div aria-label="Kundens köpprocess och partnerns säljprocess">
-              <h2 className="text-lg sm:text-xl font-bold mb-2">Kundens köpprocess</h2>
-              <div className="relative">
-                <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { title: "Research", text: "Kartlägga behov och hitta alternativ.", icon: Search },
-                    { title: "Utvärdering", text: "Jämföra lösningar, partners och kostnader.", icon: FileText },
-                    { title: "Förankring", text: "Bygga intern enighet och beslutsunderlag.", icon: Users },
-                    { title: "Beslut", text: "Välja partner, starta projekt och avtal.", icon: ClipboardCheck },
-                  ].map(({ title, text, icon: Icon }) => (
-                    <li key={title} className="flex items-center gap-3 rounded-lg bg-foreground text-background px-4 py-3">
-                      <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
-                      <div className="border-l border-background/40 pl-3"><h3 className="text-base font-semibold text-inherit mb-0.5">{title}</h3><p className="text-xs leading-snug">{text}</p></div>
-                    </li>
-                  ))}
-                </ol>
-                <div className="pointer-events-none absolute left-3/4 top-0 bottom-0 hidden lg:block border-l-2 border-dashed border-primary" aria-hidden="true" />
-                <div className="relative mt-2 flex items-center justify-between gap-3 rounded-lg bg-accent/10 px-4 py-2 text-accent">
-                  <ArrowLeft className="w-6 h-6 shrink-0 hidden sm:block" aria-hidden="true" />
-                  <p className="text-center text-base sm:text-lg font-bold flex-1">d365.se, stöd genom hela beslutsprocessen</p>
-                  <ArrowRight className="w-6 h-6 shrink-0 hidden sm:block" aria-hidden="true" />
-                </div>
-              </div>
-              {/* Första kundkontakt: pilen leder till säljprocessens första steg */}
-              <div className="relative mt-4 lg:mt-0">
-                <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
-                  <div className="absolute left-3/4 top-0 bottom-3 border-l-2 border-dashed border-primary" />
-                  <div className="absolute left-[calc((100%-40px)/12)] right-1/4 bottom-3 border-t-2 border-primary" />
-                  <div className="absolute left-[calc((100%-40px)/12)] bottom-1 h-2 border-l-2 border-primary" />
-                  <div className="absolute left-[calc((100%-40px)/12)] -bottom-0.5 -translate-x-[5px] border-x-[6px] border-x-transparent border-t-[8px] border-t-primary" />
-                </div>
-                <div className="relative flex flex-wrap items-center justify-between gap-2 lg:block lg:h-[4.25rem]">
-                  <h2 className="text-lg sm:text-xl font-bold lg:absolute lg:left-0 lg:top-3">Partnerns säljprocess</h2>
-                  <p className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-primary-foreground font-semibold text-sm lg:absolute lg:left-3/4 lg:top-3 lg:-translate-x-1/2">Första kundkontakt<ArrowDown className="w-4 h-4 lg:hidden" aria-hidden="true" /></p>
-                </div>
-              </div>
-              <ol className="mt-2 lg:mt-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-                {[
-                  { title: "Kvalificering", icon: ClipboardCheck },
-                  { title: "Behovsanalys", icon: Search },
-                  { title: "Lösningsförslag", icon: Layers },
-                  { title: "Lösnings\u00ADvalidering", icon: Settings },
-                  { title: "Offert & förhandling", icon: Handshake },
-                  { title: "Avtal", icon: FileCheck2 },
-                ].map(({ title, icon: Icon }) => (
-                  <li key={title} className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2.5 min-w-0">
-                    <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" /><span className="text-[13px] leading-tight font-semibold min-w-0">{title}</span>
-                  </li>
-                ))}
-              </ol>
-              {/* Efter avtal: leveransen, där d365.se fortsatt är relevant för kunden */}
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2">
-                <p className="text-[13px] font-bold text-foreground">Efter avtal</p>
-                <ol aria-label="Efter avtal" className="flex flex-wrap items-center gap-1.5">
-                  {["Projekt", "Go Live", "Förvaltning & vidareutveckling"].map((step, i) => (
-                    <li key={step} className="flex items-center gap-1.5">
-                      {i > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />}
-                      <span className="rounded-md border border-border bg-card px-2.5 py-1 text-[13px] font-semibold leading-tight">{step}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="text-[13px] font-semibold text-accent lg:ml-auto">d365.se, stöd även efter avtal: tillägg, nya behov och vidareutveckling</p>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</p>
-            </div>
+            <p className="mt-4 text-muted-foreground">Kunden jämför lösningar, kostnader och partners långt innan ni blir kontaktade. Som Premiumpartner möter ni köparen redan då med er kompetens och era kundcase och ser vad kunderna efterfrågar. Vi förmedlar dessutom kvalificerade affärsmöjligheter till relevanta partners.</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button asChild size="lg"><a href="#varfor-premium">Utforska Premium<ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" /></a></Button>
               <Button asChild size="lg" variant="outline"><a href="#priser-innehall">Priser och innehåll</a></Button>
@@ -372,7 +303,26 @@ const Partnerprogram = () => {
               </Button>
               <p className="text-sm font-medium text-foreground">Från 8&nbsp;000&nbsp;kr/år · Kostnadsfria kundmöten</p>
             </div>
-            <p className="mt-4 text-muted-foreground">Kunden jämför lösningar, kostnader och partners långt innan ni blir kontaktade. Som Premiumpartner möter ni köparen redan då med er kompetens och era kundcase och ser vad kunderna efterfrågar. Vi förmedlar dessutom kvalificerade affärsmöjligheter till relevanta partners.</p>
+              </div>
+              <figure className="min-w-0">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button type="button" aria-label="Förstora bilden av köpprocessen" className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+                      <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med en sammanhängande linje från första kundkontakten till kvalificering" width={1774} height={887} fetchPriority="high" className="h-auto w-full rounded-xl border border-border" />
+                      <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary"><Expand className="h-4 w-4" aria-hidden="true" />Förstora processbilden</span>
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="w-[calc(100%-2rem)] max-w-6xl max-h-[95dvh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Kundens köpprocess och partnerns säljprocess</DialogTitle>
+                      <DialogDescription>Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</DialogDescription>
+                    </DialogHeader>
+                    <img src={processImage.url} alt="Kundens köpprocess och partnerns säljprocess, med första kundkontakten som leder till kvalificering" width={1774} height={887} className="h-auto w-full object-contain" />
+                  </DialogContent>
+                </Dialog>
+                <figcaption className="mt-2 text-xs text-muted-foreground">Illustration av köpresan. Stegen kan överlappa och tidpunkten för första kontakt varierar.</figcaption>
+              </figure>
+            </div>
             <ul className="mt-3 grid gap-x-3 gap-y-1.5 sm:grid-cols-3 text-sm text-foreground">
               {[["Synlighet", "Genom hela köpresan"], ["Marknadsinsikter", "Förstå kundernas intresse"], ["Affärsförmedling", "Kvalificerade affärsmöjligheter"]].map(([t, d]) => (
                 <li key={t} className="flex gap-2"><Check className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" /><span><strong>{t}</strong> · {d}</span></li>
