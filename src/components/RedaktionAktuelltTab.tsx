@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import EditorialImagePicker from "@/components/EditorialImagePicker";
+import { articleImageInput } from "@/lib/editorialImage";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -543,6 +545,7 @@ export default function RedaktionAktuelltTab({ token, onSessionExpired }: Props)
                   />
                   <Field label="Knapptext för nästa steg"><Input value={editing.cta_label ?? ""} onChange={(e) => patch({ cta_label: e.target.value })} /></Field>
                   <Field label="Bild-URL (valfri)"><Input value={editing.image_url ?? ""} onChange={(e) => patch({ image_url: e.target.value })} /></Field>
+                  <div className="sm:col-span-2"><EditorialImagePicker id="aktuellt-editorial-image" input={articleImageInput(editing)} onChange={(v) => patch({ image_url: v })} /></div>
                   <Field label="Manuell prioritering (högre visas först)"><Input type="number" value={editing.editorial_priority ?? 0} onChange={(e) => patch({ editorial_priority: Number(e.target.value) })} /></Field>
                   <Field label="Visa på andra sidor till och med" hint="Tomt = 180 dagar efter faktakontroll"><Input type="date" value={d(editing.context_until)} onChange={(e) => patch({ context_until: e.target.value })} /></Field>
                 </div>

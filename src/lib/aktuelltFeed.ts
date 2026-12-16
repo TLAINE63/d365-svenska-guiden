@@ -17,6 +17,7 @@ import {
 import type { PartnerNewsItem, PartnerNewsType } from "@/hooks/usePartnerNews";
 import type { D365InsideEpisode } from "@/data/d365Inside";
 import { HUB_AREAS, newsGroup } from "@/lib/aktuelltHub";
+import { resolveEditorialImage, articleImageInput, newsImageInput } from "@/lib/editorialImage";
 
 export const FEED_KINDS = [
   { key: "alla", label: "Alla" },
@@ -125,7 +126,8 @@ export function articleToFeed(a: AktuelltArticle): FeedItem {
     summary: aktuelltCardText(a),
     date: day(a.published_at),
     to: aktuelltPath(a.slug),
-    image: a.image_url,
+    // Thomas egna inlägg utan bild visas med hans porträtt; övriga får det gemensamma bildvalet.
+    image: a.image_url || isOwnLinkedInQuickPost(a) ? a.image_url : resolveEditorialImage(articleImageInput(a)).src,
     ownPost: isOwnLinkedInQuickPost(a),
     senderKind: "redaktion",
     sender: `Från ${EDITORIAL}`,
@@ -154,7 +156,8 @@ export function newsToFeed(n: PartnerNewsItem, today: string): FeedItem {
     eventDate: group === "event" ? day(n.event_date) || undefined : undefined,
     eventState: group === "event" ? eventState(n.event_date, today) : undefined,
     to: `/partnernytt/artikel/${n.id}/`,
-    image: n.image_url,
+    // Partnerinnehåll utan bild visar partnerns logotyp som tidigare; bara poster utan båda får standardbild.
+    image: n.image_url || n.partner?.logo_url ? n.image_url : resolveEditorialImage(newsImageInput(n)).src,
     logo: n.partner?.logo_url,
     senderKind: microsoft ? "microsoft" : "partner",
     sender: microsoft ? "Från Microsoft" : partner ? `Från partner: ${partner}` : "Från partner",

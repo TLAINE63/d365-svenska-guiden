@@ -1,4 +1,5 @@
 import ContextualQuestion from "@/components/advisory/ContextualQuestion";
+import { resolveEditorialImage, articleImageInput } from "@/lib/editorialImage";
 import NastaSteg from "@/components/NastaSteg";
 import { articleBuyingStep } from "@/lib/inquirySelection";
 import { useEffect } from "react";
@@ -132,7 +133,7 @@ export default function AktuelltArticle({ initialData = null }: Props) {
         description={description}
         canonicalPath={canonical}
         ogType="article"
-        ogImage={item.image_url || undefined}
+        ogImage={resolveEditorialImage(articleImageInput(item)).og}
         ogImageAlt={item.title}
         articlePublishedTime={item.published_at ? new Date(item.published_at).toISOString() : undefined}
         articleModifiedTime={item.updated_at ? new Date(item.updated_at).toISOString() : undefined}
@@ -150,7 +151,7 @@ export default function AktuelltArticle({ initialData = null }: Props) {
         headline={displayTitle}
         description={description}
         url={`https://d365.se${canonical}`}
-        image={item.image_url || undefined}
+        image={resolveEditorialImage(articleImageInput(item)).og}
         datePublished={item.published_at ? new Date(item.published_at).toISOString() : undefined}
         dateModified={item.updated_at ? new Date(item.updated_at).toISOString() : undefined}
         authorName={authorName}

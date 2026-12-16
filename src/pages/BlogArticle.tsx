@@ -21,6 +21,7 @@ import { BLOG_ARTICLES, getBlogArticleBySlug } from "@/data/blogArticles";
 import { buildMetaDescriptionDetailed } from "@/lib/metaDescription";
 import { buildMetaTitle } from "@/lib/metaTitle";
 import { resolveOgImage } from "@/lib/ogImage";
+import { resolveEditorialImage, editorialImageOnError } from "@/lib/editorialImage";
 import SeoPreviewPanel from "@/components/SeoPreviewPanel";
 import { getRelatedArticles } from "@/lib/relatedArticles";
 import IndustryBig5FAQ from "@/components/IndustryBig5FAQ";
@@ -93,8 +94,11 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
   const metaTitle = titleResult.value;
   const bannerTitle = `Nytt i Kunskapscentret: ${article.title}`;
 
+  // Gemensamt redaktionellt bildval: egen bild behålls, annars ämnesbild eller standardbild.
+  const editorialInput = { image: article.heroImage, products: article.products, topics: [article.category, ...article.tags], title: article.title, seed: article.slug };
+  const editorialImage = resolveEditorialImage(editorialInput);
   const ogImage = resolveOgImage({
-    src: article.heroImage,
+    src: editorialImage.og,
     alt: isFromKcBanner ? `Nytt i Kunskapscentret – ${article.title}` : article.title,
     fallbackAlt: `${article.category} – ${article.title}`,
   });
@@ -277,12 +281,14 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
         </section>
 
         {/* Hero image */}
-        {article.heroImage && (
+        {editorialImage.src && (
           <section className="border-b border-border">
             <div className="container mx-auto px-4 max-w-4xl py-6">
               <img
-                src={article.heroImage}
-                alt={article.title}
+                src={editorialImage.src}
+                alt={editorialImage.source === "own" ? article.title : editorialImage.alt}
+                data-editorial-image={editorialImage.key ?? "own"}
+                onError={editorialImageOnError(editorialInput)}
                 className="w-full rounded  aspect-[2/1] object-cover"
                 loading="eager"
                 fetchPriority="high"

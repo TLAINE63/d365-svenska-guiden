@@ -1,4 +1,5 @@
 import D365InsideSection from "@/components/D365InsideSection";
+import { resolveEditorialImage, articleImageInput } from "@/lib/editorialImage";
 import AdvisoryOffer from "@/components/advisory/AdvisoryOffer";
 import CommunityPostsSection from "@/components/aktuellt/CommunityPostsSection";
 import { usePublishedAktuellt } from "@/hooks/useAktuellt";
@@ -631,7 +632,7 @@ const Kunskapscenter = () => {
  title: b.title,
  description: b.summary,
  url: `/artiklar/${b.slug}`,
- image_url: b.heroImage,
+ image_url: resolveEditorialImage({ image: b.heroImage, products: b.products, topics: [b.category, ...b.tags], title: b.title, seed: b.slug }).src,
  isLogoImage: false,
  partnerLogoUrl: null as string | null,
  date: b.publishedAt,
@@ -652,7 +653,7 @@ const Kunskapscenter = () => {
  title: a.title,
  description: a.description,
  url: a.url,
- image_url: a.image_url,
+ image_url: resolveEditorialImage(articleImageInput(a)).src,
  isLogoImage: false,
  partnerLogoUrl: null as string | null,
  date: a.published_at,

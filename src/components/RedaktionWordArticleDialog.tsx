@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import EditorialImagePicker from "@/components/EditorialImagePicker";
 import DOMPurify from "dompurify";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -375,12 +376,15 @@ export default function RedaktionWordArticleDialog({ open, initial, token, taken
                   {metaDesc.length}/160 tecken{metaDesc.length > 160 ? ", kortas automatiskt vid en hel mening" : ""}
                 </p>
               </div>
+              <div className="md:col-span-2">
+                <EditorialImagePicker id="wa-editorial-image" input={{ image: form.image_url, topics: [form.article_section, ...tagsText.split(",")], title: form.title, seed: form.slug }} onChange={(v) => set("image_url", v)} />
+              </div>
               <div className="md:col-span-2 grid gap-3 sm:grid-cols-[200px_1fr] items-start">
                 <div className="aspect-[2/1] w-full overflow-hidden rounded border border-border bg-muted">
                   {form.image_url ? (
                     <img src={form.image_url} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Ingen huvudbild</div>
+                    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Ingen egen bild</div>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -394,7 +398,7 @@ export default function RedaktionWordArticleDialog({ open, initial, token, taken
                   />
                   <Button type="button" variant="outline" size="sm" className="gap-2" onClick={() => heroRef.current?.click()} disabled={uploadingHero}>
                     {uploadingHero ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-                    {form.image_url ? "Byt huvudbild" : "Välj huvudbild"}
+                    {form.image_url ? "Byt till egen bild" : "Ladda upp egen bild"}
                   </Button>
                   <Label htmlFor="wa-caption" className="block">Bildtext</Label>
                   <Input id="wa-caption" value={form.hero_caption} onChange={(e) => set("hero_caption", e.target.value)} />

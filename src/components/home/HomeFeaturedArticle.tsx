@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditorArticle } from "@/hooks/useEditorArticle";
 import { nowrapBrand } from "@/lib/nowrapBrand";
+import { resolveEditorialImage, articleImageInput, editorialImageOnError } from "@/lib/editorialImage";
 
 export default function HomeFeaturedArticle() {
   const { data: article } = useEditorArticle("dynamics-365-ai-agenter-2027", true);
@@ -11,8 +12,8 @@ export default function HomeFeaturedArticle() {
   const path = `/artiklar/${article.slug}/`;
   return <section aria-labelledby="home-featured-article" className="border-b border-border bg-secondary py-7 sm:py-9">
     <div className="container mx-auto grid max-w-6xl items-center gap-6 px-4 sm:px-6 md:grid-cols-2 lg:gap-10">
-      {article.image_url && <Link to={path} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-md">
-        <img src={article.image_url} alt="" width={1600} height={900} loading="lazy" className="aspect-video w-full object-cover" />
+      {<Link to={path} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-md">
+        <img src={resolveEditorialImage(articleImageInput(article)).src} onError={editorialImageOnError(articleImageInput(article))} alt="" width={1600} height={900} loading="lazy" className="aspect-video w-full object-cover" />
       </Link>}
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

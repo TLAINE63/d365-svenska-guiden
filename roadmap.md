@@ -916,3 +916,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 ## Programsidornas inledningar (Thomas 2026-12-15)
 - [x] Programväljaren överst, pil från Första kundkontakt till säljprocessens start och lägre inledningar på Partnerprogram och ISV-program; kontrollerat vid 1536x900, 1280 och 390 px.
+
+## Editorial Image System v1 (Thomas 2026-12-16)
+- [x] Gemensamt bildval, bildbibliotek med 11 kategorier, automatisk standardbild för befintligt och nytt innehåll, delningsbild och bildval i Redaktionen.
+- [ ] Thomas godkänner eller byter de elva nya standardbilderna; Field Service saknar egen bild.

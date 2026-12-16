@@ -10,6 +10,7 @@ import YouTubeLite from "@/components/YouTubeLite";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import thomasPhoto from "@/assets/thomas-laine.jpeg";
 import { isOwnLinkedInQuickPost } from "@/lib/aktuellt";
+import { resolveEditorialImage, articleImageInput, newsImageInput } from "@/lib/editorialImage";
 
 type Story = { id: string; title: string; summary?: string | null; date?: string | null; to: string; image?: string | null; logo?: string | null; partner?: string; type: string; videoId?: string };
 
@@ -45,9 +46,9 @@ export default function HomeEditorialPreview() {
   }
   const inside = [...byId.values()].sort((a,b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0,3);
   const insidePaths = new Set(inside.map(e => e.articlePath).filter(Boolean));
-  const aktuellt = (articles.data ?? []).filter(a => !insidePaths.has(a.url ?? "")).map(a => ({ id: a.id, title: a.title, summary: a.description, date: a.published_at, to: a.slug ? `/aktuellt/${a.slug}/` : a.url ?? "/aktuellt/", image: a.image_url || (isOwnLinkedInQuickPost(a) ? thomasPhoto : null), type: "Analys" }));
+  const aktuellt = (articles.data ?? []).filter(a => !insidePaths.has(a.url ?? "")).map(a => ({ id: a.id, title: a.title, summary: a.description, date: a.published_at, to: a.slug ? `/aktuellt/${a.slug}/` : a.url ?? "/aktuellt/", image: a.image_url || (isOwnLinkedInQuickPost(a) ? thomasPhoto : resolveEditorialImage(articleImageInput(a)).src), type: "Analys" }));
   const articleSources = new Set((articles.data ?? []).map(a => a.source_url).filter(Boolean));
-  const partnerNews = (news.data ?? []).filter(n => !articleSources.has(n.source_url) && !insidePaths.has(n.source_url)).slice(0,3).map(n => ({ id: n.id, title: n.editorial_title, summary: n.ingress || n.summary, date: n.published_at || n.news_date, to: `/partnernytt/${n.id}/`, image: n.image_url, logo: n.partner?.logo_url, partner: n.partner?.name, type: n.news_type === "kundcase" ? "Kundcase" : n.news_type === "event" || n.news_type === "webinar" ? "Event" : "Partnernytt" }));
+  const partnerNews = (news.data ?? []).filter(n => !articleSources.has(n.source_url) && !insidePaths.has(n.source_url)).slice(0,3).map(n => ({ id: n.id, title: n.editorial_title, summary: n.ingress || n.summary, date: n.published_at || n.news_date, to: `/partnernytt/${n.id}/`, image: n.image_url || n.partner?.logo_url ? n.image_url : resolveEditorialImage(newsImageInput(n)).src, logo: n.partner?.logo_url, partner: n.partner?.name, type: n.news_type === "kundcase" ? "Kundcase" : n.news_type === "event" || n.news_type === "webinar" ? "Event" : "Partnernytt" }));
   return <section aria-labelledby="home-editorial-title" className="border-b border-border bg-background py-10 sm:py-12">
     <div className="container mx-auto max-w-6xl px-4 sm:px-6">
       <p className="mb-2 text-xs font-bold uppercase text-accent">Marknaden just nu</p>

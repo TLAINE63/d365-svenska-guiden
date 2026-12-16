@@ -6,6 +6,7 @@ import { usePublishedPartnerNews } from "@/hooks/usePartnerNews";
 import { partnerNewsProductLabel, partnerNewsTypeLabel } from "@/components/PartnerNewsCard";
 import type { PartnerNewsProductArea } from "@/hooks/usePartnerNews";
 import { formatDateYYYYMMDD } from "@/lib/utils";
+import { resolveEditorialImage, newsImageInput, editorialImageOnError } from "@/lib/editorialImage";
 
 interface Props {
   limit?: number;
@@ -45,16 +46,15 @@ export default function MicrosoftNewsSection({ limit = 3, className }: Props) {
                 to={`/partnernytt/artikel/${item.id}/`}
                 className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all hover:border-[hsl(var(--accent))] hover:shadow-xl hover:-translate-y-1"
               >
-                {item.image_url ? (
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
-                    <img
-                      src={item.image_url}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                ) : null}
+                <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
+                  <img
+                    src={resolveEditorialImage(newsImageInput(item)).src}
+                    onError={editorialImageOnError(newsImageInput(item))}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="secondary" className="bg-sales/10 text-foreground hover:bg-sales/15 text-[11px]">

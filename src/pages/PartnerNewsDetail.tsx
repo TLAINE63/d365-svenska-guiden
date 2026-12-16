@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { resolveEditorialImage, newsImageInput } from "@/lib/editorialImage";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -118,7 +119,7 @@ export default function PartnerNewsDetail({ initialData = null }: PartnerNewsDet
     partner?.name,
   ].filter((v): v is string => Boolean(v));
 
-  const ogImage = item.image_url || "https://d365.se/og-default.png";
+  const ogImage = resolveEditorialImage(newsImageInput(item)).og;
 
   /** Interna fördjupningslänkar per produktområde (stärker pelarsidorna). */
   const PRODUCT_PAGE_MAP: Record<string, { path: string; label: string }> = {
