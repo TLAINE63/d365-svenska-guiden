@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, CopyPlus, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
 import MiljonfragaLinkedIn from "@/components/miljonfragan/MiljonfragaLinkedIn";
 import MiljonfragaStats, { type MfAdminStats } from "@/components/miljonfragan/MiljonfragaStats";
-import { miljonfragaLinkedInText } from "@/lib/miljonfragaLinkedIn";
+import MiljonfragaLinkPreview from "@/components/miljonfragan/MiljonfragaLinkPreview";
+import { miljonfragaLinkedInText, renderMiljonfragaOgImage } from "@/lib/miljonfragaLinkedIn";
 import {
   MF_CATEGORIES, MF_CHOICES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, mfCategoryLabel, mfDate, mfInternalPath, mfMoveQuestion, mfPath, mfSlugify,
   type MfChoice, type MfNextStep, type MfRelatedLink, type MfStatus,
@@ -25,7 +26,7 @@ interface AdminQuestion {
   id: string; number: number; slug: string; internal_title: string; question: string;
   answer_a: string; answer_b: string; answer_c: string; answer_d: string; category: string;
   image_id: string | null; status: MfStatus; published_at: string | null; voting_open: boolean;
-  comment: string | null; comment_published: boolean; advice: string | null; next_step: MfNextStep | null; linkedin_text: string | null;
+  comment: string | null; comment_published: boolean; advice: string | null; next_step: MfNextStep | null; linkedin_text: string | null; og_image_url: string | null;
   related_links: MfRelatedLink[] | null; seo_title: string | null; seo_description: string | null;
   counts: Record<MfChoice, number>;
 }
@@ -61,7 +62,7 @@ const toForm = (q: AdminQuestion): FormState => ({
   advice: q.advice || "", next_step: { title: q.next_step?.title || "", text: q.next_step?.text || "", label: q.next_step?.label || "", path: q.next_step?.path || "" },
   linkedin_text: q.linkedin_text || "", related_links: (q.related_links || []).map((link) => ({ kind: link.kind || "", label: link.label || "", text: link.text || "", path: link.path || "" })), seo_title: q.seo_title || "", seo_description: q.seo_description || "",
 });
-const fileToBase64 = (file: File) => new Promise<string>((resolve, reject) => {
+const fileToBase64 = (file: Blob) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(String(reader.result));
   reader.onerror = () => reject(reader.error);
@@ -102,6 +103,35 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
   }, [token, call]);
   useEffect(() => { load(); }, [load]);
 
+  /** Sparar en färdigritad länkbild för frågan. */
+  const saveOgBlob = useCallback(async (id: string, blob: Blob) =>
+    Boolean(await call("save-og-image", { id, data_base64: await fileToBase64(blob) })), [call]);
+  /** Ritar länkbilden av frågans sparade uppgifter och sparar den. Ett fel stoppar aldrig sparandet av frågan. */
+  const createOgImage = useCallback(async (q: AdminQuestion, library: AdminImage[]) => {
+    if (!q.question.trim()) return false;
+    const photo = library.find((item) => item.id === q.image_id) || null;
+    try {
+      const { blob } = await renderMiljonfragaOgImage({
+        number: q.number, slug: q.slug, question: q.question, answer_a: q.answer_a, answer_b: q.answer_b, answer_c: q.answer_c, answer_d: q.answer_d,
+        category: q.category, published_at: q.published_at, voting_open: q.voting_open,
+        image_url: photo?.url || null, image_focus_x: photo?.focus_x ?? 50, image_focus_y: photo?.focus_y ?? 30,
+      });
+      return await saveOgBlob(q.id, blob);
+    } catch { return false; }
+  }, [saveOgBlob]);
+  // Publicerade frågor som saknar länkbild får en automatiskt, en gång per fråga och besök i Redaktionen.
+  const ogTried = useRef(new Set<string>());
+  useEffect(() => {
+    const missing = questions.filter((q) => q.status === "publicerad" && !q.og_image_url && q.question.trim() && !ogTried.current.has(q.id));
+    if (!missing.length) return;
+    missing.forEach((q) => ogTried.current.add(q.id));
+    (async () => {
+      let created = false;
+      for (const q of missing) created = (await createOgImage(q, images)) || created;
+      if (created) load();
+    })();
+  }, [questions, images, createOgImage, load]);
+
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((prev) => ({ ...prev, [key]: value }));
   const image = images.find((item) => item.id === form.image_id) || null;
   const locked = form.votes > 0;
@@ -113,6 +143,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
     category: form.category, published_at: form.published_date ? new Date(`${form.published_date}T00:00:00`).toISOString() : null, voting_open: true,
     image_url: image?.url || null, image_focus_x: image?.focus_x ?? 50, image_focus_y: image?.focus_y ?? 30,
   }), [form, image]);
+  const savedQuestion = questions.find((q) => q.id === form.id) || null;
   const linkedInPreview = useMemo(() => ({ ...preview, slug }), [preview, slug]);
   const generatedLinkedInText = miljonfragaLinkedInText(linkedInPreview);
   const linkedinText = form.linkedin_text.trim() ? form.linkedin_text : generatedLinkedInText;
@@ -149,12 +180,17 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
       next_step: Object.values(form.next_step).some((value) => value.trim()) ? form.next_step : null,
       seo_title: form.seo_title, seo_description: form.seo_description,
     });
+    if (!data) { setBusy(false); return null; }
+    // Länkbilden följer alltid den sparade frågan, så att LinkedIn aldrig visar en äldre formulering.
+    ogTried.current.add(data.question.id);
+    const ogSaved = await createOgImage(data.question as AdminQuestion, images);
     setBusy(false);
-    if (!data) return null;
     const list = await load();
     const saved = list?.questions.find((q) => q.id === data.question.id) || null;
     if (saved) { setForm(toForm(saved)); setSlugTouched(true); }
-    toast({ title: "Frågan är sparad" });
+    toast(ogSaved || !String(data.question.question || "").trim()
+      ? { title: "Frågan är sparad" }
+      : { title: "Frågan är sparad", description: "Länkbilden för LinkedIn kunde inte skapas. Prova Spara länkbild under förhandsvisningen." });
     return saved;
   };
 
@@ -409,6 +445,18 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
                 <div className="miljonfragan"><MiljonfragaStage question={preview} preview /></div>
                 <p className="mt-2 text-xs text-muted-foreground">Så visas frågan på sajten. Röstningen är avstängd i förhandsvisningen.</p>
                 <MiljonfragaLinkedIn question={linkedInPreview} text={linkedinText} />
+                <MiljonfragaLinkPreview
+                  question={linkedInPreview}
+                  text={linkedinText}
+                  savedUrl={savedQuestion?.og_image_url || null}
+                  published={savedQuestion?.status === "publicerad"}
+                  onCopy={copy}
+                  onSave={form.id ? async (blob) => {
+                    const ok = await saveOgBlob(form.id!, blob);
+                    if (ok) { await load(); toast({ title: "Länkbilden är sparad" }); }
+                    return ok;
+                  } : undefined}
+                />
               </div>
             </div>
           </TabsContent>

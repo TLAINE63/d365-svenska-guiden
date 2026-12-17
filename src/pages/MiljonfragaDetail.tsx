@@ -5,7 +5,8 @@ import SEOHead from "@/components/SEOHead";
 import MiljonfragaStage, { MiljonfragaMeta } from "@/components/miljonfragan/MiljonfragaStage";
 import { MiljonfragaCard, MiljonfragaNextStep, MiljonfragaReflection, MiljonfragaRelated, MiljonfragaShare } from "@/components/miljonfragan/MiljonfragaExtras";
 import { useMiljonfraga, useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
-import { mfAnswers, type PublicMiljonfraga } from "@/lib/miljonfragan";
+import { mfAnswers, mfNumberLabel, type PublicMiljonfraga } from "@/lib/miljonfragan";
+import { MF_OG_SIZE } from "@/lib/miljonfragaOg";
 
 interface Props { initialQuestion?: PublicMiljonfraga | null; initialQuestions?: PublicMiljonfraga[] | null }
 
@@ -33,6 +34,12 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
         description={description}
         canonicalPath={canonicalPath}
         ogType="article"
+        {...(question.og_image_url ? {
+          ogImage: question.og_image_url,
+          ogImageWidth: MF_OG_SIZE.width,
+          ogImageHeight: MF_OG_SIZE.height,
+          ogImageAlt: `Miljonfrågan ${mfNumberLabel(question.number)}: ${question.question}`,
+        } : {})}
         articlePublishedTime={question.published_at || undefined}
         articleModifiedTime={question.updated_at}
         breadcrumbs={[

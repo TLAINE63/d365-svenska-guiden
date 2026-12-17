@@ -2987,6 +2987,7 @@ export type Database = {
           linkedin_text: string | null
           next_step: Json | null
           number: number
+          og_image_url: string | null
           published_at: string | null
           question: string
           related_links: NonNullable<Json>
@@ -3015,6 +3016,7 @@ export type Database = {
           linkedin_text?: string | null
           next_step?: Json | null
           number?: number
+          og_image_url?: string | null
           published_at?: string | null
           question?: string
           related_links?: NonNullable<Json>
@@ -3042,6 +3044,7 @@ export type Database = {
           linkedin_text?: string | null
           next_step?: Json | null
           number?: number
+          og_image_url?: string | null
           published_at?: string | null
           question?: string
           related_links?: NonNullable<Json>
@@ -8193,6 +8196,7 @@ export type Database = {
           image_url: string | null
           next_step: Json | null
           number: number | null
+          og_image_url: string | null
           published_at: string | null
           question: string | null
           related_links: Json | null

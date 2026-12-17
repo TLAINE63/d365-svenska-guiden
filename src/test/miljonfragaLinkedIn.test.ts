@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mfCoverRect, miljonfragaLinkedInFilename, miljonfragaLinkedInText } from "@/lib/miljonfragaLinkedIn";
+import { MF_OG_SIZE, mfCoverRect, miljonfragaInspectorUrl, miljonfragaLinkedInFilename, miljonfragaLinkedInText, miljonfragaOgFilename, miljonfragaPublishText } from "@/lib/miljonfragaLinkedIn";
 
 const question = {
   number: 1,
@@ -40,5 +40,19 @@ describe("Miljonfrågans LinkedIn-material", () => {
     expect(crop.sw / crop.sh).toBeCloseTo(1080 / 1350);
     expect(crop.sx + crop.sw).toBe(1600);
     expect(crop.sy).toBe(0);
+  });
+
+  it("har alltid frågans adress i publiceringstexten, en gång", () => {
+    const url = "https://d365.se/miljonfragan/samma-affarssystem-dubbelt-pris/";
+    expect(miljonfragaPublishText("Vad skulle du välja?", question)).toBe(`Vad skulle du välja?\n\n${url}`);
+    const own = miljonfragaLinkedInText(question);
+    expect(miljonfragaPublishText(own, question)).toBe(own);
+    expect(miljonfragaPublishText("", question)).toBe(url);
+  });
+
+  it("pekar Post Inspector på frågans permanenta adress och namnger länkbilden i 1200 × 627", () => {
+    expect(miljonfragaInspectorUrl(question)).toBe("https://www.linkedin.com/post-inspector/inspect/https%3A%2F%2Fd365.se%2Fmiljonfragan%2Fsamma-affarssystem-dubbelt-pris%2F");
+    expect(miljonfragaOgFilename(question)).toBe("d365-miljonfragan-001-samma-affarssystem-dubbelt-pris-lank.jpg");
+    expect(MF_OG_SIZE).toEqual({ width: 1200, height: 627 });
   });
 });

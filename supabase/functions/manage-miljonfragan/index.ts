@@ -9,6 +9,25 @@ import { MF_CATEGORY_VALUES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, MF_STATUSES
 const IMAGE_BUCKET = "partner-documents";
 const IMAGE_PREFIX = "miljonfragan";
 
+const OG_SIZE = { width: 1200, height: 627 };
+const ogPath = (id: string) => `${IMAGE_PREFIX}/og/${id}.jpg`;
+/** Bildens mått enligt JPEG-filens egen ramrubrik, eller null när den saknas. */
+function jpegSize(b: Uint8Array): { width: number; height: number } | null {
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) return null;
+    const marker = b[i + 1];
+    if (marker === 0xff) { i++; continue; }
+    const length = (b[i + 2] << 8) | b[i + 3];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] };
+    }
+    if (length < 2) return null;
+    i += 2 + length;
+  }
+  return null;
+}
+
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
 const internalPath = z.string().max(600).transform((value, ctx) => {
   const path = mfInternalPath(value);
@@ -211,8 +230,10 @@ Deno.serve(async (req) => {
       const { id } = z.object({ id: z.string().uuid() }).parse(body);
       const { count } = await db.from("miljonfraga_votes").select("id", { count: "exact", head: true }).eq("question_id", id);
       if (count) return json({ error: "Frågan har röster och kan inte tas bort. Arkivera den i stället." }, 400);
-      const { error } = await db.from("miljonfragor").delete().eq("id", id).eq("status", "utkast");
+      const { data: gone, error } = await db.from("miljonfragor").delete().eq("id", id).eq("status", "utkast").select("id");
       if (error) return json({ error: "Kunde inte ta bort frågan." }, 400);
+      // Länkbilden tas bara bort när utkastet verkligen togs bort; en publicerad fråga behåller sin.
+      if (gone?.length) await db.storage.from(IMAGE_BUCKET).remove([ogPath(id)]);
       return json({ ok: true });
     }
 
@@ -232,6 +253,32 @@ Deno.serve(async (req) => {
       const { data, error } = await db.from("miljonfraga_images").insert({ name, url: pub.publicUrl }).select().single();
       if (error) return json({ error: "Bilden kunde inte sparas." }, 400);
       return json({ ok: true, image: data });
+    }
+
+    // Länkbilden (1200 x 627) ritas i Redaktionen av frågans sparade uppgifter. Adressen är densamma för frågan
+    // varje gång, så att redan publicerade sidor aldrig pekar på en bild som har tagits bort.
+    if (action === "save-og-image") {
+      const parsed = z.object({ id: z.string().uuid(), data_base64: z.string().min(1).max(2_800_000) }).safeParse(body);
+      if (!parsed.success) return json({ error: "Länkbilden kunde inte läsas." }, 400);
+      const bytes = decodeBase64(parsed.data.data_base64);
+      if (!bytes) return json({ error: "Länkbilden kunde inte läsas." }, 400);
+      const image = checkImageUpload(bytes, "image/jpeg", { allow: ["jpg"], maxBytes: 2 * 1024 * 1024 });
+      if (!image.ok) return json({ error: image.error }, 400);
+      const size = jpegSize(bytes);
+      if (!size || size.width !== OG_SIZE.width || size.height !== OG_SIZE.height) {
+        return json({ error: `Länkbilden ska vara ${OG_SIZE.width} x ${OG_SIZE.height} px.` }, 400);
+      }
+      const { data: exists } = await db.from("miljonfragor").select("id").eq("id", parsed.data.id).maybeSingle();
+      if (!exists) return json({ error: "Frågan finns inte." }, 404);
+      const path = ogPath(parsed.data.id);
+      const { error: uploadError } = await db.storage.from(IMAGE_BUCKET)
+        .upload(path, bytes, { contentType: image.contentType, cacheControl: "3600", upsert: true });
+      if (uploadError) return json({ error: "Länkbilden kunde inte sparas." }, 400);
+      const { data: pub } = db.storage.from(IMAGE_BUCKET).getPublicUrl(path);
+      const { data, error } = await db.from("miljonfragor").update({ og_image_url: `${pub.publicUrl}?v=${Date.now()}` })
+        .eq("id", parsed.data.id).select().single();
+      if (error) return json({ error: "Länkbilden kunde inte sparas." }, 400);
+      return json({ ok: true, question: data });
     }
 
     if (action === "save-image") {

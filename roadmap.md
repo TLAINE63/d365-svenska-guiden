@@ -4,6 +4,12 @@
 - [ ] d365guide.com läser ännu inte svaret, kontoren eller de engelska texterna. Kräver en ändring i projektet D365Guide; väntar på Thomas besked om partners som inte svarat ska fortsätta visas där.
 - [ ] Admin och Redaktionen visar ännu inte partnerns svar eller nordiska kontor.
 
+## Miljonfrågan: länkförhandsvisning på LinkedIn (2026-12-17)
+- [x] Länkbild 1200 × 627 per fråga, skapas automatiskt vid sparande och för publicerade frågor som saknar bild.
+- [x] Egna delningsuppgifter per publicerad fråga i sidans färdiga HTML.
+- [x] Redaktionen: kopiera publiceringstext med länk och länk till LinkedIn Post Inspector.
+- [ ] Publicera sajten och kontrollera fråga 1 i Post Inspector (väntar på Thomas: kräver publicering och LinkedIn-inloggning).
+
 ## Miljonfrågan: nya frågor och ordning (2026-12-17)
 - [x] Tio frågor importerade som utkast nr 6–15, tidigare fem behållna och inga publiceringsdatum satta.
 - [x] Sparad planeringsordning med pilar och platsval i Redaktionen, separat från frågenummer och publik publiceringsordning.

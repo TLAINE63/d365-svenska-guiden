@@ -3,7 +3,7 @@ export * from "../../supabase/functions/_shared/miljonfragan";
 import { MF_CHOICES, type MfChoice } from "../../supabase/functions/_shared/miljonfragan";
 
 export const MF_PUBLIC_SELECT =
-  "id,number,slug,question,answer_a,answer_b,answer_c,answer_d,category,published_at,voting_open,comment,related_links,seo_title,seo_description,updated_at,image_url,image_focus_x,image_focus_y,advice,next_step";
+  "id,number,slug,question,answer_a,answer_b,answer_c,answer_d,category,published_at,voting_open,comment,related_links,seo_title,seo_description,updated_at,image_url,image_focus_x,image_focus_y,advice,next_step,og_image_url";
 
 export interface MfRelatedLink { label: string; path: string; kind?: string | null; text?: string | null }
 /** Rådgivningsbudskapet för en fråga: rubrik, text och en länk till en sida på d365.se. */
@@ -37,6 +37,8 @@ export interface PublicMiljonfraga extends MfStageQuestion {
   seo_title: string | null;
   seo_description: string | null;
   updated_at: string;
+  /** Länkbild 1200 × 627 för delning; saknas tills den har skapats i Redaktionen. */
+  og_image_url?: string | null;
 }
 
 export interface MfVoteState { voted: boolean; choice: MfChoice | null; open: boolean; counts?: Record<MfChoice, number> }

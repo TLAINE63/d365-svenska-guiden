@@ -778,6 +778,13 @@
       "when": 1797521049213,
       "tag": "0110_partners_nordic_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1797522257167,
+      "tag": "0111_miljonfraga_og_image",
+      "breakpoints": true
     }
   ]
 }
