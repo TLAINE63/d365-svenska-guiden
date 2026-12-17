@@ -1165,4 +1165,7 @@ html, body {
 .miljonfragan .mf-question-text { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.25; margin: 0; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.2rem); }
 .miljonfragan .mf-link { color: hsl(var(--mf-accent)); font-weight: 600; text-underline-offset: 3px; }
 .miljonfragan .mf-link:hover { text-decoration: underline; }
+/* Thomas råd lyfts fram under reflektionen, på den ljusa redaktionella delen. */
+.miljonfragan .mf-advice { border-left: 4px solid hsl(var(--mf-amber)); background: hsl(var(--mf-amber) / 0.1); border-radius: 0 0.5rem 0.5rem 0; padding: 1rem 1.25rem; }
+.miljonfragan .mf-advice-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--mf-deep)); }
 .miljonfragan .mf-rule { border-top: 1px solid hsl(var(--mf-light) / 0.15); }

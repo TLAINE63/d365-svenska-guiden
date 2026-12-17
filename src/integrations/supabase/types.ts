@@ -2972,6 +2972,7 @@ export type Database = {
       }
       miljonfragor: {
         Row: {
+          advice: string | null
           answer_a: string
           answer_b: string
           answer_c: string
@@ -2984,6 +2985,7 @@ export type Database = {
           image_id: string | null
           internal_title: string
           linkedin_text: string | null
+          next_step: Json | null
           number: number
           published_at: string | null
           question: string
@@ -2997,6 +2999,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          advice?: string | null
           answer_a?: string
           answer_b?: string
           answer_c?: string
@@ -3009,6 +3012,7 @@ export type Database = {
           image_id?: string | null
           internal_title?: string
           linkedin_text?: string | null
+          next_step?: Json | null
           number?: number
           published_at?: string | null
           question?: string
@@ -3021,6 +3025,7 @@ export type Database = {
           voting_open?: boolean
         }
         Update: {
+          advice?: string | null
           answer_a?: string
           answer_b?: string
           answer_c?: string
@@ -3033,6 +3038,7 @@ export type Database = {
           image_id?: string | null
           internal_title?: string
           linkedin_text?: string | null
+          next_step?: Json | null
           number?: number
           published_at?: string | null
           question?: string
@@ -8162,6 +8168,7 @@ export type Database = {
       }
       miljonfragor_public: {
         Row: {
+          advice: string | null
           answer_a: string | null
           answer_b: string | null
           answer_c: string | null
@@ -8172,6 +8179,7 @@ export type Database = {
           image_focus_x: number | null
           image_focus_y: number | null
           image_url: string | null
+          next_step: Json | null
           number: number | null
           published_at: string | null
           question: string | null

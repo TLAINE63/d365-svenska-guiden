@@ -3,9 +3,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import MiljonfragaStage, { MiljonfragaMeta } from "@/components/miljonfragan/MiljonfragaStage";
-import { MiljonfragaCard, MiljonfragaReflection, MiljonfragaRelated } from "@/components/miljonfragan/MiljonfragaExtras";
+import { MiljonfragaCard, MiljonfragaNextStep, MiljonfragaReflection, MiljonfragaRelated, MiljonfragaShare } from "@/components/miljonfragan/MiljonfragaExtras";
 import { useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
-import { MF_CATEGORIES, mfPath, type PublicMiljonfraga } from "@/lib/miljonfragan";
+import { MF_CATEGORIES, type PublicMiljonfraga } from "@/lib/miljonfragan";
 
 const DESCRIPTION = "Miljonfrågan från d365.se: verkliga dilemman kring affärssystem, CRM, partnerval och AI. Välj ett av fyra alternativ och se hur andra har svarat.";
 
@@ -48,7 +48,7 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
                 <div className="mt-6 max-w-xl space-y-2 mf-rule pt-5">
                   <MiljonfragaMeta question={current} />
                   <p className="mf-soft text-sm">Välj ett alternativ och bekräfta. Så har andra svarat visas när du har röstat. Ingen inloggning behövs.</p>
-                  <p className="text-sm"><Link to={mfPath(current.slug)} className="mf-link">Öppna Miljonfråga {current.number} på egen adress</Link></p>
+                  <MiljonfragaShare question={current} />
                 </div>
               )}
             </div>
@@ -63,8 +63,9 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
         <div className="container mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
           {current ? (
             <>
-              <MiljonfragaReflection comment={current.comment} />
+              <MiljonfragaReflection comment={current.comment} advice={current.advice} />
               <MiljonfragaRelated links={current.related_links} />
+              <MiljonfragaNextStep step={current.next_step} number={current.number} />
             </>
           ) : (
             <section className="rounded-xl border border-border bg-card p-8 text-center">

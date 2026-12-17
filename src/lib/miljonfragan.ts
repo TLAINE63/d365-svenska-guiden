@@ -3,9 +3,11 @@ export * from "../../supabase/functions/_shared/miljonfragan";
 import { MF_CHOICES, type MfChoice } from "../../supabase/functions/_shared/miljonfragan";
 
 export const MF_PUBLIC_SELECT =
-  "id,number,slug,question,answer_a,answer_b,answer_c,answer_d,category,published_at,voting_open,comment,related_links,seo_title,seo_description,updated_at,image_url,image_focus_x,image_focus_y";
+  "id,number,slug,question,answer_a,answer_b,answer_c,answer_d,category,published_at,voting_open,comment,related_links,seo_title,seo_description,updated_at,image_url,image_focus_x,image_focus_y,advice,next_step";
 
-export interface MfRelatedLink { label: string; path: string }
+export interface MfRelatedLink { label: string; path: string; kind?: string | null; text?: string | null }
+/** Rådgivningsbudskapet för en fråga: rubrik, text och en länk till en sida på d365.se. */
+export interface MfNextStep { title: string; text?: string | null; label: string; path: string }
 
 /** Det som behövs för att rita en fråga, både publikt och i Redaktionens förhandsvisning. */
 export interface MfStageQuestion {
@@ -30,6 +32,8 @@ export interface PublicMiljonfraga extends MfStageQuestion {
   slug: string;
   comment: string | null;
   related_links: MfRelatedLink[] | null;
+  advice: string | null;
+  next_step: MfNextStep | null;
   seo_title: string | null;
   seo_description: string | null;
   updated_at: string;

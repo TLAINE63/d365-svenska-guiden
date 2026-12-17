@@ -940,5 +940,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 
 ## Miljonfrågan (Thomas 2026-12-16)
 - [x] Lodrät studiovy med rubrik och text vid sidan; ryms utan rullning på dator.
-- [ ] Nya fält i Redaktionen: Mitt val, relaterat innehåll med förklarande text (högst fyra), rekommenderat nästa steg, reflektion efter röstning med möjlighet att läsa utan att rösta. Väntar på Thomas klartecken.
-- [ ] Länkfälten ska ta emot hela d365.se-adresser och felmeddelandet ska peka ut fältet.
+- [x] Lanseringspunkter (Thomas 2026-12-17): fetstil och Mitt råd i reflektionen, fördjupningslänkar med etikett, rubrik och beskrivning (högst fyra), rådgivningsbudskap per fråga, delningsknapp, #001, "röster hittills", månadsbrevets budskap, förlåtande länkfält, felmeddelande som pekar ut fältet och nollställning av röster. Datum behålls som ÅÅÅÅ-MM-DD.
+- [x] Fyra frågeförslag inlagda som utkast (nr 2–5); Thomas skriver om och publicerar.
+- [ ] Mitt val (Thomas eget alternativ) och reflektion först efter röstning: inte beställt i lanseringsunderlaget, väntar på Thomas.
+- [ ] Thomas nollställer själv de fyra teströsterna på fråga 1 före lansering.

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMiljonfragaVote } from "@/hooks/useMiljonfragan";
-import { mfAnswers, mfCategoryLabel, mfDate, voteShares, type MfChoice, type MfStageQuestion } from "@/lib/miljonfragan";
+import { mfAnswers, mfCategoryLabel, mfDate, mfNumberLabel, voteShares, type MfChoice, type MfStageQuestion } from "@/lib/miljonfragan";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 export function MiljonfragaMeta({ question }: { question: MfStageQuestion }) {
   return (
     <p className="mf-soft flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-      <span className="mf-eyebrow">{question.number ? `Miljonfråga ${question.number}` : "Ny Miljonfråga"}</span>
+      <span className="mf-eyebrow">{question.number ? `Miljonfrågan ${mfNumberLabel(question.number)}` : "Ny Miljonfråga"}</span>
       <span>{mfCategoryLabel(question.category)}</span>
       {question.published_at && <time dateTime={question.published_at}>{mfDate(question.published_at)}</time>}
     </p>
@@ -90,7 +90,7 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
               })}
             </ul>
             <p className="mf-soft mt-3 text-center text-sm">
-              {total === 1 ? "1 röst" : `${total} röster`}{closed ? ". Omröstningen är avslutad." : ""}
+              {total === 1 ? "1 röst" : `${total} röster`}{closed ? ". Omröstningen är avslutad." : " hittills"}
             </p>
           </div>
         ) : (

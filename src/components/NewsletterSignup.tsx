@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { formContextBody, utmContextBody } from "@/lib/sessionPages";
@@ -9,6 +10,8 @@ import { Label } from "@/components/ui/label";
 const schema = z.object({ email: z.string().trim().email().max(255), first_name: z.string().trim().max(100), company: z.string().trim().max(200) });
 export default function NewsletterSignup({ placement = "article" }: { placement?: "article" | "footer" | "download" }) {
   const id = useId();
+  // På Miljonfrågans sidor knyts budskapet till konceptet; formuläret och samtyckestexten är desamma.
+  const miljonfragan = useLocation().pathname.startsWith("/miljonfragan");
   const [form, setForm] = useState({ email: "", first_name: "", company: "" });
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
@@ -28,8 +31,8 @@ export default function NewsletterSignup({ placement = "article" }: { placement?
   return (
     <section data-newsletter-signup={placement} className="bg-card text-card-foreground border-y border-border py-8">
       <div className="container mx-auto max-w-6xl px-4">
-        <h2 className="text-xl font-semibold mb-2">Månadsbrevet från d365.se</h2>
-        <p className="text-sm text-muted-foreground mb-5">Nya guider, marknadsläget och frågor från andra köpare.</p>
+        <h2 className="text-xl font-semibold mb-2">{miljonfragan ? "Missa inte nästa Miljonfråga" : "Månadsbrevet från d365.se"}</h2>
+        <p className="text-sm text-muted-foreground mb-5">{miljonfragan ? "Få nya Miljonfrågor, redaktionella reflektioner, köparguider och insikter från Dynamics\u00a0365-marknaden i månadsbrevet från d365.se." : "Nya guider, marknadsläget och frågor från andra köpare."}</p>
         {done ? <p role="status">Tack. Kontrollera din inkorg och klicka på bekräftelselänken.</p> : (
           <form onSubmit={submit} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">

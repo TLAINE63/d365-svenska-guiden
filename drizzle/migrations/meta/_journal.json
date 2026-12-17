@@ -743,6 +743,13 @@
       "when": 1797436491567,
       "tag": "0105_miljonfragan_vote_cap_and_slug_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797496936220,
+      "tag": "0106_miljonfragan_advice_next_step",
+      "breakpoints": true
     }
   ]
 }

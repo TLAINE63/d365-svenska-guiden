@@ -13,8 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
 import {
-  MF_CATEGORIES, MF_CHOICES, MF_LIMITS, mfCategoryLabel, mfDate, mfPath, mfSlugify,
-  type MfChoice, type MfRelatedLink, type MfStatus,
+  MF_CATEGORIES, MF_CHOICES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, mfCategoryLabel, mfDate, mfInternalPath, mfPath, mfSlugify,
+  type MfChoice, type MfNextStep, type MfRelatedLink, type MfStatus,
 } from "@/lib/miljonfragan";
 
 interface AdminImage { id: string; name: string; url: string; focus_x: number; focus_y: number }
@@ -22,23 +22,31 @@ interface AdminQuestion {
   id: string; number: number; slug: string; internal_title: string; question: string;
   answer_a: string; answer_b: string; answer_c: string; answer_d: string; category: string;
   image_id: string | null; status: MfStatus; published_at: string | null; voting_open: boolean;
-  comment: string | null; comment_published: boolean; linkedin_text: string | null;
+  comment: string | null; comment_published: boolean; advice: string | null; next_step: MfNextStep | null; linkedin_text: string | null;
   related_links: MfRelatedLink[] | null; seo_title: string | null; seo_description: string | null;
   counts: Record<MfChoice, number>;
 }
 interface FormState {
   id?: string; number: number | null; votes: number; original_date: string; slug_locked: boolean; status: MfStatus; slug: string; internal_title: string; question: string;
   answer_a: string; answer_b: string; answer_c: string; answer_d: string; category: string; image_id: string;
-  published_date: string; comment: string; comment_published: boolean; linkedin_text: string;
+  published_date: string; comment: string; comment_published: boolean; advice: string; next_step: { title: string; text: string; label: string; path: string }; linkedin_text: string;
   related_links: MfRelatedLink[]; seo_title: string; seo_description: string;
 }
 
 const ANSWER_KEYS = ["answer_a", "answer_b", "answer_c", "answer_d"] as const;
 const STATUS_LABEL: Record<MfStatus, string> = { utkast: "Utkast", publicerad: "Publicerad", arkiverad: "Arkiverad" };
 const votesOf = (q: AdminQuestion) => MF_CHOICES.reduce((sum, c) => sum + (q.counts?.[c] || 0), 0);
+const NO_STEP = { title: "", text: "", label: "", path: "" };
+/** Vanliga nästa steg; rubrik och text skrivs om för varje fråga. */
+const STEP_PRESETS = [
+  { name: "Second opinion", title: "Har ni fått offerter som är svåra att jämföra?", text: "Jag hjälper er gärna att förstå skillnaderna i leverans, kostnad och risk innan ni fattar beslut.", label: "Be om en second opinion", path: "/second-opinion/" },
+  { name: "Partnerjämförelse", title: "Vill ni jämföra partners sida vid sida?", text: "Jämför kompetens, inriktning och erfarenhet hos de partners ni överväger.", label: "Jämför partners", path: "/jamfor-partners/" },
+  { name: "Kostnadskalkyl", title: "Vill ni se vad investeringen kan kosta?", text: "Räkna på licenser, införande och löpande kostnader över tid.", label: "Beräkna kostnaden", path: "/kostnad/" },
+  { name: "Behovsguiden", title: "Osäkra på var ni ska börja?", text: "Behovsguiden hjälper er att beskriva behovet innan ni pratar med leverantörer.", label: "Starta Behovsguiden", path: "/kom-igang/" },
+];
 const blank = (imageId = ""): FormState => ({
   number: null, votes: 0, original_date: "", slug_locked: false, status: "utkast", slug: "", internal_title: "", question: "", answer_a: "", answer_b: "", answer_c: "", answer_d: "",
-  category: "erp", image_id: imageId, published_date: "", comment: "", comment_published: false, linkedin_text: "",
+  category: "erp", image_id: imageId, published_date: "", comment: "", comment_published: false, advice: "", next_step: NO_STEP, linkedin_text: "",
   related_links: [], seo_title: "", seo_description: "",
 });
 const toForm = (q: AdminQuestion): FormState => ({
@@ -47,7 +55,8 @@ const toForm = (q: AdminQuestion): FormState => ({
   status: q.status, slug: q.slug, internal_title: q.internal_title || "", question: q.question,
   answer_a: q.answer_a, answer_b: q.answer_b, answer_c: q.answer_c, answer_d: q.answer_d, category: q.category,
   image_id: q.image_id || "", published_date: mfDate(q.published_at), comment: q.comment || "", comment_published: q.comment_published,
-  linkedin_text: q.linkedin_text || "", related_links: q.related_links || [], seo_title: q.seo_title || "", seo_description: q.seo_description || "",
+  advice: q.advice || "", next_step: { title: q.next_step?.title || "", text: q.next_step?.text || "", label: q.next_step?.label || "", path: q.next_step?.path || "" },
+  linkedin_text: q.linkedin_text || "", related_links: (q.related_links || []).map((link) => ({ kind: link.kind || "", label: link.label || "", text: link.text || "", path: link.path || "" })), seo_title: q.seo_title || "", seo_description: q.seo_description || "",
 });
 const fileToBase64 = (file: File) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
@@ -116,8 +125,10 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
       category: form.category, image_id: form.image_id || null,
       // Skickas bara när datumet har ändrats, så att den ursprungliga tidpunkten och ordningen behålls.
       ...(form.id && form.published_date === form.original_date ? {} : { published_at: form.published_date ? new Date(`${form.published_date}T00:00:00`).toISOString() : null }),
-      comment: form.comment, comment_published: form.comment_published, linkedin_text: form.linkedin_text,
-      related_links: form.related_links.filter((link) => link.label.trim() && link.path.trim()),
+      comment: form.comment, comment_published: form.comment_published, advice: form.advice, linkedin_text: form.linkedin_text,
+      related_links: form.related_links.filter((link) => link.label.trim() || link.path.trim())
+        .map((link) => ({ kind: link.kind || null, label: link.label, text: link.text || "", path: link.path })),
+      next_step: Object.values(form.next_step).some((value) => value.trim()) ? form.next_step : null,
       seo_title: form.seo_title, seo_description: form.seo_description,
     });
     setBusy(false);
@@ -149,6 +160,21 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
     if (copyRow) edit(copyRow);
     toast({ title: "En kopia är skapad som utkast" });
   };
+  const resetVotes = async () => {
+    if (!form.id || !confirm(`Ta bort alla ${form.votes} röster som finns just nu på Miljonfråga ${form.number}? Det går inte att ångra. Röster som kommer in senare berörs inte.`)) return;
+    setBusy(true);
+    const data = await call("reset-votes", { id: form.id });
+    setBusy(false);
+    if (!data) return;
+    const list = await load();
+    const updated = list?.questions.find((q) => q.id === form.id);
+    if (updated) setForm(toForm(updated));
+    toast({ title: data.removed === 1 ? "1 röst är borttagen" : `${data.removed} röster är borttagna` });
+  };
+  const setLink = (i: number, patch: Partial<MfRelatedLink>) => set("related_links", form.related_links.map((item, k) => (k === i ? { ...item, ...patch } : item)));
+  const setStep = (patch: Partial<FormState["next_step"]>) => set("next_step", { ...form.next_step, ...patch });
+  /** En inklistrad d365.se-adress görs om till sidans sökväg, utan spårningstillägg. */
+  const cleanPath = (value: string) => mfInternalPath(value) || value.trim();
   const remove = async (q: AdminQuestion) => {
     if (!confirm(`Ta bort utkastet Miljonfråga ${q.number}?`)) return;
     if (await call("delete", { id: q.id })) { toast({ title: "Utkastet är borttaget" }); load(); }
@@ -238,7 +264,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
           <TabsContent value="fraga">
             <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
               <div className="space-y-4">
-                {locked && <p className="rounded-md border border-border bg-muted p-3 text-sm">Frågan har {form.votes} {form.votes === 1 ? "röst" : "röster"}. Frågeställning och svarsalternativ är därför låsta. Duplicera frågan om innehållet behöver ändras.</p>}
+                {locked && <p className="rounded-md border border-border bg-muted p-3 text-sm">Frågan har {form.votes} {form.votes === 1 ? "röst" : "röster"}. Frågeställning och svarsalternativ är därför låsta. Duplicera frågan om innehållet behöver ändras. <button type="button" className="font-semibold text-primary underline" disabled={busy} onClick={resetVotes}>Nollställ rösterna</button> om det bara är teströster före lansering.</p>}
                 <div><Label htmlFor="mf-intern">Intern titel</Label><Input id="mf-intern" value={form.internal_title} onChange={(e) => set("internal_title", e.target.value)} placeholder="Syns bara i Redaktionen" /></div>
                 <div>
                   <div className="flex items-baseline justify-between"><Label htmlFor="mf-fraga">Frågeställning</Label>{counter(form.question, MF_LIMITS.question)}</div>
@@ -273,22 +299,52 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
                 <div>
                   <Label htmlFor="mf-kommentar">Thomas reflekterar</Label>
                   <Textarea id="mf-kommentar" rows={7} value={form.comment} onChange={(e) => set("comment", e.target.value)} placeholder="Varför frågan är relevant, vilka avvägningar som finns och när olika alternativ kan vara motiverade." />
+                  <p className="mt-1 text-xs text-muted-foreground">Tom rad ger nytt stycke. Skriv **så här** för fetstil.</p>
                   <label className="mt-2 flex items-center gap-3 text-sm"><Switch checked={form.comment_published} onCheckedChange={(checked) => set("comment_published", checked)} disabled={!form.comment.trim()} />Visa kommentaren på sajten</label>
+                </div>
+                <div>
+                  <div className="flex items-baseline justify-between"><Label htmlFor="mf-rad">Mitt råd</Label>{counter(form.advice, 300)}</div>
+                  <Textarea id="mf-rad" rows={2} value={form.advice} onChange={(e) => set("advice", e.target.value)} placeholder="En eller två meningar som lyfts fram under reflektionen." />
+                  <p className="mt-1 text-xs text-muted-foreground">Visas i en egen ruta under reflektionen, bara när kommentaren visas på sajten.</p>
                 </div>
 
                 <div>
-                  <Label>Relaterat innehåll på d365.se</Label>
-                  <div className="space-y-2">
+                  <Label>Fördjupningslänkar på d365.se (högst {MF_MAX_LINKS})</Label>
+                  <div className="space-y-3">
                     {form.related_links.map((link, i) => (
-                      <div key={i} className="flex gap-2">
-                        <Input aria-label={`Länktext ${i + 1}`} placeholder="Länktext" value={link.label} onChange={(e) => set("related_links", form.related_links.map((item, k) => (k === i ? { ...item, label: e.target.value } : item)))} />
-                        <Input aria-label={`Sida ${i + 1}`} placeholder="/kostnad/" value={link.path} onChange={(e) => set("related_links", form.related_links.map((item, k) => (k === i ? { ...item, path: e.target.value.trim() } : item)))} />
-                        <Button type="button" variant="outline" size="icon" title="Ta bort länk" onClick={() => set("related_links", form.related_links.filter((_, k) => k !== i))}><Trash2 className="h-4 w-4" /></Button>
+                      <div key={i} className="space-y-2 rounded-md border border-border p-3">
+                        <div className="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)_auto]">
+                          <Select value={link.kind || "ingen"} onValueChange={(value) => setLink(i, { kind: value === "ingen" ? "" : value })}>
+                            <SelectTrigger aria-label={`Typ ${i + 1}`}><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="ingen">Ingen etikett</SelectItem>{MF_LINK_KINDS.map((kind) => <SelectItem key={kind} value={kind}>{kind}</SelectItem>)}</SelectContent>
+                          </Select>
+                          <Input aria-label={`Rubrik ${i + 1}`} maxLength={80} placeholder="Rubrik, till exempel Vad kostar Dynamics 365?" value={link.label} onChange={(e) => setLink(i, { label: e.target.value })} />
+                          <Button type="button" variant="outline" size="icon" title="Ta bort länk" onClick={() => set("related_links", form.related_links.filter((_, k) => k !== i))}><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                        <Input aria-label={`Beskrivning ${i + 1}`} maxLength={160} placeholder="Vad besökaren får ut av sidan" value={link.text || ""} onChange={(e) => setLink(i, { text: e.target.value })} />
+                        <Input aria-label={`Sida ${i + 1}`} placeholder="/kostnad/ eller hela adressen från d365.se" value={link.path} onChange={(e) => setLink(i, { path: e.target.value })} onBlur={(e) => setLink(i, { path: cleanPath(e.target.value) })} />
                       </div>
                     ))}
                   </div>
-                  {form.related_links.length < 6 && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => set("related_links", [...form.related_links, { label: "", path: "" }])}><Plus className="mr-1 h-4 w-4" />Lägg till länk</Button>}
-                  <p className="mt-1 text-xs text-muted-foreground">Ange sidans adress på d365.se, till exempel /kostnad/ eller /valjdynamics365partner/.</p>
+                  {form.related_links.length < MF_MAX_LINKS && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => set("related_links", [...form.related_links, { kind: "", label: "", text: "", path: "" }])}><Plus className="mr-1 h-4 w-4" />Lägg till länk</Button>}
+                  <p className="mt-1 text-xs text-muted-foreground">Klistra in adressen från d365.se. Den görs om till sidans sökväg och spårningstillägg tas bort.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Rekommenderat nästa steg</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {STEP_PRESETS.map((preset) => (
+                      <Button key={preset.name} type="button" variant="outline" size="sm" onClick={() => set("next_step", { title: preset.title, text: preset.text, label: preset.label, path: preset.path })}>{preset.name}</Button>
+                    ))}
+                    <Button type="button" variant="ghost" size="sm" onClick={() => set("next_step", NO_STEP)}>Inget</Button>
+                  </div>
+                  <Input aria-label="Nästa steg, rubrik" maxLength={120} placeholder="Rubrik, till exempel Har ni fått offerter som är svåra att jämföra?" value={form.next_step.title} onChange={(e) => setStep({ title: e.target.value })} />
+                  <Textarea aria-label="Nästa steg, text" rows={2} maxLength={300} placeholder="Ditt budskap till den som just har svarat på frågan" value={form.next_step.text} onChange={(e) => setStep({ text: e.target.value })} />
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Input aria-label="Nästa steg, knapptext" maxLength={60} placeholder="Knapptext" value={form.next_step.label} onChange={(e) => setStep({ label: e.target.value })} />
+                    <Input aria-label="Nästa steg, sida" placeholder="/second-opinion/" value={form.next_step.path} onChange={(e) => setStep({ path: e.target.value })} onBlur={(e) => setStep({ path: cleanPath(e.target.value) })} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Visas under fördjupningslänkarna och ersätter den allmänna raden "Osäker på vad som är rätt nästa steg?" på frågans sida.</p>
                 </div>
 
                 <div>

@@ -4,12 +4,44 @@ import { z } from "npm:zod@3";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requestIsEditor } from "../_shared/editorAuth.ts";
 import { checkImageUpload, decodeBase64 } from "../_shared/imageUpload.ts";
-import { MF_CATEGORY_VALUES, MF_LIMITS, MF_STATUSES, mfSlugify } from "../_shared/miljonfragan.ts";
+import { MF_CATEGORY_VALUES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, MF_STATUSES, mfInternalPath, mfSlugify } from "../_shared/miljonfragan.ts";
 
 const IMAGE_BUCKET = "partner-documents";
 const IMAGE_PREFIX = "miljonfragan";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
+const internalPath = z.string().max(600).transform((value, ctx) => {
+  const path = mfInternalPath(value);
+  if (!path) { ctx.addIssue({ code: z.ZodIssueCode.custom, message: "path" }); return z.NEVER; }
+  return path;
+});
+const ANSWER_LABEL: Record<string, string> = { answer_a: "Svar A", answer_b: "Svar B", answer_c: "Svar C", answer_d: "Svar D" };
+/** Pekar ut det första fältet som stoppar sparandet, i redaktörens ord. */
+function fieldError(issue: z.ZodIssue): string {
+  const [field, index, sub] = issue.path;
+  if (field === "question") return `Frågeställningen är för lång. Den får vara högst ${MF_LIMITS.question} tecken.`;
+  if (typeof field === "string" && ANSWER_LABEL[field]) return `${ANSWER_LABEL[field]} är för långt. Ett svar får vara högst ${MF_LIMITS.answer} tecken.`;
+  if (field === "related_links") {
+    if (typeof index !== "number") return `Välj högst ${MF_MAX_LINKS} fördjupningslänkar.`;
+    const row = `Fördjupningslänk ${index + 1}`;
+    if (sub === "path") return `${row}: adressen ska vara en sida på d365.se, till exempel /kostnad/.`;
+    if (sub === "label") return `${row}: rubriken saknas eller är längre än 80 tecken.`;
+    if (sub === "text") return `${row}: beskrivningen får vara högst 160 tecken.`;
+    return `${row}: kontrollera fälten.`;
+  }
+  if (field === "next_step") {
+    if (index === "path") return "Rekommenderat nästa steg: adressen ska vara en sida på d365.se, till exempel /second-opinion/.";
+    if (index === "title") return "Rekommenderat nästa steg: rubriken saknas eller är längre än 120 tecken.";
+    if (index === "label") return "Rekommenderat nästa steg: knapptexten saknas eller är längre än 60 tecken.";
+    return "Rekommenderat nästa steg: texten får vara högst 300 tecken.";
+  }
+  if (field === "advice") return "Mitt råd får vara högst 300 tecken.";
+  if (field === "comment") return "Thomas reflekterar får vara högst 8 000 tecken.";
+  if (field === "seo_title") return "SEO-titeln får vara högst 70 tecken.";
+  if (field === "seo_description") return "SEO-beskrivningen får vara högst 160 tecken.";
+  if (field === "linkedin_text") return "LinkedIn-texten får vara högst 3 000 tecken.";
+  return "Kontrollera fälten och försök igen.";
+}
 const questionSchema = z.object({
   id: z.string().uuid().optional(),
   slug: z.string().trim().max(80).optional().nullable(),
@@ -25,11 +57,20 @@ const questionSchema = z.object({
   comment: optionalText(8000),
   comment_published: z.boolean().default(false),
   linkedin_text: optionalText(3000),
-  // Bara länkar till sidor på d365.se.
+  advice: optionalText(300),
+  // Bara länkar till sidor på d365.se; hela d365.se-adresser görs om till sökvägar.
   related_links: z.array(z.object({
+    kind: z.enum(MF_LINK_KINDS).optional().nullable(),
     label: z.string().trim().min(1).max(80),
-    path: z.string().trim().regex(/^\/(?!\/)[^\s]*$/).max(300),
-  })).max(6).default([]),
+    text: optionalText(160),
+    path: internalPath,
+  })).max(MF_MAX_LINKS).default([]),
+  next_step: z.object({
+    title: z.string().trim().min(1).max(120),
+    text: optionalText(300),
+    label: z.string().trim().min(1).max(60),
+    path: internalPath,
+  }).optional().nullable(),
   seo_title: optionalText(70),
   seo_description: optionalText(160),
 });
@@ -87,7 +128,7 @@ Deno.serve(async (req) => {
     if (action === "save") {
       const parsed = questionSchema.safeParse(body);
       if (!parsed.success) {
-        return json({ error: `Kontrollera fälten. Frågan får vara högst ${MF_LIMITS.question} tecken, ett svar högst ${MF_LIMITS.answer} tecken och länkar ska börja med /.` }, 400);
+        return json({ error: fieldError(parsed.error.issues[0]) }, 400);
       }
       const { id, slug, ...fields } = parsed.data;
       const cleanSlug = mfSlugify(slug || fields.question || fields.internal_title);
@@ -101,6 +142,8 @@ Deno.serve(async (req) => {
         ...(published_at !== undefined || !id ? { published_at: published_at || null } : {}),
         comment: fields.comment || null,
         comment_published: Boolean(fields.comment) && fields.comment_published,
+        advice: fields.advice || null,
+        next_step: fields.next_step || null,
         linkedin_text: fields.linkedin_text || null,
         seo_title: fields.seo_title || null,
         seo_description: fields.seo_description || null,
@@ -136,11 +179,20 @@ Deno.serve(async (req) => {
         internal_title: `${source.internal_title || source.question} (kopia)`.slice(0, 200),
         question: source.question, answer_a: source.answer_a, answer_b: source.answer_b,
         answer_c: source.answer_c, answer_d: source.answer_d, category: source.category,
-        image_id: source.image_id, related_links: source.related_links, linkedin_text: source.linkedin_text,
+        image_id: source.image_id, related_links: source.related_links, next_step: source.next_step, linkedin_text: source.linkedin_text,
         status: "utkast",
       }).select().single();
       if (error) return json({ error: friendly(error, "Kunde inte duplicera frågan.") }, 400);
       return json({ ok: true, question: data });
+    }
+
+    // Tar bort de röster som finns just nu, till exempel egna teströster före lansering. Senare röster berörs inte.
+    if (action === "reset-votes") {
+      const { id } = z.object({ id: z.string().uuid() }).parse(body);
+      const { count, error } = await db.from("miljonfraga_votes").delete({ count: "exact" })
+        .eq("question_id", id).lte("created_at", new Date().toISOString());
+      if (error) return json({ error: "Rösterna kunde inte nollställas." }, 400);
+      return json({ ok: true, removed: count || 0 });
     }
 
     if (action === "delete") {

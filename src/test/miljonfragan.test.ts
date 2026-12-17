@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MF_CATEGORIES, mfNetworkKey, mfSlugify, voteShares } from "@/lib/miljonfragan";
+import { MF_CATEGORIES, mfInline, mfInternalPath, mfNetworkKey, mfNumberLabel, mfSlugify, voteShares } from "@/lib/miljonfragan";
 
 describe("Miljonfrågan", () => {
   it("visar röstfördelningen i hela procent som summerar till 100", () => {
@@ -33,5 +33,29 @@ describe("Miljonfrågan", () => {
     expect(mfNetworkKey("2a02:1234::1")).toBe("2a02:1234:0000:00/56");
     expect(mfNetworkKey("unknown")).toBeNull();
     expect(mfNetworkKey("")).toBeNull();
+  });
+
+  it("gör en inklistrad d365.se-adress till en sökväg utan spårningstillägg", () => {
+    expect(mfInternalPath("https://d365.se/kostnad/?utm_source=chatgpt.com")).toBe("/kostnad/");
+    expect(mfInternalPath("www.d365.se/jamfor-partners/")).toBe("/jamfor-partners/");
+    expect(mfInternalPath("/kostnad/?flik=bc&utm_medium=x#agentkostnad")).toBe("/kostnad/?flik=bc#agentkostnad");
+  });
+
+  it("godtar bara sidor på d365.se som länkmål", () => {
+    expect(mfInternalPath("https://example.com/kostnad/")).toBeNull();
+    expect(mfInternalPath("//example.com")).toBeNull();
+    expect(mfInternalPath("kostnad")).toBeNull();
+  });
+
+  it("visar fetstil utan synliga asterisker", () => {
+    expect(mfInline("Före **Mitt råd** efter")).toEqual([
+      { text: "Före ", bold: false }, { text: "Mitt råd", bold: true }, { text: " efter", bold: false },
+    ]);
+    expect(mfInline("Ensam ** markering").map((p) => p.text).join("")).not.toContain("*");
+  });
+
+  it("numrerar frågorna som #001", () => {
+    expect(mfNumberLabel(1)).toBe("#001");
+    expect(mfNumberLabel(42)).toBe("#042");
   });
 });

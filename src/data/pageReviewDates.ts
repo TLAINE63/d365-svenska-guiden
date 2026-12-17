@@ -330,7 +330,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/aioversikt/": "2026-12-10",
   "/alla-d365-partners/": "2026-12-10",
   "/webinar/": "2026-12-03",
-  "/miljonfragan/": "2026-12-16",
+  "/miljonfragan/": "2026-12-17",
   "/agande-och-intressen/": "2026-12-08",
   "/dataskydd/": "2026-12-08",
   "/friskrivning/": "2026-12-08",

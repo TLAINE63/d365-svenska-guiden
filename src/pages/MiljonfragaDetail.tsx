@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import MiljonfragaStage, { MiljonfragaMeta } from "@/components/miljonfragan/MiljonfragaStage";
-import { MiljonfragaCard, MiljonfragaReflection, MiljonfragaRelated } from "@/components/miljonfragan/MiljonfragaExtras";
+import { MiljonfragaCard, MiljonfragaNextStep, MiljonfragaReflection, MiljonfragaRelated, MiljonfragaShare } from "@/components/miljonfragan/MiljonfragaExtras";
 import { useMiljonfraga, useMiljonfragaTotals, useMiljonfragor } from "@/hooks/useMiljonfragan";
 import { mfAnswers, type PublicMiljonfraga } from "@/lib/miljonfragan";
 
@@ -51,6 +51,7 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
               <div className="mt-5 max-w-xl space-y-2 mf-rule pt-5">
                 <MiljonfragaMeta question={question} />
                 <p className="mf-soft text-sm">Välj ett alternativ och bekräfta. Så har andra svarat visas när du har röstat. Ingen inloggning behövs.</p>
+                <MiljonfragaShare question={question} />
               </div>
             </div>
             <MiljonfragaStage question={question} headingAs="h1" />
@@ -58,8 +59,9 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
         </section>
 
         <div className="container mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
-          <MiljonfragaReflection comment={question.comment} />
+          <MiljonfragaReflection comment={question.comment} advice={question.advice} />
           <MiljonfragaRelated links={question.related_links} />
+              <MiljonfragaNextStep step={question.next_step} number={question.number} />
           {others.length > 0 && (
             <section aria-labelledby="mf-fler">
               <h2 id="mf-fler" className="text-3xl font-bold text-foreground">Fler Miljonfrågor</h2>

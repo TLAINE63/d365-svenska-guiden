@@ -70,3 +70,44 @@ export function voteShares(counts: Partial<Record<MfChoice, number>>): { total: 
   for (const { i } of order) { if (rest <= 0) break; percent[i] += 1; rest -= 1; }
   return { total, shares: MF_CHOICES.map((choice, i) => ({ choice, votes: votes[i], percent: percent[i] })) };
 }
+
+/** Etikett över en fördjupningslänk: säger vad besökaren kommer till. */
+export const MF_LINK_KINDS = ["Artikel", "Guide", "Kostnadsguide", "Verktyg", "Rådgivning"] as const;
+export type MfLinkKind = (typeof MF_LINK_KINDS)[number];
+/** Högst så här många fördjupningslänkar per fråga. */
+export const MF_MAX_LINKS = 4;
+
+/**
+ * Gör en inklistrad adress till en sökväg på d365.se. Hela d365.se-adresser godtas och
+ * spårningstillägg (utm_ och liknande) tas bort. Andra webbplatser ger null.
+ */
+export function mfInternalPath(value: string | null | undefined): string | null {
+  let raw = String(value || "").trim();
+  if (!raw) return null;
+  const site = raw.match(/^(?:https?:\/\/)?(?:www\.)?d365\.se(\/.*)?$/i);
+  if (site) raw = site[1] || "/";
+  if (!/^\/(?!\/)[^\s]*$/.test(raw)) return null;
+  const [beforeHash, hash = ""] = raw.split("#");
+  const [path, query = ""] = beforeHash.split("?");
+  const kept = query.split("&").filter((part) => part && !/^(utm_[^=]*|fbclid|gclid|msclkid)(=|$)/i.test(part));
+  return `${path}${kept.length ? `?${kept.join("&")}` : ""}${hash ? `#${hash}` : ""}`.slice(0, 300);
+}
+
+/** Frågans nummer som det visas publikt: #001. */
+export function mfNumberLabel(number: number | null | undefined): string {
+  return number ? `#${String(number).padStart(3, "0")}` : "";
+}
+
+/** Delar en textrad i vanliga och fetstilta delar (**fetstil**), så att tecknen aldrig syns i texten. */
+export function mfInline(text: string): { text: string; bold: boolean }[] {
+  const parts: { text: string; bold: boolean }[] = [];
+  const pattern = /\*\*([^*]+)\*\*/g;
+  let last = 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    if (match.index > last) parts.push({ text: text.slice(last, match.index), bold: false });
+    parts.push({ text: match[1], bold: true });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), bold: false });
+  return parts.map((part) => ({ ...part, text: part.text.replace(/\*\*/g, "") })).filter((part) => part.text);
+}
