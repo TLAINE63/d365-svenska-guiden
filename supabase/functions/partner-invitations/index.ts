@@ -4,6 +4,7 @@ import { Resend } from "../_shared/branded-resend.ts";
 import { computeReview, applyPartnerResponse } from "../_shared/partner-review.ts";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { mergeEnglishI18n, sanitizeEnglishTexts, sanitizeNordicOffices, sanitizePublishChoice } from "../_shared/partnerNordic.ts";
 
 const ALLOWED_ORIGINS = [
   "https://d365.se",
@@ -402,6 +403,7 @@ serve(async (req: Request): Promise<Response> => {
             positioning_statement, delivery_profile, team_size_sweden,
             implementations_done, implementations_per_app, team_size_per_app, not_a_fit, key_differentiators, key_differentiators_source, ai_profile, product_profiles,
             extended_competencies, extended_competency_input,
+            publish_d365guide, nordic_offices, content_i18n,
             created_at, updated_at
           `)
           .eq("id", invitation.partner_id)
@@ -687,7 +689,7 @@ serve(async (req: Request): Promise<Response> => {
       }
 
       // Auto-apply partner data immediately (no approval step)
-      const partnerData = {
+      const partnerData: Record<string, unknown> = {
         name: submissionData.name,
         description: submissionData.description,
         website: submissionData.website,
@@ -720,6 +722,18 @@ serve(async (req: Request): Promise<Response> => {
       };
 
       let partnerId = invitation.partner_id;
+
+      // Nordic presence is written only when the form sent it, so an older open form never clears it.
+      if ("publish_d365guide" in submissionData) partnerData.publish_d365guide = sanitizePublishChoice(submissionData.publish_d365guide);
+      if ("nordic_offices" in submissionData) partnerData.nordic_offices = sanitizeNordicOffices(submissionData.nordic_offices);
+      if ("english_texts" in submissionData) {
+        let storedI18n: unknown = {};
+        if (partnerId) {
+          const { data: current } = await supabase.from("partners").select("content_i18n").eq("id", partnerId).maybeSingle();
+          storedI18n = current?.content_i18n ?? {};
+        }
+        partnerData.content_i18n = mergeEnglishI18n(storedI18n, sanitizeEnglishTexts(submissionData.english_texts));
+      }
 
       if (partnerId) {
         // Update existing partner

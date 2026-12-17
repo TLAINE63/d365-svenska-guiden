@@ -771,6 +771,13 @@
       "when": 1797500964115,
       "tag": "0109_miljonfraga_editor_order",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1797521049213,
+      "tag": "0110_partners_nordic_presence",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,9 @@
+## Nordisk profilering i profileringslänken (Thomas 2026-12-17)
+- [x] Profileringslänken på d365.se: kontor i Norge, Danmark och Finland, frågan om d365guide.com och egna engelska texter med AI-förslag för tomma fält. Fyra regeltester, fälten och AI-förslaget provade med testlänk på dator och mobil.
+- [ ] Själva sparandet är inte provat mot en riktig partner, eftersom det skapar en partner och skickar ett mejl till Thomas.
+- [ ] d365guide.com läser ännu inte svaret, kontoren eller de engelska texterna. Kräver en ändring i projektet D365Guide; väntar på Thomas besked om partners som inte svarat ska fortsätta visas där.
+- [ ] Admin och Redaktionen visar ännu inte partnerns svar eller nordiska kontor.
+
 ## Miljonfrågan: nya frågor och ordning (2026-12-17)
 - [x] Tio frågor importerade som utkast nr 6–15, tidigare fem behållna och inga publiceringsdatum satta.
 - [x] Sparad planeringsordning med pilar och platsval i Redaktionen, separat från frågenummer och publik publiceringsordning.

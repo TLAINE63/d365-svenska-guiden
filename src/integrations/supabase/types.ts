@@ -5791,6 +5791,7 @@ export type Database = {
           cancellation_date: string | null
           contact_person: string | null
           contact_photo_url: string | null
+          content_i18n: NonNullable<Json>
           created_at: string
           customer_examples: string[] | null
           delivery_profile: Json | null
@@ -5829,6 +5830,7 @@ export type Database = {
           map_url: string | null
           monthly_fee: number | null
           name: string
+          nordic_offices: NonNullable<Json>
           not_a_fit: string[] | null
           observed_company_sizes: NonNullable<Json>
           observed_delivery_geo: NonNullable<Json>
@@ -5853,6 +5855,7 @@ export type Database = {
           public_profile_summary: string | null
           public_profile_updated_at: string | null
           public_topics_12m: string[]
+          publish_d365guide: boolean | null
           published_at: string | null
           related_party: boolean
           secondary_industries: string[] | null
@@ -5891,6 +5894,7 @@ export type Database = {
           cancellation_date?: string | null
           contact_person?: string | null
           contact_photo_url?: string | null
+          content_i18n?: NonNullable<Json>
           created_at?: string
           customer_examples?: string[] | null
           delivery_profile?: Json | null
@@ -5929,6 +5933,7 @@ export type Database = {
           map_url?: string | null
           monthly_fee?: number | null
           name: string
+          nordic_offices?: NonNullable<Json>
           not_a_fit?: string[] | null
           observed_company_sizes?: NonNullable<Json>
           observed_delivery_geo?: NonNullable<Json>
@@ -5953,6 +5958,7 @@ export type Database = {
           public_profile_summary?: string | null
           public_profile_updated_at?: string | null
           public_topics_12m?: string[]
+          publish_d365guide?: boolean | null
           published_at?: string | null
           related_party?: boolean
           secondary_industries?: string[] | null
@@ -5990,6 +5996,7 @@ export type Database = {
           cancellation_date?: string | null
           contact_person?: string | null
           contact_photo_url?: string | null
+          content_i18n?: NonNullable<Json>
           created_at?: string
           customer_examples?: string[] | null
           delivery_profile?: Json | null
@@ -6028,6 +6035,7 @@ export type Database = {
           map_url?: string | null
           monthly_fee?: number | null
           name?: string
+          nordic_offices?: NonNullable<Json>
           not_a_fit?: string[] | null
           observed_company_sizes?: NonNullable<Json>
           observed_delivery_geo?: NonNullable<Json>
@@ -6052,6 +6060,7 @@ export type Database = {
           public_profile_summary?: string | null
           public_profile_updated_at?: string | null
           public_topics_12m?: string[]
+          publish_d365guide?: boolean | null
           published_at?: string | null
           related_party?: boolean
           secondary_industries?: string[] | null
@@ -8518,6 +8527,7 @@ export type Database = {
       }
       partners_basic_public: {
         Row: {
+          content_i18n: Json | null
           created_at: string | null
           extended_content: string | null
           extended_content_updated_at: string | null
@@ -8526,6 +8536,7 @@ export type Database = {
           information_status: string | null
           information_verified_at: string | null
           name: string | null
+          nordic_offices: Json | null
           observed_company_sizes: Json | null
           observed_delivery_geo: Json | null
           observed_industries: Json | null
@@ -8534,12 +8545,14 @@ export type Database = {
           observed_revenue: Json | null
           observed_updated_at: string | null
           profile_level: string | null
+          publish_d365guide: boolean | null
           slug: string | null
           updated_at: string | null
           website: string | null
         }
         ComputedFields: never
         Insert: {
+          content_i18n?: Json | null
           created_at?: string | null
           extended_content?: string | null
           extended_content_updated_at?: string | null
@@ -8548,6 +8561,7 @@ export type Database = {
           information_status?: string | null
           information_verified_at?: string | null
           name?: string | null
+          nordic_offices?: Json | null
           observed_company_sizes?: Json | null
           observed_delivery_geo?: Json | null
           observed_industries?: Json | null
@@ -8556,11 +8570,13 @@ export type Database = {
           observed_revenue?: Json | null
           observed_updated_at?: string | null
           profile_level?: string | null
+          publish_d365guide?: boolean | null
           slug?: string | null
           updated_at?: string | null
           website?: string | null
         }
         Update: {
+          content_i18n?: Json | null
           created_at?: string | null
           extended_content?: string | null
           extended_content_updated_at?: string | null
@@ -8569,6 +8585,7 @@ export type Database = {
           information_status?: string | null
           information_verified_at?: string | null
           name?: string | null
+          nordic_offices?: Json | null
           observed_company_sizes?: Json | null
           observed_delivery_geo?: Json | null
           observed_industries?: Json | null
@@ -8577,6 +8594,7 @@ export type Database = {
           observed_revenue?: Json | null
           observed_updated_at?: string | null
           profile_level?: string | null
+          publish_d365guide?: boolean | null
           slug?: string | null
           updated_at?: string | null
           website?: string | null
@@ -8650,6 +8668,7 @@ export type Database = {
           best_fit_for: string[] | null
           contact_person: string | null
           contact_photo_url: string | null
+          content_i18n: Json | null
           created_at: string | null
           customer_examples: string[] | null
           delivery_profile: Json | null
@@ -8674,6 +8693,7 @@ export type Database = {
           logo_url: string | null
           map_url: string | null
           name: string | null
+          nordic_offices: Json | null
           not_a_fit: string[] | null
           office_cities: string[] | null
           partner_size_tier: number | null
@@ -8686,6 +8706,7 @@ export type Database = {
           public_profile_summary: string | null
           public_profile_updated_at: string | null
           public_topics_12m: string[] | null
+          publish_d365guide: boolean | null
           related_party: boolean | null
           secondary_industries: string[] | null
           slug: string | null
@@ -8707,6 +8728,7 @@ export type Database = {
           best_fit_for?: string[] | null
           contact_person?: string | null
           contact_photo_url?: string | null
+          content_i18n?: Json | null
           created_at?: string | null
           customer_examples?: string[] | null
           delivery_profile?: Json | null
@@ -8731,6 +8753,7 @@ export type Database = {
           logo_url?: string | null
           map_url?: string | null
           name?: string | null
+          nordic_offices?: Json | null
           not_a_fit?: string[] | null
           office_cities?: string[] | null
           partner_size_tier?: number | null
@@ -8743,6 +8766,7 @@ export type Database = {
           public_profile_summary?: string | null
           public_profile_updated_at?: string | null
           public_topics_12m?: string[] | null
+          publish_d365guide?: boolean | null
           related_party?: boolean | null
           secondary_industries?: string[] | null
           slug?: string | null
@@ -8763,6 +8787,7 @@ export type Database = {
           best_fit_for?: string[] | null
           contact_person?: string | null
           contact_photo_url?: string | null
+          content_i18n?: Json | null
           created_at?: string | null
           customer_examples?: string[] | null
           delivery_profile?: Json | null
@@ -8787,6 +8812,7 @@ export type Database = {
           logo_url?: string | null
           map_url?: string | null
           name?: string | null
+          nordic_offices?: Json | null
           not_a_fit?: string[] | null
           office_cities?: string[] | null
           partner_size_tier?: number | null
@@ -8799,6 +8825,7 @@ export type Database = {
           public_profile_summary?: string | null
           public_profile_updated_at?: string | null
           public_topics_12m?: string[] | null
+          publish_d365guide?: boolean | null
           related_party?: boolean | null
           secondary_industries?: string[] | null
           slug?: string | null

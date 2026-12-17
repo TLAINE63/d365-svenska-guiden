@@ -20,6 +20,7 @@ import { PartnerCompetenceProfilesSection } from "@/components/partner-update/Pa
 import { StructuredProfileSection } from "@/components/partner-update/StructuredProfileSection";
 import { PartnerReviewSection } from "@/components/partner-update/PartnerReviewSection";
 import { ProfileGuideIntro, SectionTip } from "@/components/partner-update/ProfileGuidance";
+import { EMPTY_NORDIC_PRESENCE, NordicPresenceSection, nordicPresenceFromStored, nordicPresenceSubmission, type NordicPresenceValue } from "@/components/partner-update/NordicPresenceSection";
 import { EMPTY_STRUCTURED_PROFILE, normalizeStructuredProfile, type StructuredProfile } from "@/data/structuredPartnerProfile";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -279,6 +280,7 @@ const PartnerUpdate = () => {
   const [competencyInput, setCompetencyInput] = useState<Record<string, string>>({});
   const [structuredProfile, setStructuredProfile] = useState<StructuredProfile>(EMPTY_STRUCTURED_PROFILE);
   const [autofilling, setAutofilling] = useState(false);
+  const [nordicPresence, setNordicPresence] = useState<NordicPresenceValue>(EMPTY_NORDIC_PRESENCE);
 
   /** Låter AI föreslå text för de fält partnern lämnat tomma. Ifyllda fält rörs aldrig. */
   const handleAutofill = async () => {
@@ -568,6 +570,7 @@ const PartnerUpdate = () => {
   // Pre-fill decision profile fields
   const ed: any = result.existingData;
   if (typeof ed.positioning_statement === "string") setPositioningStatement(ed.positioning_statement);
+  setNordicPresence(nordicPresenceFromStored(ed));
   if (ed.delivery_profile && typeof ed.delivery_profile === "object") {
     const dp = ed.delivery_profile;
     setDeliveryProfile({
@@ -1088,6 +1091,7 @@ const PartnerUpdate = () => {
  industry_apps: industryApps.filter(app => app.name.trim() && app.url.trim()),
  industry_pitches: industryPitches.filter(p => p.text?.trim()),
  office_cities: officeCities,
+ ...nordicPresenceSubmission(nordicPresence),
  product_profiles: sanitizedProductProfiles,
  positioning_statement: legacyPositioning,
  delivery_profile: legacyDelivery,
@@ -1528,7 +1532,7 @@ const PartnerUpdate = () => {
   </div>
   </div>
   <div className="space-y-2">
-  <Label htmlFor="office_cities_input">Kontorsstäder</Label>
+  <Label htmlFor="office_cities_input">Kontorsstäder i Sverige</Label>
   <Input
   id="office_cities_input"
   name="office_cities_input"
@@ -1538,6 +1542,17 @@ const PartnerUpdate = () => {
   />
   <p className="text-xs text-muted-foreground">Separera med kommatecken</p>
   </div>
+
+  <NordicPresenceSection
+    token={token}
+    value={nordicPresence}
+    onChange={setNordicPresence}
+    swedish={{
+      description: formData.description,
+      positioning_statement:
+        Object.values(productProfiles).map((p) => p?.positioning?.trim()).find(Boolean) || positioningStatement,
+    }}
+  />
 
   {/* Logo Upload Section */}
   <div className="space-y-3">
