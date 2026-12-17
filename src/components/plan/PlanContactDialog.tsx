@@ -98,6 +98,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
   const [approve, setApprove] = useState(false);
   const [intakeState, setIntakeState] = useState<IntakeState>(EMPTY_INTAKE);
   const [sentIntake, setSentIntake] = useState(false);
+  const [intakeReload, setIntakeReload] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<{ partners: string[]; intros: string[] } | null>(null);
@@ -159,7 +160,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) { setError(data.error || "Något gick fel. Försök igen."); setSending(false); return; }
+      if (!res.ok || !data.ok) { if (intake.intake && (res.status === 409 || res.status === 400)) setIntakeReload((n) => n + 1); setError(data.error || "Något gick fel. Försök igen."); setSending(false); return; }
       trackAdsContactConversion(advisory ? "advisory" : "plan_partner_contact");
       if (advisory) {
         recordPlanContact("advisory");
@@ -251,7 +252,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
               </div>
               <div><Label htmlFor="pc-msg">{topic?.messageLabel || "Egen kommentar (valfritt)"}</Label><Textarea id="pc-msg" value={f.message} onChange={set("message")} maxLength={3000} rows={3} /></div>
 
-              {offerIntake && <AdvisoryIntakeStep state={intakeState} onChange={setIntakeState} />}
+              {offerIntake && <AdvisoryIntakeStep state={intakeState} onChange={setIntakeState} reload={intakeReload} />}
 
               <section className="rounded-md border border-border bg-muted/40 p-3 text-sm">
                 <p className="font-semibold">Det här underlaget kommer att delas</p>
