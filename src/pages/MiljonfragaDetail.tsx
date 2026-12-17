@@ -60,7 +60,7 @@ export default function MiljonfragaDetail({ initialQuestion = null, initialQuest
 
         <div className="container mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
           <MiljonfragaReflection comment={question.comment} advice={question.advice} />
-          <MiljonfragaRelated links={question.related_links} />
+          <MiljonfragaRelated links={question.related_links} number={question.number} />
               <MiljonfragaNextStep step={question.next_step} number={question.number} />
           {others.length > 0 && (
             <section aria-labelledby="mf-fler">

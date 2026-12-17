@@ -750,6 +750,13 @@
       "when": 1797496936220,
       "tag": "0106_miljonfragan_advice_next_step",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797498188671,
+      "tag": "0107_miljonfraga_editor_stats",
+      "breakpoints": true
     }
   ]
 }

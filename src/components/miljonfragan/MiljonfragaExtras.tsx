@@ -40,7 +40,7 @@ export function MiljonfragaReflection({ comment, advice }: { comment: string | n
 }
 
 /** Redaktionellt valda länkar till befintliga sidor: vad besökaren kommer till, rubrik och nytta. */
-export function MiljonfragaRelated({ links }: { links: PublicMiljonfraga["related_links"] }) {
+export function MiljonfragaRelated({ links, number }: { links: PublicMiljonfraga["related_links"]; number: number }) {
   const items = (links || []).filter((link) => link?.label && link?.path?.startsWith("/")).slice(0, MF_MAX_LINKS);
   if (!items.length) return null;
   return (
@@ -49,7 +49,7 @@ export function MiljonfragaRelated({ links }: { links: PublicMiljonfraga["relate
       <ul className={`mt-4 grid gap-3 sm:grid-cols-2 ${items.length === 3 ? "lg:grid-cols-3" : items.length >= 4 ? "lg:grid-cols-4" : ""}`}>
         {items.map((link) => (
           <li key={link.path}>
-            <Link to={link.path} className="group flex h-full flex-col gap-1.5 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary">
+            <Link to={link.path} onClick={() => trackFunnelEvent({ event_type: "engagement", event_name: "miljonfraga_related_clicked", metadata: { number, path: link.path, kind: link.kind || null } })} className="group flex h-full flex-col gap-1.5 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary">
               {link.kind && <span className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">{link.kind}</span>}
               <span className="flex items-start justify-between gap-3 text-lg font-bold leading-snug text-foreground group-hover:text-primary">
                 {brand(link.label)}

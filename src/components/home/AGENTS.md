@@ -1,3 +1,4 @@
 # Home
 
-- HomeFeaturedArticle sits after the home tool grid and before the AI band, reading the published editor article through useEditorArticle; entry-server seeds the same query from its published registry, so the lead story is in static HTML and disappears when no public article is available.
+- HomeFeaturedArticle sits after the home tool grid and before HomeMiljonfraga and the AI band, reading the published editor article through useEditorArticle; entry-server seeds the same query from its published registry, so the lead story is in static HTML and disappears when no public article is available.
+- HomeMiljonfraga shows only the newest currently published question from useMiljonfragor, with four neutral answers and one tracked link to its permanent voting page; entry-server passes the same published registry through Index, so the question is also in static HTML and no second voting flow exists.

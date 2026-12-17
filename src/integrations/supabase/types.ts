@@ -8922,6 +8922,21 @@ export type Database = {
         Args: { _placement: string }
         Returns: string
       }
+      miljonfraga_editor_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          homepage_clicks: number
+          next_step_clicks: number
+          question_id: string
+          related_clicks: number
+          shares: number
+          sources: Json
+          views: number
+          visitors: number
+          vote_share: number
+          votes: number
+        }[]
+      }
       miljonfraga_vote_counts: {
         Args: { _question?: string }
         Returns: {

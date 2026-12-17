@@ -647,7 +647,7 @@ export function render(url: string) {
           <StaticRouter location={url}>
             <PageStageMeta />
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route path="/" element={<Index initialQuestions={MILJONFRAGOR} />} />
               <Route path="/crm" element={<CRM />} />
               <Route path="/businesscentral" element={<BusinessCentral />} />
               <Route path="/nav-till-business-central" element={<NavTillBusinessCentral />} />

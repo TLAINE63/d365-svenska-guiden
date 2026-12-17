@@ -12,6 +12,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import MiljonfragaStage from "@/components/miljonfragan/MiljonfragaStage";
+import MiljonfragaLinkedIn from "@/components/miljonfragan/MiljonfragaLinkedIn";
+import MiljonfragaStats, { type MfAdminStats } from "@/components/miljonfragan/MiljonfragaStats";
+import { miljonfragaLinkedInText } from "@/lib/miljonfragaLinkedIn";
 import {
   MF_CATEGORIES, MF_CHOICES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, mfCategoryLabel, mfDate, mfInternalPath, mfPath, mfSlugify,
   type MfChoice, type MfNextStep, type MfRelatedLink, type MfStatus,
@@ -70,6 +73,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
   const [view, setView] = useState("bibliotek");
   const [questions, setQuestions] = useState<AdminQuestion[]>([]);
   const [images, setImages] = useState<AdminImage[]>([]);
+  const [stats, setStats] = useState<MfAdminStats[]>([]);
   const [form, setForm] = useState<FormState>(blank());
   const [slugTouched, setSlugTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,8 +96,8 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
   const load = useCallback(async () => {
     if (!token) return null;
     const data = await call("list");
-    if (data) { setQuestions(data.questions || []); setImages(data.images || []); }
-    return data as { questions: AdminQuestion[]; images: AdminImage[] } | null;
+    if (data) { setQuestions(data.questions || []); setImages(data.images || []); setStats(data.stats || []); }
+    return data as { questions: AdminQuestion[]; images: AdminImage[]; stats: MfAdminStats[] } | null;
   }, [token, call]);
   useEffect(() => { load(); }, [load]);
 
@@ -108,6 +112,9 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
     category: form.category, published_at: form.published_date ? new Date(`${form.published_date}T00:00:00`).toISOString() : null, voting_open: true,
     image_url: image?.url || null, image_focus_x: image?.focus_x ?? 50, image_focus_y: image?.focus_y ?? 30,
   }), [form, image]);
+  const linkedInPreview = useMemo(() => ({ ...preview, slug }), [preview, slug]);
+  const generatedLinkedInText = miljonfragaLinkedInText(linkedInPreview);
+  const linkedinText = form.linkedin_text.trim() ? form.linkedin_text : generatedLinkedInText;
 
   const edit = (q: AdminQuestion) => { setForm(toForm(q)); setSlugTouched(true); setView("fraga"); };
   const create = () => { setForm(blank(images[0]?.id || "")); setSlugTouched(false); setView("fraga"); };
@@ -125,7 +132,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
       category: form.category, image_id: form.image_id || null,
       // Skickas bara när datumet har ändrats, så att den ursprungliga tidpunkten och ordningen behålls.
       ...(form.id && form.published_date === form.original_date ? {} : { published_at: form.published_date ? new Date(`${form.published_date}T00:00:00`).toISOString() : null }),
-      comment: form.comment, comment_published: form.comment_published, advice: form.advice, linkedin_text: form.linkedin_text,
+      comment: form.comment, comment_published: form.comment_published, advice: form.advice, linkedin_text: linkedinText,
       related_links: form.related_links.filter((link) => link.label.trim() || link.path.trim())
         .map((link) => ({ kind: link.kind || null, label: link.label, text: link.text || "", path: link.path })),
       next_step: Object.values(form.next_step).some((value) => value.trim()) ? form.next_step : null,
@@ -214,6 +221,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
           <TabsList>
             <TabsTrigger value="bibliotek">Frågebibliotek</TabsTrigger>
             <TabsTrigger value="fraga">{form.id ? `Redigera fråga ${form.number}` : "Ny fråga"}</TabsTrigger>
+            <TabsTrigger value="statistik">Statistik</TabsTrigger>
             <TabsTrigger value="bilder">Grundbilder</TabsTrigger>
           </TabsList>
 
@@ -259,6 +267,10 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
               </Table>
             )}
             <p className="text-xs text-muted-foreground">Publicerade frågor syns på sajten. En stängd omröstning visar resultatet men tar inte emot fler röster. Arkiverade frågor och utkast syns inte för besökare.</p>
+          </TabsContent>
+
+          <TabsContent value="statistik">
+            <MiljonfragaStats questions={questions} stats={stats} />
           </TabsContent>
 
           <TabsContent value="fraga">
@@ -349,7 +361,11 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
 
                 <div>
                   <Label htmlFor="mf-linkedin">LinkedIn-text</Label>
-                  <Textarea id="mf-linkedin" rows={5} value={form.linkedin_text} onChange={(e) => set("linkedin_text", e.target.value)} placeholder="Frågan, en diskussionsstartare och länken till frågan." />
+                  <Textarea id="mf-linkedin" rows={10} value={linkedinText} onChange={(e) => set("linkedin_text", e.target.value)} placeholder="Frågan, en diskussionsstartare och länken till frågan." />
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">Textförslaget bygger på frågan, svaren och länken. Redigera det gärna innan du publicerar på LinkedIn.</p>
+                    {form.linkedin_text.trim() && form.linkedin_text !== generatedLinkedInText && <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => set("linkedin_text", "")}>Återställ textförslag</Button>}
+                  </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div><Label htmlFor="mf-seo-titel">SEO-titel</Label><Input id="mf-seo-titel" maxLength={70} value={form.seo_title} onChange={(e) => set("seo_title", e.target.value)} placeholder="Lämna tomt för frågan som titel" /></div>
@@ -362,7 +378,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
                     ? <Button variant="outline" disabled={busy || !form.id} onClick={() => form.id && setStatus(form.id, "utkast")}>Avpublicera</Button>
                     : <Button variant="outline" disabled={busy} onClick={publishFromForm}>Spara och publicera</Button>}
                   <Button variant="outline" onClick={() => copy(publicUrl, "Adressen")}><Copy className="mr-2 h-4 w-4" />Kopiera adress</Button>
-                  <Button variant="outline" disabled={!form.linkedin_text.trim()} onClick={() => copy(form.linkedin_text, "LinkedIn-texten")}><Copy className="mr-2 h-4 w-4" />Kopiera LinkedIn-text</Button>
+                  <Button variant="outline" disabled={!linkedinText.trim()} onClick={() => copy(linkedinText, "LinkedIn-texten")}><Copy className="mr-2 h-4 w-4" />Kopiera LinkedIn-text</Button>
                 </div>
                 <p className="text-sm text-muted-foreground">Status: {STATUS_LABEL[form.status]}{form.id ? "" : " (inte sparad ännu)"}</p>
               </div>
@@ -371,6 +387,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
                 <p className="mb-2 text-sm font-semibold">Förhandsvisning</p>
                 <div className="miljonfragan"><MiljonfragaStage question={preview} preview /></div>
                 <p className="mt-2 text-xs text-muted-foreground">Så visas frågan på sajten. Röstningen är avstängd i förhandsvisningen.</p>
+                <MiljonfragaLinkedIn question={linkedInPreview} text={linkedinText} />
               </div>
             </div>
           </TabsContent>

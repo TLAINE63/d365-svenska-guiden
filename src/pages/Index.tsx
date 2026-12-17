@@ -12,6 +12,7 @@ import { HERO_NODES } from "@/components/home/DecisionModel";
 import { HOME_PRODUCTS, HOME_INDUSTRIES } from "@/components/home/HomeEntrySections";
 import HomeEditorialPreview from "@/components/home/HomeEditorialPreview";
 import HomeFeaturedArticle from "@/components/home/HomeFeaturedArticle";
+import HomeMiljonfraga from "@/components/home/HomeMiljonfraga";
 import aiImage from "@/assets/home-preview-ai-business-processes.png.asset.json";
 import thomasPhoto from "@/assets/thomas/thomas-laine-portratt.webp.asset.json";
 import michaelPhoto from "@/assets/michael-uhman.jpg";
@@ -20,9 +21,10 @@ import { siteText } from "@/data/siteTexts";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 import { track } from "@/lib/track";
 import { trackFunnelEvent } from "@/utils/trackFunnelEvent";
+import type { PublicMiljonfraga } from "@/lib/miljonfragan";
 
 // Senast granskat innehåll på startsidan. Ändras manuellt vid innehållsändringar.
-const HOME_LAST_UPDATED = "2026-12-16";
+const HOME_LAST_UPDATED = "2026-12-17";
 
 const tools = [
   { icon: Users, title: "Hitta rätt partner", text: "Sök efter produkt, bransch och geografi.", to: "/valjdynamics365partner/", entryId: "partners" },
@@ -44,7 +46,7 @@ function trackSituation(n: (typeof HERO_NODES)[number]) {
 }
 
 /** Startsida 2027 (Thomas 2026-12-08): kompakt köpguide med redaktionella flöden. */
-export default function Index() {
+export default function Index({ initialQuestions = null }: { initialQuestions?: PublicMiljonfraga[] | null }) {
   const root = useRef<HTMLDivElement>(null);
   const [navHeight, setNavHeight] = useState(112);
   useEffect(() => {
@@ -95,6 +97,7 @@ export default function Index() {
         </div>
       </section>
       <HomeFeaturedArticle />
+      <HomeMiljonfraga initialQuestions={initialQuestions} />
       <section aria-labelledby="preview-ai" className="home-preview-ai overflow-hidden py-6 text-primary-foreground sm:py-7">
         <div className="container mx-auto grid max-w-6xl items-center gap-6 px-4 sm:px-6 md:grid-cols-2">
           <div><p className="mb-2 text-xs font-bold uppercase text-[hsl(var(--accent-dark-zone))]">Framtidens affärsprocesser</p><h2 id="preview-ai" className="text-2xl font-bold sm:text-3xl">AI, Copilot och agenter</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/80">Vad innebär AI och autonoma agenter för era affärsprocesser, befintliga system och framtida investeringar?</p><Button asChild variant="ghost" className="mt-5 border border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link to="/ai/">Utforska AI och agenter<ArrowRight className="h-4 w-4" /></Link></Button></div>

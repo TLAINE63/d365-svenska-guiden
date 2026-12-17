@@ -942,5 +942,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Lodrät studiovy med rubrik och text vid sidan; ryms utan rullning på dator.
 - [x] Lanseringspunkter (Thomas 2026-12-17): fetstil och Mitt råd i reflektionen, fördjupningslänkar med etikett, rubrik och beskrivning (högst fyra), rådgivningsbudskap per fråga, delningsknapp, #001, "röster hittills", månadsbrevets budskap, förlåtande länkfält, felmeddelande som pekar ut fältet och nollställning av röster. Datum behålls som ÅÅÅÅ-MM-DD.
 - [x] Fyra frågeförslag inlagda som utkast (nr 2–5); Thomas skriver om och publicerar.
+- [x] Statistik per fråga i Redaktionen: besökare, röstandel, trafikkällor samt klick på fördjupning och rådgivning.
+- [x] Aktuell publicerad Miljonfråga på startsidan, med länk till frågans permanenta adress.
+- [x] LinkedIn-bild 1080 × 1350 och redigerbar inläggstext per fråga, med nedladdning i Redaktionen.
 - [ ] Mitt val (Thomas eget alternativ) och reflektion först efter röstning: inte beställt i lanseringsunderlaget, väntar på Thomas.
 - [ ] Thomas nollställer själv de fyra teströsterna på fråga 1 före lansering.

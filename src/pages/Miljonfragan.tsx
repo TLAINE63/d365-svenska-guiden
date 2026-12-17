@@ -64,7 +64,7 @@ export default function Miljonfragan({ initialQuestions = null }: { initialQuest
           {current ? (
             <>
               <MiljonfragaReflection comment={current.comment} advice={current.advice} />
-              <MiljonfragaRelated links={current.related_links} />
+              <MiljonfragaRelated links={current.related_links} number={current.number} />
               <MiljonfragaNextStep step={current.next_step} number={current.number} />
             </>
           ) : (
