@@ -66,14 +66,19 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
         <div className="mf-line">
           <div className="mf-hex mf-question">
             <div className="mf-hex-in">
-              <Heading id={groupId} className="mf-question-text">{question.question || "Skriv frågeställningen"}</Heading>
+              <Heading id={groupId} className="mf-question-text">
+                {/* En mening per rad, så att frågan blir lättare att läsa i den smala rutan. */}
+                {(question.question || "Skriv frågeställningen").split(/(?<=[.?!])\s+/).map((line, i) => (
+                  <span key={i}>{line}{" "}</span>
+                ))}
+              </Heading>
             </div>
           </div>
         </div>
 
         {showResults ? (
           <div>
-            <ul className="space-y-2.5" aria-label="Så har besökarna svarat">
+            <ul className="mf-results" aria-label="Så har besökarna svarat">
               {shares.map((share, i) => {
                 const own = result?.choice === share.choice;
                 return (
@@ -82,9 +87,11 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
                       <span className="mf-letter">{share.choice}:</span>
                       <span className="min-w-0 flex-1 font-medium leading-snug">{answers[i].text}</span>
                       {own && <span className="mf-own">Ditt val</span>}
-                      <span className="font-bold tabular-nums">{share.percent}&nbsp;%</span>
                     </div>
-                    <div className="mf-bar" data-own={own}><span style={{ width: `${share.percent}%` }} /></div>
+                    <div className="mf-result-row">
+                      <div className="mf-bar" data-own={own}><span style={{ width: `${share.percent}%` }} /></div>
+                      <span className="mf-percent" data-own={own}>{share.percent}&nbsp;%</span>
+                    </div>
                   </li>
                 );
               })}
@@ -116,10 +123,11 @@ export default function MiljonfragaStage({ question, headingAs = "h2", preview =
             {!preview && (closed ? (
               <p className="mf-soft mt-3 text-center text-sm">Omröstningen är avslutad.</p>
             ) : (
-              <div className="mf-confirm-row mt-3 flex justify-center">
+              <div className="mf-confirm-row mt-3 flex flex-col items-center">
                 <button type="button" className="mf-confirm" disabled={!selected || vote.isPending} onClick={confirm}>
                   {vote.isPending ? "Sparar ditt svar…" : "Bekräfta mitt svar"}
                 </button>
+                <p className="mf-soft mf-hint">Rösta för att se vad andra tycker</p>
               </div>
             ))}
             {vote.isError && <p role="alert" className="mt-3 text-center text-sm font-semibold">{(vote.error as Error).message}</p>}
