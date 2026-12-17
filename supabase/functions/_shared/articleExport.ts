@@ -57,12 +57,13 @@ export function swedishDate(value: string): string {
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
-export function buildArticleRows(coded: CodedArticle[], db: DbArticle[], now = new Date()): ArticleRow[] {
+/** `all` tar med hela historiken (CRM-paketet); annars de senaste 12 månaderna. */
+export function buildArticleRows(coded: CodedArticle[], db: DbArticle[], now = new Date(), all = false): ArticleRow[] {
   const today = swedishDate(now.toISOString());
   const from = new Date(now);
   from.setUTCFullYear(from.getUTCFullYear() - 1);
   const fromDay = swedishDate(from.toISOString());
-  const inWindow = (day: string) => day !== "" && day >= fromDay && day <= today;
+  const inWindow = (day: string) => day !== "" && (all || day >= fromDay) && day <= today;
 
   const rows: ArticleRow[] = [];
   const seen = new Set<string>();

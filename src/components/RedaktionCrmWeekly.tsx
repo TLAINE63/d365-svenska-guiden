@@ -103,7 +103,7 @@ export default function RedaktionCrmWeekly({ token, onUnauthorized }: Props) {
                 {busy === "zip" ? "Hämtar…" : "2. Ladda ned CRM-paket (ZIP)"}
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground">Standard är senaste veckan. Ändra till 2026-07-01 om du behöver fylla på med historik bakåt.</p>
+            <p className="text-sm text-muted-foreground">Besök och händelser hämtas alltid minst 35 dagar bakåt och formulärsvar från 2026-07-01, så inget missas mellan två paket. Månadsstatistiken gäller innevarande och föregående månad. Välj ett tidigare datum om du behöver besök längre bakåt.</p>
             <p className="text-xs text-muted-foreground">
               {lastDownloaded ? `Senast nedladdat: ${lastDownloaded}.` : "Inte nedladdat ännu."}
               {gap && <> Det är mer än en vecka sedan. <button type="button" className="underline underline-offset-2" onClick={() => setFrom(gap)}>Hämta från {gap}</button></>}
@@ -113,7 +113,7 @@ export default function RedaktionCrmWeekly({ token, onUnauthorized }: Props) {
         </div>
         <div className="rounded-md border border-border bg-muted/40 p-4 text-sm">
           <p className="font-semibold">Så använder du filerna i Claude CRM:</p>
-          <p className="mt-1 text-muted-foreground">Packa upp den nedladdade ZIP-filen och ladda upp CSV-filerna till Claude CRM. Köparstadier (1–7), köpvägar och intresseområden finns redan inbyggda som färdiga kolumner i Snitcher-filen.</p>
+          <p className="mt-1 text-muted-foreground">Packa upp den nedladdade ZIP-filen och ladda upp CSV-filerna till Claude CRM. Köparstadier (1–7), köpvägar och intresseområden finns redan inbyggda som färdiga kolumner i besöksfilen (besok.csv). README.txt i paketet visar period och antal rader för varje fil.</p>
         </div>
       </CardContent>
     </Card>

@@ -1,4 +1,4 @@
-// artiklar.csv till CRM-paketet: publicerade artiklar och nyheter på d365.se de senaste 12 månaderna.
+// artiklar.csv till CRM-paketet: publicerade artiklar och nyheter på d365.se de senaste 12 månaderna (?all=1 ger hela historiken).
 // Läser bara; ändrar varken artiklar eller visning. Admin eller x-export-key.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { exportAuthOk, exportCors } from "../_shared/demandExportAuth.ts";
@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
       }
       return new Response(toCsv(INSIDE_COLUMNS, buildInsideRows(videos)), { status: 200, headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="inside-intervjuer.csv"' } });
     }
+    const all = new URL(req.url).searchParams.get("all") === "1";
     const since = new Date();
     since.setUTCFullYear(since.getUTCFullYear() - 1);
     since.setUTCDate(since.getUTCDate() - 2);
@@ -36,14 +37,14 @@ Deno.serve(async (req) => {
       const { data, error } = await sb.from("knowledge_articles")
         .select("slug, title, description, body_html, content_type, is_published, published_at")
         .eq("is_published", true).in("content_type", ["artikel", "aktuellt"])
-        .gte("published_at", since.toISOString())
+        .gte("published_at", all ? "2000-01-01T00:00:00Z" : since.toISOString())
         .order("id", { ascending: true }).range(from, from + 499);
       if (error) throw new Error("knowledge_articles");
       if (!data || data.length === 0) break;
       db.push(...(data as DbArticle[]));
       if (data.length < 500) break;
     }
-    const csv = toCsv(ARTICLE_COLUMNS, buildArticleRows(CODED as CodedArticle[], db) as unknown as Record<string, string>[]);
+    const csv = toCsv(ARTICLE_COLUMNS, buildArticleRows(CODED as CodedArticle[], db, new Date(), all) as unknown as Record<string, string>[]);
     return new Response(csv, { status: 200, headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="artiklar.csv"' } });
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "export_failed" }), { status: 500, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });
