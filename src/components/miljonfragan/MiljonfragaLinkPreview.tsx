@@ -15,8 +15,8 @@ interface Props {
   savedUrl: string | null;
   /** Frågan är publicerad: först då kan LinkedIn läsa sidan. */
   published: boolean;
-  /** Sparar bilden för frågan. Saknas tills frågan har sparats första gången. */
-  onSave?: (blob: Blob) => Promise<boolean>;
+  /** Ritar och sparar bilden av den sparade frågan. Saknas tills frågan har sparats första gången. */
+  onSave?: () => Promise<boolean>;
   onCopy: (text: string, label: string) => void;
 }
 
@@ -69,9 +69,9 @@ export default function MiljonfragaLinkPreview({ question, text, savedUrl, publi
   }, [preview]);
 
   const save = async () => {
-    if (!preview || !onSave) return;
+    if (!onSave) return;
     setSaving(true);
-    try { await onSave(preview.blob); } finally { setSaving(false); }
+    try { await onSave(); } finally { setSaving(false); }
   };
 
   return (
@@ -79,7 +79,7 @@ export default function MiljonfragaLinkPreview({ question, text, savedUrl, publi
       <div>
         <p className="text-sm font-semibold">Länkbild för LinkedIn</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Visas när frågans adress delas, {MF_OG_SIZE.width} × {MF_OG_SIZE.height} px, utan svarsalternativ. Bilden skapas och sparas automatiskt när du sparar frågan.
+          Visas när frågans adress delas, {MF_OG_SIZE.width} × {MF_OG_SIZE.height} px, utan svarsalternativ. Bilden skapas och sparas automatiskt när du sparar frågan; osparade ändringar syns bara i förhandsvisningen.
         </p>
       </div>
       <div className="overflow-hidden rounded-md border border-border bg-card">
@@ -101,7 +101,7 @@ export default function MiljonfragaLinkPreview({ question, text, savedUrl, publi
           : onSave ? "Ingen länkbild är sparad för frågan ännu." : "Spara frågan först, så skapas länkbilden."}
       </p>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-        <Button type="button" variant="outline" disabled={!preview || !onSave || busy || saving} onClick={save}>
+        <Button type="button" variant="outline" disabled={!onSave || saving} onClick={save}>
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}{savedUrl ? "Uppdatera länkbild" : "Spara länkbild"}
         </Button>
         <Button type="button" variant="outline" disabled={!preview || busy} onClick={() => preview && downloadBlob(preview.blob, miljonfragaOgFilename(question))}>

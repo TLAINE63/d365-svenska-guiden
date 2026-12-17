@@ -451,8 +451,9 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
                   savedUrl={savedQuestion?.og_image_url || null}
                   published={savedQuestion?.status === "publicerad"}
                   onCopy={copy}
-                  onSave={form.id ? async (blob) => {
-                    const ok = await saveOgBlob(form.id!, blob);
+                  onSave={savedQuestion ? async () => {
+                    // Alltid av den sparade frågan, aldrig av osparade ändringar i formuläret.
+                    const ok = await createOgImage(savedQuestion, images);
                     if (ok) { await load(); toast({ title: "Länkbilden är sparad" }); }
                     return ok;
                   } : undefined}
