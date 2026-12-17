@@ -208,7 +208,10 @@ export default function HelpRequestsCard({ token, onSessionExpired }: Props) {
                                     {[orderedByLabel(r.selection.ordered_by) && `Beställare: ${orderedByLabel(r.selection.ordered_by)}`, assignmentRoleLabel(r.selection.assignment_role) && `Roll: ${assignmentRoleLabel(r.selection.assignment_role)}`].filter(Boolean).join(" · ")}
                                   </p>
                                 )}
-                                <IntakeSummary intake={r.intake} />
+                                <IntakeSummary intake={r.intake} onNdaState={r.advisory_case_id ? async (state) => {
+                                  try { const res = await call("nda_state", { case_id: r.advisory_case_id, state }); toast({ title: res?.state === "valid" ? "Sekretessavtalet gäller nu" : "Sparat", description: res?.mailed === true ? "Kunden har fått en kopia per e-post." : res?.mailed === false ? "Kopian kunde inte mejlas till kunden. Skicka den själv." : undefined, variant: res?.mailed === false ? "destructive" : undefined }); await load(); }
+                                  catch (e: any) { toast({ title: "Kunde inte spara", description: e.message, variant: "destructive" }); }
+                                } : undefined} />
                                 <p><span className="font-medium">Ämne:</span> {r.help_with || r.advisory_cta || "–"}</p>
                                 <a
                                   href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: 20 minuters rådgivning, ${r.company}`)}&body=${encodeURIComponent(`Hej ${r.contact_name},\n\nTack för er förfrågan om ett kostnadsfritt 20-minuters möte. Passar någon av dessa tider?\n\n- \n- \n\nVänliga hälsningar\nThomas Laine, d365.se`)}`}

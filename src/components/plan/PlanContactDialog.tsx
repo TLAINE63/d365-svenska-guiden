@@ -97,7 +97,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
   const [f, setF] = useState({ name: "", company: "", email: "", phone: "", message: topic?.initialMessage ?? "" });
   const [approve, setApprove] = useState(false);
   const [intakeState, setIntakeState] = useState<IntakeState>(EMPTY_INTAKE);
-  const [sentIntake, setSentIntake] = useState(false);
+  const [sentIntake, setSentIntake] = useState<string | null>(null);
   const [intakeReload, setIntakeReload] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -179,7 +179,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
         if (intros.length) trackFunnelEvent({ event_type: "engagement", event_name: "basic_profile_intro_requested", metadata: { count: intros.length } });
         if (sent.length || intros.length) trackContactLevel("submitted", "partner", { placement: "plan", partner_count: sent.length + intros.length });
       }
-      setSentIntake(!!intake.intake);
+      setSentIntake(intake.intake?.confidentiality ?? null);
       if (intake.intake) trackFunnelEvent({ event_type: evType, event_name: "advisory_intake_submitted", metadata: { ...advMeta, confidentiality: intake.intake.confidentiality } });
       setDone({ partners: sent, intros });
       markThanksUrl(advisory ? thanksKindForAdvisory(topic?.advisory?.placement) : "partnermatchning");
@@ -208,7 +208,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
             </ul>}
             {advisory && sentIntake && <section className="rounded-md border border-border bg-muted/40 p-4 text-sm" data-testid="intake-booking">
               <p className="font-semibold">Nästa steg: boka ett första samtal</p>
-              <p className="mt-1 text-muted-foreground">{intakeState.agreement ? "Sekretessavtalet är godkänt och ni får det i bekräftelsen på e-post." : intakeState.requested ? "Thomas återkommer med ett sekretessavtal före mötet." : "Ni har inte begärt något sekretessavtal."} Välj en tid som passar er, 20 minuter och kostnadsfritt.</p>
+              <p className="mt-1 text-muted-foreground">{sentIntake === "accepted" ? "Ni har godkänt sekretessavtalet. Det börjar gälla när Thomas har godkänt samma version, och då får ni en kopia per e-post." : sentIntake === "requested" ? "Thomas återkommer med sekretessavtalet före mötet." : "Ni har inte begärt något sekretessavtal."} Välj en tid som passar er, 20 minuter och kostnadsfritt.</p>
               <Button asChild className="mt-3"><a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: evType, event_name: "advisory_meeting_link_clicked", metadata: { ...advMeta, intake: true } }); }}>Välj en tid i Thomas kalender</a></Button>
             </section>}
             {advisory && !sentIntake && <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">{topic?.advisory?.placement === "question" ? "Vill ni hellre bolla muntligt eller gå igenom frågan tillsammans? " : "Vill ni hellre ses direkt? "}<a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4" onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: evType, event_name: "advisory_meeting_link_clicked", metadata: { ...advMeta } }); }}>Välj en tid i Thomas kalender</a>{topic?.advisory?.placement === "question" ? " (20 min, kostnadsfritt)." : ". Annars hör vi av oss utifrån det ni skickat."}</p>}

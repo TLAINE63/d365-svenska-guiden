@@ -969,3 +969,9 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] LinkedIn-bild 1080 × 1350 och redigerbar inläggstext per fråga, med nedladdning i Redaktionen.
 - [ ] Mitt val (Thomas eget alternativ) och reflektion först efter röstning: inte beställt i lanseringsunderlaget, väntar på Thomas.
 - [ ] Thomas nollställer själv de fyra teströsterna på fråga 1 före lansering.
+
+## Sekretessavtal (NDA) i rådgivningsformuläret (Thomas 2026-12-17)
+- [x] Thomas avtalstext version 1.0 inlagd, kan läsas och begäras i formuläret
+- [x] Digitalt godkännande med organisationsnummer, befattning, behörighet och avtalsnummer (avstängt tills Thomas slår på det efter juridisk granskning)
+- [x] Lägena Begärt, Inväntar godkännande och Giltigt på ärendet, kopia per e-post när båda godkänt
+- [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister

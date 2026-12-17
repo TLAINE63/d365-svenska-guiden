@@ -136,7 +136,10 @@ export default function AdminAdvisoryTab({ token, onSessionExpired }: Props) {
                       {[orderedByLabel(c.journey_selection.ordered_by) && `Beställare: ${orderedByLabel(c.journey_selection.ordered_by)}`, assignmentRoleLabel(c.journey_selection.assignment_role) && `Roll: ${assignmentRoleLabel(c.journey_selection.assignment_role)}`].filter(Boolean).join(" · ")}
                     </p>
                   )}
-                  <IntakeSummary intake={c.intake} />
+                  <IntakeSummary intake={c.intake} onNdaState={async (state) => {
+                    try { const res = await call("nda_state", { case_id: c.id, state }); toast({ title: res?.state === "valid" ? "Sekretessavtalet gäller nu" : "Sparat", description: res?.mailed === true ? "Kunden har fått en kopia per e-post." : res?.mailed === false ? "Kopian kunde inte mejlas till kunden. Skicka den själv." : undefined, variant: res?.mailed === false ? "destructive" : undefined }); await load(); }
+                    catch (e: any) { toast({ title: "Kunde inte spara", description: e.message, variant: "destructive" }); }
+                  }} />
                   <JourneyContext ctx={c.journey_context} />
                   <section>
                     <h4 className="font-semibold mb-2">Bokningar</h4>

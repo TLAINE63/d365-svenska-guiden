@@ -8899,6 +8899,10 @@ export type Database = {
         Args: { _meta: Json; _name: string }
         Returns: undefined
       }
+      advisory_next_nda_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       bc_isv_use_case: { Args: { _category: string }; Returns: string }
       bc_isv_use_case_label: { Args: { _key: string }; Returns: string }
       bc_source_label: { Args: { s: string }; Returns: string }

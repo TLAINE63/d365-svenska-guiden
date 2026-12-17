@@ -1,5 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders, json, verifyAdminJWT, cleanText, cleanList } from "../_shared/isvAuth.ts";
+import { Resend } from "../_shared/branded-resend.ts";
+import { EMAIL_OWNER } from "../_shared/email-branding.ts";
+import { NDA_STATES, agreementToHtml, canSetNdaState, type StoredIntake } from "../_shared/advisoryIntake.ts";
 
 /**
  * WP1 – administration av rådgivning (endast roll admin).
@@ -11,6 +14,8 @@ import { getCorsHeaders, json, verifyAdminJWT, cleanText, cleanList } from "../_
 const CASE_FIELDS = ["contact_name", "company", "email", "phone", "need_summary", "notes", "status", "next_step", "budget", "timeline"] as const;
 const INTRO_FIELDS = ["consent_note", "partner_response", "business_status", "estimated_project_size", "business_outcome", "next_step", "admin_notes"] as const;
 const SCOPES = new Set(["kontaktuppgifter", "behovssammanfattning", "kopresans_underlag", "budget_tidplan"]);
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" }) : "–");
 const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 const toDate = (v: unknown): string | null => {
   if (typeof v !== "string" || !v.trim()) return null;
@@ -39,7 +44,7 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* tom */ }
   const action = String(body.action || "list");
-  if (isEditor && action !== "help_requests" && action !== "update_help_status") return json({ error: "Unauthorized" }, 401, cors);
+  if (isEditor && action !== "help_requests" && action !== "update_help_status" && action !== "nda_state") return json({ error: "Unauthorized" }, 401, cors);
 
   const fail = (e: { message?: string; code?: string } | null) => {
     console.error(e);
@@ -114,6 +119,38 @@ Deno.serve(async (req) => {
         }
       }
       return json({ ok: true }, 200, cors);
+    }
+
+    // Sekretessavtalets läge: Begärt, Inväntar godkännande, Giltigt. Ett digitalt godkänt avtal gäller först
+    // när Thomas godkänner det här, och då får båda parter en kopia med avtalsnummer, version och tidpunkter.
+    if (action === "nda_state") {
+      if (!isUuid(body.case_id)) return json({ error: "id saknas" }, 400, cors);
+      const { data: c, error: readErr } = await sb.from("advisory_cases").select("id, intake, contact_name, company, email").eq("id", body.case_id).maybeSingle();
+      if (readErr) return fail(readErr);
+      const intake = c?.intake as StoredIntake | null | undefined;
+      const conf = intake?.confidentiality;
+      if (!intake || !conf || !canSetNdaState(conf, body.state)) return json({ error: "Sekretessavtalets läge kan inte ändras så." }, 400, cors);
+      const now = new Date().toISOString();
+      const next = { ...conf, state: body.state, state_at: now, ...(body.state === "valid" ? { countersigned_at: now } : {}) };
+      const { error } = await sb.from("advisory_cases").update({ intake: { ...intake, confidentiality: next } }).eq("id", c!.id);
+      if (error) return fail(error);
+      let mailed: boolean | null = null;
+      if (body.state === "valid" && conf.status === "accepted" && conf.text) {
+        mailed = false;
+        const key = Deno.env.get("RESEND_API_KEY");
+        const row = (k: string, v: unknown) => `<tr><td style="padding:4px 12px 4px 0;color:#6F6A61;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`;
+        const html = `<p>Hej ${esc(c!.contact_name)},</p><p>Sekretessavtalet mellan ${esc(c!.company)} och Moveahead AB är nu godkänt av båda parter och gäller. Här är er kopia. Spara gärna mejlet.</p>`
+          + `<table role="presentation" style="margin:16px 0;font-size:14px">${row("Avtalsnummer", conf.number || "–")}${row("Avtalsversion", conf.version)}${row("Kund", `${c!.company}, organisationsnummer ${conf.org_number || "–"}`)}${row("Godkänt för kunden", `${c!.contact_name}${conf.title ? `, ${conf.title}` : ""}, ${when(conf.at)}`)}${row("Godkänt för Moveahead AB", `Thomas Laine, ${when(now)}`)}</table>`
+          + `<div style="margin-top:20px;padding:16px;border:1px solid #D8D1C6;font-size:13px;line-height:1.6">${agreementToHtml(conf.text)}</div>`;
+        if (key && c!.email) {
+          try {
+            const sent = await new Resend(key).emails.send({ from: "d365.se <info@d365.se>", to: [c!.email], cc: [EMAIL_OWNER], reply_to: EMAIL_OWNER, subject: `Sekretessavtal ${conf.number || ""} gäller nu: ${c!.company}`.replace(/\s+/g, " "), html });
+            mailed = !(sent as { error?: unknown })?.error;
+            if (!mailed) console.error("nda copy", (sent as { error?: unknown }).error);
+          } catch (e) { console.error("nda copy", e); }
+        }
+      }
+      return json({ ok: true, state: body.state, label: NDA_STATES[body.state], mailed }, 200, cors);
     }
 
     if (action === "create_case") {
