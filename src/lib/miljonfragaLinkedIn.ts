@@ -65,7 +65,7 @@ export async function renderMiljonfragaLinkedIn(question: MfLinkedInQuestion): P
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Bilden kunde inte skapas");
   await Promise.all([
-    document.fonts.load("700 76px Inter").catch(() => undefined),
+    document.fonts.load("700 60px Inter").catch(() => undefined),
     document.fonts.load("400 32px Inter").catch(() => undefined),
   ]);
   const photo = question.image_url ? await loadImage(question.image_url) : null;
@@ -98,10 +98,10 @@ export async function renderMiljonfragaLinkedIn(question: MfLinkedInQuestion): P
     question.question,
     (size) => at(`700 ${size}px Inter, Arial, sans-serif`),
     TW,
-    [76, 68, 60, 54, 48, 42],
+    [60, 54, 48, 42],
     5,
   );
-  const lineHeight = Math.round(headline.size * 1.14);
+  const lineHeight = Math.round(headline.size * 1.22);
   const headlineBottom = 960;
   const eyebrow = `MILJONFRÅGAN ${mfNumberLabel(question.number)}`.trim().toUpperCase();
   ctx.font = "700 25px Inter, Arial, sans-serif";
