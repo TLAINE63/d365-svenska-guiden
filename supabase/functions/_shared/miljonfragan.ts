@@ -26,6 +26,16 @@ export function mfCategoryLabel(value: string | null | undefined): string {
 export const MF_STATUSES = ["utkast", "publicerad", "arkiverad"] as const;
 export type MfStatus = (typeof MF_STATUSES)[number];
 
+/** Flyttar en fråga till en nollbaserad plats utan att ändra frågan eller dess nummer. */
+export function mfMoveQuestion<T extends { id: string }>(questions: readonly T[], id: string, position: number): T[] {
+  const from = questions.findIndex((q) => q.id === id);
+  const moved = [...questions];
+  if (from < 0 || !Number.isInteger(position) || position < 0 || position >= moved.length) return moved;
+  const [question] = moved.splice(from, 1);
+  moved.splice(position, 0, question);
+  return moved;
+}
+
 /** Längsta text som ryms i frågerutan respektive en svarsruta. */
 export const MF_LIMITS = { question: 160, answer: 70 } as const;
 

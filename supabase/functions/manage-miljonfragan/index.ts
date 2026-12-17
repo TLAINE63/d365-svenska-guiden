@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
   try {
     if (action === "list" && req.method === "GET") {
       const [questions, images, counts, stats] = await Promise.all([
-        db.from("miljonfragor").select("*").order("number", { ascending: false }),
+        db.from("miljonfragor").select("*").order("sort_order", { ascending: true }).order("number", { ascending: true }),
         db.from("miljonfraga_images").select("*").order("created_at", { ascending: true }),
         db.rpc("miljonfraga_vote_counts", { _question: null }),
         db.rpc("miljonfraga_editor_stats"),
@@ -128,6 +128,14 @@ Deno.serve(async (req) => {
 
     if (req.method !== "POST") return json({ error: "Unknown action" }, 404);
     const body = await req.json();
+
+    if (action === "reorder") {
+      const parsed = z.object({ ids: z.array(z.string().uuid()).min(1).max(1000) }).safeParse(body);
+      if (!parsed.success || new Set(parsed.data.ids).size !== parsed.data.ids.length) return json({ error: "Kontrollera frågornas ordning." }, 400);
+      const { error } = await db.rpc("miljonfraga_reorder", { _ids: parsed.data.ids });
+      if (error) return json({ error: "Ordningen kunde inte sparas. Ladda om frågebiblioteket och försök igen." }, 400);
+      return json({ ok: true });
+    }
 
     if (action === "save") {
       const parsed = questionSchema.safeParse(body);

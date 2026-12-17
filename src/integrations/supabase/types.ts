@@ -2993,6 +2993,7 @@ export type Database = {
           seo_description: string | null
           seo_title: string | null
           slug: string
+          sort_order: number
           status: string
           updated_at: string
           voting_open: boolean
@@ -3020,6 +3021,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug: string
+          sort_order?: number
           status?: string
           updated_at?: string
           voting_open?: boolean
@@ -3046,6 +3048,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
+          sort_order?: number
           status?: string
           updated_at?: string
           voting_open?: boolean
@@ -8937,6 +8940,7 @@ export type Database = {
           votes: number
         }[]
       }
+      miljonfraga_reorder: { Args: { _ids: string[] }; Returns: undefined }
       miljonfraga_vote_counts: {
         Args: { _question?: string }
         Returns: {

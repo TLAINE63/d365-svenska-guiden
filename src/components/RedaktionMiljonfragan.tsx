@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Copy, CopyPlus, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, CopyPlus, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import MiljonfragaLinkedIn from "@/components/miljonfragan/MiljonfragaLinkedIn";
 import MiljonfragaStats, { type MfAdminStats } from "@/components/miljonfragan/MiljonfragaStats";
 import { miljonfragaLinkedInText } from "@/lib/miljonfragaLinkedIn";
 import {
-  MF_CATEGORIES, MF_CHOICES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, mfCategoryLabel, mfDate, mfInternalPath, mfPath, mfSlugify,
+  MF_CATEGORIES, MF_CHOICES, MF_LIMITS, MF_LINK_KINDS, MF_MAX_LINKS, mfCategoryLabel, mfDate, mfInternalPath, mfMoveQuestion, mfPath, mfSlugify,
   type MfChoice, type MfNextStep, type MfRelatedLink, type MfStatus,
 } from "@/lib/miljonfragan";
 
@@ -119,6 +119,16 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
 
   const edit = (q: AdminQuestion) => { setForm(toForm(q)); setSlugTouched(true); setView("fraga"); };
   const create = () => { setForm(blank(images[0]?.id || "")); setSlugTouched(false); setView("fraga"); };
+  const moveQuestion = async (id: string, position: number) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const ordered = mfMoveQuestion(questions, id, position);
+      const data = await call("reorder", { ids: ordered.map((q) => q.id) });
+      await load();
+      if (data) toast({ title: "Planeringsordningen är sparad" });
+    } finally { setBusy(false); }
+  };
   const copy = async (text: string, label: string) => {
     try { await navigator.clipboard.writeText(text); toast({ title: `${label} är kopierad` }); }
     catch { toast({ title: "Kunde inte kopiera", variant: "destructive" }); }
@@ -228,16 +238,26 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
 
           <TabsContent value="bibliotek" className="space-y-4">
             <Button onClick={create}><Plus className="mr-2 h-4 w-4" />Ny fråga</Button>
+            <p className="text-sm text-muted-foreground">Ändra planeringsordningen med pilarna eller välj en plats. Ordningen sparas direkt. Frågenummer, länkar och publiceringsdatum ändras inte. På sajten visas fortfarande den senast publicerade frågan först.</p>
             {questions.length === 0 ? <p className="text-sm text-muted-foreground">Inga frågor ännu.</p> : (
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead>Nr</TableHead><TableHead>Fråga</TableHead><TableHead>Kategori</TableHead><TableHead>Status</TableHead>
+                  <TableHead>Planeringsordning</TableHead><TableHead>Nr</TableHead><TableHead>Fråga</TableHead><TableHead>Kategori</TableHead><TableHead>Status</TableHead>
                   <TableHead>Publicerad</TableHead><TableHead>Röster</TableHead><TableHead>Bild</TableHead><TableHead>Kommentar</TableHead><TableHead className="text-right">Åtgärder</TableHead>
                 </TableRow></TableHeader>
-                <TableBody>{questions.map((q) => {
+                <TableBody>{questions.map((q, index) => {
                   const img = images.find((item) => item.id === q.image_id);
                   return (
                     <TableRow key={q.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <Button size="icon" variant="outline" disabled={busy || index === 0} aria-label={`Flytta fråga ${q.number} upp`} onClick={() => moveQuestion(q.id, index - 1)}><ArrowUp className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="outline" disabled={busy || index === questions.length - 1} aria-label={`Flytta fråga ${q.number} ned`} onClick={() => moveQuestion(q.id, index + 1)}><ArrowDown className="h-4 w-4" /></Button>
+                          <select aria-label={`Plats för fråga ${q.number}`} disabled={busy} value={index} onChange={(e) => moveQuestion(q.id, Number(e.target.value))} className="h-10 rounded-md border border-input bg-background px-2 text-base text-foreground">
+                            {questions.map((item, place) => <option key={item.id} value={place}>{place + 1}</option>)}
+                          </select>
+                        </div>
+                      </TableCell>
                       <TableCell className="font-semibold">{q.number}</TableCell>
                       <TableCell className="max-w-xs"><div className="font-medium">{q.question || "Ingen frågeställning ännu"}</div>{q.internal_title && <div className="text-xs text-muted-foreground">{q.internal_title}</div>}</TableCell>
                       <TableCell>{mfCategoryLabel(q.category)}</TableCell>

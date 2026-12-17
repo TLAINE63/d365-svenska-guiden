@@ -1,3 +1,8 @@
+## Miljonfrågan: nya frågor och ordning (2026-12-17)
+- [x] Tio frågor importerade som utkast nr 6–15, tidigare fem behållna och inga publiceringsdatum satta.
+- [x] Sparad planeringsordning med pilar och platsval i Redaktionen, separat från frågenummer och publik publiceringsordning.
+- [x] 16 tester och granskning utan fynd. Import och verklig tjänst verifierade inloggat; pilar, platsval och återläsning provade med simulerad sparning för att lämna verklig ordning orörd. Ofullständig och obehörig sparning nekas.
+
 ## Affärsförmedling: 12 månader från tecknat kundavtal (Thomas 2026-12-16)
 - [x] Inventerat publika texter, admin, mejl, PDF:er, beställningsvillkor och budgetberäkningar. Sparad textbank och månadsbrev innehöll ingen avvikande regel; ISV-förmedling är fortsatt pausad.
 - [x] Samma uttryckliga startpunkt i aktiva texter och beräkningsunderlag för nya projekt, expertuppdrag och partnerbyte. Ny partnererbjudande-PDF är text- och bildkontrollerad; sparade avtalsögonblicksbilder är oförändrade.

@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { MF_CATEGORIES, mfInline, mfInternalPath, mfNetworkKey, mfNumberLabel, mfSlugify, voteShares } from "@/lib/miljonfragan";
+import { MF_CATEGORIES, mfInline, mfInternalPath, mfMoveQuestion, mfNetworkKey, mfNumberLabel, mfSlugify, voteShares } from "@/lib/miljonfragan";
 
 describe("Miljonfrågan", () => {
+  it("flyttar en fråga upp eller ned utan att ändra nummer, länkar eller publiceringsdatum", () => {
+    const questions = [1, 2, 3].map((number) => ({ id: String(number), number, slug: `fraga-${number}`, published_at: "2026-12-17" }));
+    const moved = mfMoveQuestion(questions, "3", 0);
+    expect(moved.map((q) => q.number)).toEqual([3, 1, 2]);
+    expect(moved[0]).toBe(questions[2]);
+    expect(mfMoveQuestion(moved, "3", 2)).toEqual(questions);
+    expect(questions.map((q) => q.number)).toEqual([1, 2, 3]);
+  });
+
+  it("låter en fråga flyttas direkt till en valfri plats", () => {
+    const questions = [1, 2, 3, 4].map((number) => ({ id: String(number) }));
+    expect(mfMoveQuestion(questions, "1", 2).map((q) => q.id)).toEqual(["2", "3", "1", "4"]);
+    expect(mfMoveQuestion(questions, "1", -1)).toEqual(questions);
+    expect(mfMoveQuestion(questions, "saknas", 1)).toEqual(questions);
+  });
   it("visar röstfördelningen i hela procent som summerar till 100", () => {
     const { total, shares } = voteShares({ A: 1, B: 1, C: 1, D: 0 });
     expect(total).toBe(3);
