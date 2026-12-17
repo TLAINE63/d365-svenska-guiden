@@ -1,6 +1,7 @@
 import PartnerWorkQueueCard from "@/components/PartnerWorkQueueCard";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
 import RedaktionOperations from "@/components/RedaktionOperations";
+import RedaktionCrmWeekly from "@/components/RedaktionCrmWeekly";
 import RedaktionQuickVerify from "@/components/RedaktionQuickVerify";
 import IsvFreshnessCard from "@/components/IsvFreshnessCard";
 import ContentReadsCard from "@/components/ContentReadsCard";
@@ -277,7 +278,8 @@ export default function Redaktion() {
           </div>
         </div>
 
-        <RedaktionOperations token={token} isAdmin={isAdmin} />
+        {isAdmin && token && <RedaktionCrmWeekly token={token} onUnauthorized={logout} />}
+        <RedaktionOperations token={token} />
         <Tabs value={tab} onValueChange={setTab}>
           {(() => {
             const groups: { id: string; label: string; hint: string; tabs: [string, string, string][] }[] = [
@@ -386,7 +388,7 @@ export default function Redaktion() {
             </TabsContent>
           )}
           <TabsContent value="exports">
-            {token && <DemandExportsPanel token={token} onUnauthorized={logout} />}
+            {token && <DemandExportsPanel token={token} onUnauthorized={logout} packageAbove={isAdmin} />}
           </TabsContent>
           <TabsContent value="terms">
             <RedaktionTermsTab token={token} />

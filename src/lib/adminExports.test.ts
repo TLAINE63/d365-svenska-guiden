@@ -22,3 +22,15 @@ describe("CRM export dates", () => {
     expect(crmFromDate(new Date("2026-11-17T10:00:00Z"))).toBe("2026-10-13");
   });
 });
+describe("Veckorutin för Claude CRM", () => {
+  it("defaults the From date to seven days back in Stockholm time", async () => {
+    const { defaultFromDate } = await import("./adminExports");
+    expect(defaultFromDate(new Date("2026-12-17T10:00:00Z"))).toBe("2026-12-10");
+    expect(defaultFromDate(new Date("2026-12-17T23:30:00Z"))).toBe("2026-12-11");
+  });
+  it("shows the last sync in Stockholm time", async () => {
+    const { stockholmDateTime } = await import("@/components/RedaktionCrmWeekly");
+    expect(stockholmDateTime("2026-12-17T10:20:00Z")).toBe("2026-12-17 11:20");
+    expect(stockholmDateTime("2026-06-30T22:30:00Z")).toBe("2026-07-01 00:30");
+  });
+});
