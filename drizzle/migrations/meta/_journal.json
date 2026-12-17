@@ -757,6 +757,13 @@
       "when": 1797498188671,
       "tag": "0107_miljonfraga_editor_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1797498663877,
+      "tag": "0108_miljonfraga_editor_stats_hardening",
+      "breakpoints": true
     }
   ]
 }

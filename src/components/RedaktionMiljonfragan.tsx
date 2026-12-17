@@ -74,6 +74,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
   const [questions, setQuestions] = useState<AdminQuestion[]>([]);
   const [images, setImages] = useState<AdminImage[]>([]);
   const [stats, setStats] = useState<MfAdminStats[]>([]);
+  const [statsError, setStatsError] = useState(false);
   const [form, setForm] = useState<FormState>(blank());
   const [slugTouched, setSlugTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -96,7 +97,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
   const load = useCallback(async () => {
     if (!token) return null;
     const data = await call("list");
-    if (data) { setQuestions(data.questions || []); setImages(data.images || []); setStats(data.stats || []); }
+    if (data) { setQuestions(data.questions || []); setImages(data.images || []); setStats(data.stats || []); setStatsError(Boolean(data.stats_error)); }
     return data as { questions: AdminQuestion[]; images: AdminImage[]; stats: MfAdminStats[] } | null;
   }, [token, call]);
   useEffect(() => { load(); }, [load]);
@@ -270,7 +271,7 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
           </TabsContent>
 
           <TabsContent value="statistik">
-            <MiljonfragaStats questions={questions} stats={stats} />
+            <MiljonfragaStats questions={questions} stats={stats} statsError={statsError} />
           </TabsContent>
 
           <TabsContent value="fraga">

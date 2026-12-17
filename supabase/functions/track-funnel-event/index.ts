@@ -74,6 +74,13 @@ const ALLOWED_TYPES = new Set([
 const STEPS = new Set(["landing","cta_view","cta_click","tool_start","tool_step_1","tool_result","shortlist_add","compare_open","intro_open","intro_sent"]);
 const SOURCES = new Set(["seo","geo_ai","direct","internal","social","email","paid","referral"]);
 const DEVICES = new Set(["mobile","tablet","desktop"]);
+const MILJONFRAGA_EVENTS = new Set([
+  "miljonfraga_related_clicked",
+  "miljonfraga_next_step_clicked",
+  "miljonfraga_shared",
+  "miljonfraga_home_clicked",
+  "miljonfraga_vote",
+]);
 const clip = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : null);
 
 Deno.serve(async (req) => {
@@ -137,6 +144,25 @@ Deno.serve(async (req) => {
     if (bookingClick && (event_type !== "cta_click" || typeof metadata?.placement !== "string" || !/^[a-z0-9_-]{1,60}$/.test(metadata.placement))) {
       return new Response(JSON.stringify({ error: "Invalid booking placement" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+    const miljonfragaEvent = MILJONFRAGA_EVENTS.has(event_name);
+    if (miljonfragaEvent) {
+      const num = metadata?.number;
+      if (typeof num !== "number" || !Number.isInteger(num) || num < 1 || num > 1_000_000) {
+        return new Response(JSON.stringify({ error: "Invalid question number" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+    const sourceSite = /businesscentral\.se$/.test((req.headers.get("origin") || "").replace(/^https?:\/\//, "")) ? "businesscentral.se" : "d365.se";
+    const cleanMetadata = bookingClick
+      ? { placement: metadata.placement, path: clip(page_path, 500) }
+      : miljonfragaEvent
+        ? {
+            number: metadata.number,
+            ...(clip(metadata.path, 500) ? { path: clip(metadata.path, 500) } : {}),
+            ...(clip(metadata.kind, 40) ? { kind: clip(metadata.kind, 40) } : {}),
+            ...(typeof metadata.choice === "string" && /^[ABCD]$/.test(metadata.choice) ? { choice: metadata.choice } : {}),
+            source_site: sourceSite,
+          }
+        : { ...(metadata && typeof metadata === "object" ? metadata : {}), source_site: sourceSite };
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -150,7 +176,7 @@ Deno.serve(async (req) => {
       session_id: !bookingClick && session_id ? String(session_id).slice(0, 80) : null,
       step_number: !bookingClick && typeof step_number === "number" ? step_number : null,
       // Sajten sätts på servern utifrån anropets ursprung, så d365.se och businesscentral.se kan skiljas åt i rapporten.
-      metadata: bookingClick ? { placement: metadata.placement, path: clip(page_path, 500) } : { ...(metadata && typeof metadata === "object" ? metadata : {}), source_site: /businesscentral\.se$/.test((req.headers.get("origin") || "").replace(/^https?:\/\//, "")) ? "businesscentral.se" : "d365.se" },
+      metadata: cleanMetadata,
       ip_anonymized: bookingClick ? null : anonIp,
       user_agent: bookingClick ? null : userAgent,
       step: !bookingClick && typeof step === "string" && STEPS.has(step) ? step : null,

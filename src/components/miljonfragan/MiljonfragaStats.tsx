@@ -27,7 +27,7 @@ const number = (value: number | string | undefined) => Number(value) || 0;
 const percent = (value: number | string | undefined) => `${number(value).toLocaleString("sv-SE", { maximumFractionDigits: 1 })} %`;
 
 /** Summerad statistik per fråga. Inga sessions-id, adresser eller andra besöksuppgifter lämnar servern. */
-export default function MiljonfragaStats({ questions, stats }: { questions: MfStatsQuestion[]; stats: MfAdminStats[] }) {
+export default function MiljonfragaStats({ questions, stats, statsError = false }: { questions: MfStatsQuestion[]; stats: MfAdminStats[]; statsError?: boolean }) {
   const [selectedId, setSelectedId] = useState(questions[0]?.id || "");
   useEffect(() => {
     if (!questions.some((question) => question.id === selectedId)) setSelectedId(questions[0]?.id || "");
@@ -41,6 +41,7 @@ export default function MiljonfragaStats({ questions, stats }: { questions: MfSt
 
   return (
     <div className="space-y-6">
+      {statsError && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">Statistiken kunde inte hämtas just nu. Frågorna och rösterna nedan går fortfarande att hantera som vanligt.</p>}
       <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">Besökare är unika besökssessioner på frågans egen sida och på Miljonfrågans huvudsida medan frågan var aktuell. Alla besökare ingår. Röstandelen är ungefärlig eftersom röster och besök mäts separat. Klick på fördjupningslänkar och startsidan mäts från 2026-12-17.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[62rem] text-sm">

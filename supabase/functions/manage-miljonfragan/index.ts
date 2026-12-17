@@ -110,7 +110,8 @@ Deno.serve(async (req) => {
         db.rpc("miljonfraga_vote_counts", { _question: null }),
         db.rpc("miljonfraga_editor_stats"),
       ]);
-      if (questions.error || images.error || counts.error || stats.error) return json({ error: "Kunde inte hämta Miljonfrågan." }, 500);
+      if (questions.error || images.error || counts.error) return json({ error: "Kunde inte hämta Miljonfrågan." }, 500);
+      if (stats.error) console.error("miljonfraga_editor_stats error:", stats.error);
       const byQuestion = new Map<string, Record<string, number>>();
       for (const row of counts.data || []) {
         const entry = byQuestion.get(row.question_id) || { A: 0, B: 0, C: 0, D: 0 };
@@ -120,7 +121,8 @@ Deno.serve(async (req) => {
       return json({
         questions: (questions.data || []).map((q) => ({ ...q, counts: byQuestion.get(q.id) || { A: 0, B: 0, C: 0, D: 0 } })),
         images: images.data || [],
-        stats: stats.data || [],
+        stats: stats.error ? [] : (stats.data || []),
+        stats_error: Boolean(stats.error),
       });
     }
 
