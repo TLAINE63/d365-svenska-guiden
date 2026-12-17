@@ -4,6 +4,7 @@
 import { checkAndLogQuota } from "../_shared/ai-quota.ts";
 import { PROMPT_CONFIDENTIALITY_SV } from "../_shared/prompt-guard.ts";
 import { groupSentences } from "./readability.ts";
+import { parseErpAnalysisRequest } from "./request.ts";
 
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
@@ -23,19 +24,6 @@ function getCorsHeaders(req: Request): Record<string, string> {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Credentials": "true",
-  };
-}
-
-interface Payload {
-  companyName?: string;
-  contactName?: string;
-  summary: Record<string, unknown>;
-  recommendation: {
-    product: string;
-    reasons: string[];
-    isCloseCall?: boolean;
-    complexityLevel?: number;
-    riskLevel?: string;
   };
 }
 
@@ -107,7 +95,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
   }
 
+  const json = (status: number, payload: unknown) =>
+    new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json", ...cors } });
+
+  // Öppen för besökare utan inloggning, men bara från sajtens egna adresser.
+  if (!isAllowedOrigin(req.headers.get("origin") || "")) {
+    return json(403, { error: "Forbidden" });
+  }
+
   try {
+    // Indata kontrolleras före kvoten, så ogiltiga anrop varken når AI-tjänsten eller förbrukar kvot.
+    const input = parseErpAnalysisRequest(await req.text());
+    if (!input.ok) return json(input.status, { error: input.error });
+    const { summary, recommendation, companyName, contactName } = input.value;
+
     const quota = await checkAndLogQuota(req, 'generate-erp-analysis', 10);
     if (!quota.allowed) {
       return new Response(JSON.stringify({ error: 'Daglig gräns nådd, försök igen imorgon.' }), {
@@ -119,24 +120,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error("Missing LOVABLE_API_KEY");
       return new Response(JSON.stringify({ analysis: FALLBACK, fallback: true }), {
         status: 200,
-        headers: { "Content-Type": "application/json", ...cors },
-      });
-    }
-
-    let body: Payload;
-    try {
-      body = await req.json();
-    } catch {
-      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...cors },
-      });
-    }
-
-    const { summary, recommendation, companyName, contactName } = body || ({} as Payload);
-    if (!summary || !recommendation) {
-      return new Response(JSON.stringify({ error: "summary and recommendation required" }), {
-        status: 400,
         headers: { "Content-Type": "application/json", ...cors },
       });
     }
