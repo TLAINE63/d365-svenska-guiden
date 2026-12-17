@@ -1549,8 +1549,12 @@ const PartnerUpdate = () => {
     onChange={setNordicPresence}
     swedish={{
       description: formData.description,
-      positioning_statement:
-        Object.values(productProfiles).map((p) => p?.positioning?.trim()).find(Boolean) || positioningStatement,
+      // Same choice as the saved positioning_statement: the first selected application with a profile.
+      positioning_statement: (() => {
+        const apps = [...activeProducts.flatMap((k) => productSections.find((x) => x.key === k)?.apps ?? []), ...selectedSpecialtyProducts];
+        const first = apps.map((a) => productProfiles[a]).find((pp) => pp && (pp.positioning.trim() || pp.methodology.trim() || pp.weeks_min.trim() || pp.weeks_max.trim() || pp.cost_band));
+        return first?.positioning.trim() || positioningStatement.trim();
+      })(),
     }}
   />
 

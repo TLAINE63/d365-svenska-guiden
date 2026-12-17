@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,7 +65,7 @@ const ENGLISH_LABEL: Record<EnglishTextField, string> = {
 interface Props {
   token: string | undefined;
   value: NordicPresenceValue;
-  onChange: (next: NordicPresenceValue) => void;
+  onChange: Dispatch<SetStateAction<NordicPresenceValue>>;
   /** The Swedish texts the suggestion is made from. */
   swedish: Record<EnglishTextField, string>;
 }
@@ -95,10 +95,14 @@ export function NordicPresenceSection({ token, value, onChange, swedish }: Props
       const english = ((data as any)?.english || {}) as Partial<Record<EnglishTextField, string>>;
       const filled = ENGLISH_TEXT_FIELDS.filter((f) => texts[f] && typeof english[f] === "string" && english[f]);
       if (!filled.length) throw new Error("empty");
-      onChange({
-        ...value,
-        english: { ...value.english, ...Object.fromEntries(filled.map((f) => [f, english[f] as string])) },
-        aiFields: Array.from(new Set([...value.aiFields, ...filled])),
+      // Applied to the current state, so anything typed while the request ran is kept.
+      onChange((prev) => {
+        const apply = filled.filter((f) => !prev.english[f].trim());
+        return {
+          ...prev,
+          english: { ...prev.english, ...Object.fromEntries(apply.map((f) => [f, english[f] as string])) },
+          aiFields: Array.from(new Set([...prev.aiFields, ...apply])),
+        };
       });
       toast.success("Engelskt förslag inlagt", { description: "Granska texten och justera den innan ni sparar." });
     } catch {
