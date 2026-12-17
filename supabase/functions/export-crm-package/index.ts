@@ -8,7 +8,7 @@ import { exportAdminIp, exportAuthOk, exportCors } from "../_shared/demandExport
 import { exportHeaders as baseHeaders, todayStockholm } from "../_shared/demandExport.ts";
 import { loadSiteTraffic } from "../_shared/siteTraffic.ts";
 import { isvStats } from "../_shared/isvStats.ts";
-import { JOURNEY_EXPORT_LABEL, JOURNEY_TYPES, monthlyJourneys, type JourneyCaseRow, type JourneyEventRow, type JourneyKey } from "../_shared/journeyExport.ts";
+import { monthlyJourneys, type JourneyCaseRow, type JourneyEventRow } from "../_shared/journeyExport.ts";
 import { INSIDE_NEWSLETTER_RULES } from "../_shared/insideExport.ts";
 import { snitcherCsv, SNITCHER_COLUMNS } from "../_shared/snitcherCsv.ts";
 import { articleRows, CRM_COLUMNS, CRM_SITE, filterCount, formCounts, FORMS_FROM, JOURNEY_SLUG, marketRows, monthRange, packageMonths, pageViewCounts,
@@ -125,11 +125,8 @@ Deno.serve(async (req) => {
     },
     "sokprestanda.csv": async () => built(CRM_COLUMNS["sokprestanda.csv"], topSearchRows(await source("export-search-stats"), months), monthsLabel),
     "stadier.csv": async () => built(CRM_COLUMNS["stadier.csv"], pick(await source("export-stage-stats"), CRM_COLUMNS["stadier.csv"], inMonths), monthsLabel),
-    "kopresor.csv": async () => {
-      const slug = new Map(JOURNEY_TYPES.map((t: JourneyKey) => [JOURNEY_EXPORT_LABEL[t], JOURNEY_SLUG[t]]));
-      const rows = pick(await source("export-journey-stats"), CRM_COLUMNS["kopresor.csv"], inMonths).map((r) => { r[2] = slug.get(r[2]) ?? r[2]; return r; });
-      return built(CRM_COLUMNS["kopresor.csv"], rows, monthsLabel);
-    },
+    // journey_path är köpvägens namn som det visas på sajten, inte slug: CRM:et jämför månader på namnet.
+    "kopresor.csv": async () => built(CRM_COLUMNS["kopresor.csv"], pick(await source("export-journey-stats"), CRM_COLUMNS["kopresor.csv"], inMonths), monthsLabel),
     "artiklar.csv": async () => {
       const [articles, inside] = await Promise.all([source("export-articles?file=artiklar.csv&all=1"), source(PASSTHROUGH["inside-intervjuer.csv"].source).catch(() => ({ columns: [], rows: [] } as Table))]);
       const urls = new Set(pick(inside, ["url"]).map((r) => r[0]).filter(Boolean));

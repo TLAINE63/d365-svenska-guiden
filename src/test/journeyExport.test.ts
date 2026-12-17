@@ -63,4 +63,12 @@ describe("CRM-export: köpresor per månad", () => {
       expect(r.journeys_completed).toBeLessThanOrEqual(r.journeys_started);
     }
   });
+
+  it("skriver köpvägens namn som det visas på sajten i journey_path, inte slug", async () => {
+    const { monthlyJourneys, journeyPathRow, JOURNEY_EXPORT_LABEL } = await load();
+    const paths = monthlyJourneys([], [], [], ["2026-11"]).map((r) => journeyPathRow(r, "d365.se").journey_path);
+    expect(paths).toEqual(Object.values(JOURNEY_EXPORT_LABEL));
+    expect(paths).toContain("CRM- eller affärssystem (ERP)");
+    expect(paths).not.toContain("valja-partner");
+  });
 });
