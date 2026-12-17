@@ -1,0 +1,2 @@
+ALTER TABLE public.advisory_cases ADD COLUMN intake jsonb;
+COMMENT ON COLUMN public.advisory_cases.intake IS 'Större rådgivningsuppdrag: kvalificeringssvar och sekretess (status, tidpunkt, version, godkänd text). Sätts bara av submit-inquiry.';

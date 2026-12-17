@@ -23,6 +23,7 @@ import { trackConsultationLead } from "@/lib/siteIntelligence";
 import { contactLevelFor, trackContactLevel } from "@/lib/contactLevels";
 import { readToolContext, toolsForSharedSections } from "@/lib/toolContext";
 import { usePlan2027 } from "@/lib/plan2027/store";
+import AdvisoryIntakeStep, { EMPTY_INTAKE, intakePayload, type IntakeState } from "@/components/advisory/AdvisoryIntakeStep";
 import { INITIATIVE_TYPES, PHASES, artifactKindLabel, relationLabel } from "@/lib/plan2027/model";
 
 export type PlanContactMode = "advisory" | "partners";
@@ -95,10 +96,14 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
   const [focus, setFocus] = useState("");
   const [f, setF] = useState({ name: "", company: "", email: "", phone: "", message: topic?.initialMessage ?? "" });
   const [approve, setApprove] = useState(false);
+  const [intakeState, setIntakeState] = useState<IntakeState>(EMPTY_INTAKE);
+  const [sentIntake, setSentIntake] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<{ partners: string[]; intros: string[] } | null>(null);
   const advisory = mode === "advisory";
+  /** Steget för större rådgivningsuppdrag finns bara i "Ställ en fråga till Thomas". */
+  const offerIntake = advisory && topic?.advisory?.placement === "question";
 
   useEffect(() => {
     trackFunnelEvent({ event_type: evType, event_name: topic ? topic.startEvent : advisory ? "advisory_started" : "partner_contact_started", metadata: { shortlist: items.length, ...topic?.metadata, ...advMeta } });
@@ -129,6 +134,8 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
     if (!parsed.success) return setError(parsed.error.issues[0].message);
     const emailErr = validateBusinessEmail(parsed.data.email);
     if (emailErr) return setError(emailErr);
+    const intake = offerIntake ? intakePayload(intakeState) : { intake: null };
+    if (intake.error) return setError(intake.error);
     if (!approve) return setError("Bekräfta att ni godkänner delningen innan ni skickar.");
     setSending(true);
     try {
@@ -144,6 +151,7 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
           project, include_project: shared.length > 0, privacy_ack: true,
           partners: advisory ? [] : chosen.map((p) => ({ slug: p.slug, name: p.name, consent: true })),
           advisory_context: advisory && topic?.advisory ? { placement: topic.advisory.placement, cta: topic.advisory.cta, page_type: topic.advisory.pageType, page_path: typeof window !== "undefined" ? window.location.pathname : null, selection: cleanSelection(topic.metadata) } : null,
+          ...(intake.intake ? { intake: intake.intake } : {}),
           ...formContextBody(),
           ...(topic?.onlyOwnContext ? { tool_context: toolsForSharedSections(readToolContext(), shared.map(s => s.key)) } : {}),
           ...(topic?.sourcePage ? { source_page: topic.sourcePage } : {}),
@@ -170,6 +178,8 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
         if (intros.length) trackFunnelEvent({ event_type: "engagement", event_name: "basic_profile_intro_requested", metadata: { count: intros.length } });
         if (sent.length || intros.length) trackContactLevel("submitted", "partner", { placement: "plan", partner_count: sent.length + intros.length });
       }
+      setSentIntake(!!intake.intake);
+      if (intake.intake) trackFunnelEvent({ event_type: evType, event_name: "advisory_intake_submitted", metadata: { ...advMeta, confidentiality: intake.intake.confidentiality } });
       setDone({ partners: sent, intros });
       markThanksUrl(advisory ? thanksKindForAdvisory(topic?.advisory?.placement) : "partnermatchning");
     } catch {
@@ -195,7 +205,12 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
               {done.partners.length > 0 && <li>Förfrågan skickad till: <strong>{done.partners.join(", ")}</strong>. Partnern kontaktar er direkt.</li>}
               {done.intros.length > 0 && <li>Introduktion begärd via d365.se för: <strong>{done.intros.join(", ")}</strong>. Era uppgifter har inte skickats till dem.</li>}
             </ul>}
-            {advisory && <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">{topic?.advisory?.placement === "question" ? "Vill ni hellre bolla muntligt eller gå igenom frågan tillsammans? " : "Vill ni hellre ses direkt? "}<a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4" onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: evType, event_name: "advisory_meeting_link_clicked", metadata: { ...advMeta } }); }}>Välj en tid i Thomas kalender</a>{topic?.advisory?.placement === "question" ? " (20 min, kostnadsfritt)." : ". Annars hör vi av oss utifrån det ni skickat."}</p>}
+            {advisory && sentIntake && <section className="rounded-md border border-border bg-muted/40 p-4 text-sm" data-testid="intake-booking">
+              <p className="font-semibold">Nästa steg: boka ett första samtal</p>
+              <p className="mt-1 text-muted-foreground">{intakeState.agreement ? "Sekretessavtalet är godkänt och ni får det i bekräftelsen på e-post." : intakeState.requested ? "Thomas återkommer med ett sekretessavtal före mötet." : "Ni har inte begärt något sekretessavtal."} Välj en tid som passar er, 20 minuter och kostnadsfritt.</p>
+              <Button asChild className="mt-3"><a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: evType, event_name: "advisory_meeting_link_clicked", metadata: { ...advMeta, intake: true } }); }}>Välj en tid i Thomas kalender</a></Button>
+            </section>}
+            {advisory && !sentIntake && <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">{topic?.advisory?.placement === "question" ? "Vill ni hellre bolla muntligt eller gå igenom frågan tillsammans? " : "Vill ni hellre ses direkt? "}<a href={ADVISOR_BOOKING_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4" onClick={() => { trackConsultationLead("bookings_20min_thomas"); trackFunnelEvent({ event_type: evType, event_name: "advisory_meeting_link_clicked", metadata: { ...advMeta } }); }}>Välj en tid i Thomas kalender</a>{topic?.advisory?.placement === "question" ? " (20 min, kostnadsfritt)." : ". Annars hör vi av oss utifrån det ni skickat."}</p>}
             <p className="text-sm text-muted-foreground">Det här är en skickad förfrågan, ingen bekräftad dialog. Status syns i Min D365-plan. Inget skickas till andra partners utan ert godkännande.</p>
             <Button onClick={onClose}>{topic ? "Stäng" : "Tillbaka till planen"}</Button>
           </div>
@@ -235,6 +250,8 @@ export default function PlanContactDialog({ mode, onClose: closeDialog, topic, i
                 <div><Label htmlFor="pc-phone">Telefon (valfritt)</Label><Input id="pc-phone" value={f.phone} onChange={set("phone")} maxLength={40} /></div>
               </div>
               <div><Label htmlFor="pc-msg">{topic?.messageLabel || "Egen kommentar (valfritt)"}</Label><Textarea id="pc-msg" value={f.message} onChange={set("message")} maxLength={3000} rows={3} /></div>
+
+              {offerIntake && <AdvisoryIntakeStep state={intakeState} onChange={setIntakeState} />}
 
               <section className="rounded-md border border-border bg-muted/40 p-3 text-sm">
                 <p className="font-semibold">Det här underlaget kommer att delas</p>

@@ -12,6 +12,8 @@ import { BOOKING_STATUSES, CASE_STATUSES } from "@/lib/advisory";
 import { helpPathLabel, selectedNeed, selectedProducts } from "@/lib/helpRequests";
 import { BUYER_JOURNEY_LABEL, JOURNEY_BASIS_LABEL, classifyBuyerJourney } from "@/lib/buyerJourneys";
 import { assignmentRoleLabel, orderedByLabel } from "@/lib/expertRequirement";
+import ConfidentialityAgreementCard from "@/components/admin/ConfidentialityAgreementCard";
+import IntakeSummary from "@/components/admin/IntakeSummary";
 
 type Row = Record<string, any>;
 interface Props { token: string | null; onSessionExpired: () => void }
@@ -102,6 +104,7 @@ export default function HelpRequestsCard({ token, onSessionExpired }: Props) {
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
+        <ConfidentialityAgreementCard token={token} onSessionExpired={onSessionExpired} />
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <Label htmlFor="hr-path" className="text-xs">Hjälpväg</Label>
@@ -178,7 +181,7 @@ export default function HelpRequestsCard({ token, onSessionExpired }: Props) {
                         </td>
                         <td className="p-2">{r._need ?? <span className="text-muted-foreground">Inget valt</span>}</td>
                         <td className="p-2">{r._products.length ? r._products.join(", ") : <span className="text-muted-foreground">Ingen vald</span>}</td>
-                        <td className="p-2">{r.company}<span className="block text-xs text-muted-foreground">{r.contact_name}</span></td>
+                        <td className="p-2">{r.company}<span className="block text-xs text-muted-foreground">{r.contact_name}</span>{r.intake && <Badge variant="outline" className="mt-1 text-[10px]">Större uppdrag</Badge>}</td>
                         <td className="p-2">
                           {r.advisory_case_id ? (
                             <select aria-label="Ärendestatus" className={sel} value={r.case_status ?? "ny"} onChange={(e) => update(r, { status: e.target.value })}>
@@ -205,6 +208,7 @@ export default function HelpRequestsCard({ token, onSessionExpired }: Props) {
                                     {[orderedByLabel(r.selection.ordered_by) && `Beställare: ${orderedByLabel(r.selection.ordered_by)}`, assignmentRoleLabel(r.selection.assignment_role) && `Roll: ${assignmentRoleLabel(r.selection.assignment_role)}`].filter(Boolean).join(" · ")}
                                   </p>
                                 )}
+                                <IntakeSummary intake={r.intake} />
                                 <p><span className="font-medium">Ämne:</span> {r.help_with || r.advisory_cta || "–"}</p>
                                 <a
                                   href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: 20 minuters rådgivning, ${r.company}`)}&body=${encodeURIComponent(`Hej ${r.contact_name},\n\nTack för er förfrågan om ett kostnadsfritt 20-minuters möte. Passar någon av dessa tider?\n\n- \n- \n\nVänliga hälsningar\nThomas Laine, d365.se`)}`}

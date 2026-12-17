@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     if (action === "help_requests") {
       const [bookings, cases] = await Promise.all([
         sb.from("inquiries").select("id, created_at, advisory_case_id, contact_name, company, email, phone, help_with, message, project, advisory_placement, advisory_cta, page_type, landing_page, booking_status, source_site").eq("is_advisory", true).order("created_at", { ascending: false }).limit(1000),
-        sb.from("advisory_cases").select("id, status, next_step, notes, journey_selection, origin_placement, updated_at").limit(2000),
+        sb.from("advisory_cases").select("id, status, next_step, notes, journey_selection, origin_placement, updated_at, intake").limit(2000),
       ]);
       if (bookings.error) return fail(bookings.error);
       if (cases.error) return fail(cases.error);
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
       return json({
         requests: (bookings.data || []).map((b) => {
           const c = b.advisory_case_id ? byId.get(b.advisory_case_id) : null;
-          return { ...b, case_status: c?.status ?? null, next_step: c?.next_step ?? null, notes: c?.notes ?? null, selection: c?.journey_selection ?? {}, case_updated_at: c?.updated_at ?? null };
+          return { ...b, case_status: c?.status ?? null, next_step: c?.next_step ?? null, notes: c?.notes ?? null, selection: c?.journey_selection ?? {}, intake: c?.intake ?? null, case_updated_at: c?.updated_at ?? null };
         }),
       }, 200, cors);
     }

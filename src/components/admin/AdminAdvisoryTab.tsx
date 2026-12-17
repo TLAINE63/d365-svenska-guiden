@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, RefreshCw, ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import HelpRequestsCard from "@/components/admin/HelpRequestsCard";
+import IntakeSummary from "@/components/admin/IntakeSummary";
 import { formatDateYYYYMMDD } from "@/lib/utils";
 import { assignmentRoleLabel, orderedByLabel } from "@/lib/expertRequirement";
 import {
@@ -135,6 +136,7 @@ export default function AdminAdvisoryTab({ token, onSessionExpired }: Props) {
                       {[orderedByLabel(c.journey_selection.ordered_by) && `Beställare: ${orderedByLabel(c.journey_selection.ordered_by)}`, assignmentRoleLabel(c.journey_selection.assignment_role) && `Roll: ${assignmentRoleLabel(c.journey_selection.assignment_role)}`].filter(Boolean).join(" · ")}
                     </p>
                   )}
+                  <IntakeSummary intake={c.intake} />
                   <JourneyContext ctx={c.journey_context} />
                   <section>
                     <h4 className="font-semibold mb-2">Bokningar</h4>

@@ -4,6 +4,7 @@ import { z } from "npm:zod@3";
 import { Resend } from "../_shared/branded-resend.ts";
 import { inquiryCors, isInquiryOrigin, siteFromOrigin } from "../_shared/inquiry-cors.ts";
 import { isFreeEmailDomain, FREE_EMAIL_ERROR_SV } from "../_shared/freeEmailDomains.ts";
+import { CONFIDENTIALITY_TEXT_KEY, INTAKE_QUESTIONS, confidentialityLabel, intakeLabel, resolveIntake, type StoredIntake } from "../_shared/advisoryIntake.ts";
 import { cleanToolContext, cleanSessionPages, cleanPagePath, cleanBookingSource, cleanConsentVersion } from "../_shared/formContext.ts";
 
 const ADMIN_EMAILS = ["thomas.laine@dynamicfactory.se"];
@@ -29,6 +30,8 @@ const Body = z.object({
     /** Besökarens val i hjälpvägen (behov, produkt m.m.), bara korta uppräknade värden. */
     selection: z.record(z.union([z.string().max(120), z.number(), z.boolean()])).optional().nullable(),
   }).optional().nullable(),
+  /** Större rådgivningsuppdrag: fyra uppräknade svar och sekretess. Avgörs i resolveIntake. */
+  intake: z.object({ size: z.string().max(20), scope: z.string().max(20), timeline: z.string().max(20), role: z.string().max(20), confidentiality: z.enum(["accepted", "requested", "none"]), version: z.string().max(20).optional().nullable() }).optional().nullable(),
   utm_source: s(100), utm_medium: s(100), utm_campaign: s(100), utm_content: s(100), utm_term: s(100),
   referrer: s(500), landing_page: s(500), session_id: s(100),
   source_page: s(300), consent_text_version: s(40),
@@ -111,11 +114,20 @@ Deno.serve(async (req) => {
     // Rådgivning med d365.se: inga partners kontaktas.
     // Varje bokning (Advisory Booking = inquiries-rad) får ett eget nytt Advisory Case; ärenden slås aldrig ihop automatiskt.
     if (d.advisory && d.inquiry_type === "fraga") {
-      const { partners: _a, advisory: _b, advisory_context: ac, ...restA } = d;
+      const { partners: _a, advisory: _b, advisory_context: ac, intake: intakeIn, ...restA } = d;
       const project = d.include_project ? d.project ?? null : null;
+      let intake: StoredIntake | null = null;
+      if (intakeIn) {
+        const { data: agreement, error: agErr } = await sb.from("site_texts").select("value").eq("key", CONFIDENTIALITY_TEXT_KEY).maybeSingle();
+        if (agErr) { console.error(agErr); return json({ error: "Förfrågan kunde inte sparas." }, 500, cors); }
+        const res = resolveIntake(intakeIn, agreement?.value, new Date());
+        if (!res.ok) return json({ error: res.error }, res.status, cors);
+        intake = res.intake;
+      }
+      const intakeRows: [string, unknown][] = intake ? [...INTAKE_QUESTIONS.map((q) => [q.label, intakeLabel(q.key, intake![q.key])] as [string, unknown]), ["Sekretess", confidentialityLabel(intake.confidentiality)]] : [];
       const { data: advCase, error: caseErr } = await sb.from("advisory_cases").insert({
         contact_name: d.contact_name, company: d.company, email: d.email, phone: d.phone || null,
-        journey_context: project, journey_selection: cleanSel(ac?.selection), origin_placement: ac?.placement ?? "plan", origin_cta: ac?.cta ?? d.help_with ?? null,
+        journey_context: project, journey_selection: cleanSel(ac?.selection), origin_placement: ac?.placement ?? "plan", origin_cta: ac?.cta ?? d.help_with ?? null, intake,
       }).select("id").single();
       if (caseErr || !advCase) { console.error(caseErr); return json({ error: "Förfrågan kunde inte sparas." }, 500, cors); }
       const { data: booking, error: errA } = await sb.from("inquiries").insert({
@@ -131,12 +143,12 @@ Deno.serve(async (req) => {
         const resend = new Resend(keyA);
         try {
           await resend.emails.send({
-            from: "d365.se <info@d365.se>", to: ADMIN_EMAILS, reply_to: d.email, subject: isExpert ? `Kompetensbehov (expert/konsult): ${d.company}` : ac?.placement === "partner_relationship_review" ? `Utvärdera partnersamarbetet: ${d.company}` : ac?.placement === "existing_dynamics" ? `Befintlig Dynamics 365, nästa steg: ${d.company}` : ac?.placement === "solution_assessment" ? `Bedömning att diskutera, CRM- eller affärssystem: ${d.company}` : ac?.placement === "solution_advice" ? `Prata med d365.se, CRM- eller affärssystem: ${d.company}` : ac?.placement === "cost_help" ? `Kostnadsbild: ${d.company}` : ac?.placement === "next_step_help" ? `Hjälp med nästa steg: ${d.company}` : ac?.placement === "isv_product_help" ? `Bedöma tilläggslösning: ${d.company}` : ac?.placement === "question" ? `${(d.help_with || "Fråga till d365.se").replace(/[\r\n]+/g, " ")}: ${d.company}` : ac?.placement === "meeting_20min" ? `Önskar 20 min rådgivning: ${d.company}` : `Rådgivning${ac?.cta ? ` (${ac.cta})` : " via Min D365-plan"}: ${d.company}`,
-            html: layout(`Rådgivning: ${esc(d.company)}`, p(`${esc(d.contact_name)}${d.role ? `, ${esc(d.role)}` : ""} på ${esc(d.company)} ${ac?.placement === "question" ? "har ställt en fråga" : "vill ha hjälp med nästa steg"}. Ingen partner har kontaktats.`) + box("Kontakt och förfrågan", rows([["Namn", d.contact_name], ["Företag", d.company], ["E-post", d.email], ["Telefon", d.phone || "–"], ["Gäller", d.help_with || "–"], [ac?.placement === "question" ? "Fråga" : "Meddelande", d.message || "–"], ["Sida", ac?.page_path ? `https://d365.se${cleanPagePath(ac.page_path) || ""}` : ""]])) + (d.include_project ? projectText(d.project) : "")),
+            from: "d365.se <info@d365.se>", to: ADMIN_EMAILS, reply_to: d.email, subject: intake ? `Större rådgivningsuppdrag: ${d.company}` : isExpert ? `Kompetensbehov (expert/konsult): ${d.company}` : ac?.placement === "partner_relationship_review" ? `Utvärdera partnersamarbetet: ${d.company}` : ac?.placement === "existing_dynamics" ? `Befintlig Dynamics 365, nästa steg: ${d.company}` : ac?.placement === "solution_assessment" ? `Bedömning att diskutera, CRM- eller affärssystem: ${d.company}` : ac?.placement === "solution_advice" ? `Prata med d365.se, CRM- eller affärssystem: ${d.company}` : ac?.placement === "cost_help" ? `Kostnadsbild: ${d.company}` : ac?.placement === "next_step_help" ? `Hjälp med nästa steg: ${d.company}` : ac?.placement === "isv_product_help" ? `Bedöma tilläggslösning: ${d.company}` : ac?.placement === "question" ? `${(d.help_with || "Fråga till d365.se").replace(/[\r\n]+/g, " ")}: ${d.company}` : ac?.placement === "meeting_20min" ? `Önskar 20 min rådgivning: ${d.company}` : `Rådgivning${ac?.cta ? ` (${ac.cta})` : " via Min D365-plan"}: ${d.company}`,
+            html: layout(`Rådgivning: ${esc(d.company)}`, p(`${esc(d.contact_name)}${d.role ? `, ${esc(d.role)}` : ""} på ${esc(d.company)} ${ac?.placement === "question" ? "har ställt en fråga" : "vill ha hjälp med nästa steg"}. Ingen partner har kontaktats.`) + box("Kontakt och förfrågan", rows([["Namn", d.contact_name], ["Företag", d.company], ["E-post", d.email], ["Telefon", d.phone || "–"], ["Gäller", d.help_with || "–"], [ac?.placement === "question" ? "Fråga" : "Meddelande", d.message || "–"], ["Sida", ac?.page_path ? `https://d365.se${cleanPagePath(ac.page_path) || ""}` : ""]])) + (intake ? box("Större rådgivningsuppdrag", rows(intakeRows), "petrol") : "") + (d.include_project ? projectText(d.project) : "")),
           });
           await resend.emails.send({
             from: "d365.se <info@d365.se>", to: [d.email], subject: "Er förfrågan till d365.se",
-            html: layout("Tack, vi har tagit emot er förfrågan", p(`Hej ${esc(d.contact_name)},`) + p("Tack för er förfrågan. Vi har tagit emot ert underlag och återkommer personligen. Inget har skickats till någon partner.") + box("Det här händer nu", isExpert ? "Vi går igenom ert kompetensbehov manuellt. Tillgänglighet och lämplig leveransform behöver verifieras innan vi kan föreslå ett nästa steg. Vill ni bli introducerade till en namngiven partner frågar vi er först." : "Vi går igenom er sammanställning och hör av oss för att diskutera nästa steg i er utvärdering. Ni behöver inte göra något under tiden.") + (d.include_project ? projectText(d.project) : "") + p(`<span style="color:${MUTED};font-size:13px">Spara gärna detta mejl, sammanställningen kan användas som internt underlag.</span>`) + SIGNATURE, "Vi har tagit emot ert underlag"),
+            html: layout("Tack, vi har tagit emot er förfrågan", p(`Hej ${esc(d.contact_name)},`) + p("Tack för er förfrågan. Vi har tagit emot ert underlag och återkommer personligen. Inget har skickats till någon partner.") + box("Det här händer nu", isExpert ? "Vi går igenom ert kompetensbehov manuellt. Tillgänglighet och lämplig leveransform behöver verifieras innan vi kan föreslå ett nästa steg. Vill ni bli introducerade till en namngiven partner frågar vi er först." : "Vi går igenom er sammanställning och hör av oss för att diskutera nästa steg i er utvärdering. Ni behöver inte göra något under tiden.") + (intake ? box("Större rådgivningsuppdrag", rows(intakeRows)) + (intake.confidentiality.text ? box(`Sekretessavtal som ni godkände ${intake.confidentiality.at.slice(0, 10)}, version ${esc(intake.confidentiality.version)}`, esc(intake.confidentiality.text).replace(/\n/g, "<br>")) : "") : "") + (d.include_project ? projectText(d.project) : "") + p(`<span style="color:${MUTED};font-size:13px">Spara gärna detta mejl, sammanställningen kan användas som internt underlag.</span>`) + SIGNATURE, "Vi har tagit emot ert underlag"),
           });
         } catch (e) { console.error("advisory mail", e); }
       }
@@ -156,7 +168,7 @@ Deno.serve(async (req) => {
     const introNames = intros.map((s) => publicTargets.find((p) => p.slug === s)!.name);
     const dbProject = d.include_project ? { ...(d.project || {}), ...(intros.length ? { introduktion_begard: intros } : {}) } : (intros.length ? { introduktion_begard: intros } : null);
 
-    const { partners: _p, advisory: _adv, advisory_context: _ctx, ...rest } = d;
+    const { partners: _p, advisory: _adv, advisory_context: _ctx, intake: _intake, ...rest } = d;
     const { data: inquiry, error } = await sb.from("inquiries").insert({ ...rest, project: dbProject, source_site: siteFromOrigin(origin) }).select("id").single();
     if (error || !inquiry) { console.error(error); return json({ error: "Förfrågan kunde inte sparas." }, 500, cors); }
 

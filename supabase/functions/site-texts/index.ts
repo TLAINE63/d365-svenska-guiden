@@ -10,7 +10,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 const SaveSchema = z.object({
   key: z.string().regex(/^[a-z0-9._-]{2,80}$/),
-  value: z.string().max(5000),
+  value: z.string().max(20000),
 });
 
 Deno.serve(async (req) => {

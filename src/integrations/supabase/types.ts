@@ -62,6 +62,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          intake: Json | null
           journey_context: Json | null
           journey_selection: NonNullable<Json>
           need_summary: string | null
@@ -82,6 +83,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          intake?: Json | null
           journey_context?: Json | null
           journey_selection?: NonNullable<Json>
           need_summary?: string | null
@@ -101,6 +103,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          intake?: Json | null
           journey_context?: Json | null
           journey_selection?: NonNullable<Json>
           need_summary?: string | null

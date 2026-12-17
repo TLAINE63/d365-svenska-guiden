@@ -4,6 +4,11 @@
 - [ ] d365guide.com läser ännu inte svaret, kontoren eller de engelska texterna. Kräver en ändring i projektet D365Guide; väntar på Thomas besked om partners som inte svarat ska fortsätta visas där.
 - [ ] Admin och Redaktionen visar ännu inte partnerns svar eller nordiska kontor.
 
+## Större rådgivningsuppdrag i frågeformuläret (2026-12-17)
+- [x] Frivilligt steg med fyra frågor, sekretess och kalenderlänk; svaren visas på ärendet
+- [ ] Thomas lägger in sin avtalstext under Hjälpärenden (väntar på honom); därefter prova godkännandet skarpt
+- [ ] Thomas bekräftar eller ändrar de fyra frågorna och svarsalternativen
+
 ## Miljonfrågan: länkförhandsvisning på LinkedIn (2026-12-17)
 - [x] Länkbild 1200 × 627 per fråga, skapas automatiskt vid sparande och för publicerade frågor som saknar bild.
 - [x] Egna delningsuppgifter per publicerad fråga i sidans färdiga HTML.
