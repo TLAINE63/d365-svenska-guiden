@@ -67,8 +67,8 @@ export default function IsvProductPresentation({ solution, example }: { solution
   const inert = example ? { 'aria-hidden': true, style: { pointerEvents: 'none' as const } } : {};
   const ownBrand = useIsvBrand(s.vendorSlug, premium);
   const campaignBrand = useIsvCampaignTheme({ vendorSlug: s.vendorSlug, category: s.category, industries: [...(s.industryFocus ?? []), ...(s.industries ?? [])] });
-  // I erbjudandet visas alltid Presence-inledningen: eget godkänt tema, annars mörkblått med illustrationsbild.
-  const brand = example ? campaignBrand : ownBrand;
+  // Erbjudandet och varje produkt med ISV Presence visar samma inledning: eget tema, annars mörkblått med illustrationsbild.
+  const brand = example || premium ? ownBrand ?? campaignBrand : null;
   return <div className={`${premium ? 'isv-product-premium' : 'isv-product-standard'} bg-background text-foreground`}>
       <Helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" /></Helmet>
       {brand ? <IsvBrandHero theme={brand} titleAs={Title} eyebrow={`${s.vendor} · ${categoryLabelSv(s.category)}`} title={s.name} logo={logo} headline={s.shortDescription}

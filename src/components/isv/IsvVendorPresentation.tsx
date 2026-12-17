@@ -52,7 +52,8 @@ export default function IsvVendorPresentation({ vendor, products, example = fals
   const section = 'max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16';
   const ownBrand = useIsvBrand(vendor.slug, true);
   const campaignBrand = useIsvCampaignTheme({ vendorSlug: vendor.slug, category: products[0]?.category, industries: products.flatMap((p) => [...(p.industryFocus ?? []), ...(p.industries ?? [])]) });
-  const brand = example ? campaignBrand : ownBrand;
+  // Leverantörsprofilen finns bara med ISV Presence, så inledningen med bild visas alltid.
+  const brand = ownBrand ?? campaignBrand;
 
   return (
     <div className="isv-product-premium bg-background text-foreground" data-isv-vendor-profile={vendor.slug}>
