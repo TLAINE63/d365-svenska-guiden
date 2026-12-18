@@ -81,6 +81,21 @@ export function TidsresanBody({ blocks, statusDate = "" }: { blocks: TidsresanBl
                 <ul className="mt-2 list-disc space-y-2 pl-5">{b.items.map((t) => <li key={t}>{dated(t)}</li>)}</ul>
               </aside>
             );
+          case "box":
+            return (
+              <aside key={i} aria-label={b.title} className="border-l-4 border-primary bg-secondary px-5 py-4">
+                <p className="font-semibold">{b.title}</p>
+                <ul className="mt-2 list-disc space-y-2 pl-5">{b.items.map((t) => <li key={t}>{nowrapBrand(t)}</li>)}</ul>
+              </aside>
+            );
+          case "questionLinks":
+            return (
+              <ul key={i} className="list-disc space-y-2 pl-6">
+                {b.items.map((q) => (
+                  <li key={q.href}>{q.text} <Link to={q.href} className={linkClass}>{q.label}</Link></li>
+                ))}
+              </ul>
+            );
           case "ul":
             return <ul key={i} className="list-disc space-y-2 pl-6">{b.items.map((t) => <li key={t}>{nowrapBrand(t)}</li>)}</ul>;
           case "ol":

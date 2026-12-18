@@ -998,7 +998,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Del 2 /tidsresan/vem-testar-era-anpassningar/ (Roger) inlagd och publicerad på Thomas besked 2026-12-18; delarna länkar till varandra under "Fler delar i serien"; mittenintervjuerna dateras "Idag"; del 1 har verkligt publiceringsdatum 2026-12-18.
 - [x] Publicering av del 2 verifierad på d365.se 2026-12-18: rätt titel, canonical, H1, text, bildmärkningar, strukturerade data och länk från del 1; samlingssida, sajtkarta och llms.txt uppdaterade. Adressen utan snedstreck har samma kvarstående avvikelse som del 1.
 - [x] Del 3 (Annika, /tidsresan/stammer-ert-lagersaldo/) och del 5 (Carina, /tidsresan/tror-ni-pa-er-saljprognos/) publicerade på Thomas besked 2026-12-18 med publiceringsdatum 2026-12-18; sajtkarta och llms.txt genererade om med alla fem delar.
-- [ ] Del 6 (ledningsgruppen väljer nytt system) väntar på Thomas texter och bilder. LinkedIn: ett inlägg per torsdag 2027-01-14 till 2027-02-18.
+- [x] Del 9 "Vem saknas vid bordet?" (ledningsgruppen, /tidsresan/vem-saknas-vid-bordet/) publicerad 2026-12-18; serien komplett med del 1 till 9. LinkedIn: ett inlägg per torsdag 2027-01-14 till 2027-02-18.
 - [x] Birgitta-intervjuerna följer PDF-filens tidningsutseende med riktig text: tidningshuvud, datum, serifrubrik, bild, två spalter, bedömning och avsändare. Alla tre kontrollerade på dator och mobil; fem befintliga tester gröna. Publicering av utseendet återstår.
 - [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
 - [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.

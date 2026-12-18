@@ -22,6 +22,9 @@ import anders2036 from "@/assets/tidsresan/tidsresan-anders-2036.jpg.asset.json"
 import eva2006 from "@/assets/tidsresan/tidsresan-eva-2006.jpg.asset.json";
 import evaIdag from "@/assets/tidsresan/tidsresan-eva-idag.jpg.asset.json";
 import eva2036 from "@/assets/tidsresan/tidsresan-eva-2036.jpg.asset.json";
+import ledning2006 from "@/assets/tidsresan/tidsresan-ledningsgruppen-2006.jpg.asset.json";
+import ledningIdag from "@/assets/tidsresan/tidsresan-ledningsgruppen-idag.jpg.asset.json";
+import ledning2036 from "@/assets/tidsresan/tidsresan-ledningsgruppen-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -44,6 +47,10 @@ export type TidsresanBlock =
   | { type: "status"; text: string }
   /** Faktaruta med rubriken "Läget i <statusDate>". */
   | { type: "statusBox"; items: string[] }
+  /** Ruta med egen rubrik, samma utförande som statusBox. */
+  | { type: "box"; title: string; items: string[] }
+  /** Frågor där varje rad följs av en länk till delen den kommer från. */
+  | { type: "questionLinks"; items: { text: string; label: string; href: string }[] }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "quote"; text: string }
@@ -948,6 +955,117 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Nya Microsoft Copilot i Power BI", href: "https://learn.microsoft.com/en-us/fabric/iq/connectors/copilot-power-bi-fabric" },
         { label: "Microsoft: Copilot i Power BI-rapporter", href: "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" },
         { label: "Microsoft: Försäljnings- och lagerprognos", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/ui-extensions-sales-forecast" },
+      ] },
+    ],
+  },
+  "vem-saknas-vid-bordet": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 21 december 2006",
+        heading: "Ledningen är enig om nytt system",
+        image: { url: ledning2006.url, ...annikaSize, alt: "Svartvitt foto av två kvinnor och två män som ler vid ett mötesbord med projektor och kaffe. Närmast kameran står en stol där ingen sitter, med två portföljer på sitsen. AI-genererad bild." },
+        caption: "Ledningen väljer nytt affärssystem. Stolen används till portföljerna.",
+        place: "JÖNKÖPING.",
+        intro: "Eva, Mats, Roger och Carina har suttit i möte sedan i morse.",
+        qa: [
+          { q: "Vad har ni bestämt?", a: "– Att byta affärssystem, säger Eva." },
+          { q: "Vilket blir det?", a: "– Det Roger vill ha, säger Mats. Det Mats har råd med, säger Roger." },
+          { q: "Hur valde ni?", a: "– Vi såg en demo. Det gick väldigt fort, säger Carina." },
+          { q: "Vem ska använda det mest?", a: "– Birgitta på ordern, säger Eva." },
+          { q: "Vad säger hon?", a: "– Hon får veta efter nyår." },
+          { q: "Vem ska sitta på den tomma stolen?", a: "– Ingen. Vi ställer väskorna där." },
+        ],
+        verdict: "Alla är eniga. Alla är fyra personer.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Ledningen är enig igen",
+        image: { url: ledningIdag.url, ...annikaSize, alt: "Samma fyra personer, tjugo år äldre, vid samma bord med varsin bärbar dator. Mitt på bordet ligger en mycket tjock pappersbunt. Stolen närmast kameran är tom. AI-genererad bild." },
+        caption: "Ledningen väljer nytt affärssystem. Kravspecifikationen har blivit betydligt tjockare.",
+        place: "JÖNKÖPING.",
+        intro: "Samma fyra personer ska byta affärssystem. Den här gången ordentligt.",
+        qa: [
+          { q: "Vad gör ni annorlunda?", a: "– Vi har en kravlista på 612 rader, säger Roger." },
+          { q: "Vem har skrivit den?", a: "– AI:n, säger Roger." },
+          { q: "Vem har läst den?", a: "– AI:n, säger Mats." },
+          { q: "Vad står det på första raden?", a: "– Precis som förut." },
+          { q: "Vem ska sitta på den tomma stolen?", a: "– Den representerar användarna, säger Eva." },
+          { q: "Har ni frågat Birgitta?", a: "– Hon är inbjuden till utbildningen." },
+        ],
+        verdict: "Kravlistan är komplett. Stolen är ledig.",
+      },
+      {
+        dateLabel: "Fredag 19 december 2036",
+        heading: "Till slut frågade någon Birgitta",
+        image: { url: ledning2036.url, ...annikaSize, alt: "Samma mötesrum. Birgitta, gråhårig i stickad kofta, sitter på stolen som var tom och berättar. De fyra andra, nu äldre, lyssnar. Framför henne på bordet står en stor rosa pelargon. AI-genererad bild." },
+        caption: "Birgitta har äntligen fått en plats vid bordet.",
+        place: "JÖNKÖPING.",
+        intro: "Birgitta, 65, sitter på stolen som har varit tom i trettio år.",
+        qa: [
+          { q: "Vem frågade dig?", a: "– AI-agenten. Den ville veta vem som kunde svara." },
+          { q: "Vad ville den veta?", a: "– Vad jag gör om dagarna." },
+          { q: "Hur lång tid tog det att berätta?", a: "– Elva minuter. Sedan var det tyst i rummet." },
+          { q: "Vad sa du?", a: "– Att vi skriver in samma sak på tre ställen. Jag har en lapp om det från 2006." },
+          { q: "Varför har du inte sagt något tidigare?", a: "– Det har jag. Till pelargonen." },
+          { q: "Varför fick alla en pelargon av dig?", a: "– Så att det skulle finnas någon som lyssnar på varje avdelning." },
+          { q: "Vad gjorde ni annorlunda den här gången, Eva?", a: "– Vi frågade henne som faktiskt arbetar i systemet." },
+        ],
+        verdict: "Stolen är upptagen. Det tog trettio år.",
+      },
+    ],
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Att fråga Birgitta. Det gick redan 2006, det tar elva minuter och det kräver ingen licens." },
+      { type: "p", text: "Hon behöver inte välja system åt ledningen. Men hon vet saker som inte syns från mötesrummet: vilka order som alltid blir fel, vad som skrivs in flera gånger och vilken lista alla egentligen använder." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "p", text: "Det här är fyra tillfällen när någon brukar saknas vid bordet." },
+      { type: "h3", text: "När kraven skrivs" },
+      { type: "p", text: "Den som gör jobbet behöver inte skriva dokumentet. Låt henne visa en vanlig dag innan någon skriver rad ett. Be också om undantagen, som ”samma som sist, fast tvärtom”. Det är sådant en standarddemo sällan visar." },
+      { type: "h3", text: "När demon visas" },
+      { type: "p", text: "Bjud in den som ska arbeta i systemet och låt henne välja en order från förra veckan. Kan partnern visa den från början till slut har ni lärt er mer än av en hel dag med exempeldata." },
+      { type: "h3", text: "När systemet testas" },
+      { type: "p", text: "Microsofts egen vägledning säger att acceptanstesterna ska göras av dem som arbetar i verksamheten, och nämner orderkontoret som exempel. Den säger också att de ska få utbildning innan de testar. Birgitta är alltså bjuden, av Microsoft. Räkna med tiden: den som testar på förmiddagen hinner inte sitt vanliga jobb då." },
+      { type: "h3", text: "När beslutet ska fattas" },
+      { type: "p", text: "Har ni kollektivavtal ska ni själva ta initiativ till att förhandla med facket innan ni beslutar om en viktigare förändring av verksamheten eller av medlemmarnas arbetsförhållanden. Om ert systembyte räknas dit beror på hur mycket det ändrar arbetet. Fråga er arbetsgivarorganisation eller en jurist innan ni skriver på avtalet." },
+      { type: "h2", text: "En fråga från varje avdelning" },
+      { type: "p", text: "Vi har träffat åtta personer i den här serien. Här är en fråga från var och en, att ställa hos er innan ni ställer den till partnern." },
+      { type: "questionLinks", items: [
+        { text: "Order: vad skriver vi in som kunden redan har skrivit?", label: "Vem knappar in era beställningar?", href: "/tidsresan/vem-knappar-in-era-bestallningar/" },
+        { text: "It: vem testar våra anpassningar före nästa uppdatering?", label: "Vem testar era anpassningar?", href: "/tidsresan/vem-testar-era-anpassningar/" },
+        { text: "Lager: kan vi räkna lagret utan att stänga?", label: "Stämmer ert lagersaldo?", href: "/tidsresan/stammer-ert-lagersaldo/" },
+        { text: "Ekonomi: vem bestämmer vilken siffra som är rätt?", label: "När är era siffror klara?", href: "/tidsresan/nar-ar-era-siffror-klara/" },
+        { text: "Sälj: vågar någon stänga en förlorad affär?", label: "Tror ni på er säljprognos?", href: "/tidsresan/tror-ni-pa-er-saljprognos/" },
+        { text: "Marknad: vem ringer våra leads, och när?", label: "Ringer någon era leads?", href: "/tidsresan/ringer-nagon-era-leads/" },
+        { text: "Kundtjänst: vad ringer kunden om som vi redan vet?", label: "Vet er kundtjänst var teknikern är?", href: "/tidsresan/vet-er-kundtjanst-var-teknikern-ar/" },
+        { text: "Ledningen: hur stor del av prognosen saknar kundnamn?", label: "Vad gör ni om kurvan har fel?", href: "/tidsresan/vad-gor-ni-om-kurvan-har-fel/" },
+      ] },
+      { type: "h2", text: "Så kan det se ut hos er" },
+      { type: "p", text: "Ett räkneexempel med påhittade siffror. Att sitta bredvid en person från varje avdelning i två timmar tar 16 timmar, om avdelningarna är åtta." },
+      { type: "p", text: "Anta att ordern får in 80 beställningar om dagen, och att varje beställning kräver tre minuters extra arbete eftersom samma uppgift skrivs på flera ställen. Det är fyra timmar om dagen, eller 880 timmar på 220 arbetsdagar. Får ingen veta det följer det med till det nya systemet." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Skriv ett namn vid varje krav: vem hos oss som behöver det, hur hon eller han arbetar idag och vem som godkänner att det fungerar." },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Vilka av våra medarbetare vill ni träffa innan ni lämnar offert?",
+        "Kan ni visa demon med en av våra egna order, vald av den som ska arbeta i systemet?",
+        "Hur mycket tid behöver ni av våra medarbetare, vecka för vecka, och vad händer om vi inte kan ge den?",
+      ] },
+      { type: "p", text: "Den första är viktigast. Svarar partnern bara ”it-chefen” har ni en stol över." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Birgitta är påhittad, men jag tror att de flesta företag har någon som hon. Fråga vem kollegorna går till när systemet gör något konstigt. Börja med att bjuda in den personen." },
+      { type: "box", title: "Senaste nytt från Jönköping", items: [
+        "Grossisten har sålts till en industrikoncern med 14 bolag i nio länder. Koncernen har redan ett affärssystem. Birgitta får veta efter nyår.",
+      ] },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Gör en behovsanalys för affärssystem", href: "/ERPbehovsanalys/" },
+        { label: "Stöd till er kravspecifikation", href: "/kravspecifikation/" },
+        { label: "Hitta rätt partner", href: "/valjdynamics365partner/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Riksdagen: Lag (1976:580) om medbestämmande i arbetslivet, 11 §", href: "https://data.riksdagen.se/dokument/sfs-1976-580.html" },
+        { label: "Microsoft: Olika typer av tester", href: "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/testing-strategy-test-types" },
       ] },
     ],
   },

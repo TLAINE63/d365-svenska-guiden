@@ -93,6 +93,17 @@
       "description": "Power BI kan visa kurvan och Copilot kan sammanfatta den. Det här klarar de, det här får ledningen svara på själv och det här bör ni fråga partnern.",
       "heading": "Vad gör ni om kurvan har fel?",
       "lead": "Vi har träffat samma VD 2006, idag och 2036. Eva är påhittad. Det som står efter intervjuerna, om vad som går redan idag, är kontrollerat."
+    },
+    {
+      "number": 9,
+      "slug": "vem-saknas-vid-bordet",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "published",
+      "title": "Välja affärssystem: vem saknas vid bordet? | d365.se",
+      "description": "Ledningen väljer system, andra ska arbeta i det. Här är en fråga från varje avdelning att ta med till partnern, och vem som bör vara med på krav, demo och tester.",
+      "heading": "Vem saknas vid bordet?",
+      "lead": "Vi har suttit med vid samma bord 2006, idag och 2036. Personerna är påhittade. Det som står efter intervjuerna, om lagen och om tester, är kontrollerat."
     }
   ]
 }
