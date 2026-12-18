@@ -49,6 +49,17 @@
       "description": "Blir månadsbokslutet klart av sig självt? Så fungerar bankavstämning med Copilot i Business Central, det här gör ni själva och det här bör ni fråga partnern.",
       "heading": "När är era siffror klara?",
       "lead": "Vi har besökt samma ekonomiavdelning 2006, idag och 2036. Mats är påhittad. Det som står efter intervjuerna, om hur bokslut och bankavstämning fungerar idag, är kontrollerat."
+    },
+    {
+      "number": 5,
+      "slug": "tror-ni-pa-er-saljprognos",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "draft",
+      "title": "Säljprognos i Dynamics 365 Sales: vad går redan idag? | d365.se",
+      "description": "Går det att lita på säljprognosen? Så fungerar mötessammanfattning och poängsättning i Dynamics 365 Sales, och det här bör ni fråga partnern.",
+      "heading": "Tror ni på er säljprognos?",
+      "lead": "Vi har besökt samma säljare 2006, idag och 2036. Carina är påhittad. Det som står efter intervjuerna, om hur prognoser och mötessammanfattningar fungerar idag, är kontrollerat."
     }
   ]
 }

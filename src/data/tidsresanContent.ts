@@ -10,6 +10,9 @@ import annika2036 from "@/assets/tidsresan/tidsresan-annika-2036-pelargoner.png.
 import mats2006 from "@/assets/tidsresan/tidsresan-mats-2006.jpg.asset.json";
 import matsIdag from "@/assets/tidsresan/tidsresan-mats-idag.png.asset.json";
 import mats2036 from "@/assets/tidsresan/tidsresan-mats-2036.png.asset.json";
+import carina2006 from "@/assets/tidsresan/tidsresan-carina-2006.jpg.asset.json";
+import carinaIdag from "@/assets/tidsresan/tidsresan-carina-idag.jpg.asset.json";
+import carina2036 from "@/assets/tidsresan/tidsresan-carina-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -498,6 +501,113 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Ekonomiska rapporter i Excel", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/finance-financial-reporting-view-a-report" },
         { label: "Microsoft: Språk och länder för Copilot och agenter", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/copilot-agents-region-language-availability" },
         { label: "Svensk författningssamling: Lag (2024:342) om ändring i bokföringslagen", href: "https://svenskforfattningssamling.se/sites/default/files/sfs/2024-05/SFS2024-342.pdf" },
+      ] },
+    ],
+  },
+  "tror-ni-pa-er-saljprognos": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 16 november 2006",
+        heading: "Affären ligger på åttio procent",
+        image: { url: carina2006.url, width: 1500, height: 892, alt: "Svartvitt foto av en leende kvinna i kavaj med en mobiltelefon, vid en öppen baklucka full av kartonger och kataloger. Framför kartongerna står en champagneflaska med rosett. AI-genererad bild." },
+        caption: "Champagneflaskan väntar på att affären ska gå i mål.",
+        place: "JÖNKÖPING.",
+        intro: "Carina, 34, är säljare på samma grossist som Birgitta, Roger, Annika och Mats.",
+        qa: [
+          { q: "Hur går det med den stora affären?", a: "– Bra. Den ligger på åttio procent." },
+          { q: "Vad är det som saknas?", a: "– Att de bestämmer sig." },
+          { q: "Hur räknar du fram åttio?", a: "– Sjuttio låter osäkert. Nittio måste man förklara." },
+          { q: "Finns varorna i lager?", a: "– Jag ringde Annika. Hon sa nej, men på ett positivt sätt." },
+          { q: "När skriver du besöksrapporten?", a: "– På fredag. Då minns jag bara det viktigaste." },
+          { q: "Och flaskan?", a: "– Den öppnar vi när de skriver på." },
+        ],
+        verdict: "Affären är nästan klar.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Nu ligger affären på nittio procent",
+        image: { url: carinaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, tjugo år äldre, i vinterjacka med en smart telefon vid samma baklucka med kartonger och kataloger. Champagneflaskan står kvar, nu dammig och med blekt rosett. AI-genererad bild." },
+        caption: "Samma flaska idag. Affären står i CRM-systemet.",
+        place: "JÖNKÖPING.",
+        intro: "Carina, 54, har fått ett CRM-system.",
+        qa: [
+          { q: "Hur går det med den stora affären?", a: "– Framåt. Nu ligger den på nittio procent." },
+          { q: "Vad säger systemet?", a: "– Att den skulle ha varit klar i mars." },
+          { q: "Vad gör du då?", a: "– Ändrar till juni." },
+          { q: "Vem skriver besöksrapporterna?", a: "– Systemet. Jag godkänner." },
+          { q: "Vad stod det i den senaste?", a: "– ”Kunden återkommer.”" },
+          { q: "Vad gör säljchefen med prognosen?", a: "– Drar av tio procent. Det vet vi, så vi lägger på tio." },
+          { q: "Och flaskan?", a: "– Den blir bara bättre." },
+        ],
+        verdict: "Affären är flyttad. Till juni.",
+      },
+      {
+        dateLabel: "Torsdag 13 november 2036",
+        heading: "Till slut gick affären att stänga",
+        image: { url: carina2036.url, width: 1500, height: 892, alt: "Samma kvinna, nu gråhårig, i ljus kappa med en kaffemugg vid en tom baklucka. Den gamla champagneflaskan används som vas åt en rosa pelargon. AI-genererad bild." },
+        caption: "Flaskan har äntligen öppnats. Blomman kommer från Birgitta.",
+        place: "JÖNKÖPING.",
+        intro: "Carina, 64, har fått hjälp av en AI-agent.",
+        qa: [
+          { q: "Blev det någon affär till slut?", a: "– Nej. Men vi lyckades äntligen stänga affärsmöjligheten i CRM-systemet." },
+          { q: "Vem stängde den?", a: "– En agent. Den hade inga känslor för kunden." },
+          { q: "Vad sa kunden?", a: "– Att de köpte av någon annan 2007." },
+          { q: "Och prognosen?", a: "– Den är hälften så stor. Men den stämmer." },
+          { q: "Vad gör du om dagarna?", a: "– Fikar med kunder. Det får agenterna inte göra." },
+          { q: "Vad hände med flaskan?", a: "– Vi öppnade den ändå. Det var vinäger, men blomman trivs." },
+        ],
+        verdict: "Affären är stängd. Det tog trettio år.",
+      },
+    ],
+    statusDate: "december 2026",
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Carina slipper skriva besöksrapporten, i alla fall när mötet hålls i Teams. Då kan Microsofts säljagent göra en sammanfattning som går att spara i Dynamics 365 Sales. Säljaren kan ändra i texten innan den sparas." },
+      { type: "p", text: "Systemet kan också ge varje öppen affär ett poängtal, utifrån hur tidigare affärer har gått. Det ersätter inte säljarens bedömning, men det är svårare att tala omkull." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "p", text: "Här är frågorna att ta med till partnern och vad Microsofts egen dokumentation säger i {statusDate}." },
+      { type: "h3", text: "Fungerar sammanfattningen på alla kundbesök?" },
+      { type: "p", text: "Nej. Mötet måste transkriberas. Ett besök ute hos kunden utan Teams får någon fortfarande skriva om själv." },
+      { type: "h3", text: "Kan säljarna fortfarande lägga på tio procent?" },
+      { type: "p", text: "Ja. Prognosen går att ändra för hand, om den är inställd så. Men ändringarna sparas i en historik, så det går att se vad systemet räknade fram och vad någon har justerat." },
+      { type: "h3", text: "Vad behöver systemet för att kunna bedöma affärerna?" },
+      { type: "p", text: "Förluster. Det lär sig av affärer som har stängts, både vunna och förlorade. Om ingen stänger sina förlorade affärer finns det inget att lära av." },
+      { type: "statusBox", items: [
+        "Poängsättningen kräver minst 40 vunna och 40 förlorade affärer från de senaste två åren.",
+        "Med licensen Dynamics 365 Sales Enterprise ingår 1 500 poängsatta poster i månaden.",
+        "Återkommande möten, och möten som har skapats inifrån Dynamics 365 Sales, får ingen sammanfattning att spara.",
+      ] },
+      { type: "h2", text: "Våga förlora affären" },
+      { type: "p", text: "Den svåraste knappen i ett CRM-system är den som stänger en affär som förlorad. Därför ligger den kvar och flyttas från mars till juni. Det kostar inget att låta den stå, tror man." },
+      { type: "p", text: "Men fler än säljarna läser prognosen. Annika köper in efter den och Mats planerar likviditeten efter den. Är hälften önsketänkande hamnar det till slut på en pall längst in på lagret." },
+      { type: "p", text: "Bestäm en regel före bytet. Till exempel: har ingen pratat med kunden på tre månader, eller har slutdatumet flyttats två gånger, ska affären stängas eller motiveras på nytt. Och ta inte med alla gamla affärer till det nya systemet." },
+      { type: "h2", text: "Så kan det se ut hos er" },
+      { type: "p", text: "Ett räkneexempel med påhittade siffror. Säg att ni har tolv öppna affärer på 500 000 kronor var, och att alla ligger på åttio procent. Då visar prognosen 4,8 miljoner." },
+      { type: "p", text: "I verkligheten brukar var tredje affär bli av. Det ger fyra affärer och två miljoner. Skillnaden på 2,8 miljoner är inte säljarnas fel. Den beror på att åttio procent betyder ”jag hoppas”." },
+      { type: "p", text: "Stäng de fem affärer där ingen har hört av kunden på ett halvår. Ni säljer fortfarande till samma fyra kunder, men nu lägger ni tiden på sju i stället för tolv." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv hur en affär går från första kontakt till vunnen eller förlorad: vad krävs för att byta steg, när ska den stängas och vem ser när någon ändrar prognosen?" },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Kan ni visa hur vi hittar alla affärer där slutdatumet har flyttats mer än en gång?",
+        "Vad får våra säljare ut av att fylla i systemet, förutom att chefen kan läsa det?",
+        "Vilka av AI-funktionerna ingår i licensen, och hur mycket data behöver vi innan de fungerar?",
+      ] },
+      { type: "p", text: "Den andra är viktigast. Får säljarna inget tillbaka blir systemet en besöksrapport på fredag." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Jag har sett många säljprognoser genom åren. Det svåra har sällan varit att räkna. Det svåra är att säga högt att en affär är förlorad, särskilt om man redan har köpt flaskan." },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Behovsanalys för sälj och marknad", href: "/CRMbehovsanalys/" },
+        { label: "Läs mer om Dynamics 365 Sales", href: "/d365sales/" },
+        { label: "Stöd till er kravspecifikation", href: "/kravspecifikation/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Spara mötesanteckningar i CRM", href: "https://learn.microsoft.com/en-us/microsoft-sales-copilot/view-meeting-summary-recap" },
+        { label: "Microsoft: Justera värden i en prognos", href: "https://learn.microsoft.com/en-us/dynamics365/sales/adjust-values-in-forecast" },
+        { label: "Microsoft: Poängsättning av leads och affärer", href: "https://learn.microsoft.com/en-ca/dynamics365/sales/digital-selling-scoring" },
+        { label: "Microsoft: Stäng affärer som vunna eller förlorade", href: "https://learn.microsoft.com/en-us/dynamics365/sales/close-opportunity-won-lost-sales" },
       ] },
     ],
   },
