@@ -1,6 +1,6 @@
 ## Tidsresan: ny översikt i magasinsutförande (Thomas 2026-12-18)
 - [x] Förhandsvisning på /forhandsvisning/tidsresan/ (noindex) med inledning och årtalsväljare, kort för del 1 till 8, egen sektion för del 9 och avslutning. Provad på dator, surfplatta och mobil.
-- [ ] Väntar på Thomas granskning. Därefter ersätter den /tidsresan/ och publiceras; den publicerade sidan är orörd till dess.
+- [x] Thomas godkände 2026-12-18: översikten är införd på /tidsresan/, förhandsvisningens adress leder dit och är inte längre en isolerad förhandsvisning. Provad på dator och mobil.
 
 ## Tidsresan del 3 (Thomas 2026-12-18)
 - [x] Del 3 "Stämmer ert lagersaldo?" inlagd som utkast med text enligt instruktionens senaste version och tre bilder. Provad i förhandsvisningen på dator och mobil; finns inte i sajtkarta, llms.txt eller under Fler delar i serien.

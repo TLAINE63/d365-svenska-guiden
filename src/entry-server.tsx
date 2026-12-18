@@ -12,7 +12,8 @@ import Miljonfragan from './pages/Miljonfragan';
 import MiljonfragaDetail from './pages/MiljonfragaDetail';
 import Tidsresan from './pages/Tidsresan';
 import TidsresanDel from './pages/TidsresanDel';
-import { isSeriesPublic, publishedParts, TIDSRESAN_SERIES } from './lib/tidsresan';
+import { isSeriesPublic, publishedParts } from './lib/tidsresan';
+import { TIDSRESAN_OVERVIEW } from './data/tidsresanOverview';
 import { MF_PUBLIC_SELECT, type PublicMiljonfraga } from './lib/miljonfragan';
 import NewsletterTokenAction from './pages/NewsletterTokenAction';
 import { ContentInviteProvider } from './components/ContentInviteProvider';
@@ -293,7 +294,7 @@ export const routes: PrerenderRoute[] = [
   { path: '/webinar', priority: '0.8', changefreq: 'weekly' },
   { path: '/miljonfragan', priority: '0.7', changefreq: 'weekly' },
   // Tidsresan: bara publicerade delar förrenderas; utkast och en tom samlingssida har ingen publik sida.
-  ...(isSeriesPublic() ? [{ path: '/tidsresan', priority: '0.6', changefreq: 'monthly', meta: { title: TIDSRESAN_SERIES.title, description: TIDSRESAN_SERIES.description } }] : []),
+  ...(isSeriesPublic() ? [{ path: '/tidsresan', priority: '0.6', changefreq: 'monthly', meta: { title: TIDSRESAN_OVERVIEW.seoTitle, description: TIDSRESAN_OVERVIEW.seoDescription } }] : []),
   ...publishedParts().map((p) => ({ path: `/tidsresan/${p.slug}`, priority: '0.6', changefreq: 'monthly', lastmod: p.updatedAt || p.publishedAt, meta: { title: p.title, description: p.description } })),
   { path: '/webinar/avanmal', priority: '0.1', changefreq: 'yearly', sitemap: false },
   { path: '/nyhetsbrev/bekrafta', priority: '0.1', changefreq: 'yearly', sitemap: false },
