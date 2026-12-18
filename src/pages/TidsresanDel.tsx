@@ -70,7 +70,7 @@ export default function TidsresanDel() {
       </Helmet>
       <Navbar />
       <main className="nav-offset">
-        <article className="container mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <article data-article={part.slug} className="container mx-auto max-w-3xl px-4 py-8 sm:py-12">
           {draft && <DraftNotice />}
           <p className="text-sm text-muted-foreground">
             <Link to="/tidsresan/" className="hover:text-primary">Tidsresan</Link> <span aria-hidden="true">/</span> Del {part.number}

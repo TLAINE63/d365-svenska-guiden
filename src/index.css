@@ -90,6 +90,12 @@ All colors MUST be HSL.
     .tidsresan-columns { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
     .tidsresan-verdict { margin-top: 1.125rem; }
   }
+  [data-article="vem-knappar-in-era-bestallningar"] .tidsresan-newspaper .tidsresan-headline {
+    font-size: clamp(0.75rem, 3.7vw, 1.75rem);
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
 }
 
 @layer base {
