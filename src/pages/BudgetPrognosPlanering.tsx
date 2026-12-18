@@ -81,10 +81,10 @@ const BudgetPrognosPlanering = () => {
         <article className="container mx-auto max-w-6xl px-4 sm:px-6">
           <GuideBreadcrumb items={crumbs} className="mb-5" />
 
-          <header className="max-w-3xl mb-12">
+          <header className="mb-12">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-5">{nowrapBrand(BUDGET_GUIDE_H1)}</h1>
-            <p className="text-base sm:text-lg text-foreground/80 leading-relaxed mb-6">{nowrapBrand(BUDGET_GUIDE_INTRO)}</p>
-            <div className="rounded-lg border border-border border-l-4 border-l-accent bg-muted/40 p-5">
+            <p className="max-w-3xl text-base sm:text-lg text-foreground/80 leading-relaxed mb-6">{nowrapBrand(BUDGET_GUIDE_INTRO)}</p>
+            <div className="max-w-3xl rounded-lg border border-border border-l-4 border-l-accent bg-muted/40 p-5">
               
               <p className="text-[15px] leading-relaxed text-muted-foreground">{nowrapBrand(BUDGET_GUIDE_SHORT_ANSWER)}</p>
             </div>

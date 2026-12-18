@@ -184,7 +184,7 @@ export default function PartnerNewsDetail({ initialData = null }: PartnerNewsDet
 
       <main className="page-top">
         <section className="bg-[hsl(var(--hero-dark))] text-white py-12 border-b border-[hsl(var(--line-dark))]">
-          <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <Link
               to="/partnernytt/"
               className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white transition-colors mb-4"

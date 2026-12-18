@@ -164,7 +164,7 @@ export default function AktuelltArticle({ initialData = null }: Props) {
 
       <main className="nav-offset">
         <section className="border-b border-border bg-secondary/40 py-10 sm:py-14">
-          <div className="container mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <Link to="/aktuellt/" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> Aktuellt
             </Link>

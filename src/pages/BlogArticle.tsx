@@ -224,7 +224,7 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
       <main className="min-h-screen bg-background nav-offset">
         {/* Header */}
         <section className="border-b border-border bg-secondary/30">
-          <div className="container mx-auto px-4 py-6 max-w-4xl">
+          <div className="container mx-auto max-w-6xl px-4 py-6">
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-4">
               <Link to="/kunskapscenter/" className="hover:text-primary transition-colors">
                 Kunskapscenter

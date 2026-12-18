@@ -100,10 +100,10 @@ const SecondOpinion = () => {
       <main className="min-h-screen page-top pb-16">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <GuideBreadcrumb items={breadcrumbs} className="mb-5" />
-          <header className="max-w-3xl mb-10">
+          <header className="mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-4">{nowrapBrand("När behöver ni en second opinion på Dynamics 365?")}</h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-6">{nowrapBrand("En second opinion är en extra genomgång av er lösning, offert, implementation eller partnersamarbete innan ni beslutar. Målet är ett bättre beslut, inte automatiskt ett partnerbyte.")}</p>
-            <fieldset className="mb-6">
+            <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed mb-6">{nowrapBrand("En second opinion är en extra genomgång av er lösning, offert, implementation eller partnersamarbete innan ni beslutar. Målet är ett bättre beslut, inte automatiskt ett partnerbyte.")}</p>
+            <fieldset className="mb-6 max-w-3xl">
               <legend className="mb-2 text-sm font-semibold text-foreground">Vad gäller det?</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {KINDS.map((k) => (
@@ -118,7 +118,7 @@ const SecondOpinion = () => {
               </div>
             </fieldset>
             {known.length > 0 && (
-              <div className="mb-6 rounded-md border border-border bg-secondary/40 p-4 text-sm">
+              <div className="mb-6 max-w-3xl rounded-md border border-border bg-secondary/40 p-4 text-sm">
                 <p className="font-semibold text-foreground mb-1">Det här vet vi redan, ni behöver inte beskriva det igen</p>
                 <ul className="text-muted-foreground">{known.map((k) => <li key={k}>{nowrapBrand(k)}</li>)}</ul>
               </div>

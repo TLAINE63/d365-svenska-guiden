@@ -46,11 +46,11 @@ const SimpleGuidePage = (p: SimpleGuideProps) => {
       <main className="min-h-screen page-top pb-16">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <GuideBreadcrumb items={p.crumbs} className="mb-5" />
-          <header className="max-w-3xl mb-10">
+          <header className="mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-4">{nowrapBrand(p.h1)}</h1>
-            {p.intro && <p className="text-base sm:text-lg text-foreground/80 leading-relaxed mb-6">{nowrapBrand(p.intro)}</p>}
+            {p.intro && <p className="max-w-3xl text-base sm:text-lg text-foreground/80 leading-relaxed mb-6">{nowrapBrand(p.intro)}</p>}
             
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">{nowrapBrand(p.shortAnswer)}</p>
+            <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">{nowrapBrand(p.shortAnswer)}</p>
           </header>
 
           {p.afterIntro && <div className="mb-12">{p.afterIntro}</div>}

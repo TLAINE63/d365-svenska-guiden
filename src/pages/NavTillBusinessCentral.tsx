@@ -178,7 +178,7 @@ const NavTillBusinessCentral = () => {
                   <li aria-current="page" className="text-foreground">NAV till Business Central</li>
                 </ol>
               </nav>
-              <h1 className="max-w-4xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
                 Navision och Dynamics NAV till Business Central: uppgradera, migrera eller börja om?
               </h1>
               <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-3xl">

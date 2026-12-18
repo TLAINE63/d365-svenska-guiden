@@ -62,20 +62,23 @@ const AiExempelDetalj = () => {
       />
       <Navbar />
       <main className="page-top">
-        <article className="container mx-auto max-w-3xl px-4 py-10">
-          <Link to={back} className={`rounded-sm text-sm text-muted-foreground hover:text-primary ${focus}`}>← Alla exempel</Link>
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-muted-foreground">
-              <img src={app.icon} alt="" className="h-4 w-4" /> <span className="whitespace-nowrap">{app.label}</span>
-            </span>
-            <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">{getCategory(ex.category).label}</span>
-            <AiTypeBadge type={ex.aiType} />
-            {ex.productStatus === "preview" && <span className="rounded-full border border-border px-2.5 py-0.5 font-medium text-foreground">Förhandsversion</span>}
-          </div>
-          <h1 className="mt-4 text-3xl font-bold text-foreground md:text-4xl">{ex.title}</h1>
-          <section aria-label="Sammanfattning" className="mt-5 rounded-xl border border-border bg-muted/40 p-4">
-                        <p className="text-foreground">{shortAnswer}</p>
-          </section>
+        <article className="container mx-auto max-w-6xl px-4 py-10">
+          <header>
+            <Link to={back} className={`rounded-sm text-sm text-muted-foreground hover:text-primary ${focus}`}>← Alla exempel</Link>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-muted-foreground">
+                <img src={app.icon} alt="" className="h-4 w-4" /> <span className="whitespace-nowrap">{app.label}</span>
+              </span>
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">{getCategory(ex.category).label}</span>
+              <AiTypeBadge type={ex.aiType} />
+              {ex.productStatus === "preview" && <span className="rounded-full border border-border px-2.5 py-0.5 font-medium text-foreground">Förhandsversion</span>}
+            </div>
+            <h1 className="mt-4 text-3xl font-bold text-foreground md:text-4xl">{ex.title}</h1>
+          </header>
+          <div className="mx-auto max-w-3xl">
+            <section aria-label="Sammanfattning" className="mt-5 rounded-xl border border-border bg-muted/40 p-4">
+              <p className="text-foreground">{shortAnswer}</p>
+            </section>
 
           <Section id="vad" title="Vad vill du göra?"><p className="text-lg italic text-foreground">"{ex.userGoal}"</p></Section>
 
@@ -200,6 +203,7 @@ const AiExempelDetalj = () => {
               <Link to="/kompetens/" className="text-primary underline">Hitta specialistkompetens</Link>
             </div>
           </section>
+          </div>
         </article>
       </main>
       <Footer />

@@ -26,7 +26,7 @@ export default function WebinarDetail({ initialWebinar = null }: { initialWebina
       <Navbar />
       <main className="nav-offset">
         <section className="py-10 sm:py-14 bg-secondary/30 border-b border-border">
-          <div className="container mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <Link to="/webinar/" className="text-sm text-primary hover:underline">← Alla webinar</Link>
             <h1 className="text-3xl sm:text-5xl font-bold text-foreground mt-5 mb-5">{webinar.title}</h1>
             <div className="flex flex-wrap gap-5 text-muted-foreground">

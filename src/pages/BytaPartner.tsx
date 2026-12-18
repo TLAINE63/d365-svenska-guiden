@@ -174,9 +174,9 @@ const BytaPartner = () => {
       <main className="min-h-screen page-top pb-16">
         <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <GuideBreadcrumb items={breadcrumbs} className="mb-5" />
-          <header className="max-w-3xl mb-10">
+          <header className="mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-4">{nowrapBrand("Byta Dynamics 365-partner: så fungerar det i praktiken")}</h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">{nowrapBrand("Ett partnerbyte betyder inte att ni byter Dynamics 365 eller börjar om. Den viktiga frågan är hur ni behåller kontrollen över er lösning: licenser, kod, appar, integrationer, dokumentation, behörigheter och förvaltning.")}</p>
+            <p className="max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">{nowrapBrand("Ett partnerbyte betyder inte att ni byter Dynamics 365 eller börjar om. Den viktiga frågan är hur ni behåller kontrollen över er lösning: licenser, kod, appar, integrationer, dokumentation, behörigheter och förvaltning.")}</p>
           </header>
 
           <section aria-labelledby="vagar" className="mb-12">

@@ -69,7 +69,7 @@ const PartnerExtendedContent = () => {
       />
       <Navbar />
 
-      <main className="container mx-auto px-4 sm:px-6 page-top pb-16 max-w-3xl">
+      <main className="container mx-auto max-w-6xl px-4 sm:px-6 page-top pb-16">
         <Link
           to={`/partner/${partner.slug}/`}
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
@@ -105,7 +105,8 @@ const PartnerExtendedContent = () => {
             )}
           </header>
 
-          <p className="text-base text-foreground/90 leading-relaxed">
+          <div className="mx-auto max-w-3xl">
+            <p className="text-base text-foreground/90 leading-relaxed">
             Se {partner.name}s fullständiga partnerprofil för kompetenser,
             branscher, referenser och kontaktvägar.
           </p>
@@ -123,6 +124,7 @@ const PartnerExtendedContent = () => {
             >
               Jämför fler D365-partners
             </Link>
+          </div>
           </div>
         </article>
       </main>
