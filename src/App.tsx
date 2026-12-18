@@ -189,6 +189,7 @@ const Miljonfragan = lazy(() => import("./pages/Miljonfragan"));
 const MiljonfragaDetail = lazy(() => import("./pages/MiljonfragaDetail"));
 const Tidsresan = lazy(() => import("./pages/Tidsresan"));
 const TidsresanDel = lazy(() => import("./pages/TidsresanDel"));
+const TidsresanPreview = lazy(() => import("./pages/TidsresanPreview"));
 const NewsletterTokenAction = lazy(() => import("./pages/NewsletterTokenAction"));
 const IsvProfile = lazy(() => import("./pages/IsvProfile"));
 const IsvOffer = lazy(() => import("./pages/IsvOffer"));
@@ -433,6 +434,7 @@ const AppShell = () => {
           <Route path="/forhandsvisning/partner-design-system" element={<PartnerDesignSystemPreview />} />
           <Route path="/forhandsvisning/isv-design" element={<IsvDesignPreview />} />
           <Route path="/forhandsvisning/min-d365-plan" element={<MinPlanPreview />} />
+          <Route path="/forhandsvisning/tidsresan" element={<TidsresanPreview />} />
           <Route path="/forhandsvisning/premiumprofil" element={<PremiumBrandPreview />} />
           <Route path="/forhandsvisning/premiumprofil/:slug" element={<PremiumBrandPreview />} />
           <Route path="/partner/:slug" element={<PartnerProfile />} />

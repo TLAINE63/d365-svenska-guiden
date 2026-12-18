@@ -1,5 +1,5 @@
 /** Förhandsvisningar som hålls utanför indexering, mätning och formulärflöden (utan DOM: läses även av bygget). */
-export const ISOLATED_PREVIEW_PATHS: string[] = ["/forhandsvisning/min-d365-plan/", "/forhandsvisning/isv-design/"];
+export const ISOLATED_PREVIEW_PATHS: string[] = ["/forhandsvisning/min-d365-plan/", "/forhandsvisning/isv-design/", "/forhandsvisning/tidsresan/"];
 
 export function isIsolatedPreviewPath(pathname: string): boolean {
   const p = pathname.endsWith("/") ? pathname : `${pathname}/`;

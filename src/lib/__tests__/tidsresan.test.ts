@@ -1,3 +1,4 @@
+import { TIDSRESAN_CARDS, TIDSRESAN_FINAL_SLUG } from "@/data/tidsresanOverview";
 import { describe, expect, it } from "vitest";
 import { cardSentence, isSeriesPublic, leftColumnCount, otherParts, partBySlug, partsInReadingOrder, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
 import { isPreviewHost } from "@/lib/previewHost";
@@ -53,5 +54,16 @@ describe("Tidsresan: utkast är aldrig publika", () => {
 
   it("tar första meningen till kortet", () => {
     expect(cardSentence("Första meningen. Andra meningen.")).toBe("Första meningen.");
+  });
+  it("har redaktionell rubrik och verksamhetsområde för varje publicerad del i den nya översikten", () => {
+    const published = publishedParts();
+    expect(published.length).toBe(9);
+    for (const p of published) {
+      expect(TIDSRESAN_CARDS[p.slug]?.title, p.slug).toBeTruthy();
+      expect(TIDSRESAN_CARDS[p.slug]?.area, p.slug).toBeTruthy();
+    }
+    expect(TIDSRESAN_CARDS["ringer-nagon-era-leads"].title).toBe("Rekordmånga leads.");
+    expect(TIDSRESAN_CARDS["stammer-ert-lagersaldo"].title).toBe("Enligt systemet finns den här.");
+    expect(published.some((p) => p.slug === TIDSRESAN_FINAL_SLUG)).toBe(true);
   });
 });
