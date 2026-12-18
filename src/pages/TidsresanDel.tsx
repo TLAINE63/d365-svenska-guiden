@@ -38,7 +38,7 @@ export default function TidsresanDel() {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     isPartOf: { "@type": "CreativeWorkSeries", name: "Tidsresan", url: `${ORIGIN}/tidsresan/` },
     author: { "@type": "Person", "@id": `${ORIGIN}/om-thomas-laine#thomas-laine`, name: "Thomas Laine", url: `${ORIGIN}/om-thomas-laine` },
-    publisher: { "@type": "Organization", name: "d365.se", logo: { "@type": "ImageObject", url: `${ORIGIN}/d365guide-logo.png` } },
+    publisher: { "@type": "Organization", name: "d365.se", logo: { "@type": "ImageObject", url: `${ORIGIN}/d365-logo.svg` } },
   };
 
   return (
