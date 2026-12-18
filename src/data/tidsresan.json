@@ -71,6 +71,17 @@
       "description": "Systemet kan samla leads, hålla reda på samtycken och be en säljare ringa. Det här klarar det, det här får ni lösa själva och det här bör ni fråga partnern.",
       "heading": "Ringer någon era leads?",
       "lead": "Vi har träffat samma marknadschef 2006, idag och 2036. Fredrik är påhittad. Det som står efter intervjuerna, om vad som går redan idag, är kontrollerat."
+    },
+    {
+      "number": 8,
+      "slug": "vad-gor-ni-om-kurvan-har-fel",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "published",
+      "title": "Power BI och Copilot: vad bygger prognosen på? | d365.se",
+      "description": "Power BI kan visa kurvan och Copilot kan sammanfatta den. Det här klarar de, det här får ledningen svara på själv och det här bör ni fråga partnern.",
+      "heading": "Vad gör ni om kurvan har fel?",
+      "lead": "Vi har träffat samma VD 2006, idag och 2036. Göran är påhittad. Det som står efter intervjuerna, om vad som går redan idag, är kontrollerat."
     }
   ]
 }

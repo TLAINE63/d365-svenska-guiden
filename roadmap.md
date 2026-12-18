@@ -6,6 +6,7 @@
 - [x] Del 4 publicerad 2026-12-18 på Thomas besked med sju rättade meningar; del 3 och 5 är fortsatt utkast.
 - [x] Del 3 och 5 publicerade 2026-12-18.
 - [x] Del 6 "Ringer någon era leads?" (Fredrik) publicerad 2026-12-18; alla sex delar länkar till varandra. Provat på dator och mobil.
+- [x] Del 8 "Vad gör ni om kurvan har fel?" (Göran) publicerad 2026-12-18; alla publicerade delar länkar till varandra. Provat på dator och mobil. Del 7 har inte skickats.
 
 ## Marknadspuls för ISV (Thomas 2026-12-18)
 - [x] Fyra verifierbara nyckeltal i inledningen, fördjupning direkt efter och menylänk. Återanvänder öppna 90-dagarstal och katalogens publicerade produkter, inga nya mätningar eller löften om leads.

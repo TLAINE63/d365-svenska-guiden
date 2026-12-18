@@ -16,6 +16,9 @@ import carina2036 from "@/assets/tidsresan/tidsresan-carina-2036.jpg.asset.json"
 import fredrik2006 from "@/assets/tidsresan/tidsresan-fredrik-2006.jpg.asset.json";
 import fredrikIdag from "@/assets/tidsresan/tidsresan-fredrik-idag.jpg.asset.json";
 import fredrik2036 from "@/assets/tidsresan/tidsresan-fredrik-2036.jpg.asset.json";
+import goran2006 from "@/assets/tidsresan/tidsresan-goran-2006.jpg.asset.json";
+import goranIdag from "@/assets/tidsresan/tidsresan-goran-idag.jpg.asset.json";
+import goran2036 from "@/assets/tidsresan/tidsresan-goran-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -720,6 +723,110 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Hantering av leads", href: "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/lead-generation-overview" },
         { label: "Riksdagen: Marknadsföringslag (2008:486)", href: "https://www.riksdagen.se/sv/dokument-lagar/dokument/_sfs-2008-486" },
         { label: "EU-kommissionen: När någon invänder mot direktreklam", href: "https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/dealing-citizens/what-happens-if-someone-objects-my-company-processing-their-personal-data_sv" },
+      ] },
+    ],
+  },
+  "vad-gor-ni-om-kurvan-har-fel": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 7 december 2006",
+        heading: "Nästa år vänder det uppåt",
+        image: { url: goran2006.url, width: 1500, height: 892, alt: "Svartvitt foto av en leende man i kavaj med korslagda armar. Bakom honom står ett blädderblock med en kurva som går rakt och sedan brant uppåt, och en hockeyklubba med samma form lutar mot väggen. AI-genererad bild." },
+        caption: "Nästa år kommer tillväxten.",
+        place: "JÖNKÖPING.",
+        intro: "Göran, 42, är VD för grossisten där Birgitta, Mats och de andra arbetar.",
+        qa: [
+          { q: "Hur går det för företaget?", a: "– Bra. Nästa år vänder det uppåt." },
+          { q: "Hur vet du det?", a: "– Jag har ritat kurvan själv." },
+          { q: "Vad säger ekonomichefen?", a: "– Han har andra siffror." },
+          { q: "Och säljarna?", a: "– Åttio procent." },
+          { q: "Hur fattar du beslut?", a: "– På magkänsla. Sedan ber jag Mats räkna fram den." },
+          { q: "Varför har du en hockeyklubba på rummet?", a: "– Den fick jag av styrelsen. De tyckte att den liknade budgeten." },
+        ],
+        verdict: "Nästa år blir ett bra år. Precis som förra året skulle bli.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Nästa år vänder det uppåt, i realtid",
+        image: { url: goranIdag.url, width: 1500, height: 892, alt: "Samma man, tjugo år äldre och gråsprängd. Blädderblocket har ersatts av en skärm på väggen med samma kurva, nu i blått. Hockeyklubban står kvar. AI-genererad bild." },
+        caption: "Nästa år kommer tillväxten. Nu med AI.",
+        place: "JÖNKÖPING.",
+        intro: "Göran, 62, har fått en skärm på väggen.",
+        qa: [
+          { q: "Hur går det för företaget?", a: "– Jag ser allt på skärmen. I realtid." },
+          { q: "Och vad ser du?", a: "– Att det vänder uppåt nästa år." },
+          { q: "Är det inte samma kurva?", a: "– Nej, den är blå nu." },
+          { q: "Hur många rapporter har ni?", a: "– 140. Jag tittar på den som stämmer." },
+          { q: "Frågar du AI:n ibland?", a: "– Ja. Den tyckte att det var en utmärkt fråga." },
+          { q: "Skulle inte du gå i pension?", a: "– Nästa år." },
+        ],
+        verdict: "Underlaget är från i morse. Beslutet är från i somras.",
+      },
+      {
+        dateLabel: "Torsdag 27 november 2036",
+        heading: "Till slut vände det uppåt",
+        image: { url: goran2036.url, width: 1500, height: 892, alt: "Samma man, nu vithårig i grå kofta med en kaffemugg i handen. Skärmen är borta. Hockeyklubban står upp och ner i en stor kruka och stöttar en hög rosa pelargon. AI-genererad bild." },
+        caption: "Äntligen organisk tillväxt. Pelargonen kommer från Birgitta.",
+        place: "JÖNKÖPING.",
+        intro: "Göran, 72, skulle ha gått i pension för sju år sedan.",
+        qa: [
+          { q: "När vände det?", a: "– 2031. Jag var på semester i sex veckor." },
+          { q: "Vem fattade besluten?", a: "– De andra. De hade börjat fråga varandra." },
+          { q: "Vad gör AI-agenten?", a: "– Tar fram tre förslag och frågar vad jag vill." },
+          { q: "Och vad svarar du?", a: "– Jag frågar vad det kostar om jag har fel. Det stod aldrig på kurvan." },
+          { q: "Och magkänslan?", a: "– Den får komma sist. Den har blivit bättre av det." },
+          { q: "Vad hände med hockeyklubban?", a: "– Efter trettio år hittade vi något som faktiskt växte enligt prognosen." },
+        ],
+        verdict: "Tillväxten är verklig. Den är rosa.",
+      },
+    ],
+    statusDate: "december 2026",
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Görans skärm går att köpa. Till Business\u00A0Central finns färdiga Power BI-rapporter från Microsoft. En av dem jämför försäljningen med budgeten och en annan visar affärsmöjligheterna, med uppskattade värden. Copilot kan dessutom sammanfatta en rapport och svara på frågor om den." },
+      { type: "p", text: "Business\u00A0Central kan också räkna fram en försäljningsprognos per artikel ur er egen historik. Är historiken för kort eller svänger den för mycket gör systemet ingen prognos alls. Så mycket självkritik hade aldrig blädderblocket." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "p", text: "Här är frågorna att ta med till partnern och vad Microsofts egen dokumentation säger i {statusDate}." },
+      { type: "h3", text: "Är siffrorna på skärmen från idag?" },
+      { type: "p", text: "Det beror på hur det är inställt. De färdiga rapporterna visar en kopia av siffrorna i Business\u00A0Central, och den måste uppdateras. Det sker inte alltid av sig självt. Be att få se tidpunkten för senaste uppdateringen på rapporten." },
+      { type: "h3", text: "Kan AI:n säga om budgeten håller?" },
+      { type: "p", text: "Den kan visa att ni ligger under budget. Varför någon trodde på siffran från början vet den bara om det står någonstans. Microsoft varnar också för att Copilot kan missförstå siffrorna och ge fel svar om ingen har förberett underlaget." },
+      { type: "h3", text: "Ingår Copilot när vi redan har Power BI?" },
+      { type: "p", text: "Inte med bara en vanlig Pro-licens per person. Företaget behöver också betald kapacitet i Microsoft Fabric eller Power BI Premium. Fråga vad det kostar per månad innan någon visar hur fint det ser ut." },
+      { type: "statusBox", items: [
+        "Copilot i Power BI kräver minst kapaciteten F2 i Fabric eller P1 i Premium. Provversioner räknas inte.",
+        "Alla som ska läsa de färdiga rapporterna behöver Power BI Pro, om företaget inte har egen kapacitet.",
+        "Den fristående Copilot-sidan i Power BI ska avvecklas. Copilot inne i rapporterna berörs inte.",
+      ] },
+      { type: "h2", text: "Vad består prognosen av?" },
+      { type: "p", text: "Dela upp nästa års försäljning i tre högar. Den första är kunder som redan köper av er. Den andra är affärer där det finns en kund, ett belopp och någon som arbetar med dem. Den tredje är resten." },
+      { type: "p", text: "Den tredje högen är inte förbjuden. Ett företag måste få sikta på kunder det inte har träffat än. Men styrelsen ska veta hur stor den är, och vem som har lovat att fylla den." },
+      { type: "h2", text: "Så kan det se ut hos er" },
+      { type: "p", text: "Ett räkneexempel med påhittade siffror. Ni säljer för 100 miljoner i år och budgeten för nästa år är 115. Kunderna ni har brukar stå för 94, när de som slutar är borträknade. Ni har offerter ute för 30 miljoner och brukar vinna var femte krona. Det ger 6 miljoner till." },
+      { type: "p", text: "Då är ni uppe i 100. De sista 15 miljonerna har ännu inget kundnamn. På kurvan syns det inte, för där är alla kronor lika blå." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv hur ledningen ska kunna se vad prognosen består av: vad som kommer från befintliga kunder, vad som kommer från namngivna affärer och vad som är mål utan kund. Det ska framgå när siffrorna senast uppdaterades." },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Kan ni klicka på en siffra i prognosen och visa vilka kunder och affärer den består av?",
+        "Hur ofta uppdateras rapporterna, och vem får veta om uppdateringen misslyckas?",
+        "Vad kostar Copilot i Power BI för oss per månad, och vad behöver vi förbereda innan svaren går att lita på?",
+      ] },
+      { type: "p", text: "Den första är viktigast. Går det inte att klicka sig ner till en kund är det fortfarande ett blädderblock." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Kurvan som vänder uppåt nästa år har jag sett många gånger. Mer sällan har jag hört någon i rummet fråga vilka kunder som ska stå för den. Det är en obekväm fråga, men den är billigare i december än i juni." },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Gör en behovsanalys för affärssystem", href: "/ERPbehovsanalys/" },
+        { label: "Läs mer om Business\u00A0Central", href: "/businesscentral/" },
+        { label: "Stöd till er kravspecifikation", href: "/kravspecifikation/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Power BI-rapporter för Business\u00A0Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/across-powerbi-apps-by-functional-area" },
+        { label: "Microsoft: Installera och uppdatera rapporterna", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/across-powerbi-install-business-central-apps" },
+        { label: "Microsoft: Copilot i Power BI", href: "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" },
+        { label: "Microsoft: Försäljnings- och lagerprognos", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/ui-extensions-sales-forecast" },
       ] },
     ],
   },
