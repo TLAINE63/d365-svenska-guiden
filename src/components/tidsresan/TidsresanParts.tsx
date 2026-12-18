@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { nowrapBrand } from "@/lib/nowrapBrand";
+import { leftColumnCount } from "@/lib/tidsresan";
 import type { TidsresanBlock, TidsresanInterview } from "@/data/tidsresanContent";
 
 export const FICTION_LABEL = "Fiktiv intervju, AI-genererad bild";
@@ -7,6 +8,7 @@ export const FICTION_LABEL = "Fiktiv intervju, AI-genererad bild";
 /** Tidningssida med riktig text; spalterna staplas i samma läsordning på mobil. */
 export function TidsresanInterviewBlock({ interview, eager, position }: { interview: TidsresanInterview; eager: boolean; position: number }) {
   const { image } = interview;
+  const left = leftColumnCount(interview.qa.length);
   return (
     <section className="tidsresan-newspaper" aria-labelledby={`tidsresan-interview-${position}`}>
       <div className="tidsresan-masthead">
@@ -32,7 +34,7 @@ export function TidsresanInterviewBlock({ interview, eager, position }: { interv
         <figcaption className="mt-1 text-sm leading-snug text-muted-foreground">{interview.caption}</figcaption>
       </figure>
       <div className="tidsresan-columns">
-        {[interview.qa.slice(0, 2), interview.qa.slice(2)].map((rows, column) => (
+        {[interview.qa.slice(0, left), interview.qa.slice(left)].map((rows, column) => (
           <div key={column} className="tidsresan-column">
             {column === 0 && <p><strong>{interview.place}</strong> {interview.intro}</p>}
             {rows.map((row) => (

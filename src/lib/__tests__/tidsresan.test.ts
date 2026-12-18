@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardSentence, isSeriesPublic, otherParts, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
+import { cardSentence, isSeriesPublic, leftColumnCount, otherParts, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
 import { isPreviewHost } from "@/lib/previewHost";
 
 const part = (number: number, status: TidsresanPart["status"]): TidsresanPart => ({
@@ -37,6 +37,11 @@ describe("Tidsresan: utkast är aldrig publika", () => {
     expect(otherParts("del-1", parts).map((p) => p.number)).toEqual([2]);
     expect(otherParts("del-2", parts).map((p) => p.number)).toEqual([1]);
     expect(otherParts("del-1", [part(1, "published"), part(2, "draft")])).toEqual([]);
+  });
+
+  it("delar frågorna jämnt på två spalter med den extra frågan till vänster", () => {
+    expect(leftColumnCount(6)).toBe(3);
+    expect(leftColumnCount(7)).toBe(4);
   });
 
   it("tar första meningen till kortet", () => {

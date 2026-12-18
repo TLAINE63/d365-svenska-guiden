@@ -48,3 +48,6 @@ export function cardSentence(description: string): string {
   const m = description.match(/^.*?[.!?](?=\s|$)/);
   return m ? m[0] : description;
 }
+
+/** Intervjuns frågor delas så jämnt som möjligt på två spalter; den extra frågan hamnar till vänster. */
+export const leftColumnCount = (questions: number) => Math.ceil(questions / 2);
