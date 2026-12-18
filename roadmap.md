@@ -981,6 +981,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
 
 ## Tidsresan (Thomas 2026-12-18)
+- [x] Birgitta-intervjuerna följer PDF-filens tidningsutseende med riktig text: tidningshuvud, datum, serifrubrik, bild, två spalter, bedömning och avsändare. Alla tre kontrollerade på dator och mobil; fem befintliga tester gröna. Publicering av utseendet återstår.
 - [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
 - [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.
 - [x] Publicering av del 1 verifierad på d365.se 2026-12-18: del och samlingssida svarar 200, korrekt initial HTML med titel/canonical/H1/text/bildmärkning/Article/BreadcrumbList, två Tidsresan-adresser i sajtkartan och llms.txt. Miljonfrågan svarar fortsatt 200.

@@ -89,7 +89,7 @@ export default function TidsresanDel() {
 
           <div className="mt-8 space-y-6">
             {content.interviews.map((interview, i) => (
-              <TidsresanInterviewBlock key={interview.heading} interview={interview} eager={i === 0} />
+              <TidsresanInterviewBlock key={interview.heading} interview={interview} eager={i === 0} position={i + 1} />
             ))}
           </div>
 

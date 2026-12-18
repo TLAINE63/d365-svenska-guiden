@@ -4,16 +4,21 @@ import type { TidsresanBlock, TidsresanInterview } from "@/data/tidsresanContent
 
 export const FICTION_LABEL = "Fiktiv intervju, AI-genererad bild";
 
-/** En intervju: etikett, rubrik, bild, bildtext, frågor i fetstil och svar som vanlig text. */
-export function TidsresanInterviewBlock({ interview, eager }: { interview: TidsresanInterview; eager: boolean }) {
+/** Tidningssida med riktig text; spalterna staplas i samma läsordning på mobil. */
+export function TidsresanInterviewBlock({ interview, eager, position }: { interview: TidsresanInterview; eager: boolean; position: number }) {
   const { image } = interview;
   return (
-    <section className="bg-secondary px-4 py-8 sm:px-8 sm:py-10">
-      <p className="text-xs font-bold uppercase tracking-wider text-primary sm:text-sm">
-        {interview.dateLabel} <span aria-hidden="true">|</span> {FICTION_LABEL}
-      </p>
-      <h2 className="mt-3 text-2xl font-bold leading-tight text-foreground sm:text-3xl">{interview.heading}</h2>
-      <figure className="mt-5">
+    <section className="tidsresan-newspaper" aria-labelledby={`tidsresan-interview-${position}`}>
+      <div className="tidsresan-masthead">
+        <p className="tidsresan-name">Tidsresan</p>
+        <p className="tidsresan-date">{interview.dateLabel}</p>
+      </div>
+      <div className="tidsresan-edition">
+        <p>{FICTION_LABEL}</p>
+        <span aria-label={`Intervju ${position} av 3`}>{position}/3</span>
+      </div>
+      <h2 id={`tidsresan-interview-${position}`} className="tidsresan-headline">{interview.heading}</h2>
+      <figure className="tidsresan-figure">
         <img
           src={image.url}
           alt={image.alt}
@@ -22,24 +27,30 @@ export function TidsresanInterviewBlock({ interview, eager }: { interview: Tidsr
           loading={eager ? "eager" : "lazy"}
           {...(eager ? { fetchpriority: "high" } : {})}
           decoding="async"
-          className="h-auto w-full"
+          className="h-auto w-full border border-foreground/70"
         />
-        <figcaption className="mt-2 text-sm text-muted-foreground">{interview.caption}</figcaption>
+        <figcaption className="mt-1 text-sm leading-snug text-muted-foreground">{interview.caption}</figcaption>
       </figure>
-      <p className="mt-5 text-base leading-relaxed text-foreground sm:text-lg">
-        <strong>{interview.place}</strong> {interview.intro}
-      </p>
-      <div className="mt-4 space-y-3 text-base leading-relaxed text-foreground sm:text-lg">
-        {interview.qa.map((row) => (
-          <div key={row.q}>
-            <p><strong>{row.q}</strong></p>
-            <p>{row.a}</p>
+      <div className="tidsresan-columns">
+        {[interview.qa.slice(0, 2), interview.qa.slice(2)].map((rows, column) => (
+          <div key={column} className="tidsresan-column">
+            {column === 0 && <p><strong>{interview.place}</strong> {interview.intro}</p>}
+            {rows.map((row) => (
+              <div key={row.q} className="tidsresan-qa">
+                <p><strong>{row.q}</strong></p>
+                <p>{row.a}</p>
+              </div>
+            ))}
           </div>
         ))}
       </div>
-      <p className="mt-6 text-base italic text-foreground sm:text-lg">
+      <p className="tidsresan-verdict">
         <strong>Vår bedömning:</strong> {interview.verdict}
       </p>
+      <div className="tidsresan-imprint">
+        <span className="tidsresan-sender"><strong>d365</strong>.se</span>
+        <span>{position === 1 ? "Tjugo år senare" : position === 2 ? "Tio år till" : "Vad som går redan idag"}</span>
+      </div>
     </section>
   );
 }
