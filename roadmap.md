@@ -981,7 +981,7 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
 
 ## Tidsresan (Thomas 2026-12-18)
-- [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet, del 1 ligger som utkast.
+- [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
 - [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.
-- [ ] Publicering av del 1 (planerad 2027-01-14): väntar på Thomas besked. Då ändras status i src/data/tidsresan.json och kontrollerna 7b körs med curl.
-- [ ] Kontroll 7a med curl mot d365.se: körs efter nästa publicering av sajten.
+- [ ] Publicering av del 1: beställd 2026-12-18. Slutkontrollen visar ännu äldre HTML och sajtkartor; publiceringsinställningarna bekräftar att senaste sparade ändringar inte är publicerade. Ny publicering och kontroll 7b återstår.
+- [x] Kontroll 7a med curl mot d365.se före publicering: inga Tidsresan-rader i sajtkartor eller llms.txt.
