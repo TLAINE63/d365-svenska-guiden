@@ -983,5 +983,6 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 ## Tidsresan (Thomas 2026-12-18)
 - [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
 - [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.
-- [ ] Publicering av del 1: beställd 2026-12-18. Slutkontrollen visar ännu äldre HTML och sajtkartor; publiceringsinställningarna bekräftar att senaste sparade ändringar inte är publicerade. Ny publicering och kontroll 7b återstår.
+- [x] Publicering av del 1 verifierad på d365.se 2026-12-18: del och samlingssida svarar 200, korrekt initial HTML med titel/canonical/H1/text/bildmärkning/Article/BreadcrumbList, två Tidsresan-adresser i sajtkartan och llms.txt. Miljonfrågan svarar fortsatt 200.
+- [ ] Kontroll 7b har en kvarstående avvikelse: adressen utan avslutande snedstreck svarar 200 i stället för permanent 301/308. Canonical pekar korrekt på adressen med snedstreck; ingen omdirigeringsändring gjord.
 - [x] Kontroll 7a med curl mot d365.se före publicering: inga Tidsresan-rader i sajtkartor eller llms.txt.
