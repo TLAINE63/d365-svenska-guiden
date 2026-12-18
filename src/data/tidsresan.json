@@ -60,6 +60,17 @@
       "description": "Går det att lita på säljprognosen? Så fungerar mötessammanfattning och poängsättning i Dynamics 365 Sales, och det här bör ni fråga partnern.",
       "heading": "Tror ni på er säljprognos?",
       "lead": "Vi har besökt samma säljare 2006, idag och 2036. Carina är påhittad. Det som står efter intervjuerna, om hur prognoser och mötessammanfattningar fungerar idag, är kontrollerat."
+    },
+    {
+      "number": 6,
+      "slug": "ringer-nagon-era-leads",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "published",
+      "title": "Leads i Dynamics 365 Customer Insights: vem ringer? | d365.se",
+      "description": "Systemet kan samla leads, hålla reda på samtycken och be en säljare ringa. Det här klarar det, det här får ni lösa själva och det här bör ni fråga partnern.",
+      "heading": "Ringer någon era leads?",
+      "lead": "Vi har träffat samma marknadschef 2006, idag och 2036. Fredrik är påhittad. Det som står efter intervjuerna, om vad som går redan idag, är kontrollerat."
     }
   ]
 }
