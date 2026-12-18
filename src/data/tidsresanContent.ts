@@ -554,7 +554,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
           { q: "Vad sa kunden?", a: "– Att de köpte av någon annan 2007." },
           { q: "Och prognosen?", a: "– Den är hälften så stor. Men den stämmer." },
           { q: "Vad gör du om dagarna?", a: "– Fikar med kunder. Det får agenterna inte göra." },
-          { q: "Vad hände med flaskan?", a: "– Vi öppnade den ändå. Det var vinäger, men blomman trivs." },
+          { q: "Vad hände med flaskan?", a: "– Vi öppnade den ändå. Luften hade gått ur den, men blomman trivs." },
         ],
         verdict: "Affären är stängd. Det tog trettio år.",
       },
