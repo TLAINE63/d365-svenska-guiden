@@ -5,7 +5,7 @@
 - [x] Del 4 "När är era siffror klara?" (Mats) inlagd som utkast 2026-12-18 med tre bilder och fem källor; Annikas bildtext för 2036 uppdaterad enligt v3. Provat på dator och mobil.
 - [x] Del 5 "Tror ni på er säljprognos?" (Carina) inlagd som utkast 2026-12-18 med tre bilder och fyra källor. Provat på dator och mobil.
 - [ ] Publicering av del 5 väntar på Thomas granskning samt bekräftelse av adress, sidtitel, metabeskrivning och ingress.
-- [ ] Publicering av del 4 väntar på Thomas granskning samt bekräftelse av adress, sidtitel, metabeskrivning och ingress.
+- [x] Del 4 publicerad 2026-12-18 på Thomas besked med sju rättade meningar; del 3 och 5 är fortsatt utkast.
 
 ## Marknadspuls för ISV (Thomas 2026-12-18)
 - [x] Fyra verifierbara nyckeltal i inledningen, fördjupning direkt efter och menylänk. Återanvänder öppna 90-dagarstal och katalogens publicerade produkter, inga nya mätningar eller löften om leads.
