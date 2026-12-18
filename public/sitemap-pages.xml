@@ -401,7 +401,22 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://d365.se/kunskapscenter/dynamics-365-tillagg/</loc>
+    <loc>https://d365.se/tillagg/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/tillagg/business-central/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/tillagg/finance-supply-chain/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/tillagg/crm/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -529,6 +544,11 @@
     <loc>https://d365.se/webinar/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/miljonfragan/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://d365.se/kravspecifikation/</loc>
@@ -686,7 +706,7 @@
   </url>
   <url>
     <loc>https://d365.se/isv/produkt/aimplan/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1285,13 +1305,13 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://d365.se/isv/produkt/logtrade/</loc>
+    <loc>https://d365.se/isv/produkt/logtrade-logtrade-connect/</loc>
     <lastmod>2026-10-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://d365.se/isv/produkt/logtrade-logtrade-connect/</loc>
+    <loc>https://d365.se/isv/produkt/logtrade/</loc>
     <lastmod>2026-10-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -1772,7 +1792,7 @@
   </url>
   <url>
     <loc>https://d365.se/isv/produkt/swebase/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1953,6 +1973,26 @@
   <url>
     <loc>https://d365.se/isv/produkt/zoom-zoom-phone-for-microsoft-dynamics-365/</loc>
     <lastmod>2026-10-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/isv/leverantor/xmreality/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/isv/leverantor/truvio/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/isv/leverantor/aritma/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/isv/leverantor/4ps/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

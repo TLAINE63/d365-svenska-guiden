@@ -979,3 +979,9 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [x] Digitalt godkännande med organisationsnummer, befattning, behörighet och avtalsnummer (avstängt tills Thomas slår på det efter juridisk granskning)
 - [x] Lägena Begärt, Inväntar godkännande och Giltigt på ärendet, kopia per e-post när båda godkänt
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
+
+## Tidsresan (Thomas 2026-12-18)
+- [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet, del 1 ligger som utkast.
+- [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.
+- [ ] Publicering av del 1 (planerad 2027-01-14): väntar på Thomas besked. Då ändras status i src/data/tidsresan.json och kontrollerna 7b körs med curl.
+- [ ] Kontroll 7a med curl mot d365.se: körs efter nästa publicering av sajten.

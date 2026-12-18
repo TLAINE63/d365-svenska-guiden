@@ -187,6 +187,8 @@ const WebinarThanks = lazy(() => import("./pages/WebinarThanks"));
 const WebinarCancel = lazy(() => import("./pages/WebinarCancel"));
 const Miljonfragan = lazy(() => import("./pages/Miljonfragan"));
 const MiljonfragaDetail = lazy(() => import("./pages/MiljonfragaDetail"));
+const Tidsresan = lazy(() => import("./pages/Tidsresan"));
+const TidsresanDel = lazy(() => import("./pages/TidsresanDel"));
 const NewsletterTokenAction = lazy(() => import("./pages/NewsletterTokenAction"));
 const IsvProfile = lazy(() => import("./pages/IsvProfile"));
 const IsvOffer = lazy(() => import("./pages/IsvOffer"));
@@ -532,6 +534,8 @@ const AppShell = () => {
           <Route path="/tack/webinar/:slug" element={<WebinarThanks />} />
           <Route path="/miljonfragan" element={<Miljonfragan />} />
           <Route path="/miljonfragan/:slug" element={<MiljonfragaDetail />} />
+          <Route path="/tidsresan" element={<Tidsresan />} />
+          <Route path="/tidsresan/:slug" element={<TidsresanDel />} />
           <Route path="/nyhetsbrev/bekrafta" element={<NewsletterTokenAction mode="confirm" />} />
           <Route path="/nyhetsbrev/avregistrera" element={<NewsletterTokenAction mode="unsubscribe" />} />
           <Route path="/events" element={<Events />} />

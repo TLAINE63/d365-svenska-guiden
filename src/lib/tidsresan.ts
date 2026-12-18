@@ -1,0 +1,45 @@
+import data from "@/data/tidsresan.json";
+
+/** Tidsresan: seriens delar. Status styr allt som är publikt (sida, samlingssida, meny, sajtkarta, llms.txt). */
+export type TidsresanStatus = "draft" | "published";
+
+export interface TidsresanPart {
+  number: number;
+  slug: string;
+  /** ÅÅÅÅ-MM-DD */
+  publishedAt: string;
+  updatedAt: string | null;
+  status: TidsresanStatus;
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+}
+
+export const TIDSRESAN_SERIES = data.series;
+export const TIDSRESAN_PARTS = data.parts as TidsresanPart[];
+
+/** Publicerade delar, nyast först. Utkast finns aldrig med. */
+export function publishedParts(parts: TidsresanPart[] = TIDSRESAN_PARTS): TidsresanPart[] {
+  return parts.filter((p) => p.status === "published").sort((a, b) => b.number - a.number);
+}
+
+/** Samlingssidan och menylänken finns först när minst en del är publicerad. */
+export function isSeriesPublic(parts: TidsresanPart[] = TIDSRESAN_PARTS): boolean {
+  return publishedParts(parts).length > 0;
+}
+
+/** Delen på en adress. Utkast lämnas bara ut när includeDrafts är sant (förhandsvisning). */
+export function partBySlug(slug: string | undefined, includeDrafts = false, parts: TidsresanPart[] = TIDSRESAN_PARTS): TidsresanPart | null {
+  const part = parts.find((p) => p.slug === slug);
+  if (!part) return null;
+  return part.status === "published" || includeDrafts ? part : null;
+}
+
+export const tidsresanPath = (slug?: string) => (slug ? `/tidsresan/${slug}/` : "/tidsresan/");
+
+/** Kortets enda mening: beskrivningens första. */
+export function cardSentence(description: string): string {
+  const m = description.match(/^.*?[.!?](?=\s|$)/);
+  return m ? m[0] : description;
+}

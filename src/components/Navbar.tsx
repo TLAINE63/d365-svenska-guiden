@@ -1,4 +1,5 @@
 import { track } from "@/lib/track";
+import { isSeriesPublic } from "@/lib/tidsresan";
 import { Link, useLocation } from "react-router-dom";
 const companyLogo = "/d365-logo.svg";
 import { Menu, ChevronDown, Sparkles, ArrowRight } from "lucide-react";
@@ -183,6 +184,7 @@ export const MENUS: NavMenu[] = [
         { label: "AI & agenter: samling", path: "/ai/", strong: true },
         { label: "AI med Copilot och agenter", path: "/aioversikt" },
         { label: "Kunskapscenter", path: "/kunskapscenter" },
+        ...(isSeriesPublic() ? [{ label: "Tidsresan", path: "/tidsresan/" }] : []),
         { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },
         { label: "Välj ditt område", path: "/roller/" },
         { label: "Översikt: alla guider", path: "/guider/" },

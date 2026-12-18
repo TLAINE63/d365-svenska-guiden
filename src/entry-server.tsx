@@ -10,6 +10,9 @@ import WebinarThanks from './pages/WebinarThanks';
 import WebinarCancel from './pages/WebinarCancel';
 import Miljonfragan from './pages/Miljonfragan';
 import MiljonfragaDetail from './pages/MiljonfragaDetail';
+import Tidsresan from './pages/Tidsresan';
+import TidsresanDel from './pages/TidsresanDel';
+import { isSeriesPublic, publishedParts, TIDSRESAN_SERIES } from './lib/tidsresan';
 import { MF_PUBLIC_SELECT, type PublicMiljonfraga } from './lib/miljonfragan';
 import NewsletterTokenAction from './pages/NewsletterTokenAction';
 import { ContentInviteProvider } from './components/ContentInviteProvider';
@@ -289,6 +292,9 @@ export const routes: PrerenderRoute[] = [
   { path: '/events', priority: '0.8', changefreq: 'weekly' },
   { path: '/webinar', priority: '0.8', changefreq: 'weekly' },
   { path: '/miljonfragan', priority: '0.7', changefreq: 'weekly' },
+  // Tidsresan: bara publicerade delar förrenderas; utkast och en tom samlingssida har ingen publik sida.
+  ...(isSeriesPublic() ? [{ path: '/tidsresan', priority: '0.6', changefreq: 'monthly', meta: { title: TIDSRESAN_SERIES.title, description: TIDSRESAN_SERIES.description } }] : []),
+  ...publishedParts().map((p) => ({ path: `/tidsresan/${p.slug}`, priority: '0.6', changefreq: 'monthly', lastmod: p.updatedAt || p.publishedAt, meta: { title: p.title, description: p.description } })),
   { path: '/webinar/avanmal', priority: '0.1', changefreq: 'yearly', sitemap: false },
   { path: '/nyhetsbrev/bekrafta', priority: '0.1', changefreq: 'yearly', sitemap: false },
   { path: '/nyhetsbrev/avregistrera', priority: '0.1', changefreq: 'yearly', sitemap: false },
@@ -737,6 +743,8 @@ export function render(url: string) {
               <Route path="/tack/webinar/:slug" element={<WebinarThanks initialWebinar={webinarInitialData} />} />
               <Route path="/miljonfragan" element={<Miljonfragan initialQuestions={MILJONFRAGOR} />} />
               <Route path="/miljonfragan/:slug" element={<MiljonfragaDetail initialQuestion={miljonfragaInitialData} initialQuestions={MILJONFRAGOR} />} />
+              <Route path="/tidsresan" element={<Tidsresan />} />
+              <Route path="/tidsresan/:slug" element={<TidsresanDel />} />
               <Route path="/nyhetsbrev/bekrafta" element={<NewsletterTokenAction mode="confirm" />} />
               <Route path="/nyhetsbrev/avregistrera" element={<NewsletterTokenAction mode="unsubscribe" />} />
               <Route path="/events/:eventId" element={<EventDetail initialData={eventInitialData} />} />

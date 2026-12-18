@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { cardSentence, isSeriesPublic, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
+import { isPreviewHost } from "@/lib/previewHost";
+
+const part = (number: number, status: TidsresanPart["status"]): TidsresanPart => ({
+  number, slug: `del-${number}`, publishedAt: "2027-01-14", updatedAt: null, status,
+  title: "t", description: "Första meningen. Andra meningen.", heading: "h", lead: "l",
+});
+
+describe("Tidsresan: utkast är aldrig publika", () => {
+  it("visar bara publicerade delar, nyast först", () => {
+    const parts = [part(1, "published"), part(2, "draft"), part(3, "published")];
+    expect(publishedParts(parts).map((p) => p.number)).toEqual([3, 1]);
+  });
+
+  it("håller samlingssidan stängd tills en del är publicerad", () => {
+    expect(isSeriesPublic([part(1, "draft")])).toBe(false);
+    expect(isSeriesPublic([part(1, "draft"), part(2, "published")])).toBe(true);
+  });
+
+  it("lämnar inte ut ett utkast på dess adress utom i förhandsvisning", () => {
+    const parts = [part(1, "draft")];
+    expect(partBySlug("del-1", false, parts)).toBeNull();
+    expect(partBySlug("del-1", true, parts)?.number).toBe(1);
+    expect(partBySlug("saknas", true, parts)).toBeNull();
+  });
+
+  it("räknar d365.se som publik och förhandsvisningen som förhandsvisning", () => {
+    expect(isPreviewHost("d365.se")).toBe(false);
+    expect(isPreviewHost("www.d365.se")).toBe(false);
+    expect(isPreviewHost("d365-svenska-guiden.lovable.app")).toBe(false);
+    expect(isPreviewHost("id-preview--d9e90f0f-f133-4101-acbb-fd63a5b8b573.lovable.app")).toBe(true);
+  });
+
+  it("tar första meningen till kortet", () => {
+    expect(cardSentence("Första meningen. Andra meningen.")).toBe("Första meningen.");
+  });
+});

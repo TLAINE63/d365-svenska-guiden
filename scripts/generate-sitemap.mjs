@@ -298,6 +298,33 @@ if (_supaUrl && _supaKey) {
   }
 }
 
+// Tidsresan: bara publicerade delar; samlingssidan följer med först när en del är publicerad.
+const tidsresanParts = (JSON.parse(readText("src/data/tidsresan.json") || '{"parts":[]}').parts || []).filter((p) => p.status === "published");
+const tidsresanEntries = tidsresanParts.length
+  ? [
+      { path: "/tidsresan/", changefreq: "monthly", priority: "0.6", lastmod: tidsresanParts.map((p) => p.updatedAt || p.publishedAt).sort().pop() },
+      ...tidsresanParts.map((p) => ({ path: `/tidsresan/${p.slug}/`, changefreq: "monthly", priority: "0.6", lastmod: p.updatedAt || p.publishedAt })),
+    ]
+  : [];
+// llms.txt: raderna för Tidsresan skrivs om från samma källa, så utkast aldrig nämns där.
+{
+  const llmsPath = resolve("public/llms.txt");
+  const before = readText("public/llms.txt");
+  if (before) {
+    const lines = before.split("\n").filter((l) => !l.includes("https://d365.se/tidsresan/"));
+    if (tidsresanParts.length) {
+      const at = lines.findIndex((l) => l.startsWith("- [Kunskapscenter]"));
+      const add = [
+        "- [Tidsresan](https://d365.se/tidsresan/): Artikelserie om samma företag 2006, idag och 2036. Intervjuerna är påhittade, faktadelen om dagens teknik är kontrollerad",
+        ...tidsresanParts.map((p) => `- [Tidsresan del ${p.number}: ${p.heading}](https://d365.se/tidsresan/${p.slug}/): ${p.description}`),
+      ];
+      lines.splice(at >= 0 ? at + 1 : lines.length, 0, ...add);
+    }
+    const after = lines.join("\n");
+    if (after !== before) writeFileSync(llmsPath, after);
+  }
+}
+
 // Miljonfrågan: publicerade frågor (vyn döljer utkast).
 let miljonfragaEntries = [];
 if (_supaUrl && _supaKey) {
@@ -427,7 +454,7 @@ function sitemapindex(items) {
 const groups = [
   { file: "sitemap-pages.xml", entries: [...pagesEntries, ...JSON.parse(readText('src/data/isvPublicSnapshot.json')).products.filter(s => !['power-bi', 'fabric'].includes(s.solution_id)).map(s => ({ path: `/isv/produkt/${s.solution_id}/`, changefreq: 'monthly', priority: '0.6', lastmod: s.updated_at?.slice(0, 10) || undefined })), ...(() => { const d = JSON.parse(readText('src/data/isvPublicSnapshot.json')); return d.vendors.filter(v => v.premium_vendor === true && d.products.some(p => p.vendor_slug === v.slug)).map(v => ({ path: `/isv/leverantor/${v.slug}/`, changefreq: 'monthly', priority: '0.6' })); })()] },
   { file: "sitemap-branscher.xml", entries: industryEntries },
-  { file: "sitemap-articles.xml", entries: [...articleEntries, ...editorArticleEntries, ...aktuelltEntries, ...miljonfragaEntries] },
+  { file: "sitemap-articles.xml", entries: [...articleEntries, ...editorArticleEntries, ...aktuelltEntries, ...miljonfragaEntries, ...tidsresanEntries] },
   { file: "sitemap-partners.xml", entries: allPartnerEntries },
   { file: "sitemap-jamfor.xml", entries: jamforEntries },
   { file: "sitemap-events.xml", entries: [...eventEntries, ...webinarEntries] },
