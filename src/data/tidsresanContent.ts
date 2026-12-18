@@ -6,7 +6,7 @@ import rogerIdag from "@/assets/tidsresan/tidsresan-roger-idag.jpg.asset.json";
 import roger2036 from "@/assets/tidsresan/tidsresan-roger-2036.jpg.asset.json";
 import annika2006 from "@/assets/tidsresan/tidsresan-annika-2006.jpg.asset.json";
 import annikaIdag from "@/assets/tidsresan/tidsresan-annika-idag.jpg.asset.json";
-import annika2036 from "@/assets/tidsresan/tidsresan-annika-2036.jpg.asset.json";
+import annika2036 from "@/assets/tidsresan/tidsresan-annika-2036-pelargoner.png.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -321,7 +321,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Torsdag 18 december 2036",
         heading: "Hon har inte stängt för att räkna på sju år",
-        image: { url: annika2036.url, ...annikaSize, alt: "Samma kvinna, nu gråhårig, med en kaffemugg. Den svarta pallen är öppnad och full av högar med gulnat papper. AI-genererad bild." },
+        image: { url: annika2036.url, width: 1536, height: 1024, alt: "Samma kvinna, nu gråhårig, med en kaffemugg. Rosa pelargoner står bredvid den öppnade svarta pallen med högar av gulnat papper. AI-genererad bild." },
         caption: "Samma lager. Pallen är öppnad.",
         place: "JÖNKÖPING.",
         intro: "Annika, 60, har ett lager som räknar sig självt.",
