@@ -16,9 +16,12 @@ import carina2036 from "@/assets/tidsresan/tidsresan-carina-2036.jpg.asset.json"
 import fredrik2006 from "@/assets/tidsresan/tidsresan-fredrik-2006.jpg.asset.json";
 import fredrikIdag from "@/assets/tidsresan/tidsresan-fredrik-idag.jpg.asset.json";
 import fredrik2036 from "@/assets/tidsresan/tidsresan-fredrik-2036.jpg.asset.json";
-import goran2006 from "@/assets/tidsresan/tidsresan-goran-2006.jpg.asset.json";
-import goranIdag from "@/assets/tidsresan/tidsresan-goran-idag.jpg.asset.json";
-import goran2036 from "@/assets/tidsresan/tidsresan-goran-2036.jpg.asset.json";
+import anders2006 from "@/assets/tidsresan/tidsresan-anders-2006.jpg.asset.json";
+import andersIdag from "@/assets/tidsresan/tidsresan-anders-idag.jpg.asset.json";
+import anders2036 from "@/assets/tidsresan/tidsresan-anders-2036.jpg.asset.json";
+import eva2006 from "@/assets/tidsresan/tidsresan-eva-2006.jpg.asset.json";
+import evaIdag from "@/assets/tidsresan/tidsresan-eva-idag.jpg.asset.json";
+import eva2036 from "@/assets/tidsresan/tidsresan-eva-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -726,15 +729,130 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       ] },
     ],
   },
+  "vet-er-kundtjanst-var-teknikern-ar": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 2 november 2006",
+        heading: "Han har väntat på Kent sedan i morse",
+        image: { url: anders2006.url, width: 1500, height: 892, alt: "Svartvitt foto av en man vid ett skrivbord med telefonluren fastklämd mot axeln. Han stickar på en halsduk som bara är en dryg decimeter lång. Framför honom ligger lappar och ett garnnystan. AI-genererad bild." },
+        caption: "”Jag ska bara koppla dig vidare.”",
+        place: "JÖNKÖPING.",
+        intro: "Anders, 36, arbetar i kundtjänst på samma grossist som Birgitta och de andra.",
+        qa: [
+          { q: "Vem är Kent?", a: "– Vår servicetekniker. Kunden väntar på mig och jag väntar på honom." },
+          { q: "Var är han?", a: "– Hos en kund." },
+          { q: "Vilken kund?", a: "– Det är därför jag ringer." },
+          { q: "Varför svarar han inte?", a: "– Han ligger under en pump." },
+          { q: "Hur länge har du väntat?", a: "– Elva centimeter." },
+          { q: "Var skriver du upp ärendet?", a: "– På en lapp. Den ligger under stickningen." },
+        ],
+        verdict: "Ärendet är öppet. Halsduken är påbörjad.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Nu kan kunden vänta på sju olika sätt",
+        image: { url: andersIdag.url, width: 1500, height: 892, alt: "Samma man, tjugo år äldre, med grått skägg, headset och två bildskärmar. Den röda halsduken är nu flera meter lång och ringlar över hela skrivbordet. Han stickar fortfarande. AI-genererad bild." },
+        caption: "”Du behåller din plats i kön.”",
+        place: "JÖNKÖPING.",
+        intro: "Anders, 56, har fått ett system för alla kanaler. Kent har fått en app.",
+        qa: [
+          { q: "Hur når kunderna er?", a: "– På telefon, mejl, chatt och fyra sätt till." },
+          { q: "Vad svarar chattboten?", a: "– ”Jag förstår att det är frustrerande.” Sedan skickar den kunden till mig." },
+          { q: "Vet du var Kent är nu?", a: "– Det står i hans system. Jag sitter i mitt." },
+          { q: "Så vad gör du?", a: "– Ringer Kent." },
+          { q: "Svarar han?", a: "– Nej, han fyller i appen." },
+          { q: "Hur länge har du väntat?", a: "– Fyra meter." },
+        ],
+        verdict: "Alla kanaler är öppna. Ingen av dem vet var Kent är.",
+      },
+      {
+        dateLabel: "Torsdag 30 oktober 2036",
+        heading: "Halsduken blev inte längre än så här",
+        image: { url: anders2036.url, width: 1500, height: 892, alt: "Samma man, nu gråhårig i ljus tröja, dricker kaffe och ler. På det tomma skrivbordet står en rosa pelargon med den röda halsduken virad många varv runt krukan. Stickorna ligger oanvända bredvid. AI-genererad bild." },
+        caption: "”Vi har redan löst ditt problem.” Pelargonen kommer från Birgitta.",
+        place: "JÖNKÖPING.",
+        intro: "Anders, 66, har inte väntat på Kent på sex år.",
+        qa: [
+          { q: "Varför slutade du sticka?", a: "– Jag behöver inte vänta längre." },
+          { q: "Vad hände?", a: "– Kunden får veta när Kent kommer innan hon hinner fråga." },
+          { q: "Vem kom på det?", a: "– Kunderna. De hade bett om det sedan 2006." },
+          { q: "Vad säger Kent?", a: "– Att det är skönt att få ligga under pumpen i fred." },
+          { q: "Är det någon som ringer nu?", a: "– De som vill prata med en människa. De får ta hur lång tid de vill." },
+          { q: "Hur lång blev den?", a: "– Nio meter. Kent stod för sju." },
+          { q: "När hann du sticka hela den där halsduken?", a: "– Medan jag väntade på svar från de andra avdelningarna." },
+        ],
+        verdict: "Kunden slipper fråga. Det var det enda hon ville.",
+      },
+    ],
+    statusDate: "december 2026",
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Ett ärende hos kundtjänsten kan göras om till en arbetsorder för teknikern. Beskrivningen av felet följer med, så den behöver inte skrivas om på en lapp. Det fungerar när ni använder Dynamics\u00A0365 både för ärendena och för fältservicen." },
+      { type: "p", text: "Kunden kan få en påminnelse före besöket. När teknikern ändrar status till ”på väg” kan det komma ett meddelande till, med karta och beräknad ankomst. Då behöver kunden inte ringa Anders, och Anders behöver inte ringa Kent." },
+      { type: "h2", text: "Tre system med liknande namn" },
+      { type: "p", text: "Det är lätt att blanda ihop dem i en offert. Kortversionen:" },
+      { type: "ul", items: [
+        "Customer\u00A0Service håller reda på ärendet: vem som hörde av sig, om vad och vad ni lovade.",
+        "Contact\u00A0Center tar hand om samtal, chatt, sms och andra kanaler. Det kan kopplas till ett ärendesystem från någon annan än Microsoft.",
+        "Field\u00A0Service planerar besöken: vilken tekniker som åker, när och med vilka delar.",
+      ] },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "p", text: "Här är frågorna att ta med till partnern och vad Microsofts egen dokumentation säger i {statusDate}." },
+      { type: "h3", text: "Vad måste Kent göra för att kunden ska se honom?" },
+      { type: "p", text: "Dela sin position i mobilen och ändra status när han börjar köra. Glömmer han det får kunden ingen karta. Funktionen ställs in via kundportalen för Field\u00A0Service, och sms kräver en särskild sms-tjänst. Fråga vad det kostar. Teknikerns position är dessutom en personuppgift. Prata med teknikerna innan ni slår på funktionen." },
+      { type: "h3", text: "Följer jobbet med till Business\u00A0Central?" },
+      { type: "p", text: "Ja, det finns en färdig koppling från Field\u00A0Service. Tid och material förs över och fakturan skapas i Business\u00A0Central. Men kopplar ni även ihop den med servicemodulen förs avbokade arbetsordrar inte över. Dem får någon rätta för hand." },
+      { type: "h3", text: "Ser kundtjänsten order och leveranser?" },
+      { type: "p", text: "Inte säkert. Microsoft beskriver färdiga kopplingar från Business\u00A0Central till Dynamics\u00A0365\u00A0Sales och Field\u00A0Service. Någon motsvarande för Customer\u00A0Service har vi inte hittat. Däremot bygger kopplingen till Field\u00A0Service på den till Sales. Fråga om ordrarna därmed redan finns i databasen, och vad det kostar att visa dem för Anders." },
+      { type: "statusBox", items: [
+        "Contact\u00A0Center stöder svenska både i telefon och i de digitala kanalerna.",
+        "I Customer\u00A0Service\u00A0Premium ingår både ärendehantering och Contact\u00A0Center.",
+        "Ska servicemodulen i Business\u00A0Central kopplas till Field\u00A0Service krävs licensen Premium i Business\u00A0Central.",
+      ] },
+      { type: "h2", text: "Vilka ärenden hade ni kunnat slippa?" },
+      { type: "p", text: "Ta en vanlig vecka och skriv upp varför folk hör av sig. ”Pumpen läcker” är ett riktigt ärende. ”När kommer ni?” har ni skapat själva, för svaret fanns redan någonstans i huset." },
+      { type: "p", text: "Gör den listan innan ni tittar på chattbotar. Annars köper ni något som svarar snabbare på frågor som ingen hade behövt ställa." },
+      { type: "h2", text: "Så kan det se ut hos er" },
+      { type: "p", text: "Ett räkneexempel med påhittade siffror. Ni får 200 ärenden i veckan och 80 av dem handlar om när någon eller något kommer. Varje sådant tar tolv minuter, eftersom kundtjänsten först måste fråga en kollega. Det blir 16 timmar." },
+      { type: "p", text: "Får hälften av de kunderna svaret i förväg sparar ni åtta timmar, en arbetsdag i veckan. Kollegorna som slipper svara är inte medräknade. Kent hälsar." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv ett ärende från första samtalet till fakturan: vad kunden får veta utan att fråga, vad kundtjänsten ser utan att ringa en kollega och vad teknikern behöver fylla i, i vilket system." },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Kan ni visa samma ärende hos kundtjänsten, i teknikerns mobil och på fakturan?",
+        "Vilka kopplingar är färdiga från Microsoft, och vilka bygger och förvaltar ni åt oss?",
+        "Vad händer i de andra systemen när ett besök flyttas eller avbokas?",
+      ] },
+      { type: "p", text: "Den tredje är viktigast. Det är när planen ändras som kunden ringer." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Frågan brukar vara hur kundtjänsten ska kunna svara snabbare. Jag skulle börja i andra änden och fråga varför kunden behövde ringa. Svaret finns ofta på en annan avdelning, och då hjälper det inte att bara byta system i kundtjänsten." },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Behovsanalys för kundservice", href: "/kundservice-behovsanalys/" },
+        { label: "Läs mer om Customer\u00A0Service", href: "/d365customerservice/" },
+        { label: "Läs mer om Contact\u00A0Center", href: "/d365contactcenter/" },
+        { label: "Läs mer om Field\u00A0Service", href: "/d365fieldservice/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Skapa arbetsorder från ett ärende", href: "https://learn.microsoft.com/en-us/dynamics365/field-service/create-work-order-from-case" },
+        { label: "Microsoft: Låt kunden följa teknikern", href: "https://learn.microsoft.com/en-us/dynamics365/field-service/customer-portal-technician-tracking" },
+        { label: "Microsoft: Koppla Field\u00A0Service till Business\u00A0Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/admin-integrate-field-service" },
+        { label: "Microsoft: Koppla Sales till Business\u00A0Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/marketing-integrate-dynamicscrm" },
+        { label: "Microsoft: Licenser för Contact\u00A0Center och Customer\u00A0Service", href: "https://learn.microsoft.com/en-us/training/modules/intro-implement-dynamics-365-contact-center/6-cost-and-licensing" },
+        { label: "Microsoft: Språk i Contact\u00A0Center", href: "https://learn.microsoft.com/en-us/dynamics365/contact-center/implement/international-availability" },
+      ] },
+    ],
+  },
   "vad-gor-ni-om-kurvan-har-fel": {
     interviews: [
       {
         dateLabel: "Torsdag 7 december 2006",
         heading: "Nästa år vänder det uppåt",
-        image: { url: goran2006.url, width: 1500, height: 892, alt: "Svartvitt foto av en leende man i kavaj med korslagda armar. Bakom honom står ett blädderblock med en kurva som går rakt och sedan brant uppåt, och en hockeyklubba med samma form lutar mot väggen. AI-genererad bild." },
+        image: { url: eva2006.url, width: 1500, height: 892, alt: "Svartvitt foto av en leende kvinna i kavaj med korslagda armar. Bakom henne står ett blädderblock med en kurva som går rakt och sedan brant uppåt, och en hockeyklubba med samma form lutar mot väggen. AI-genererad bild." },
         caption: "Nästa år kommer tillväxten.",
         place: "JÖNKÖPING.",
-        intro: "Göran, 42, är VD för grossisten där Birgitta, Mats och de andra arbetar.",
+        intro: "Eva, 42, är VD för grossisten där Birgitta, Mats och de andra arbetar.",
         qa: [
           { q: "Hur går det för företaget?", a: "– Bra. Nästa år vänder det uppåt." },
           { q: "Hur vet du det?", a: "– Jag har ritat kurvan själv." },
@@ -748,10 +866,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Nästa år vänder det uppåt, i realtid",
-        image: { url: goranIdag.url, width: 1500, height: 892, alt: "Samma man, tjugo år äldre och gråsprängd. Blädderblocket har ersatts av en skärm på väggen med samma kurva, nu i blått. Hockeyklubban står kvar. AI-genererad bild." },
+        image: { url: evaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, tjugo år äldre och gråsprängd. Blädderblocket har ersatts av en skärm på väggen med samma kurva, nu i blått. Hockeyklubban står kvar. AI-genererad bild." },
         caption: "Nästa år kommer tillväxten. Nu med AI.",
         place: "JÖNKÖPING.",
-        intro: "Göran, 62, har fått en skärm på väggen.",
+        intro: "Eva, 62, har fått en skärm på väggen.",
         qa: [
           { q: "Hur går det för företaget?", a: "– Jag ser allt på skärmen. I realtid." },
           { q: "Och vad ser du?", a: "– Att det vänder uppåt nästa år." },
@@ -765,10 +883,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Torsdag 27 november 2036",
         heading: "Till slut vände det uppåt",
-        image: { url: goran2036.url, width: 1500, height: 892, alt: "Samma man, nu vithårig i grå kofta med en kaffemugg i handen. Skärmen är borta. Hockeyklubban står upp och ner i en stor kruka och stöttar en hög rosa pelargon. AI-genererad bild." },
+        image: { url: eva2036.url, width: 1500, height: 892, alt: "Samma kvinna, nu gråhårig i grå kofta med en kaffemugg i handen. Skärmen är borta. Hockeyklubban står upp och ner i en kruka och stöttar en hög rosa pelargon. AI-genererad bild." },
         caption: "Äntligen organisk tillväxt. Pelargonen kommer från Birgitta.",
         place: "JÖNKÖPING.",
-        intro: "Göran, 72, skulle ha gått i pension för sju år sedan.",
+        intro: "Eva, 72, skulle ha gått i pension för sju år sedan.",
         qa: [
           { q: "När vände det?", a: "– 2031. Jag var på semester i sex veckor." },
           { q: "Vem fattade besluten?", a: "– De andra. De hade börjat fråga varandra." },
@@ -783,20 +901,20 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
     statusDate: "december 2026",
     body: [
       { type: "h2", text: "Vad går redan idag?" },
-      { type: "p", text: "Görans skärm går att köpa. Till Business\u00A0Central finns färdiga Power BI-rapporter från Microsoft. En av dem jämför försäljningen med budgeten och en annan visar affärsmöjligheterna, med uppskattade värden. Copilot kan dessutom sammanfatta en rapport och svara på frågor om den." },
-      { type: "p", text: "Business\u00A0Central kan också räkna fram en försäljningsprognos per artikel ur er egen historik. Är historiken för kort eller svänger den för mycket gör systemet ingen prognos alls. Så mycket självkritik hade aldrig blädderblocket." },
+      { type: "p", text: "Evas skärm går att köpa. Till Business\u00A0Central finns färdiga Power BI-rapporter från Microsoft. En av dem jämför försäljningen med budgeten och en annan visar affärsmöjligheterna som ligger i Business\u00A0Central, med uppskattade värden. Copilot kan dessutom sammanfatta en rapport och svara på frågor om den." },
+      { type: "p", text: "Business\u00A0Central kan också räkna fram hur många av varje artikel ni kan komma att sälja, utifrån er egen historik. Den prognosen är till för inköpen, inte för budgeten. Är historiken för kort eller svänger den för mycket gör systemet ingen prognos alls. Så mycket självkritik hade aldrig blädderblocket." },
       { type: "h2", text: "Det säljdemon kanske inte tar upp" },
       { type: "p", text: "Här är frågorna att ta med till partnern och vad Microsofts egen dokumentation säger i {statusDate}." },
       { type: "h3", text: "Är siffrorna på skärmen från idag?" },
-      { type: "p", text: "Det beror på hur det är inställt. De färdiga rapporterna visar en kopia av siffrorna i Business\u00A0Central, och den måste uppdateras. Det sker inte alltid av sig självt. Be att få se tidpunkten för senaste uppdateringen på rapporten." },
+      { type: "p", text: "Det beror på hur det är inställt. De färdiga rapporterna visar en kopia av siffrorna i Business\u00A0Central, och den måste uppdateras. Det sker inte alltid av sig självt. Utan egen kapacitet går det att schemalägga högst åtta uppdateringar per dygn. Har ingen öppnat rapporterna på två månader pausas schemat. Be att få se tidpunkten för senaste uppdateringen på rapporten." },
       { type: "h3", text: "Kan AI:n säga om budgeten håller?" },
       { type: "p", text: "Den kan visa att ni ligger under budget. Varför någon trodde på siffran från början vet den bara om det står någonstans. Microsoft varnar också för att Copilot kan missförstå siffrorna och ge fel svar om ingen har förberett underlaget." },
       { type: "h3", text: "Ingår Copilot när vi redan har Power BI?" },
-      { type: "p", text: "Inte med bara en vanlig Pro-licens per person. Företaget behöver också betald kapacitet i Microsoft Fabric eller Power BI Premium. Fråga vad det kostar per månad innan någon visar hur fint det ser ut." },
+      { type: "p", text: "Det beror på vilken Copilot ni menar. Den som sitter inne i rapporterna kräver betald kapacitet i Microsoft Fabric eller Power BI Premium, inte bara en licens per person. I december 2026 slog Microsoft också på en ny förhandsversion, Microsoft Copilot i Power BI. Den svarar på frågor om rapporterna utan egen kapacitet. Fråga vilken av dem som visas i demon." },
       { type: "statusBox", items: [
-        "Copilot i Power BI kräver minst kapaciteten F2 i Fabric eller P1 i Premium. Provversioner räknas inte.",
-        "Alla som ska läsa de färdiga rapporterna behöver Power BI Pro, om företaget inte har egen kapacitet.",
-        "Den fristående Copilot-sidan i Power BI ska avvecklas. Copilot inne i rapporterna berörs inte.",
+        "Copilot inne i en rapport kräver minst kapaciteten F2 i Fabric eller P1 i Premium. Provversioner räknas inte.",
+        "Alla som ska läsa de färdiga rapporterna behöver en betald Power BI-licens, till exempel Pro. Det slipper ni först med kapaciteten F64 eller Premium. F2 räcker inte.",
+        "Den äldre, fristående Copilot-sidan i Power BI stängs den 15 januari 2027. Microsoft Copilot i Power BI ersätter den.",
       ] },
       { type: "h2", text: "Vad består prognosen av?" },
       { type: "p", text: "Dela upp nästa års försäljning i tre högar. Den första är kunder som redan köper av er. Den andra är affärer där det finns en kund, ett belopp och någon som arbetar med dem. Den tredje är resten." },
@@ -810,7 +928,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       { type: "ol", items: [
         "Kan ni klicka på en siffra i prognosen och visa vilka kunder och affärer den består av?",
         "Hur ofta uppdateras rapporterna, och vem får veta om uppdateringen misslyckas?",
-        "Vad kostar Copilot i Power BI för oss per månad, och vad behöver vi förbereda innan svaren går att lita på?",
+        "Vilken Copilot visar ni, vad kostar den för oss och vad behöver vi förbereda innan svaren går att lita på?",
       ] },
       { type: "p", text: "Den första är viktigast. Går det inte att klicka sig ner till en kund är det fortfarande ett blädderblock." },
       { type: "h2", text: "Thomas reflekterar" },
@@ -825,7 +943,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       { type: "links", items: [
         { label: "Microsoft: Power BI-rapporter för Business\u00A0Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/across-powerbi-apps-by-functional-area" },
         { label: "Microsoft: Installera och uppdatera rapporterna", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/across-powerbi-install-business-central-apps" },
-        { label: "Microsoft: Copilot i Power BI", href: "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" },
+        { label: "Microsoft: Licenser för rapporterna", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/across-powerbi-apps-faq" },
+        { label: "Microsoft: Så uppdateras data i Power BI", href: "https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data" },
+        { label: "Microsoft: Nya Microsoft Copilot i Power BI", href: "https://learn.microsoft.com/en-us/fabric/iq/connectors/copilot-power-bi-fabric" },
+        { label: "Microsoft: Copilot i Power BI-rapporter", href: "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" },
         { label: "Microsoft: Försäljnings- och lagerprognos", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/ui-extensions-sales-forecast" },
       ] },
     ],

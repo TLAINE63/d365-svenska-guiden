@@ -10,6 +10,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/tidsresan/stammer-ert-lagersaldo/": "2026-12-18",
   "/tidsresan/tror-ni-pa-er-saljprognos/": "2026-12-18",
   "/tidsresan/ringer-nagon-era-leads/": "2026-12-18",
+  "/tidsresan/vet-er-kundtjanst-var-teknikern-ar/": "2026-12-18",
   "/tidsresan/vad-gor-ni-om-kurvan-har-fel/": "2026-12-18",
   "/lankar-till-d365/": "2026-12-16",
   "/partner-update/": "2026-12-15",
