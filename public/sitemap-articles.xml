@@ -849,7 +849,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/tidsresan/stammer-ert-lagersaldo/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://d365.se/tidsresan/nar-ar-era-siffror-klara/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/tidsresan/tror-ni-pa-er-saljprognos/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
