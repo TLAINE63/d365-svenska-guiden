@@ -14,6 +14,8 @@ import IsvOrderDialog from "@/components/IsvOrderDialog";
 import ProgramNavigation from "@/components/ProgramNavigation";
 import { PARTNER_BOOKING_URL } from "@/data/organization";
 import isvOfferPdf from "@/assets/isv-erbjudande-2027.pdf.asset.json";
+import IsvMarketPulse, { IsvMarketPulseSummary, useIsvMarketPulse, ISV_MARKET_SNAPSHOT } from "@/components/isv/IsvMarketPulse";
+import { useIsvSolutions } from "@/hooks/useIsvSolutions";
 
 const breadcrumbs = [
   { name: "Hem", url: "https://d365.se/" },
@@ -44,6 +46,7 @@ const faqs = [
 ];
 
 const programSections = [
+  { id: "marknadspuls", label: "Marknadspuls" },
   { id: "for-isver", label: "Översikt" },
   { id: "isv-presentation", label: "Inspiration" },
   { id: "priser-innehall", label: "Prislista" },
@@ -111,6 +114,10 @@ const IsvProcessVisual = ({ compact = false }: { compact?: boolean }) => (
 );
 
 const IsvProgram = () => {
+  const market = useIsvMarketPulse();
+  const marketData = market.data ?? ISV_MARKET_SNAPSHOT;
+  const solutions = useIsvSolutions();
+  const vendorCount = new Set(solutions.map((s) => s.vendorSlug).filter(Boolean)).size;
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
@@ -118,7 +125,7 @@ const IsvProgram = () => {
         description="Visa er Dynamics 365-tilläggslösning med logotyp, webblänk och kontakt. ISV Presence 5 000 kr/år inkl. tre produkter, introduktionspris 3 500 kr första året."
         webPageSchema={false}
         canonicalPath="/isvprogram"
-        dateModified="2026-12-16"
+        dateModified="2026-12-18"
       />
       <BreadcrumbSchema items={breadcrumbs} />
       <WebPageSchema name="För ISV-leverantörer" description="ISV Presence för leverantörer av Dynamics 365-tilläggslösningar." url="https://d365.se/isvprogram/" />
@@ -183,12 +190,15 @@ const IsvProgram = () => {
                 </Dialog>
               </div>
             </div>
+            <IsvMarketPulseSummary data={marketData} solutionCount={solutions.length} vendorCount={vendorCount} live={market.isSuccess && !market.isPlaceholderData} />
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
               {["Synlighet hos både kunder och partners", "Produktinformation i rätt köpfas", "Underlag för dialog om relevanta behov"].map((text) => <li key={text} className="flex gap-2"><Check className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />{text}</li>)}
             </ul>
 
           </div>
         </section>
+
+        <IsvMarketPulse data={marketData} failed={market.isError} />
 
         <section id="for-isver" className="py-10 md:py-14 scroll-mt-64">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">

@@ -347,7 +347,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/partnerstatistik/": "2026-12-06",
   "/partnerprogram/": "2026-12-16",
   "/partnerprogram/affarsformedling/": "2026-12-16",
-  "/isvprogram/": "2026-12-16",
+  "/isvprogram/": "2026-12-18",
   "/redaktion/": "2026-12-15",
   "/underlag/": "2026-12-09",
   "/admin/": "2026-11-24",

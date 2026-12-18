@@ -1,3 +1,7 @@
+## Marknadspuls för ISV (Thomas 2026-12-18)
+- [x] Fyra verifierbara nyckeltal i inledningen, fördjupning direkt efter och menylänk. Återanvänder öppna 90-dagarstal och katalogens publicerade produkter, inga nya mätningar eller löften om leads.
+- [x] Fem tester godkända. Aktuella siffror, daterat reservunderlag vid hämtfel, diagram, ankarlänk och mobil utan sidöverbredd provade i webbläsaren.
+
 ## Nordisk profilering i profileringslänken (Thomas 2026-12-17)
 - [x] Profileringslänken på d365.se: kontor i Norge, Danmark och Finland, frågan om d365guide.com och egna engelska texter med AI-förslag för tomma fält. Fyra regeltester, fälten och AI-förslaget provade med testlänk på dator och mobil.
 - [ ] Själva sparandet är inte provat mot en riktig partner, eftersom det skapar en partner och skickar ett mejl till Thomas.
