@@ -27,6 +27,17 @@
       "description": "Business Central uppdateras två gånger om året. Det här händer med era anpassningar, så lång tid har ni på er och det här bör ni fråga partnern.",
       "heading": "Vem testar era anpassningar?",
       "lead": "Vi har besökt samma serverrum 2006, idag och 2036. Roger är påhittad. Det som står efter intervjuerna, om hur uppdateringarna fungerar idag, är kontrollerat."
+    },
+    {
+      "number": 3,
+      "slug": "stammer-ert-lagersaldo",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "draft",
+      "title": "Löpande inventering i Business Central | d365.se",
+      "description": "Måste ni stänga för att inventera? Så fungerar löpande räkning i Business Central, det här kräver den av er och det här bör ni fråga partnern.",
+      "heading": "Stämmer ert lagersaldo?",
+      "lead": "Vi har besökt samma lager 2006, idag och 2036. Annika är påhittad. Det som står efter intervjuerna, om hur löpande inventering fungerar idag, är kontrollerat."
     }
   ]
 }

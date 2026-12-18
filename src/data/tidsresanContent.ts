@@ -4,6 +4,9 @@ import img2036 from "@/assets/tidsresan/tidsresan-birgitta-2036.jpg.asset.json";
 import roger2006 from "@/assets/tidsresan/tidsresan-roger-2006.jpg.asset.json";
 import rogerIdag from "@/assets/tidsresan/tidsresan-roger-idag.jpg.asset.json";
 import roger2036 from "@/assets/tidsresan/tidsresan-roger-2036.jpg.asset.json";
+import annika2006 from "@/assets/tidsresan/tidsresan-annika-2006.jpg.asset.json";
+import annikaIdag from "@/assets/tidsresan/tidsresan-annika-idag.jpg.asset.json";
+import annika2036 from "@/assets/tidsresan/tidsresan-annika-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -41,6 +44,7 @@ export interface TidsresanContent {
 
 const size = { width: 1600, height: 846 };
 const rogerSize = { width: 1500, height: 892 };
+const annikaSize = { width: 1500, height: 892 };
 
 export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
   "vem-knappar-in-era-bestallningar": {
@@ -244,6 +248,95 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Större och mindre uppdateringar av Business Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/update-rollout-timeline" },
         { label: "Microsoft: Underhåll av appar och anpassningar", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/app-maintain" },
         { label: "Microsoft: Styrning av Copilot och agenter", href: "https://learn.microsoft.com/en-gb/dynamics365/business-central/enable-ai" },
+      ] },
+    ],
+  },
+  "stammer-ert-lagersaldo": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 28 december 2006",
+        heading: "Hon har stängt i tre dagar för att räkna",
+        image: { url: annika2006.url, ...annikaSize, alt: "Svartvitt foto av en ung kvinna i varselväst med skrivplatta på ett lager. Längst in står en pall inslagen i svart plast. AI-genererad bild." },
+        caption: "Lagret. Pallen längst in stod där när Annika började.",
+        place: "JÖNKÖPING.",
+        intro: "Annika, 30, är lagerchef på samma grossist som Birgitta och Roger.",
+        qa: [
+          { q: "Stämmer saldot?", a: "– Idag gör det det." },
+          { q: "Och i morgon?", a: "– Då öppnar vi." },
+          { q: "Hur vet säljarna vad som finns?", a: "– De ringer och frågar. Sedan säljer de det ändå." },
+          { q: "Vad är det på pallen längst in?", a: "– Det vet ingen. Vi räknar den som en." },
+        ],
+        verdict: "Saldot stämmer. En dag om året.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Hon stänger fortfarande i tre dagar",
+        image: { url: annikaIdag.url, ...annikaSize, alt: "Samma kvinna, tjugo år äldre, med en handdator. Pallen i svart plast står kvar och har fått en vit streckkodsetikett. AI-genererad bild." },
+        caption: "Samma lager idag. Pallen har fått en streckkod.",
+        place: "JÖNKÖPING.",
+        intro: "Annika, 50, har fått handdatorer på lagret.",
+        qa: [
+          { q: "Kan ni inte räkna lite i taget i stället?", a: "– Jo, systemet kan hålla reda på vad som ska räknas." },
+          { q: "Varför gör ni inte det?", a: "– Vi bad om att få det precis som förut. Och vi får smörgåstårta." },
+          { q: "Vad gör ni när saldot inte stämmer?", a: "– Letar på hyllan bredvid." },
+          { q: "Vet ni vad det är på pallen längst in?", a: "– Nej, men nu vet vi exakt var den står." },
+        ],
+        verdict: "Allt är uppmärkt. En del är känt.",
+      },
+      {
+        dateLabel: "Torsdag 18 december 2036",
+        heading: "Hon har inte stängt för att räkna på sju år",
+        image: { url: annika2036.url, ...annikaSize, alt: "Samma kvinna, nu gråhårig, med en kaffemugg. Den svarta pallen är öppnad och full av högar med gulnat papper. AI-genererad bild." },
+        caption: "Samma lager. Pallen är öppnad.",
+        place: "JÖNKÖPING.",
+        intro: "Annika, 60, har ett lager som räknar sig självt.",
+        qa: [
+          { q: "Stämmer saldot?", a: "– På allt utom toner. Där har vi fjorton pallar för mycket." },
+          { q: "Vem har beställt dem?", a: "– Fråga Roger." },
+          { q: "Vad var det på pallen längst in?", a: "– Inventeringslistorna från 2006." },
+          { q: "Och vad stod det på dem?", a: "– Att vi hade en pall för mycket." },
+        ],
+        verdict: "Nu stämmer saldot.",
+      },
+    ],
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Annika skulle kunna räkna lite i taget. I Business Central kan varje artikel få en räkneperiod, till exempel en gång i månaden eller en gång om året. Då går det att räkna de dyra och lättrörliga varorna ofta och resten mer sällan." },
+      { type: "p", text: "Systemet tar fram en lista över vad som står på tur. Personalen räknar, fyller i vad som faktiskt finns och bokför skillnaden." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "ul", items: [
+        "Listan kommer inte av sig själv. Någon måste köra funktionen, och någon måste ha tid att räkna.",
+        "Microsoft beskriver räkning med utskrivna listor och varnar för att det kan ta flera dagar innan de kommer tillbaka. Under tiden kan saldot ändras. Med inventeringsdokument kan flera dela på räkningen, men det fungerar inte för lagerplatser.",
+        "I december 2026 kan mobilappen läsa streckkoder, med kameran eller med en handdator som kör Android. Men stödet är till stor del byggt för att partnern ska göra en lösning av det. Fråga vad som ingår, och vad som kräver ett tillägg.",
+        "Använder ni lagerplatser behöver artikeln räknas på alla lagerplatser där den ligger. Annars blir räkningen fel när den bokförs.",
+      ] },
+      { type: "h2", text: "Får vi sluta stänga?" },
+      { type: "p", text: "Lagen om inventering av varulager är en skattelag. Den kräver att varje post i lagret inventeras, men säger inte att allt måste räknas samma dag. Räknar ni före balansdagen måste värdet gå att justera på ett tillfredsställande sätt för det som händer fram till dess. Det ställer krav på att in- och utleveranser bokförs löpande. Kom överens med revisorn innan ni slopar årsinventeringen." },
+      { type: "h2", text: "En streckkod är inte ordning" },
+      { type: "p", text: "Pallen längst in är uppmärkt, sökbar och finns på rätt plats i systemet. Ingen vet vad det är. De flesta lager har nog några sådana artiklar: utgångna, dubbla eller upplagda av någon som har slutat." },
+      { type: "p", text: "Följer de med till det nya systemet blir de bara lättare att hitta. Gå igenom artikelregistret före bytet och fråga vad som inte har sålts på två år." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv hur vi räknar en del av lagret varje vecka medan det är öppet: vem får listan, hur registreras antalet och vad händer när saldot inte stämmer?" },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Kan ni visa en räkning på en handdator, från lista till bokförd skillnad?",
+        "Vad av det ingår i Business Central, och vad är ett tillägg med egen kostnad?",
+        "Hur ser vi varför saldot blev fel, och inte bara att det blev fel?",
+      ] },
+      { type: "p", text: "Den tredje är viktigast. Att rätta saldot är lätt. Att slippa rätta samma sak nästa månad är svårare." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Det är lätt att förväxla en streckkod med ordning. Så här skulle jag fråga ledningsgruppen: hur mycket av verksamheten har ni digitaliserat, och hur mycket har bara fått en streckkod?" },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Gör en behovsanalys för affärssystem", href: "/ERPbehovsanalys/" },
+        { label: "Stöd till er kravspecifikation", href: "/kravspecifikation/" },
+        { label: "Tilläggslösningar för Business Central", href: "/tillagg/business-central/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Räkna och justera lager", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-count-adjust-reclassify" },
+        { label: "Microsoft: Streckkoder i mobilappen", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-mobile-app-barcode-scanning" },
+        { label: "Riksdagen: Lag (1955:257) om inventering av varulager för inkomstbeskattningen", href: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1955257-om-inventering-av-varulager-for_sfs-1955-257/" },
       ] },
     ],
   },

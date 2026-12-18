@@ -1,3 +1,7 @@
+## Tidsresan del 3 (Thomas 2026-12-18)
+- [x] Del 3 "Stämmer ert lagersaldo?" inlagd som utkast med text enligt instruktionens senaste version och tre bilder. Provad i förhandsvisningen på dator och mobil; finns inte i sajtkarta, llms.txt eller under Fler delar i serien.
+- [ ] Publicering av del 3 väntar på Thomas granskning och besked; därefter kontroll enligt instruktionens lista.
+
 ## Marknadspuls för ISV (Thomas 2026-12-18)
 - [x] Fyra verifierbara nyckeltal i inledningen, fördjupning direkt efter och menylänk. Återanvänder öppna 90-dagarstal och katalogens publicerade produkter, inga nya mätningar eller löften om leads.
 - [x] Fem tester godkända. Aktuella siffror, daterat reservunderlag vid hämtfel, diagram, ankarlänk och mobil utan sidöverbredd provade i webbläsaren.
