@@ -70,13 +70,13 @@ export default function TidsresanDel() {
       </Helmet>
       <Navbar />
       <main className="nav-offset">
-        <article data-article={part.slug} className="container mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <article data-article={part.slug} className="container mx-auto max-w-6xl px-4 py-8 sm:py-12">
           {draft && <DraftNotice />}
           <p className="text-sm text-muted-foreground">
             <Link to="/tidsresan/" className="hover:text-primary">Tidsresan</Link> <span aria-hidden="true">/</span> Del {part.number}
           </p>
           <h1 className="mt-3 text-3xl font-bold leading-tight text-foreground sm:text-5xl">{part.heading}</h1>
-          <p className="mt-4 text-lg leading-relaxed text-foreground sm:text-xl">{part.lead}</p>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-foreground sm:text-xl">{part.lead}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <User className="h-4 w-4" aria-hidden="true" />
@@ -88,29 +88,31 @@ export default function TidsresanDel() {
             </span>
           </div>
 
-          <div className="mt-8 space-y-6">
-            {content.interviews.map((interview, i) => (
-              <TidsresanInterviewBlock key={interview.heading} interview={interview} eager={i === 0} position={i + 1} />
-            ))}
-          </div>
+          <div className="mx-auto max-w-3xl">
+            <div className="mt-8 space-y-6">
+              {content.interviews.map((interview, i) => (
+                <TidsresanInterviewBlock key={interview.heading} interview={interview} eager={i === 0} position={i + 1} />
+              ))}
+            </div>
 
-          <div className="mt-10">
-            <TidsresanBody blocks={content.body} statusDate={content.statusDate} />
+            <div className="mt-10">
+              <TidsresanBody blocks={content.body} statusDate={content.statusDate} />
+            </div>
+            {more.length > 0 && (
+              <section className="mt-10" aria-labelledby="tidsresan-fler-delar">
+                <h2 id="tidsresan-fler-delar" className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">Fler delar i serien</h2>
+                <ul className="mt-4 space-y-3 text-base sm:text-lg">
+                  {more.map((p) => (
+                    <li key={p.slug}>
+                      <span className="text-muted-foreground">Del {p.number}: </span>
+                      <Link to={tidsresanPath(p.slug)} className="font-medium text-primary underline underline-offset-4 hover:no-underline">{p.heading}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <TidsresanAuthorCard />
           </div>
-          {more.length > 0 && (
-            <section className="mt-10" aria-labelledby="tidsresan-fler-delar">
-              <h2 id="tidsresan-fler-delar" className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">Fler delar i serien</h2>
-              <ul className="mt-4 space-y-3 text-base sm:text-lg">
-                {more.map((p) => (
-                  <li key={p.slug}>
-                    <span className="text-muted-foreground">Del {p.number}: </span>
-                    <Link to={tidsresanPath(p.slug)} className="font-medium text-primary underline underline-offset-4 hover:no-underline">{p.heading}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <TidsresanAuthorCard />
         </article>
       </main>
       <Footer />

@@ -981,7 +981,10 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
 
 ## Tidsresan (Thomas 2026-12-18)
+- [ ] Granska huvudrubrikernas bredd på hela d365.se i desktopvy per sidtyp och redovisa vad som bör justeras; ändra inte övriga sidors layout utan nytt besked.
+- [x] Tidsresans gemenska artikelformat: huvudrubrik i sajtens fulla innehållsbredd på desktop, smalare artikelkropp; båda delarna kontrollerade vid 1280 och 390 px, huvudrubriken på en rad i desktop.
 - [x] Del 2 /tidsresan/vem-testar-era-anpassningar/ (Roger) inlagd och publicerad på Thomas besked 2026-12-18; delarna länkar till varandra under "Fler delar i serien"; mittenintervjuerna dateras "Idag"; del 1 har verkligt publiceringsdatum 2026-12-18.
+- [x] Publicering av del 2 verifierad på d365.se 2026-12-18: rätt titel, canonical, H1, text, bildmärkningar, strukturerade data och länk från del 1; samlingssida, sajtkarta och llms.txt uppdaterade. Adressen utan snedstreck har samma kvarstående avvikelse som del 1.
 - [ ] Delarna 3–6 (lagerchefen, ekonomichefen, säljaren, ledningsgruppen) väntar på Thomas texter och bilder. LinkedIn: ett inlägg per torsdag 2027-01-14 till 2027-02-18.
 - [x] Birgitta-intervjuerna följer PDF-filens tidningsutseende med riktig text: tidningshuvud, datum, serifrubrik, bild, två spalter, bedömning och avsändare. Alla tre kontrollerade på dator och mobil; fem befintliga tester gröna. Publicering av utseendet återstår.
 - [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
