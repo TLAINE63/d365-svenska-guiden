@@ -17,7 +17,12 @@ export interface TidsresanInterview {
 
 export type TidsresanBlock =
   | { type: "h2"; text: string }
+  | { type: "h3"; text: string }
   | { type: "p"; text: string }
+  /** Stycke som inleds med etiketten "Läget i <statusDate>:". */
+  | { type: "status"; text: string }
+  /** Faktaruta med rubriken "Läget i <statusDate>". */
+  | { type: "statusBox"; items: string[] }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "quote"; text: string }
@@ -26,6 +31,8 @@ export type TidsresanBlock =
 export interface TidsresanContent {
   /** Tre intervjuer i ordningen 2006, idag, 2036. Den mittersta bilden används på kort och vid delning. */
   interviews: [TidsresanInterview, TidsresanInterview, TidsresanInterview];
+  /** Månad och år då uppgifterna senast kontrollerades. Ändras på ett ställe; "{statusDate}" i texten byts mot värdet. */
+  statusDate: string;
   body: TidsresanBlock[];
 }
 
@@ -83,23 +90,31 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         verdict: "Hon hade rätt redan 2006.",
       },
     ],
+    statusDate: "december 2026",
     body: [
       { type: "h2", text: "Vad går redan idag?" },
       { type: "p", text: "Systemet som kan läsa mejlen finns att köpa. I Dynamics 365 Business Central heter funktionen Sales Order Agent, och Microsoft listar den som allmänt tillgänglig. Jag har valt den som exempel för att den går att granska: Microsoft publicerar både vad den klarar och vad den inte klarar. Väljer ni ett annat system kan ni ställa samma frågor." },
       { type: "p", text: "Kunden skriver som vanligt, i löptext eller med en bifogad pdf eller bild. Agenten bevakar brevlådan, letar upp kunden, tolkar vilka artiklar som efterfrågas och skapar en offert. När kunden har godkänt görs offerten om till order. Det går också att ställa in så att ordern skapas direkt, utan att kunden först får en offert. Lagertillgången kan kontrolleras på vägen, men det är en inställning som någon måste slå på." },
       { type: "p", text: "Inget mejl går ut till kunden utan att en medarbetare har granskat och godkänt det. Det är inget ni kan välja bort. Birgitta behövs alltså, men till något annat än att knappa in det kunden redan har skrivit." },
       { type: "h2", text: "Det säljdemon kanske inte tar upp" },
-      { type: "ul", items: [
-        "Kunden känns igen på avsändarens mejladress. Saknas adressen på kontaktkortet, eller om en säljare vidarebefordrar mejlet, får någon koppla rätt kund för hand.",
-        "Högst 15 artikelrader per dokument. För en grossist med långa beställningar kan det vara avgörande.",
-        "Säljer ni i storlekar eller färger? Då säger Microsofts sidor emot varandra: en anger att agenten lämnar variantkoden tom, en nyare att den matchar varianter. Låt partnern visa det med era artiklar.",
-        "Den hanterar bara artikelrader. Frakt och avgifter som egna rader får en medarbetare lägga till.",
-        "Agenten förhandlar inte. Priset kommer från affärssystemet, och önskemål om rabatt lämnas över till en människa.",
-        "Den kan ändra i en offert, men inte i en order som redan är skapad.",
-        "Den läser bara mejl. Det som kommer via EDI, portal eller telefon går en annan väg.",
-        "Användningen kostar. Agenten förbrukar Copilot Credits, och tar de slut stannar mejlhanteringen tills de har fyllts på.",
+      { type: "p", text: "Agenten byggs ut hela tiden, så be partnern visa hur det ser ut just nu. Här är frågorna och vad Microsofts egen dokumentation säger i {statusDate}." },
+      { type: "h3", text: "Hur känner den igen kunden?" },
+      { type: "p", text: "På avsändarens mejladress, och det är ett medvetet säkerhetsval. Saknas adressen på kontaktkortet, eller vidarebefordrar en säljare mejlet, får någon koppla rätt kund för hand." },
+      { type: "h3", text: "Vad händer med pris och rabatt?" },
+      { type: "p", text: "Agenten förhandlar inte. Priset kommer från affärssystemet, och önskemål om rabatt lämnas över till en människa." },
+      { type: "h3", text: "Vad kostar det?" },
+      { type: "p", text: "Agenten förbrukar Copilot Credits. Tar de slut stannar mejlhanteringen tills de har fyllts på. Be om en kalkyl för er ordervolym." },
+      { type: "h3", text: "Klarar den era beställningar?" },
+      { type: "statusBox", items: [
+        "Högst 15 artikelrader per dokument.",
+        "Bara artikelrader. Frakt och avgifter som egna rader får en medarbetare lägga till.",
+        "Den kan ändra en offert, men inte en order som redan är skapad.",
+        "Storlekar och färger (varianter): Microsofts sidor säger emot varandra.",
+        "Bara mejl, inte EDI, portal eller telefon.",
       ] },
-      { type: "p", text: "Sedan är det språket. En av Microsofts sidor anger svenska som ett språk med stöd. En annan, om hur agenten ställs in, räknar upp de validerade språken utan att svenska finns med. Be om en demo med era egna mejl, på svenska och med kundernas egna förkortningar." },
+      { type: "p", text: "Gränserna flyttas. Lägg därför era tio längsta och rörigaste beställningar framför partnern och se vad som händer." },
+      { type: "h3", text: "Förstår den svenska?" },
+      { type: "status", text: "Microsofts sidor ger olika besked. Be om en demo med era egna mejl, på svenska och med kundernas egna förkortningar." },
       { type: "h2", text: "Hur kommer era beställningar in?" },
       { type: "p", text: "Mejl är bara en av vägarna. Stora kunder skickar ofta via EDI, andra beställer i en webbshop eller kundportal, och en del ringer. Enligt SCB sålde 31 procent av företagen med minst tio anställda via webben under 2025 och 11 procent via EDI. Tillsammans stod de kanalerna för 26 procent av omsättningen." },
       { type: "p", text: "Resten kom in på andra sätt. SCB:s siffror gäller alla sorters företag och säger inte hur mycket som är mejl eller telefon. Så räkna själva: ta en vanlig vecka och dela upp era order efter hur de kom in. Är det få mejl är det här inte er viktigaste fråga. Och för stora kunder som beställer ofta är EDI troligen fortfarande ett bättre svar." },

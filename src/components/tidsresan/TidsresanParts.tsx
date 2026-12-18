@@ -57,15 +57,28 @@ export function TidsresanInterviewBlock({ interview, eager, position }: { interv
 
 const linkClass = "font-medium text-primary underline underline-offset-4 hover:no-underline";
 
-export function TidsresanBody({ blocks }: { blocks: TidsresanBlock[] }) {
+export function TidsresanBody({ blocks, statusDate }: { blocks: TidsresanBlock[]; statusDate: string }) {
+  const dated = (text: string) => nowrapBrand(text.split("{statusDate}").join(statusDate));
+  const statusLabel = `Läget i ${statusDate}`;
   return (
     <div className="space-y-5 text-base leading-relaxed text-foreground sm:text-lg">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "h2":
             return <h2 key={i} className="!mt-10 text-2xl font-bold leading-tight sm:text-3xl">{b.text}</h2>;
+          case "h3":
+            return <h3 key={i} className="!mt-8 text-xl font-bold leading-snug sm:text-2xl">{b.text}</h3>;
           case "p":
-            return <p key={i}>{nowrapBrand(b.text)}</p>;
+            return <p key={i}>{dated(b.text)}</p>;
+          case "status":
+            return <p key={i}><strong className="font-semibold">{statusLabel}:</strong> {dated(b.text)}</p>;
+          case "statusBox":
+            return (
+              <aside key={i} aria-label={statusLabel} className="border-l-4 border-primary bg-secondary px-5 py-4">
+                <p className="font-semibold">{statusLabel}</p>
+                <ul className="mt-2 list-disc space-y-2 pl-5">{b.items.map((t) => <li key={t}>{dated(t)}</li>)}</ul>
+              </aside>
+            );
           case "ul":
             return <ul key={i} className="list-disc space-y-2 pl-6">{b.items.map((t) => <li key={t}>{nowrapBrand(t)}</li>)}</ul>;
           case "ol":

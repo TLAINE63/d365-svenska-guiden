@@ -94,7 +94,7 @@ export default function TidsresanDel() {
           </div>
 
           <div className="mt-10">
-            <TidsresanBody blocks={content.body} />
+            <TidsresanBody blocks={content.body} statusDate={content.statusDate} />
           </div>
           <TidsresanAuthorCard />
         </article>
