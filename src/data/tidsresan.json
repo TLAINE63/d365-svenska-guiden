@@ -38,6 +38,17 @@
       "description": "Måste ni stänga för att inventera? Så fungerar löpande räkning i Business Central, det här kräver den av er och det här bör ni fråga partnern.",
       "heading": "Stämmer ert lagersaldo?",
       "lead": "Vi har besökt samma lager 2006, idag och 2036. Annika är påhittad. Det som står efter intervjuerna, om hur löpande inventering fungerar idag, är kontrollerat."
+    },
+    {
+      "number": 4,
+      "slug": "nar-ar-era-siffror-klara",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "draft",
+      "title": "Månadsbokslut i Business Central: vad går redan idag? | d365.se",
+      "description": "Blir månadsbokslutet klart av sig självt? Så fungerar bankavstämning med Copilot i Business Central, det här gör ni själva och det här bör ni fråga partnern.",
+      "heading": "När är era siffror klara?",
+      "lead": "Vi har besökt samma ekonomiavdelning 2006, idag och 2036. Mats är påhittad. Det som står efter intervjuerna, om hur bokslut och bankavstämning fungerar idag, är kontrollerat."
     }
   ]
 }
