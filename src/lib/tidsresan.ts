@@ -24,6 +24,11 @@ export function publishedParts(parts: TidsresanPart[] = TIDSRESAN_PARTS): Tidsre
   return parts.filter((p) => p.status === "published").sort((a, b) => b.number - a.number);
 }
 
+/** Samlingssidans läsordning börjar med del 1 och följer delnumren. */
+export function partsInReadingOrder(parts: TidsresanPart[]): TidsresanPart[] {
+  return [...parts].sort((a, b) => a.number - b.number);
+}
+
 /** Samlingssidan och menylänken finns först när minst en del är publicerad. */
 export function isSeriesPublic(parts: TidsresanPart[] = TIDSRESAN_PARTS): boolean {
   return publishedParts(parts).length > 0;

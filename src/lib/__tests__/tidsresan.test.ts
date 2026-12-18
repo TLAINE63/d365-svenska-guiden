@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardSentence, isSeriesPublic, leftColumnCount, otherParts, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
+import { cardSentence, isSeriesPublic, leftColumnCount, otherParts, partBySlug, partsInReadingOrder, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
 import { isPreviewHost } from "@/lib/previewHost";
 
 const part = (number: number, status: TidsresanPart["status"]): TidsresanPart => ({
@@ -11,6 +11,13 @@ describe("Tidsresan: utkast är aldrig publika", () => {
   it("visar bara publicerade delar, nyast först", () => {
     const parts = [part(1, "published"), part(2, "draft"), part(3, "published")];
     expect(publishedParts(parts).map((p) => p.number)).toEqual([3, 1]);
+  });
+
+  it("visar samlingssidans publicerade delar i läsordning 1 till 9", () => {
+    const parts = [9, 3, 7, 1, 6, 4, 8, 2, 5].map((n) => part(n, "published"));
+    parts.push(part(10, "draft"));
+    expect(partsInReadingOrder(publishedParts(parts)).map((p) => p.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(parts[0].number).toBe(9);
   });
 
   it("håller samlingssidan stängd tills en del är publicerad", () => {
