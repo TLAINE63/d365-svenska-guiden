@@ -1,6 +1,9 @@
 import img2006 from "@/assets/tidsresan/tidsresan-birgitta-2006.jpg.asset.json";
 import imgIdag from "@/assets/tidsresan/tidsresan-birgitta-idag.jpg.asset.json";
 import img2036 from "@/assets/tidsresan/tidsresan-birgitta-2036.jpg.asset.json";
+import roger2006 from "@/assets/tidsresan/tidsresan-roger-2006.jpg.asset.json";
+import rogerIdag from "@/assets/tidsresan/tidsresan-roger-idag.jpg.asset.json";
+import roger2036 from "@/assets/tidsresan/tidsresan-roger-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -31,12 +34,13 @@ export type TidsresanBlock =
 export interface TidsresanContent {
   /** Tre intervjuer i ordningen 2006, idag, 2036. Den mittersta bilden används på kort och vid delning. */
   interviews: [TidsresanInterview, TidsresanInterview, TidsresanInterview];
-  /** Månad och år då uppgifterna senast kontrollerades. Ändras på ett ställe; "{statusDate}" i texten byts mot värdet. */
-  statusDate: string;
+  /** Månad och år då uppgifterna senast kontrollerades. Ändras på ett ställe; "{statusDate}" i texten byts mot värdet. Krävs bara när delen använder status-block. */
+  statusDate?: string;
   body: TidsresanBlock[];
 }
 
 const size = { width: 1600, height: 846 };
+const rogerSize = { width: 1500, height: 892 };
 
 export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
   "vem-knappar-in-era-bestallningar": {
@@ -58,7 +62,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         verdict: "Systemet fungerar. Särskilt Birgitta.",
       },
       {
-        dateLabel: "Torsdag 14 januari 2027",
+        dateLabel: "Idag",
         heading: "Hon knappar fortfarande in beställningarna",
         image: { url: imgIdag.url, ...size, alt: "Samma kvinna, tjugo år äldre, vid samma skrivbord med två platta skärmar, tangentbord och en vit kaffemugg. AI-genererad bild." },
         caption: "Samma skrivbord idag. Faxen står i förrådet.",
@@ -145,6 +149,101 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Inställning av Sales Order Agent", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/sales-order-agent-setup" },
         { label: "Microsoft: Språk och länder för Copilot och agenter", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/copilot-agents-region-language-availability" },
         { label: "SCB: It-användning i företag 2026", href: "https://www.scb.se/hitta-statistik/statistik-efter-amne/forskning-och-det-digitala-samhallet/det-digitala-samhallet/it-anvandning-i-foretag/pong/statistiknyhet/it-anvandning-i-foretag-2026" },
+      ] },
+    ],
+  },
+  "vem-testar-era-anpassningar": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 30 november 2006",
+        heading: "Han vet exakt var servern står",
+        image: { url: roger2006.url, ...rogerSize, alt: "Svartvitt foto av en ung man i rutig skjorta bredvid ett serverrack fullt av kablar och en stor skrivare. AI-genererad bild." },
+        caption: "Serverrummet. Där stod städvagnen förut.",
+        place: "JÖNKÖPING.",
+        intro: "Roger, 32, är it-chef på samma grossist som Birgitta på ordern.",
+        qa: [
+          { q: "Var står servern?", a: "– Här. Det är den som låter." },
+          { q: "Vad händer om den stannar?", a: "– Då ringer de mig." },
+          { q: "Och när du har semester?", a: "– Då ringer de mig." },
+          { q: "När uppgraderade ni affärssystemet senast?", a: "– 2001. Det gick bra, så vi har inte gjort om det." },
+        ],
+        verdict: "Allt är under kontroll. Kontrollen heter Roger.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Han har ingen aning om var servern står",
+        image: { url: rogerIdag.url, ...rogerSize, alt: "Samma man, tjugo år äldre, i samma rum. I racket står kartonger, en julbock och julpynt. Skrivaren är kvar. AI-genererad bild." },
+        caption: "Samma rum idag. Servern har flyttat ut och julbocken in.",
+        place: "JÖNKÖPING.",
+        intro: "Roger, 52, har tömt serverrummet.",
+        qa: [
+          { q: "Var står servern?", a: "– Ingen aning." },
+          { q: "Oroar det dig?", a: "– Mindre än när jag visste." },
+          { q: "När uppgraderar ni affärssystemet?", a: "– Två gånger om året. Vi får välja dag." },
+          { q: "Och alla era anpassningar?", a: "– De följde med. Vi ville ju ha det precis som förut." },
+          { q: "Vad händer med dem vid nästa uppdatering?", a: "– Det får vi veta i april." },
+        ],
+        verdict: "Servern är borta. Anpassningarna är kvar.",
+      },
+      {
+        dateLabel: "Torsdag 4 december 2036",
+        heading: "Han är chef över elva som aldrig går hem",
+        image: { url: roger2036.url, ...rogerSize, alt: "Samma man, nu gråhårig, med en telefon mot örat. Racket är fullt av rosa pelargoner och skrivaren är kvar. AI-genererad bild." },
+        caption: "Samma rum. Birgittas pelargoner trivs i racket.",
+        place: "JÖNKÖPING.",
+        intro: "Roger, 62, ansvarar för företagets AI-agenter.",
+        qa: [
+          { q: "Vad gör du om dagarna?", a: "– Bestämmer vad agenterna inte får göra." },
+          { q: "Har de gjort det ändå?", a: "– En beställde fjorton pallar toner. Den hade förstått att skrivaren var viktig." },
+          { q: "Finns skrivaren kvar?", a: "– Skrivaren överlever oss alla." },
+          { q: "Vad händer när du har semester?", a: "– Då ringer de mig." },
+        ],
+        verdict: "Kontrollen heter fortfarande Roger.",
+      },
+    ],
+    body: [
+      { type: "h2", text: "Vad gäller idag?" },
+      { type: "p", text: "Roger har rätt i att han slipper servern. Business Central som molntjänst får två större uppdateringar om året, i april och oktober, och mindre uppdateringar övriga månader. Ni väljer inte om, men till viss del när." },
+      { type: "ul", items: [
+        "I fem månader kan ni själva välja dag för den större uppdateringen.",
+        "Sedan följer en månad då den inte längre går att skjuta upp.",
+        "Därefter genomförs den. Anpassningar och tillägg som stoppar uppdateringen kan då avinstalleras automatiskt.",
+      ] },
+      { type: "p", text: "Uppgifterna i en avinstallerad anpassning raderas inte, och de går att få tillbaka när en fungerande version har installerats. Men Microsoft varnar själva för att viktiga uppgifter troligen inte registreras som de ska under tiden." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "ul", items: [
+        "Partnern ansvarar för att hålla sina anpassningar uppdaterade, enligt Microsoft. Vad det arbetet kostar er framgår av ert avtal med partnern, inte av Microsofts prislista.",
+        "En månad före varje större uppdatering går det att prova den nya versionen i en testmiljö. Den innehåller bara påhittade exempeldata. Fråga partnern när och hur ni kan testa med era egna.",
+        "Misslyckas uppdateringen återställs den gamla versionen, och ett nytt försök görs efter sju dagar. Besked om felet skickas till de adresser som är inlagda i administrationen. Se till att någon läser dem, även i juli.",
+        "Stoppar en anpassning en kritisk säkerhetsuppdatering kan den avinstalleras inom 14 dagar.",
+      ] },
+      { type: "h2", text: "Ta inte med er allt" },
+      { type: "p", text: "”Vi ville ju ha det precis som förut”, säger Roger. Varje anpassning ni tar med ska fungera i april och oktober, år efter år. Gå igenom listan före bytet och be verksamheten förklara vad var och en gör. Vet ingen längre varför den finns kan den troligen stanna kvar." },
+      { type: "p", text: "Anpassningar är inte fel. En grossist kan ha sådant som är värt att betala för varje år. Men då ska det vara ett val, och kostnaden ska vara känd." },
+      { type: "h2", text: "Och agenterna?" },
+      { type: "p", text: "Elva agenter på it-avdelningen är vår gissning om 2036. Men redan idag har AI-agenterna i Business Central egna behörigheter, ungefär som en användare. Det styr vad de kommer åt. Vem hos er som bestämmer det, och vem som märker om något blir fel, får ni lösa själva." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv hur våra anpassningar testas inför varje större uppdatering: vem som gör det, när det sker, vad vi själva behöver göra och vad det kostar per år." },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Vilka av anpassningarna behöver vi första dagen, och vilka kan vänta?",
+        "Vem får beskedet när en uppdatering misslyckas, och vad händer då?",
+        "Vad betalade era kunder för de två senaste uppdateringarna?",
+      ] },
+      { type: "p", text: "Be om en referenskund och ställ den tredje frågan där också." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "När jag började med affärssystem kördes de på en dator man kunde peka på. Få saknar nog serverrummet. Listan över anpassningar förtjänar däremot samma uppmärksamhet som servern en gång fick." },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Stöd till er kravspecifikation", href: "/kravspecifikation/" },
+        { label: "Support och förvaltning av Dynamics 365", href: "/guider/dynamics-365-support-forvaltning/" },
+        { label: "Läs mer om Business Central", href: "/businesscentral/" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Större och mindre uppdateringar av Business Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/administration/update-rollout-timeline" },
+        { label: "Microsoft: Underhåll av appar och anpassningar", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/app-maintain" },
+        { label: "Microsoft: Styrning av Copilot och agenter", href: "https://learn.microsoft.com/en-gb/dynamics365/business-central/enable-ai" },
       ] },
     ],
   },

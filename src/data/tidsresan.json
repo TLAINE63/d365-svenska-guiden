@@ -9,13 +9,24 @@
     {
       "number": 1,
       "slug": "vem-knappar-in-era-bestallningar",
-      "publishedAt": "2027-01-14",
+      "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-18",
       "status": "published",
       "title": "Kan affärssystemet läsa kundernas beställningar? | d365.se",
       "description": "Ett affärssystem kan idag läsa kundens mejl och föreslå en order. Det här klarar det, det här klarar det inte, och det här bör ni fråga partnern.",
       "heading": "Vem knappar in era beställningar?",
       "lead": "Vi har besökt samma orderkontor 2006, idag och 2036. Birgitta är påhittad. Det som står efter intervjuerna, om vad som går redan idag, är kontrollerat."
+    },
+    {
+      "number": 2,
+      "slug": "vem-testar-era-anpassningar",
+      "publishedAt": "2026-12-18",
+      "updatedAt": null,
+      "status": "published",
+      "title": "Uppdateringar i Business Central: vem testar? | d365.se",
+      "description": "Business Central uppdateras två gånger om året. Det här händer med era anpassningar, så lång tid har ni på er och det här bör ni fråga partnern.",
+      "heading": "Vem testar era anpassningar?",
+      "lead": "Vi har besökt samma serverrum 2006, idag och 2036. Roger är påhittad. Det som står efter intervjuerna, om hur uppdateringarna fungerar idag, är kontrollerat."
     }
   ]
 }

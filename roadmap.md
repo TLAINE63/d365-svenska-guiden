@@ -981,6 +981,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
 
 ## Tidsresan (Thomas 2026-12-18)
+- [x] Del 2 /tidsresan/vem-testar-era-anpassningar/ (Roger) inlagd och publicerad på Thomas besked 2026-12-18; delarna länkar till varandra under "Fler delar i serien"; mittenintervjuerna dateras "Idag"; del 1 har verkligt publiceringsdatum 2026-12-18.
+- [ ] Delarna 3–6 (lagerchefen, ekonomichefen, säljaren, ledningsgruppen) väntar på Thomas texter och bilder. LinkedIn: ett inlägg per torsdag 2027-01-14 till 2027-02-18.
 - [x] Birgitta-intervjuerna följer PDF-filens tidningsutseende med riktig text: tidningshuvud, datum, serifrubrik, bild, två spalter, bedömning och avsändare. Alla tre kontrollerade på dator och mobil; fem befintliga tester gröna. Publicering av utseendet återstår.
 - [x] Samlingssida /tidsresan/ och del 1 /tidsresan/vem-knappar-in-era-bestallningar/ byggda datadrivet. Thomas har godkänt publicering och del 1 har status published.
 - [x] Utkast och tom samlingssida saknas i meny, sajtkarta, llms.txt och förrendering; syns bara i förhandsvisningen.

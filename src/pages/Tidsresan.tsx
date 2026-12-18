@@ -46,7 +46,7 @@ export default function Tidsresan() {
                 <li key={part.slug}>
                   <Link to={tidsresanPath(part.slug)} className="group block h-full bg-secondary">
                     {image && (
-                      <img src={image.url} alt={image.alt} width={image.width} height={image.height} decoding="async" className="h-auto w-full" />
+                      <img src={image.url} alt={image.alt} width={image.width} height={image.height} decoding="async" className="aspect-[1600/846] h-auto w-full object-cover" />
                     )}
                     <div className="p-5">
                       <p className="text-xs font-bold uppercase tracking-wider text-primary">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardSentence, isSeriesPublic, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
+import { cardSentence, isSeriesPublic, otherParts, partBySlug, publishedParts, type TidsresanPart } from "@/lib/tidsresan";
 import { isPreviewHost } from "@/lib/previewHost";
 
 const part = (number: number, status: TidsresanPart["status"]): TidsresanPart => ({
@@ -30,6 +30,13 @@ describe("Tidsresan: utkast är aldrig publika", () => {
     expect(isPreviewHost("www.d365.se")).toBe(false);
     expect(isPreviewHost("d365-svenska-guiden.lovable.app")).toBe(false);
     expect(isPreviewHost("id-preview--d9e90f0f-f133-4101-acbb-fd63a5b8b573.lovable.app")).toBe(true);
+  });
+
+  it("länkar bara till andra publicerade delar under Fler delar i serien", () => {
+    const parts = [part(1, "published"), part(2, "published"), part(3, "draft")];
+    expect(otherParts("del-1", parts).map((p) => p.number)).toEqual([2]);
+    expect(otherParts("del-2", parts).map((p) => p.number)).toEqual([1]);
+    expect(otherParts("del-1", [part(1, "published"), part(2, "draft")])).toEqual([]);
   });
 
   it("tar första meningen till kortet", () => {

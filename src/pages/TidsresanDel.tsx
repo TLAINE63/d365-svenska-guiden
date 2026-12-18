@@ -7,7 +7,7 @@ import SEOHead from "@/components/SEOHead";
 import NotFound from "@/pages/NotFound";
 import { DraftNotice, TidsresanAuthorCard, TidsresanBody, TidsresanInterviewBlock } from "@/components/tidsresan/TidsresanParts";
 import { TIDSRESAN_CONTENT } from "@/data/tidsresanContent";
-import { partBySlug, tidsresanPath } from "@/lib/tidsresan";
+import { otherParts, partBySlug, tidsresanPath } from "@/lib/tidsresan";
 import { onPreviewHost } from "@/lib/previewHost";
 
 const ORIGIN = "https://d365.se";
@@ -20,6 +20,7 @@ export default function TidsresanDel() {
   if (!part || !content) return <NotFound />;
 
   const draft = part.status !== "published";
+  const more = otherParts(part.slug);
   const path = tidsresanPath(part.slug);
   const url = `${ORIGIN}${path}`;
   const share = content.interviews[1].image;
@@ -96,6 +97,19 @@ export default function TidsresanDel() {
           <div className="mt-10">
             <TidsresanBody blocks={content.body} statusDate={content.statusDate} />
           </div>
+          {more.length > 0 && (
+            <section className="mt-10" aria-labelledby="tidsresan-fler-delar">
+              <h2 id="tidsresan-fler-delar" className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">Fler delar i serien</h2>
+              <ul className="mt-4 space-y-3 text-base sm:text-lg">
+                {more.map((p) => (
+                  <li key={p.slug}>
+                    <span className="text-muted-foreground">Del {p.number}: </span>
+                    <Link to={tidsresanPath(p.slug)} className="font-medium text-primary underline underline-offset-4 hover:no-underline">{p.heading}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <TidsresanAuthorCard />
         </article>
       </main>

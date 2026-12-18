@@ -36,6 +36,11 @@ export function partBySlug(slug: string | undefined, includeDrafts = false, part
   return part.status === "published" || includeDrafts ? part : null;
 }
 
+/** Övriga publicerade delar till "Fler delar i serien", i nummerordning. Utkast länkas aldrig. */
+export function otherParts(slug: string, parts: TidsresanPart[] = TIDSRESAN_PARTS): TidsresanPart[] {
+  return publishedParts(parts).filter((p) => p.slug !== slug).sort((a, b) => a.number - b.number);
+}
+
 export const tidsresanPath = (slug?: string) => (slug ? `/tidsresan/${slug}/` : "/tidsresan/");
 
 /** Kortets enda mening: beskrivningens första. */

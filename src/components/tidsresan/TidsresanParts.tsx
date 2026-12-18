@@ -57,7 +57,7 @@ export function TidsresanInterviewBlock({ interview, eager, position }: { interv
 
 const linkClass = "font-medium text-primary underline underline-offset-4 hover:no-underline";
 
-export function TidsresanBody({ blocks, statusDate }: { blocks: TidsresanBlock[]; statusDate: string }) {
+export function TidsresanBody({ blocks, statusDate = "" }: { blocks: TidsresanBlock[]; statusDate?: string }) {
   const dated = (text: string) => nowrapBrand(text.split("{statusDate}").join(statusDate));
   const statusLabel = `Läget i ${statusDate}`;
   return (
