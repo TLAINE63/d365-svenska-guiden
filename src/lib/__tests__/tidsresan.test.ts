@@ -57,7 +57,7 @@ describe("Tidsresan: utkast är aldrig publika", () => {
   });
   it("har redaktionell rubrik och verksamhetsområde för varje publicerad del i den nya översikten", () => {
     const published = publishedParts();
-    expect(published.length).toBe(9);
+    expect(published.length).toBe(10);
     for (const p of published) {
       expect(TIDSRESAN_CARDS[p.slug]?.title, p.slug).toBeTruthy();
       expect(TIDSRESAN_CARDS[p.slug]?.area, p.slug).toBeTruthy();

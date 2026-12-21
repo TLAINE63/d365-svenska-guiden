@@ -15,6 +15,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/tidsresan/ringer-nagon-era-leads/": "2026-12-21",
   "/tidsresan/vet-er-kundtjanst-var-teknikern-ar/": "2026-12-21",
   "/tidsresan/vad-gor-ni-om-kurvan-har-fel/": "2026-12-21",
+  "/tidsresan/vem-ager-antagandena-i-er-prognos/": "2026-12-21",
   "/tidsresan/vem-saknas-vid-bordet/": "2026-12-21",
   "/lankar-till-d365/": "2026-12-16",
   "/partner-update/": "2026-12-15",
