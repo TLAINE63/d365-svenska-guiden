@@ -5,7 +5,7 @@ export const TIDSRESAN_OVERVIEW = {
   kicker: "Tidsresan · 2006–2036 · En serie i nio delar",
   heading: "Det var ju det här affärssystemet skulle lösa.",
   lead: "Vi följer ett och samma företag 2006, idag och 2036. Systemen byts ut. En del av problemen sitter kvar.",
-  note: "Intervjuerna är påhittade och bilderna AI-genererade. 2036 är en gissning. Det som står om dagens teknik är kontrollerat.",
+  note: "Intervjuerna är påhittade och bilderna AI-genererade. Intervjuerna för idag gjordes i december 2026. 2036 är en gissning. Det som står om dagens teknik är kontrollerat.",
   start: "Börja tidsresan",
   partsHeading: "Nio avsnitt. Ett företag. En hel del att känna igen sig i.",
   readPart: "Läs avsnittet",

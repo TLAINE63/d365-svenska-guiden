@@ -1019,6 +1019,8 @@ En del i taget; nästa del startar när Thomas gett klartecken. Bygger på stadi
 - [ ] Väntar på Thomas besked: e-postverifiering, PDF-kopia, uppladdning av kundens eget avtal, BankID/e-signering, samlat avtalsregister
 
 ## Tidsresan (Thomas 2026-12-18)
+- [ ] 2026-12-21: meningen "Intervjuerna för idag gjordes i december 2026." inlagd i inledningen på /tidsresan/; publiceras och kontrolleras med curl.
+- [ ] 2026-12-21: uppladdade Tidsresan-filer (del 9 Lena, del 9/10 Den tomma stolen, två PDF:er) ska läsas och läggas in enligt Thomas besked.
 - [x] Desktopgranskning av huvudrubriker 2026-12-18: samtliga 157 sidfiler kartlagda, 218 adresser kopplade till mallar och 171 publika adresser/dynamiska exempel mätta vid 1280 px. Noll sidfel, noll horisontella spill och noll rubriker med ett ensamt ord på sista raden. 90 rubrikyta minst 1050 px, 16 mellan 900 och 1050 px och 65 under 900 px; smal yta är inte automatiskt fel.
 - [x] Infört efter Thomas godkännande 2026-12-18: full innehållsbredd för huvudrubrikerna i BlogArticle, DeepDiveArticle, AktuelltArticle, PartnerNewsDetail, WebinarDetail, AiExempelDetalj och PartnerExtendedContent samt SimpleGuidePage och de fristående guiderna. Lässpalter, bilder, formulär och övriga sidtyper är oförändrade. De två tre rader långa rubrikerna på NAV- och budgetguiden är nu två rader. 14 publika exempel godkända i 28 desktop-/mobilvyer utan sidfel, horisontellt spill eller ensamt ord på sista rubrikraden. Webinmallen är byggkontrollerad men inte visuellt provad eftersom arkivet saknar publicerat webinar.
 - [x] Tidsresans gemenska artikelformat: huvudrubrik i sajtens fulla innehållsbredd på desktop, smalare artikelkropp; båda delarna kontrollerade vid 1280 och 390 px, huvudrubriken på en rad i desktop.
