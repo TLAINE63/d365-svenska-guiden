@@ -278,34 +278,36 @@ export default function RedaktionMiljonfragan({ token, onSessionExpired }: { tok
             {questions.length === 0 ? <p className="text-sm text-muted-foreground">Inga frågor ännu.</p> : (
               <Table>
                 <TableHeader><TableRow>
-                  <TableHead>Planeringsordning</TableHead><TableHead>Nr</TableHead><TableHead>Fråga</TableHead><TableHead>Kategori</TableHead><TableHead>Status</TableHead>
-                  <TableHead>Publicerad</TableHead><TableHead>Röster</TableHead><TableHead>Bild</TableHead><TableHead>Kommentar</TableHead><TableHead className="text-right">Åtgärder</TableHead>
+                  <TableHead className="px-2">Ordning</TableHead><TableHead className="px-2">Nr</TableHead><TableHead className="px-2">Fråga</TableHead><TableHead className="px-2">Status</TableHead>
+                  <TableHead className="px-2">Röster</TableHead><TableHead className="px-2">Bild</TableHead><TableHead className="px-2">Kommentar</TableHead><TableHead className="px-2 text-right">Åtgärder</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>{questions.map((q, index) => {
                   const img = images.find((item) => item.id === q.image_id);
                   return (
                     <TableRow key={q.id}>
-                      <TableCell>
+                      <TableCell className="px-2">
                         <div className="flex items-center gap-1">
-                          <Button size="icon" variant="outline" disabled={busy || index === 0} aria-label={`Flytta fråga ${q.number} upp`} onClick={() => moveQuestion(q.id, index - 1)}><ArrowUp className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="outline" disabled={busy || index === questions.length - 1} aria-label={`Flytta fråga ${q.number} ned`} onClick={() => moveQuestion(q.id, index + 1)}><ArrowDown className="h-4 w-4" /></Button>
-                          <select aria-label={`Plats för fråga ${q.number}`} disabled={busy} value={index} onChange={(e) => moveQuestion(q.id, Number(e.target.value))} className="h-10 rounded-md border border-input bg-background px-2 text-base text-foreground">
+                          <Button size="icon" variant="outline" className="h-8 w-8 shrink-0" disabled={busy || index === 0} aria-label={`Flytta fråga ${q.number} upp`} onClick={() => moveQuestion(q.id, index - 1)}><ArrowUp className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="outline" className="h-8 w-8 shrink-0" disabled={busy || index === questions.length - 1} aria-label={`Flytta fråga ${q.number} ned`} onClick={() => moveQuestion(q.id, index + 1)}><ArrowDown className="h-4 w-4" /></Button>
+                          <select aria-label={`Plats för fråga ${q.number}`} disabled={busy} value={index} onChange={(e) => moveQuestion(q.id, Number(e.target.value))} className="h-8 rounded-md border border-input bg-background px-1 text-sm text-foreground">
                             {questions.map((item, place) => <option key={item.id} value={place}>{place + 1}</option>)}
                           </select>
                         </div>
                       </TableCell>
-                      <TableCell className="font-semibold">{q.number}</TableCell>
-                      <TableCell className="max-w-xs"><div className="font-medium">{q.question || "Ingen frågeställning ännu"}</div>{q.internal_title && <div className="text-xs text-muted-foreground">{q.internal_title}</div>}</TableCell>
-                      <TableCell>{mfCategoryLabel(q.category)}</TableCell>
-                      <TableCell>
+                      <TableCell className="px-2 font-semibold">{q.number}</TableCell>
+                      <TableCell className="px-2">
+                        <div className="font-medium">{q.question || "Ingen frågeställning ännu"}</div>
+                        <div className="mt-1 text-xs text-muted-foreground">{mfCategoryLabel(q.category)}{q.internal_title ? ` · ${q.internal_title}` : ""}</div>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap px-2">
                         <Badge variant={q.status === "publicerad" ? "default" : "secondary"}>{STATUS_LABEL[q.status]}</Badge>
                         <div className="mt-1 text-xs text-muted-foreground">{q.voting_open ? "Omröstning öppen" : "Omröstning stängd"}</div>
+                        {q.published_at && <div className="text-xs text-muted-foreground">Publicerad {mfDate(q.published_at)}</div>}
                       </TableCell>
-                      <TableCell>{mfDate(q.published_at) || "–"}</TableCell>
-                      <TableCell>{votesOf(q)}</TableCell>
-                      <TableCell>{img ? <img src={img.url} alt={img.name} title={img.name} className="h-10 w-10 rounded object-cover" style={{ objectPosition: `${img.focus_x}% ${img.focus_y}%` }} /> : "–"}</TableCell>
-                      <TableCell className="text-sm">{!q.comment ? "Saknas" : q.comment_published ? "Publicerad" : "Utkast"}</TableCell>
-                      <TableCell>
+                      <TableCell className="px-2">{votesOf(q)}</TableCell>
+                      <TableCell className="px-2">{img ? <img src={img.url} alt={img.name} title={img.name} className="h-10 w-10 rounded object-cover" style={{ objectPosition: `${img.focus_x}% ${img.focus_y}%` }} /> : "–"}</TableCell>
+                      <TableCell className="px-2 text-sm">{!q.comment ? "Saknas" : q.comment_published ? "Publicerad" : "Utkast"}</TableCell>
+                      <TableCell className="w-[17rem] px-2">
                         <div className="flex flex-wrap justify-end gap-1">
                           <Button size="sm" variant="outline" onClick={() => edit(q)} title="Redigera"><Pencil className="h-4 w-4" /></Button>
                           <Button size="sm" variant="outline" onClick={() => duplicate(q)} title="Duplicera"><CopyPlus className="h-4 w-4" /></Button>
