@@ -70,7 +70,8 @@ describe("Partner list SSR – SEO regression", () => {
     const html = ssr("/partners-per-bransch", <PartnersPerBransch />);
 
     it("renders the H1", () => {
-      expect(html).toContain("Dynamics 365-partners per bransch");
+      // Varumärkesnamnet hålls ihop med hårt mellanslag; jämför texten utan det.
+      expect(html.replace(/\u00A0|&nbsp;/g, " ")).toContain("Dynamics 365-partners per bransch");
     });
 
     it("renders a bransch header for every standard industry", () => {

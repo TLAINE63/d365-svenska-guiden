@@ -2,11 +2,12 @@ import EditorialSource from "@/components/EditorialSource";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import GuideBreadcrumb from "@/components/guides/GuideBreadcrumb";
+import PageHeroDark from "@/components/PageHeroDark";
+import guiderSymbol from "@/assets/guider-symbol.webp.asset.json";
 import GuideCTA from "@/components/guides/GuideCTA";
 import GuideSearch from "@/components/guides/GuideSearch";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { PARTNER_GUIDES, guidePath } from "@/data/partnerGuides";
 import { nowrapBrand } from "@/lib/nowrapBrand";
 
@@ -24,27 +25,27 @@ const GuiderIndex = () => (
       breadcrumbs={breadcrumbs}
     />
     <Navbar />
-    <main className="min-h-screen page-top pb-16">
-      <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        <GuideBreadcrumb items={breadcrumbs} className="mb-5" />
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-          Guider: välja Dynamics 365-partner
-        </h1>
-        <p className="text-muted-foreground leading-relaxed mb-8">
-          Huvudguiden täcker urvalsprocessen oavsett applikation. Produktguiderna går
-          djupare in på det som skiljer respektive upphandling åt.
-        </p>
-
-        <GuideSearch className="mb-8 max-w-xl" />
-
+    <main className="min-h-screen pb-16">
+      <PageHeroDark
+        crumbs={breadcrumbs}
+        eyebrow="Guider för partnerval"
+        icon={BookOpen}
+        symbol={guiderSymbol.url}
+        title={nowrapBrand("Guider: välja Dynamics 365-partner")}
+        lead="Huvudguiden täcker urvalsprocessen oavsett applikation. Produktguiderna går djupare in på det som skiljer respektive upphandling åt."
+      >
+        <GuideSearch className="max-w-xl" />
+      </PageHeroDark>
+      <div className="container mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-12">
         <div className="grid gap-4 sm:grid-cols-2">
-          {PARTNER_GUIDES.map((g) => (
+          {PARTNER_GUIDES.map((g, i) => (
             <Link
               key={g.key}
               to={guidePath(g)}
-              className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-[hsl(var(--cta-orange))] hover:shadow-md"
+              className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm transition-all before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-accent hover:-translate-y-0.5 hover:border-[hsl(var(--cta-orange))] hover:shadow-lg hover:before:bg-[hsl(var(--cta-orange))]"
             >
-              <h2 className="text-base font-bold mb-1.5">{g.cardTitle}</h2>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Guide {String(i + 1).padStart(2, "0")}</p>
+              <h2 className="text-lg font-bold mb-1.5">{g.cardTitle}</h2>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
                 {g.cardDescription}
               </p>
@@ -61,7 +62,7 @@ const GuiderIndex = () => (
           <div className="grid gap-4 sm:grid-cols-2">
             <Link
               to="/guider/budget-prognos-planering-dynamics-365/"
-              className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-[hsl(var(--cta-orange))] hover:shadow-md"
+              className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-6 shadow-sm transition-all before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-accent hover:-translate-y-0.5 hover:border-[hsl(var(--cta-orange))] hover:shadow-lg hover:before:bg-[hsl(var(--cta-orange))]"
             >
               <h3 className="text-base font-bold mb-1.5">{nowrapBrand("Budget, prognos och säljplanering i Dynamics 365")}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4 flex-1">

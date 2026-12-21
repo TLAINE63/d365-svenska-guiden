@@ -186,7 +186,7 @@ export const MENUS: NavMenu[] = [
         { label: "Kunskapscenter", path: "/kunskapscenter" },
         ...(isSeriesPublic() ? [{ label: "Tidsresan", path: "/tidsresan/" }] : []),
         { label: "Videointervjuer: d365.se INSIDE", path: "/d365-inside/" },
-        { label: "Välj ditt område", path: "/roller/" },
+        { label: "Välj ditt område/roll", path: "/roller/" },
         { label: "Översikt: alla guider", path: "/guider/" },
       ],
     },

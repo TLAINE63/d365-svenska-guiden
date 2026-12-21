@@ -7,6 +7,8 @@ import FunnelCTA from "@/components/FunnelCTA";
 import { useShortlist } from "@/contexts/ShortlistContext";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Bookmark, Trash2 } from "lucide-react";
+import PageHeroDark from "@/components/PageHeroDark";
+import kortlistaSymbol from "@/assets/kortlista-symbol.webp.asset.json";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -64,41 +66,46 @@ const Shortlist = () => {
       <Navbar />
 
       <main className="min-h-screen">
-        <section className="container mx-auto px-4 sm:px-6 max-w-6xl pt-36 pb-12 sm:pt-40 sm:pb-16">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-3">
-            Aktiv utvärdering
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Min kortlista</h1>
-          <p className="text-muted-foreground leading-relaxed mb-8 max-w-2xl">
-            Här samlas de partners du sparat medan du utforskar sajten. Listan sparas lokalt i din
-            webbläsare – vi kopplar den inte till dig som person.
-          </p>
-
+        <PageHeroDark
+          eyebrow="Aktiv utvärdering"
+          icon={Bookmark}
+          symbol={kortlistaSymbol.url}
+          title="Min kortlista"
+          lead="Här samlas de partners du sparat medan du utforskar sajten. Listan sparas lokalt i din webbläsare – vi kopplar den inte till dig som person."
+        />
+        <section className="container mx-auto px-4 sm:px-6 max-w-6xl py-10 sm:py-14">
           {count === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-10 text-center">
-              <Bookmark className="mx-auto h-6 w-6 text-muted-foreground mb-3" />
-              <p className="font-semibold mb-1.5">Din kortlista är tom</p>
-              <p className="text-sm text-muted-foreground mb-6">
-                Spara partners från partnerlistorna, produktsidorna eller branschsidorna så dyker de upp här.
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-[0_22px_48px_-28px_hsl(var(--foreground)/0.22)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-accent sm:py-16">
+              <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(var(--accent-light))] text-accent">
+                <Bookmark className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="mb-2 text-xl font-bold sm:text-2xl">Din kortlista är tom</h2>
+              <p className="mx-auto mb-7 max-w-xl text-muted-foreground">
+                Spara partners från partnerlistorna, produktsidorna eller branschsidorna så dyker de upp här. Du kan sedan jämföra upp till tre sida vid sida.
               </p>
-              <Button asChild className="bg-[hsl(var(--cta-orange))] hover:bg-[hsl(var(--cta-orange-hover))] text-white">
-                <Link to="/jamfor-partners/">
-                  Utforska partners
-                  <ArrowRight className="ml-1.5 h-4 w-4" />
-                </Link>
-              </Button>
+              <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Button asChild size="lg" className="bg-[hsl(var(--cta-orange))] hover:bg-[hsl(var(--cta-orange-hover))] text-white">
+                  <Link to="/jamfor-partners/">
+                    Utforska partners
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/partners-per-bransch/">Se partners per bransch</Link>
+                </Button>
+              </div>
             </div>
           ) : (
             <>
-              <section className="mb-6 rounded-lg border border-border bg-card p-4">
+              <section className="mb-8 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
                 <h2 className="font-semibold mb-2">Ert projektunderlag</h2>
                 <ProjectSummary profile={profile} />
                 <p className="mt-2 text-xs text-muted-foreground">Underlaget delas bara med de partners ni själva godkänner när ni skickar en förfrågan.</p>
               </section>
               <p className="text-sm text-muted-foreground mb-3">Välj upp till tre partners att jämföra eller kontakta.</p>
-              <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                 {items.map((item) => (
-                  <li key={item.slug} className="flex items-center justify-between gap-4 p-4">
+                  <li key={item.slug} className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40 sm:px-6">
                     <Checkbox checked={picked.includes(item.slug)} onCheckedChange={() => togglePick(item.slug)} aria-label={`Välj ${item.name}`} disabled={!picked.includes(item.slug) && picked.length >= 3} />
                     <div className="min-w-0 flex-1">
                       <PartnerCardHeader partner={partners.find(p => p.slug === item.slug) || { name: item.name }} to={item.url} verified={item.verified} compact className="py-2" />

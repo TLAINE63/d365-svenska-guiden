@@ -1,11 +1,12 @@
 import EditorialSource from "@/components/EditorialSource";
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Compass } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import GuideBreadcrumb from "@/components/guides/GuideBreadcrumb";
+import PageHeroDark from "@/components/PageHeroDark";
+import rollerSymbol from "@/assets/roller-symbol.webp.asset.json";
 import { Button } from "@/components/ui/button";
 import { getRoleGuidance, ROLE_GUIDANCE, type RoleGuidanceKey } from "@/data/roleGuidance";
 import { nowrapBrand } from "@/lib/nowrapBrand";
@@ -14,7 +15,7 @@ import { trackRoleGuidanceEvent } from "@/utils/trackRoleGuidanceEvent";
 const breadcrumbs = [
   { name: "Start", url: "/" },
   { name: "Guider", url: "/guider/" },
-  { name: "Välj område", url: "/roller/" },
+  { name: "Välj område/roll", url: "/roller/" },
 ];
 
 const RoleGuidance = () => {
@@ -46,17 +47,16 @@ const RoleGuidance = () => {
         breadcrumbs={breadcrumbs}
       />
       <Navbar />
-      <main className="min-h-screen page-top pb-16">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-          <GuideBreadcrumb items={breadcrumbs} className="mb-5" />
-          <header className="max-w-3xl mb-9">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[hsl(var(--signature))] mb-3">Vägledning efter ansvar</p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mb-4">Vilket område arbetar du främst med?</h1>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              {nowrapBrand("Välj det område som bäst motsvarar ditt ansvar eller de frågor du arbetar med. Du får vägledning till relevanta behov, lösningar, guider och partners.")}
-            </p>
-          </header>
-
+      <main className="min-h-screen pb-16">
+        <PageHeroDark
+          crumbs={breadcrumbs}
+          eyebrow="Vägledning efter ansvar"
+          icon={Compass}
+          symbol={rollerSymbol.url}
+          title="Vilket område arbetar du främst med?"
+          lead={nowrapBrand("Välj det område som bäst motsvarar ditt ansvar eller de frågor du arbetar med. Du får vägledning till relevanta behov, lösningar, guider och partners.")}
+        />
+        <div className="container mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-12">
           <section aria-labelledby="role-selector-heading" className="mb-12">
             <h2 id="role-selector-heading" className="sr-only">Välj område</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -64,7 +64,7 @@ const RoleGuidance = () => {
                 const Icon = role.icon;
                 const selected = selectedRole?.key === role.key;
                 return (
-                  <article key={role.key} className={`flex min-h-64 flex-col border bg-card p-5 transition-colors ${selected ? "border-primary" : "border-border hover:border-primary/60"}`}>
+                  <article key={role.key} className={`flex min-h-64 flex-col rounded-xl border bg-card p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg ${selected ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/60"}`}>
                     <div className="mb-5 flex h-10 w-10 items-center justify-center rounded bg-accent-light text-accent"><Icon className="h-5 w-5" aria-hidden="true" /></div>
                     <h3 className="text-lg font-bold mb-2">{role.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed flex-1">{role.description}</p>

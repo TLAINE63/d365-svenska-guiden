@@ -1,3 +1,9 @@
+## Mörk premiuminledning på översiktssidor (Thomas 2026-12-21)
+- [x] Guider, Välj område, Min kortlista och Partners per bransch har mörk inledning med egen symbolbild. Provat på dator och mobil.
+- [x] Partners per bransch: alla branscher som snabbval till vänster, valet ligger i adressen.
+- [x] Menylänken heter "Välj ditt område/roll".
+- [ ] Kortlistan med sparade partners är inte provad i webbläsaren, bara det tomma läget.
+
 ## Tidsresan: ny översikt i magasinsutförande (Thomas 2026-12-18)
 - [x] Förhandsvisning på /forhandsvisning/tidsresan/ (noindex) med inledning och årtalsväljare, kort för del 1 till 8, egen sektion för del 9 och avslutning. Provad på dator, surfplatta och mobil.
 - [x] Thomas godkände 2026-12-18: översikten är införd på /tidsresan/, förhandsvisningens adress leder dit och är inte längre en isolerad förhandsvisning. Provad på dator och mobil.

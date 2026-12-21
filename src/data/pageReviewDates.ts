@@ -4,6 +4,8 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/roller/": "2026-12-21",
+  "/kortlista/": "2026-12-21",
   "/tidsresan/": "2026-12-18",
   "/tidsresan/vem-knappar-in-era-bestallningar/": "2026-12-21",
   "/tidsresan/vem-testar-era-anpassningar/": "2026-12-18",
@@ -284,7 +286,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/partner/united-hours/": "2026-12-04",
   "/partner/update-affarssystem/": "2026-12-04",
   "/partner/vivicta/": "2026-12-04",
-  "/partners-per-bransch/": "2026-12-10",
+  "/partners-per-bransch/": "2026-12-21",
   "/businesscentral/matchningstest/": "2026-12-16",
   "/finance-supply-chain-management/matchningstest/": "2026-11-16",
   "/kundservice-behovsanalys/": "2026-12-10",
@@ -313,7 +315,7 @@ export const PAGE_REVIEW_DATES: Record<string, string> = {
   "/kompetens/dynamics-365-support-och-servicedesk/": "2026-10-30",
   "/guider/budget-prognos-planering-dynamics-365/": "2026-12-18",
   "/nav-till-business-central/": "2026-12-18",
-  "/guider/": "2026-10-30",
+  "/guider/": "2026-12-21",
   "/d365-inside/": "2026-12-06",
   "/business-central/tillagg/rapportering-fpa/": "2026-10-30",
   "/business-central/tillagg/dokument-frakt/": "2026-11-09",
