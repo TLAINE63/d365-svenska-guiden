@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MF_OG_SIZE, mfCoverRect, miljonfragaInspectorUrl, miljonfragaLinkedInFilename, miljonfragaLinkedInText, miljonfragaOgFilename, miljonfragaPublishText } from "@/lib/miljonfragaLinkedIn";
+import { MF_LI, MF_OG_SIZE, mfCoverRect, mfLinkedInLayout, miljonfragaInspectorUrl, miljonfragaLinkedInAltText, miljonfragaLinkedInFilename, miljonfragaLinkedInText, miljonfragaOgFilename, miljonfragaPublishText } from "@/lib/miljonfragaLinkedIn";
 
 const question = {
   number: 1,
@@ -54,5 +54,54 @@ describe("Miljonfrågans LinkedIn-material", () => {
     expect(miljonfragaInspectorUrl(question)).toBe("https://www.linkedin.com/post-inspector/inspect/https%3A%2F%2Fd365.se%2Fmiljonfragan%2Fsamma-affarssystem-dubbelt-pris%2F");
     expect(miljonfragaOgFilename(question)).toBe("d365-miljonfragan-001-samma-affarssystem-dubbelt-pris-lank.jpg");
     expect(MF_OG_SIZE).toEqual({ width: 1200, height: 627 });
+  });
+
+  // Teckenbredd som en vanlig text i Inter, så att reglerna kan provas utan att rita.
+  const measureAt = (size: number) => (text: string) => text.length * size * 0.55;
+
+  it("visar frågan och alla fyra svaren i den stående bilden, i största storleken när texten är kort", () => {
+    const layout = mfLinkedInLayout(question, measureAt);
+    expect(layout.fits).toBe(true);
+    expect(layout.questionLines).toEqual(["Samma Dynamics\u00A0365.", "Dubbelt pris.", "Vad undersöker ni först?"]);
+    expect(layout.questionSize).toBe(MF_LI.questionSizes[0]);
+    expect(layout.answers.map((answer) => `${answer.choice}: ${answer.lines.join(" ")}`)).toEqual([
+      "A: Vad som ingår", "B: Branscherfarenhet", "C: Kundanpassning", "D: Totalkostnad",
+    ]);
+    expect(layout.answerSize).toBe(MF_LI.answerSizes[0]);
+  });
+
+  it("krymper texten så att långa svar ryms, och håller rutorna inom bilden utan att överlappa", () => {
+    const long = {
+      ...question,
+      question: "Ni har valt Business Central men leverantören föreslår en större lösning. Vad väger tyngst när ni ska bestämma er?",
+      answer_a: "Att lösningen klarar verksamhetens behov även om fem år framåt",
+      answer_b: "Att totalkostnaden över hela avtalstiden går att räkna hem",
+      answer_c: "Att partnern har gjort samma sak i vår bransch tidigare",
+      answer_d: "Att vi kan byta partner utan att börja om från början",
+    };
+    const layout = mfLinkedInLayout(long, measureAt);
+    expect(layout.fits).toBe(true);
+    expect(layout.answerSize).toBeLessThan(MF_LI.answerSizes[0]);
+    expect(layout.questionSize).toBeLessThan(MF_LI.questionSizes[0]);
+    expect(layout.questionLines.length).toBeLessThanOrEqual(4);
+    expect(layout.answers.every((answer) => answer.lines.length <= MF_LI.answerMaxLines)).toBe(true);
+    expect(layout.answers.map((answer) => answer.lines.join(" "))).toEqual([long.answer_a, long.answer_b, long.answer_c, long.answer_d]);
+    const [first, second] = layout.rows;
+    expect(layout.questionBox.y + layout.questionBox.height).toBeLessThan(first.y);
+    expect(first.y + first.height).toBeLessThan(second.y);
+    expect(second.y + second.height).toBe(MF_LI.answersBottom);
+    expect(layout.eyebrowY).toBeGreaterThan(400);
+  });
+
+  it("säger ifrån när ett svar inte ryms ens i minsta textstorleken", () => {
+    expect(mfLinkedInLayout({ ...question, answer_b: "ord ".repeat(60) }, measureAt).fits).toBe(false);
+  });
+
+  it("skriver alt-texten med frågan och de fyra svaren, och först när allt är ifyllt", () => {
+    expect(miljonfragaLinkedInAltText({ ...question, image_url: "https://d365.se/bild.jpg" })).toBe(
+      "Miljonfrågan #001 från d365.se. Thomas Laine i en tv-studio. Frågan lyder: Samma Dynamics 365. Dubbelt pris. Vad undersöker ni först? Fyra svarsalternativ. A: Vad som ingår. B: Branscherfarenhet. C: Kundanpassning. D: Totalkostnad. Rösta på d365.se.",
+    );
+    expect(miljonfragaLinkedInAltText(question)).not.toContain("Thomas Laine");
+    expect(miljonfragaLinkedInAltText({ ...question, answer_c: " " })).toBe("");
   });
 });
