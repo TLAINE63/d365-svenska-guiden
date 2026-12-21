@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -347,7 +348,10 @@ export default function RedaktionPartnerLinksTab({
               <TableBody>
                 {rows.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.name}</TableCell>
+                    <TableCell className="font-medium">
+                      {p.name}
+                      {partnerLevel(p) === "premium" && <Link to={`/forhandsvisning/premiumprofil/${p.slug}/`} className="mt-1 block text-xs font-medium text-primary underline underline-offset-4">Förhandsvisa design</Link>}
+                    </TableCell>
                     <TableCell>
                       <Select value={partnerLevel(p)} disabled={togglingId === p.id} onValueChange={v => handleStatusChange(p, partnerLevelFields(v as "premium" | "basic" | "hidden"))}>
                         <SelectTrigger aria-label={`Nivå för ${p.name}`} className="h-8 w-[150px]"><SelectValue /></SelectTrigger>

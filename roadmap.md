@@ -1,3 +1,7 @@
+## Premiumdesign i Redaktionen (Thomas 2026-12-21)
+- [x] Gemensam designöversikt och direktlänkar från Premiumparternas namn, utan publiceringsåtgärder.
+- [x] Fliken och direktlänken provade inloggat, Fellowminds fullständiga förhandsvisning öppnad och 871 px kontrollerat utan sidspill.
+
 ## Mörk premiuminledning på översiktssidor (Thomas 2026-12-21)
 - [x] Guider, Välj område, Min kortlista och Partners per bransch har mörk inledning med egen symbolbild. Provat på dator och mobil.
 - [x] Partners per bransch: alla branscher som snabbval till vänster, valet ligger i adressen.

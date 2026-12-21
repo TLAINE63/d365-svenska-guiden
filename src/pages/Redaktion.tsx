@@ -1,3 +1,4 @@
+import PremiumDesignGallery from "@/components/partner/PremiumDesignGallery";
 import PartnerWorkQueueCard from "@/components/PartnerWorkQueueCard";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
 import RedaktionOperations from "@/components/RedaktionOperations";
@@ -291,6 +292,7 @@ export default function Redaktion() {
                 ...(isAdmin ? [["verify", "Snabbverifiering", "Verifiera allt en partner skickat in, med ett klick"] as [string, string, string]] : []),
                 ["register", "Huvudregister", "Alla partnerföretag och ISV:er med status, kontaktpersoner och utskick"],
                 ["partners", "Partnerprofiler", "Publicering, profileringslänkar och aktualitet"],
+                ["premium-design", "Premiumdesign", "Granska partnerns färger, bild och fullständiga Premiumprofil"],
                 ...(isAdmin ? [["partner-admin", "Detaljredigering", "Öppna en partner och ändra enskilda uppgifter"] as [string, string, string]] : []),
                 ["isv", "ISV-katalog", "Tilläggslösningar och leverantörer"],
                 ["isv-campaign", "ISV-kampanj", "Personliga erbjudanden om ISV Presence 2027"],
@@ -356,6 +358,10 @@ export default function Redaktion() {
 
           <TabsContent value="isv">
             <AdminIsvCatalogTab token={token || null} onSessionExpired={logout} />
+          </TabsContent>
+
+          <TabsContent value="premium-design">
+            <PremiumDesignGallery />
           </TabsContent>
 
           <TabsContent value="register">
