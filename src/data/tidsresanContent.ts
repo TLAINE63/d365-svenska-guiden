@@ -1049,7 +1049,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       { type: "p", text: "Ett räkneexempel med påhittade siffror. Lena samlar in prognosen varje månad från elva avdelningar. Varje fil tar en halvtimme att kontrollera och föra in, och var fjärde, alltså ungefär tre, måste skickas tillbaka och göras om. Det blir sju timmar i månaden, eller 84 timmar om året." },
       { type: "p", text: "Det som inte syns i exemplet är tiden efteråt, när ledningen frågar varför siffran ändrades sedan förra månaden och svaret finns i en fil som någon annan har sparat över." },
       { type: "h2", text: "Thomas reflekterar" },
-      { type: "p", text: "Jag har sett många budgetmodeller som bara en person kunde förklara. Det är ingen kritik mot den personen. Men fråga er vad som händer den vecka hon har semester." },
+      { type: "p", text: "Jag har sett många budgetmodeller som bara en person kunde förklara. Allt fler företag analyserar utfallet i Power BI, men budgeten och prognosen görs fortfarande i Excel och skickas runt som filer. Analysen har flyttat in i systemen, men planeringen har inte gjort det än. Fråga er vad som händer den vecka controllern har semester." },
       { type: "h2", text: "Gå vidare" },
       { type: "links", items: [
         { label: "Gör en behovsanalys för affärssystem", href: "/ERPbehovsanalys/" },
