@@ -51,7 +51,7 @@ export function TidsresanInterviewBlock({ interview, eager, position }: { interv
       </p>
       <div className="tidsresan-imprint">
         <span className="tidsresan-sender"><strong>d365</strong>.se</span>
-        <span>{position === 1 ? "Tjugo år senare" : position === 2 ? "Tio år till" : "Vad som går redan idag"}</span>
+        <span>{position === 1 ? "Från 2006 till idag" : position === 2 ? "En möjlig framtid" : "Vad som går redan idag"}</span>
       </div>
     </section>
   );

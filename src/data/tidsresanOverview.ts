@@ -1,24 +1,24 @@
 /** Tidsresans översikt i magasinsutförande: redaktionella rubriker per del (Thomas 2026-12-18). Frågerubriken hämtas från tidsresan.json. */
 export const TIDSRESAN_OVERVIEW = {
   seoTitle: "Tidsresan – 30 år med affärssystem, CRM och AI | d365.se",
-  seoDescription: "Följ ett svenskt företag 2006, 2026 och 2036. Nio humoristiska berättelser om affärssystem, CRM, AI och arbetet som fortfarande görs för hand.",
+  seoDescription: "Följ ett svenskt företag 2006, idag och 2036. Nio humoristiska berättelser om affärssystem, CRM, AI och arbetet som fortfarande görs för hand.",
   kicker: "Tidsresan · 2006–2036 · En serie i nio delar",
   heading: "Det var ju det här affärssystemet skulle lösa.",
-  lead: "Vi följer ett och samma företag 2006, 2026 och 2036. Systemen byts ut. En del av problemen sitter kvar.",
-  note: "Intervjuerna är påhittade och bilderna AI-genererade. 2036 är en gissning. Det som står om tekniken 2026 är kontrollerat.",
+  lead: "Vi följer ett och samma företag 2006, idag och 2036. Systemen byts ut. En del av problemen sitter kvar.",
+  note: "Intervjuerna är påhittade och bilderna AI-genererade. 2036 är en gissning. Det som står om dagens teknik är kontrollerat.",
   start: "Börja tidsresan",
   partsHeading: "Nio avsnitt. Ett företag. En hel del att känna igen sig i.",
   readPart: "Läs avsnittet",
   readFinal: "Läs sista avsnittet",
   closingHeading: "Vilket år är det på ert företag?",
-  closingText: "Ekonomiavdelningen kan vara i 2026 medan ordermottagningen är kvar i 2006. Var befinner ni er?",
+  closingText: "Ekonomiavdelningen kan använda dagens teknik medan ordermottagningen är kvar i 2006. Var befinner ni er?",
   closingCta: "Prata med d365.se",
 } as const;
 
 /** Årtalsväljaren i inledningen, i samma ordning som delens tre intervjuer (2006, idag, 2036). */
 export const TIDSRESAN_YEARS = [
   { year: "2006", label: "Så gjorde vi" },
-  { year: "2026", label: "Så gör vi" },
+  { year: "Idag", label: "Så gör vi" },
   { year: "2036", label: "Så gör vi kanske" },
 ] as const;
 

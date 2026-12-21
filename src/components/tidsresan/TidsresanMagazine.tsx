@@ -37,7 +37,7 @@ function YearPicture({ slug }: { slug: string }) {
           );
         })}
       </div>
-      <ToggleGroup.Root type="single" value={year} onValueChange={(v) => { if (v) setYear(v); }} aria-label="Välj årtal för gruppbilden" className="mt-3 grid grid-cols-3 border-t border-foreground/25">
+      <ToggleGroup.Root type="single" value={year} onValueChange={(v) => { if (v) setYear(v); }} aria-label="Välj tidpunkt för gruppbilden" className="mt-3 grid grid-cols-3 border-t border-foreground/25">
         {TIDSRESAN_YEARS.map((y) => (
           <ToggleGroup.Item key={y.year} value={y.year}
             className="-mt-px border-t-[3px] border-transparent px-1 py-3 text-left text-foreground/70 transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=on]:border-primary data-[state=on]:text-foreground motion-reduce:transition-none">

@@ -92,10 +92,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Hon knappar fortfarande in beställningarna",
-        image: { url: imgIdag.url, ...size, alt: "Samma kvinna, tjugo år äldre, vid samma skrivbord med två platta skärmar, tangentbord och en vit kaffemugg. AI-genererad bild." },
+        image: { url: imgIdag.url, ...size, alt: "Samma kvinna, nu äldre, vid samma skrivbord med två platta skärmar, tangentbord och en vit kaffemugg. AI-genererad bild." },
         caption: "Samma skrivbord idag. Faxen står i förrådet.",
         place: "JÖNKÖPING.",
-        intro: "Birgitta, 55, har fått ett nytt affärssystem.",
+        intro: "Birgitta har fått ett nytt affärssystem.",
         qa: [
           { q: "Hur kommer beställningarna in?", a: "– På mejl. Sedan ringer kunden och frågar om det kom fram." },
           { q: "Och vem knappar in dem?", a: "– Jag." },
@@ -212,10 +212,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Han har ingen aning om var servern står",
-        image: { url: rogerIdag.url, ...rogerSize, alt: "Samma man, tjugo år äldre, i samma rum. I racket står kartonger, en julbock och julpynt. Skrivaren är kvar. AI-genererad bild." },
+        image: { url: rogerIdag.url, ...rogerSize, alt: "Samma man, nu äldre, i samma rum. I racket står kartonger, en julbock och julpynt. Skrivaren är kvar. AI-genererad bild." },
         caption: "Samma rum idag. Servern har flyttat ut och julbocken in.",
         place: "JÖNKÖPING.",
-        intro: "Roger, 52, har tömt serverrummet.",
+        intro: "Roger har tömt serverrummet.",
         qa: [
           { q: "Var står servern?", a: "– Ingen aning." },
           { q: "Oroar det dig?", a: "– Mindre än när jag visste." },
@@ -325,10 +325,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Hon stänger fortfarande i tre dagar",
-        image: { url: annikaIdag.url, ...annikaSize, alt: "Samma kvinna, tjugo år äldre, med en handdator. Pallen i svart plast står kvar och har fått en vit streckkodsetikett. AI-genererad bild." },
+        image: { url: annikaIdag.url, ...annikaSize, alt: "Samma kvinna, nu äldre, med en handdator. Pallen i svart plast står kvar och har fått en vit streckkodsetikett. AI-genererad bild." },
         caption: "Samma lager idag. Pallen har fått en streckkod.",
         place: "JÖNKÖPING.",
-        intro: "Annika, 50, har fått handdatorer på lagret.",
+        intro: "Annika har fått handdatorer på lagret.",
         qa: [
           { q: "Hur går inventeringen till?", a: "– Vi räknar i par. En räknar och en säger att det inte kan stämma." },
           { q: "Och om ni får olika svar?", a: "– Då räknar vi en gång till. Får vi ett tredje svar tar vi det i mitten." },
@@ -433,10 +433,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Han är fortfarande nästan klar",
-        image: { url: matsIdag.url, width: 1536, height: 1024, alt: "Samma man, tjugo år äldre, vid samma skrivbord med två platta skärmar och samma räknemaskin. Bokhyllan är fortfarande full av pärmar. AI-genererad bild." },
+        image: { url: matsIdag.url, width: 1536, height: 1024, alt: "Samma man, nu äldre, vid samma skrivbord med två platta skärmar och samma räknemaskin. Bokhyllan är fortfarande full av pärmar. AI-genererad bild." },
         caption: "Två datorskärmar, hundra pärmar och en räknemaskin.",
         place: "JÖNKÖPING.",
-        intro: "Mats, 56, har fått rapporter i realtid.",
+        intro: "Mats har fått rapporter i realtid.",
         qa: [
           { q: "Så nu är bokslutet klart direkt?", a: "– Nej, jag väntar på filen." },
           { q: "Vilken fil?", a: "– Bokslut_slutlig_ny_3." },
@@ -542,10 +542,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Nu ligger affären på nittio procent",
-        image: { url: carinaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, tjugo år äldre, i vinterjacka med en smart telefon vid samma baklucka med kartonger och kataloger. Champagneflaskan står kvar, nu dammig och med blekt rosett. AI-genererad bild." },
+        image: { url: carinaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, nu äldre, i vinterjacka med en smart telefon vid samma baklucka med kartonger och kataloger. Champagneflaskan står kvar, nu dammig och med blekt rosett. AI-genererad bild." },
         caption: "Samma flaska idag. Affären står i CRM-systemet.",
         place: "JÖNKÖPING.",
-        intro: "Carina, 54, har fått ett CRM-system.",
+        intro: "Carina har fått ett CRM-system.",
         qa: [
           { q: "Hur går det med den stora affären?", a: "– Framåt. Nu ligger den på nittio procent." },
           { q: "Vad säger systemet?", a: "– Att den skulle ha varit klar i mars." },
@@ -649,10 +649,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Nu ligger visitkorten i systemet",
-        image: { url: fredrikIdag.url, width: 1500, height: 892, alt: "Samma man, tjugo år äldre, med grått skägg och en bärbar dator på bordet. Glasskålen är fortfarande överfull, men visitkorten har gulnat. AI-genererad bild." },
+        image: { url: fredrikIdag.url, width: 1500, height: 892, alt: "Samma man, nu äldre, med grått skägg och en bärbar dator på bordet. Glasskålen är fortfarande överfull, men visitkorten har gulnat. AI-genererad bild." },
         caption: "Rekordmånga leads i CRM-systemet. Skålen är kvar, för säkerhets skull.",
         place: "JÖNKÖPING.",
-        intro: "Fredrik, 53, har fått ett system för marknadsföring.",
+        intro: "Fredrik har fått ett system för marknadsföring.",
         qa: [
           { q: "Vad hände med visitkorten?", a: "– De är inlagda. Det tog en sommar och två praktikanter." },
           { q: "Får ni skicka till dem?", a: "– Det beror på om en skål räknas som samtycke." },
@@ -758,10 +758,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Nu kan kunden vänta på sju olika sätt",
-        image: { url: andersIdag.url, width: 1500, height: 892, alt: "Samma man, tjugo år äldre, med grått skägg, headset och två bildskärmar. Den röda halsduken är nu flera meter lång och ringlar över hela skrivbordet. Han stickar fortfarande. AI-genererad bild." },
+        image: { url: andersIdag.url, width: 1500, height: 892, alt: "Samma man, nu äldre, med grått skägg, headset och två bildskärmar. Den röda halsduken är nu flera meter lång och ringlar över hela skrivbordet. Han stickar fortfarande. AI-genererad bild." },
         caption: "”Du behåller din plats i kön.”",
         place: "JÖNKÖPING.",
-        intro: "Anders, 56, har fått ett system för alla kanaler. Kent har fått en app.",
+        intro: "Anders har fått ett system för alla kanaler. Kent har fått en app.",
         qa: [
           { q: "Hur når kunderna er?", a: "– På telefon, mejl, chatt och fyra sätt till." },
           { q: "Vad svarar chattboten?", a: "– ”Jag förstår att det är frustrerande.” Sedan skickar den kunden till mig." },
@@ -873,10 +873,10 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Nästa år vänder det uppåt, i realtid",
-        image: { url: evaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, tjugo år äldre och gråsprängd. Blädderblocket har ersatts av en skärm på väggen med samma kurva, nu i blått. Hockeyklubban står kvar. AI-genererad bild." },
+        image: { url: evaIdag.url, width: 1500, height: 892, alt: "Samma kvinna, nu äldre och gråsprängd. Blädderblocket har ersatts av en skärm på väggen med samma kurva, nu i blått. Hockeyklubban står kvar. AI-genererad bild." },
         caption: "Nästa år kommer tillväxten. Nu med AI.",
         place: "JÖNKÖPING.",
-        intro: "Eva, 62, har fått en skärm på väggen.",
+        intro: "Eva har fått en skärm på väggen.",
         qa: [
           { q: "Hur går det för företaget?", a: "– Jag ser allt på skärmen. I realtid." },
           { q: "Och vad ser du?", a: "– Att det vänder uppåt nästa år." },
@@ -980,7 +980,7 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
       {
         dateLabel: "Idag",
         heading: "Ledningen är enig igen",
-        image: { url: ledningIdag.url, ...annikaSize, alt: "Samma fyra personer, tjugo år äldre, vid samma bord med varsin bärbar dator. Mitt på bordet ligger en mycket tjock pappersbunt. Stolen närmast kameran är tom. AI-genererad bild." },
+        image: { url: ledningIdag.url, ...annikaSize, alt: "Samma fyra personer, nu äldre, vid samma bord med varsin bärbar dator. Mitt på bordet ligger en mycket tjock pappersbunt. Stolen närmast kameran är tom. AI-genererad bild." },
         caption: "Ledningen väljer nytt affärssystem. Kravspecifikationen har blivit betydligt tjockare.",
         place: "JÖNKÖPING.",
         intro: "Samma fyra personer ska byta affärssystem. Den här gången ordentligt.",

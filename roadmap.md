@@ -1,3 +1,7 @@
+## Tidsresan: flexibel nutid (Thomas 2026-12-21)
+- [x] Nutidsmarkeringar ändrade till Idag; fasta nutidsåldrar och tidsavstånd borttagna medan verkliga publicerings-, kontroll- och källdatum behålls.
+- [x] Översikt, bildväljare och samtliga nio artiklar kontrollerade i webbläsaren; 871 px utan sidspill, verkliga käll- och kontrolldatum intakta.
+
 ## Justerbar bildbeskärning i Partnernytt (Thomas 2026-12-21)
 - [x] Manuell 16:9-beskärning för sparade och importerade bilder samt före varje ny uppladdning.
 - [x] Återställda beskärningsval, asynkron uppladdning och begripliga fel vid blockerade externa bilder; sju inloggade webbläsarkontroller godkända med simulerade uppladdningar och utan artikeländringar.
