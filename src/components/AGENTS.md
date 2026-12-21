@@ -57,3 +57,4 @@
 - RegionLanguageSwitcher offers only Sverige | SV and Nordics | EN, because only the English d365guide.com edition is kept updated; NotFound still forwards the other locale paths.
 - ProgramNavigation scrolls the active audience link to page top and clears its section hash; inactive and modified clicks keep normal routing, so returning to the opening never reloads the page.
 - Portraits of Thomas come only from src/assets/thomas/ (portratt for round advisor and author images, vid-bordet for booking and contact, senior for the presentation pages, plus 4x5 versions for LinkedIn); the older photo files stay in src/assets as likeness reference and are not shown, so every placement uses the approved business-casual set.
+- Input with type="date" renders its own ÅÅÅÅ-MM-DD text field with a calendar button (src/components/ui/input.tsx), because the browser's native date field follows the visitor's language; always use Input for dates, never a raw native date input.
