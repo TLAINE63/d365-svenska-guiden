@@ -1,3 +1,7 @@
+## Justerbar bildbeskärning i Partnernytt (Thomas 2026-12-21)
+- [x] Manuell 16:9-beskärning för sparade och importerade bilder samt före varje ny uppladdning.
+- [x] Återställda beskärningsval, asynkron uppladdning och begripliga fel vid blockerade externa bilder; sju inloggade webbläsarkontroller godkända med simulerade uppladdningar och utan artikeländringar.
+
 ## Interna priser och avtal (Thomas 2026-12-21)
 - [x] Månadsavgift i efterskott, årsavgift i förskott med flexibelt slutdatum och separat Affärsförmedling.
 - [x] Interna ISV Presence-årsavtal med avgift, period och extra produkter utöver tre.

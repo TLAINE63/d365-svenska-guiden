@@ -126,7 +126,6 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [cropMime, setCropMime] = useState<string>("image/jpeg");
   const [lastRawImage, setLastRawImage] = useState<string | null>(null);
   const [publishedIndustries, setPublishedIndustries] = useState<string[]>([]);
 
@@ -274,6 +273,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
         verbatim: true,
       });
       setImportFullText(d.truncated ? d.full_text : null);
+      setLastRawImage(null);
       setImportOpen(false);
       if (d.image_url) void persistImageUrl(d.image_url);
       setDialogOpen(true);
@@ -316,6 +316,8 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
     setImportNotes([]);
     setForm(emptyForm(publishedPartners[0]?.id ?? ""));
     setImportFullText(null);
+    setLastRawImage(null);
+    setCropSrc(null);
     setDialogOpen(true);
   };
 
@@ -343,6 +345,8 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
       show_on_product_page: item.show_on_product_page,
       status: item.status,
     });
+    setLastRawImage(null);
+    setCropSrc(null);
     setDialogOpen(true);
   };
 
@@ -419,7 +423,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
     handleImageUpload(file);
   };
 
-  const uploadBlob = async (blob: Blob, filename: string, contentType: string) => {
+  const uploadBlob = async (blob: Blob, filename: string, contentType: string): Promise<boolean> => {
     setUploadingImage(true);
     try {
       const b64 = await new Promise<string>((resolve, reject) => {
@@ -429,45 +433,16 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
         r.readAsDataURL(blob);
       });
       const res = await invoke("upload-image", { file_base64: b64, content_type: contentType, filename });
-      if (res?.image_url) {
-        setForm((f) => ({ ...f, image_url: res.image_url }));
-        toast({ title: "Bild uppladdad" });
-      }
+      if (!res?.image_url) throw new Error("Bildadress saknas i svaret");
+      setForm((f) => ({ ...f, image_url: res.image_url }));
+      toast({ title: "Bild uppladdad" });
+      return true;
     } catch (err) {
       toast({ title: "Kunde inte ladda upp bild", description: (err as Error).message, variant: "destructive" });
+      return false;
     } finally {
       setUploadingImage(false);
     }
-  };
-
-  const autoCenterCrop16x9 = async (dataUrl: string, mime: string): Promise<Blob> => {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image();
-      i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error("Kunde inte läsa bilden"));
-      i.src = dataUrl;
-    });
-    const target = 16 / 9;
-    const src = img.width / img.height;
-    let sw = img.width;
-    let sh = img.height;
-    if (src > target) {
-      // Too wide → crop width, keep full height, center horizontally
-      sw = Math.round(img.height * target);
-    } else {
-      // Too tall → crop height, keep full width, center vertically
-      sh = Math.round(img.width / target);
-    }
-    const sx = Math.round((img.width - sw) / 2);
-    const sy = Math.round((img.height - sh) / 2);
-    const canvas = document.createElement("canvas");
-    canvas.width = sw;
-    canvas.height = sh;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Kunde inte skapa bild"))), mime, 0.92);
-    });
   };
 
   const handleImageUpload = async (file: File) => {
@@ -479,32 +454,30 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
       toast({ title: "Bilden är för stor", description: "Max 5 MB.", variant: "destructive" });
       return;
     }
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result));
-      r.onerror = () => reject(new Error("Kunde inte läsa filen"));
-      r.readAsDataURL(file);
-    });
-    const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
-    setCropMime(mime);
-    setLastRawImage(dataUrl);
     try {
-      const blob = await autoCenterCrop16x9(dataUrl, mime);
-      const ext = mime === "image/png" ? "png" : "jpg";
-      await uploadBlob(blob, `auto-${Date.now()}.${ext}`, mime);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("Kunde inte läsa filen"));
+        r.readAsDataURL(file);
+      });
+      setLastRawImage(dataUrl);
+      setCropSrc(dataUrl);
     } catch (err) {
-      toast({ title: "Kunde inte beskära bild", description: (err as Error).message, variant: "destructive" });
+      toast({ title: "Kunde inte läsa bilden", description: (err as Error).message, variant: "destructive" });
     }
   };
 
   const handleCropped = async (blob: Blob) => {
-    const ext = cropMime === "image/png" ? "png" : "jpg";
-    setCropSrc(null);
-    await uploadBlob(blob, `crop-${Date.now()}.${ext}`, cropMime);
+    const mime = blob.type === "image/png" ? "image/png" : "image/jpeg";
+    const ext = mime === "image/png" ? "png" : "jpg";
+    const uploaded = await uploadBlob(blob, `crop-${Date.now()}.${ext}`, mime);
+    if (uploaded) setCropSrc(null);
   };
 
   const openManualCrop = () => {
-    if (lastRawImage) setCropSrc(lastRawImage);
+    const source = lastRawImage ?? form.image_url.trim();
+    if (source) setCropSrc(source);
   };
 
   const previewFormItem: PartnerNewsItem = useMemo(() => {
@@ -898,7 +871,10 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
                     <img src={form.image_url} alt="Förhandsvisning" className="max-h-48 rounded-md border object-cover aspect-[16/9]" />
                     <button
                       type="button"
-                      onClick={() => setForm({ ...form, image_url: "" })}
+                      onClick={() => {
+                        setLastRawImage(null);
+                        setForm({ ...form, image_url: "" });
+                      }}
                       className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 shadow hover:opacity-90"
                       aria-label="Ta bort bild"
                     >
@@ -908,7 +884,7 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
                   <div className="flex flex-col gap-2">
                     <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-border cursor-pointer hover:bg-muted text-sm">
                       {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                      {uploadingImage ? "Laddar upp…" : "Byt bild (auto-centrerad 16:9)"}
+                      {uploadingImage ? "Laddar upp…" : "Byt bild och välj 16:9-utsnitt"}
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/gif"
@@ -921,16 +897,14 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
                         }}
                       />
                     </label>
-                    {lastRawImage && (
-                      <button
-                        type="button"
-                        onClick={openManualCrop}
-                        disabled={uploadingImage}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-border text-sm hover:bg-muted disabled:opacity-50"
-                      >
-                        <Crop className="w-4 h-4" /> Justera beskärning manuellt
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={openManualCrop}
+                      disabled={uploadingImage}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-border text-sm hover:bg-muted disabled:opacity-50"
+                    >
+                      <Crop className="w-4 h-4" /> Justera bildens beskärning
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -953,8 +927,18 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
                 </div>
               )}
               <div className="mt-2">
-                <Label className="text-xs text-muted-foreground">Eller klistra in en publik bild-URL</Label>
-                <Input type="url" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} onBlur={(e) => void persistImageUrl(e.target.value.trim())} placeholder="https://..." />
+                <Label htmlFor="partner-news-image-url" className="text-xs text-muted-foreground">Eller klistra in en publik bild-URL</Label>
+                <Input
+                  id="partner-news-image-url"
+                  type="url"
+                  value={form.image_url}
+                  onChange={(e) => {
+                    setLastRawImage(null);
+                    setForm({ ...form, image_url: e.target.value });
+                  }}
+                  onBlur={(e) => void persistImageUrl(e.target.value.trim())}
+                  placeholder="https://..."
+                />
               </div>
               <p className="text-xs text-muted-foreground mt-1">Tips: klicka på bilden i LinkedIn, välj "Kopiera bild" och tryck Ctrl+V här i bildrutan. Bildadresser sparas automatiskt på sajten. JPG, PNG, WebP eller GIF, max 5 MB.</p>
             </div>
@@ -1071,7 +1055,10 @@ export default function AdminPartnerNewsTab({ token, partners, onSessionExpired 
         open={!!cropSrc}
         imageSrc={cropSrc}
         aspect={16 / 9}
-        onCancel={() => setCropSrc(null)}
+        onCancel={() => {
+          setCropSrc(null);
+          setLastRawImage(null);
+        }}
         onCropped={handleCropped}
       />
     </div>
