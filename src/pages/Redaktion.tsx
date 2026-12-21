@@ -1,3 +1,4 @@
+import CommercialAgreementsTab from "@/components/admin/CommercialAgreementsTab";
 import PremiumDesignGallery from "@/components/partner/PremiumDesignGallery";
 import PartnerWorkQueueCard from "@/components/PartnerWorkQueueCard";
 import PartnerFreshnessCard from "@/components/PartnerFreshnessCard";
@@ -313,6 +314,7 @@ export default function Redaktion() {
                 ["partner-teaser", "Partnerunderlag", "Personligt underlag per partner"],
                 ["sales-kit", "Säljunderlag", "PDF:er och erbjudanden"],
                 ["terms", "Avtalsvillkor", "Gällande villkor"],
+                ...(isAdmin ? [["commercial-agreements", "Avtal och betalning", "Partneravgifter, Affärsförmedling och ISV Presence-årsavtal"] as [string, string, string]] : []),
                 ...(isAdmin ? [["budget", "Budget 2027", "Prognos och utfall"] as [string, string, string]] : [])] },
               { id: "insikter", label: "5. Statistik & synlighet", hint: "Hur sajten och partners presterar", tabs: [
                 ["stats", "Statistik", "Besök, köpresor och rapporter"],
@@ -383,6 +385,8 @@ export default function Redaktion() {
           <TabsContent value="newsletter">
             <RedaktionNewsletterTab token={token || null} isAdmin={isAdmin} onSessionExpired={logout} defaultTab="issues" />
           </TabsContent>
+
+          {isAdmin && <TabsContent value="commercial-agreements"><CommercialAgreementsTab token={token} onSessionExpired={logout} /></TabsContent>}
 
           <TabsContent value="texts">
             <RedaktionSiteTextsTab token={token} onSessionExpired={logout} />

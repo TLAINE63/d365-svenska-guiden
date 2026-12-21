@@ -1,3 +1,8 @@
+## Interna priser och avtal (Thomas 2026-12-21)
+- [x] Månadsavgift i efterskott, årsavgift i förskott med flexibelt slutdatum och separat Affärsförmedling.
+- [x] Interna ISV Presence-årsavtal med avgift, period och extra produkter utöver tre.
+- [x] Tjänster driftsatta; inloggad verklig läsning, nekad obehörig läsning och felvänd period provade. Simulerad sparning för partner/ISV, inga riktiga avtal ändrade. Sex regeltester godkända.
+
 ## Premiumdesign i Redaktionen (Thomas 2026-12-21)
 - [x] Gemensam designöversikt och direktlänkar från Premiumparternas namn, utan publiceringsåtgärder.
 - [x] Fliken och direktlänken provade inloggat, Fellowminds fullständiga förhandsvisning öppnad och 871 px kontrollerat utan sidspill.

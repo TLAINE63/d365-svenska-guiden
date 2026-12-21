@@ -2367,6 +2367,12 @@ export type Database = {
           logo_candidate_url: string | null
           logo_source: string | null
           logo_status: string
+          presence_agreement_signed: boolean
+          presence_annual_fee: number | null
+          presence_end_date: string | null
+          presence_extra_products: number
+          presence_notes: string | null
+          presence_start_date: string | null
           updated_at: string
           vendor_slug: string
         }
@@ -2381,6 +2387,12 @@ export type Database = {
           logo_candidate_url?: string | null
           logo_source?: string | null
           logo_status?: string
+          presence_agreement_signed?: boolean
+          presence_annual_fee?: number | null
+          presence_end_date?: string | null
+          presence_extra_products?: number
+          presence_notes?: string | null
+          presence_start_date?: string | null
           updated_at?: string
           vendor_slug: string
         }
@@ -2394,6 +2406,12 @@ export type Database = {
           logo_candidate_url?: string | null
           logo_source?: string | null
           logo_status?: string
+          presence_agreement_signed?: boolean
+          presence_annual_fee?: number | null
+          presence_end_date?: string | null
+          presence_extra_products?: number
+          presence_notes?: string | null
+          presence_start_date?: string | null
           updated_at?: string
           vendor_slug?: string
         }
@@ -5789,6 +5807,7 @@ export type Database = {
           ai_summary_full: string | null
           ai_summary_generated_at: string | null
           ai_tags: string[]
+          annual_end_date: string | null
           annual_fee: number | null
           annual_start_date: string | null
           applications: string[] | null
@@ -5892,6 +5911,7 @@ export type Database = {
           ai_summary_full?: string | null
           ai_summary_generated_at?: string | null
           ai_tags?: string[]
+          annual_end_date?: string | null
           annual_fee?: number | null
           annual_start_date?: string | null
           applications?: string[] | null
@@ -5994,6 +6014,7 @@ export type Database = {
           ai_summary_full?: string | null
           ai_summary_generated_at?: string | null
           ai_tags?: string[]
+          annual_end_date?: string | null
           annual_fee?: number | null
           annual_start_date?: string | null
           applications?: string[] | null

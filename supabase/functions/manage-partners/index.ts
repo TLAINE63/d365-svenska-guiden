@@ -165,6 +165,7 @@ interface PartnerData {
   billing_interval?: string;
   annual_fee?: number | null;
   annual_start_date?: string;
+  annual_end_date?: string;
   discount_percent?: number;
   has_finders_fee?: boolean;
   finders_fee_signed_at?: string;
@@ -397,11 +398,12 @@ serve(async (req: Request): Promise<Response> => {
             is_featured: partner.is_featured || false,
             hide_basic_card: (partner as PartnerData & { hide_basic_card?: boolean }).hide_basic_card === true,
             activation_date: partner.activation_date || null,
-            monthly_fee: partner.monthly_fee || null,
+            monthly_fee: partner.monthly_fee ?? null,
             cancellation_date: partner.cancellation_date || null,
             billing_interval: partner.billing_interval === 'year' ? 'year' : 'month',
-            annual_fee: partner.annual_fee || null,
+            annual_fee: partner.annual_fee ?? null,
             annual_start_date: partner.annual_start_date || null,
+            annual_end_date: partner.annual_end_date || null,
             discount_percent: Math.min(100, Math.max(0, Number(partner.discount_percent) || 0)),
             has_finders_fee: !!partner.has_finders_fee,
             finders_fee_signed_at: partner.finders_fee_signed_at || null,
@@ -492,11 +494,12 @@ serve(async (req: Request): Promise<Response> => {
         if (partner?.industry_apps !== undefined) updateData.industry_apps = partner.industry_apps;
         if (partner?.is_featured !== undefined) updateData.is_featured = partner.is_featured;
         if (partner?.activation_date !== undefined) updateData.activation_date = partner.activation_date || null;
-        if (partner?.monthly_fee !== undefined) updateData.monthly_fee = partner.monthly_fee || null;
+        if (partner?.monthly_fee !== undefined) updateData.monthly_fee = partner.monthly_fee ?? null;
         if (partner?.cancellation_date !== undefined) updateData.cancellation_date = partner.cancellation_date || null;
         if (partner?.billing_interval !== undefined) updateData.billing_interval = partner.billing_interval === 'year' ? 'year' : 'month';
-        if (partner?.annual_fee !== undefined) updateData.annual_fee = partner.annual_fee || null;
+        if (partner?.annual_fee !== undefined) updateData.annual_fee = partner.annual_fee ?? null;
         if (partner?.annual_start_date !== undefined) updateData.annual_start_date = partner.annual_start_date || null;
+        if (partner?.annual_end_date !== undefined) updateData.annual_end_date = partner.annual_end_date || null;
         if (partner?.discount_percent !== undefined) updateData.discount_percent = Math.min(100, Math.max(0, Number(partner.discount_percent) || 0));
         if (partner?.has_finders_fee !== undefined) updateData.has_finders_fee = !!partner.has_finders_fee;
         if (partner?.finders_fee_signed_at !== undefined) updateData.finders_fee_signed_at = partner.finders_fee_signed_at || null;

@@ -1,3 +1,4 @@
+import { defaultAnnualEnd } from "@/lib/commercialAgreements";
 import { FINDERS_FEE_CAP_TEXT, FINDERS_FEE_VALUE_TEXT } from "@/lib/partnerOrder";
 import PartnerPublicationControls from "@/components/PartnerPublicationControls";
 import RedaktionPartnerLinksTab from "@/components/RedaktionPartnerLinksTab";
@@ -814,6 +815,7 @@ const AdminDashboard = ({ embedded = false }: { embedded?: boolean } = {}) => {
   billing_interval?: string;
   annual_fee?: number;
   annual_start_date?: string;
+  annual_end_date?: string;
   discount_percent?: number;
   has_finders_fee?: boolean;
   finders_fee_signed_at?: string;
@@ -876,6 +878,7 @@ const AdminDashboard = ({ embedded = false }: { embedded?: boolean } = {}) => {
  billing_interval: "month",
  annual_fee: undefined,
  annual_start_date: "",
+ annual_end_date: "",
  discount_percent: 0,
  has_finders_fee: false,
  finders_fee_signed_at: "",
@@ -1560,6 +1563,7 @@ Thomas`,
  billing_interval: "month",
  annual_fee: undefined,
  annual_start_date: "",
+ annual_end_date: "",
  discount_percent: 0,
  has_finders_fee: false,
  finders_fee_signed_at: "",
@@ -1655,7 +1659,7 @@ Thomas`,
  office_cities: (partner as any).office_cities || [],
  map_url: (partner as any).map_url || "",
  activation_date: partner.activation_date || "",
- monthly_fee: partner.monthly_fee || undefined,
+ monthly_fee: partner.monthly_fee ?? undefined,
  cancellation_date: partner.cancellation_date || "",
  admin_notes: partner.admin_notes || "",
  admin_contact_name: (partner as any).admin_contact_name || "",
@@ -1663,8 +1667,9 @@ Thomas`,
  agreement_signed: (partner as any).agreement_signed || false,
  agreement_notes: (partner as any).agreement_notes || "",
  billing_interval: (partner as any).billing_interval || "month",
- annual_fee: (partner as any).annual_fee || undefined,
+ annual_fee: (partner as any).annual_fee ?? undefined,
  annual_start_date: (partner as any).annual_start_date || "",
+ annual_end_date: (partner as any).annual_end_date || "",
  discount_percent: Number((partner as any).discount_percent) || 0,
  has_finders_fee: !!(partner as any).has_finders_fee,
  finders_fee_signed_at: (partner as any).finders_fee_signed_at || "",
@@ -4475,20 +4480,25 @@ Thomas`,
  <div>
  <Label className="text-xs">Betalningsintervall</Label>
  <select className="mt-1 w-full h-9 rounded-md border bg-background px-2 text-sm" value={partnerFormData.billing_interval || "month"} onChange={(e) => setPartnerFormData({ ...partnerFormData, billing_interval: e.target.value })}>
- <option value="month">Månadsavgift</option>
- <option value="year">Årsavgift</option>
+ <option value="month">Månadsavgift löpande i efterskott</option>
+ <option value="year">Årsavgift i förskott</option>
  </select>
  </div>
+ {partnerFormData.billing_interval !== "year" && <div><Label className="text-xs">Avtalad månadsavgift (kr, exkl. moms)</Label><Input type="number" min={0} value={partnerFormData.monthly_fee ?? ""} onChange={e => setPartnerFormData({ ...partnerFormData, monthly_fee: e.target.value === "" ? undefined : Number(e.target.value) })} /></div>}
  {partnerFormData.billing_interval === "year" && (
  <>
  <div>
  <Label className="text-xs">Årsavgift (kr, exkl. moms)</Label>
- <Input type="number" min={0} className="mt-1" value={partnerFormData.annual_fee ?? ""} onChange={(e) => setPartnerFormData({ ...partnerFormData, annual_fee: e.target.value === "" ? undefined : Number(e.target.value) })} placeholder="8000 / 10500 / 12000" />
+ <Input type="number" min={0} className="mt-1" value={partnerFormData.annual_fee ?? ""} onChange={(e) => setPartnerFormData({ ...partnerFormData, annual_fee: e.target.value === "" ? undefined : Number(e.target.value) })} placeholder="Avtalat belopp för hela perioden" />
  </div>
  <div>
  <Label className="text-xs">Årsperiodens startdatum</Label>
  <SwedishDatePicker id="annual_start_date" value={partnerFormData.annual_start_date} onChange={(val) => setPartnerFormData({ ...partnerFormData, annual_start_date: val })} placeholder="Välj datum" />
- {partnerFormData.annual_start_date && (() => { const d = new Date(partnerFormData.annual_start_date); d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 1); return <p className="text-xs text-muted-foreground mt-1">Perioden löper t.o.m. {formatDateYYYYMMDD(d)}</p>; })()}
+ </div>
+ <div>
+ <Label className="text-xs">Årsperiodens slutdatum (inklusive extra månader)</Label>
+ <SwedishDatePicker id="annual_end_date" value={partnerFormData.annual_end_date} onChange={val => setPartnerFormData({ ...partnerFormData, annual_end_date: val })} placeholder="Välj datum" />
+ <Button type="button" variant="ghost" size="sm" disabled={!partnerFormData.annual_start_date} onClick={() => setPartnerFormData({ ...partnerFormData, annual_end_date: defaultAnnualEnd(partnerFormData.annual_start_date || "") })}>Föreslå 12 månader</Button>
  </div>
  </>
  )}

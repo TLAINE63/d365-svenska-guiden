@@ -1,3 +1,4 @@
+import CommercialAgreementsTab from "@/components/admin/CommercialAgreementsTab";
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -507,6 +508,7 @@ const AdminAgreementTab = ({ partners, token, onRefresh, logout }: AdminAgreemen
 
   return (
     <div className="space-y-6">
+      <CommercialAgreementsTab token={token} onSessionExpired={logout} onRefresh={onRefresh} />
       <div>
         <h2 className="text-lg font-semibold mb-1 flex items-center gap-2">
           <Mail className="h-5 w-5" />
