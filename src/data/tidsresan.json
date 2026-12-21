@@ -96,6 +96,17 @@
     },
     {
       "number": 9,
+      "slug": "vem-ager-antagandena-i-er-prognos",
+      "publishedAt": "2026-12-21",
+      "updatedAt": null,
+      "status": "draft",
+      "title": "Budget och prognos i Business Central: vad går redan idag? | d365.se",
+      "description": "Vem äger antagandena i er prognos? Så fungerar budgetar och prognoser i Business Central och Finance, det här gör ni själva och det här bör ni fråga partnern.",
+      "heading": "Vem äger antagandena i er prognos?",
+      "lead": "Vi har besökt samma controller 2006, idag och 2036. Lena är påhittad. Det som står efter intervjuerna, om hur budget och prognos fungerar idag, är kontrollerat."
+    },
+    {
+      "number": 9,
       "slug": "vem-saknas-vid-bordet",
       "publishedAt": "2026-12-18",
       "updatedAt": "2026-12-21",

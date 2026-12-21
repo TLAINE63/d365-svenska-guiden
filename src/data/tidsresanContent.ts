@@ -25,6 +25,9 @@ import eva2036 from "@/assets/tidsresan/tidsresan-eva-2036.jpg.asset.json";
 import ledning2006 from "@/assets/tidsresan/tidsresan-ledningsgruppen-2006.jpg.asset.json";
 import ledningIdag from "@/assets/tidsresan/tidsresan-ledningsgruppen-idag.jpg.asset.json";
 import ledning2036 from "@/assets/tidsresan/tidsresan-ledningsgruppen-2036.jpg.asset.json";
+import lena2006 from "@/assets/tidsresan/tidsresan-lena-2006.jpg.asset.json";
+import lenaIdag from "@/assets/tidsresan/tidsresan-lena-idag.jpg.asset.json";
+import lena2036 from "@/assets/tidsresan/tidsresan-lena-2036.jpg.asset.json";
 
 /** Tidsresan: delarnas innehåll per slug. Uppgifter om status, datum och titlar ligger i tidsresan.json. */
 export interface TidsresanInterview {
@@ -955,6 +958,110 @@ export const TIDSRESAN_CONTENT: Record<string, TidsresanContent> = {
         { label: "Microsoft: Nya Microsoft Copilot i Power BI", href: "https://learn.microsoft.com/en-us/fabric/iq/connectors/copilot-power-bi-fabric" },
         { label: "Microsoft: Copilot i Power BI-rapporter", href: "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" },
         { label: "Microsoft: Försäljnings- och lagerprognos", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/ui-extensions-sales-forecast" },
+      ] },
+    ],
+  },
+  "vem-ager-antagandena-i-er-prognos": {
+    interviews: [
+      {
+        dateLabel: "Torsdag 19 oktober 2006",
+        heading: "Hon väntar på elva budgetar",
+        image: { url: lena2006.url, ...annikaSize, alt: "Svartvitt foto av en kvinna i kofta som håller en tejprulle. Bakom henne är väggen täckt av utskrivna kalkylblad som tejpats ihop till en jättelik tabell. På skrivbordet står en tjock datorskärm, en räknemaskin och bruna kuvert. AI-genererad bild." },
+        caption: "Budgeten fick inte plats på skärmen.",
+        place: "JÖNKÖPING.",
+        intro: "Lena, 31, är controller på samma grossist som Birgitta och de andra. Hon arbetar för Mats.",
+        qa: [
+          { q: "Vad gör du just nu?", a: "– Väntar på budgetar från elva avdelningar." },
+          { q: "Hur många har kommit?", a: "– Tre. Två av dem är förra årets." },
+          { q: "Hur ser du det?", a: "– Datumet är fel. Siffrorna också." },
+          { q: "Vad sitter på väggen?", a: "– Budgeten. Den fick inte plats på skärmen." },
+          { q: "Hur räknar du ihop den?", a: "– Med räknemaskin. Och tejp." },
+          { q: "Vad händer om försäljningen går sämre?", a: "– Då gör vi en ny i mars. Samma som den här, fast lägre." },
+        ],
+        verdict: "Budgeten är klar. Den gäller till mars.",
+      },
+      {
+        dateLabel: "Idag",
+        heading: "Hon har 47 versioner av samma år",
+        image: { url: lenaIdag.url, ...annikaSize, alt: "Samma kvinna, nu äldre, i mörk kavaj med tejprullen i handen. Väggen bakom är ännu mer full av utskrifter, nu med färgade lappar. På skrivbordet står två platta skärmar och en bärbar dator. AI-genererad bild." },
+        caption: "47 versioner. Tejpen räcker fortfarande.",
+        place: "JÖNKÖPING.",
+        intro: "Lena gör en ny prognos varje månad.",
+        qa: [
+          { q: "Hur många versioner har ni?", a: "– 47. Den som heter slutlig är nummer 31." },
+          { q: "Hur samlar du in siffrorna?", a: "– I en delad fil. Alla skriver i den samtidigt." },
+          { q: "Går det bra?", a: "– Sälj skrev över produktionen i tisdags." },
+          { q: "Gör ni scenarier?", a: "– Tre: det bästa, det sämsta och det som Eva vill se." },
+          { q: "Vilket använder ni?", a: "– Gissa." },
+          { q: "Vem vet hur produktområdena hänger ihop med avdelningarna?", a: "– Jag. Fliken heter Lena." },
+        ],
+        verdict: "Prognosen uppdateras varje månad. Antagandena är från 2019.",
+      },
+      {
+        dateLabel: "Torsdag 16 oktober 2036",
+        heading: "Hennes vägg är tom",
+        image: { url: lena2036.url, ...annikaSize, alt: "Samma kvinna, nu gråhårig i ljus tröja, med en kaffemugg. Väggen är tom så när som på ett enda papper och några tejpbitar. I fönstret står en rosa pelargon, och räknemaskinen står kvar på bordet. AI-genererad bild." },
+        caption: "Ett papper med antagandena. Pelargonen kommer från Birgitta.",
+        place: "JÖNKÖPING.",
+        intro: "Lena, 61, har inte tejpat upp en budget på tio år.",
+        qa: [
+          { q: "Vem samlar in siffrorna nu?", a: "– Ingen. De finns redan." },
+          { q: "Vad gör du då?", a: "– Frågar varför de ändras." },
+          { q: "Hur många scenarier har ni?", a: "– Så många vi vill. Vi tittar på tre." },
+          { q: "Vad hände med version 31?", a: "– Den heter fortfarande slutlig." },
+          { q: "Vad sitter kvar på väggen?", a: "– Ett papper med antagandena. Alla kan läsa det." },
+          { q: "Vilket scenario är mest troligt?", a: "– Det jag inte får visa er." },
+        ],
+        verdict: "Prognosen tar en kvart. Antagandena tar en eftermiddag.",
+      },
+    ],
+    statusDate: "december 2026",
+    body: [
+      { type: "h2", text: "Vad går redan idag?" },
+      { type: "p", text: "Business Central har budgetar per konto. En budget kan delas upp på upp till fyra dimensioner, till exempel avdelning och produktområde. Den kan exporteras till Excel, fyllas i och läsas in igen, och sedan jämföras med utfallet." },
+      { type: "p", text: "Prognosen kan hanteras på samma sätt. Microsoft föreslår att man kopierar budgeten och gör om den till en prognos. Lenas version 31 skulle alltså kunna ligga i systemet, med namn och datum, i stället för på väggen." },
+      { type: "h2", text: "Det säljdemon kanske inte tar upp" },
+      { type: "p", text: "Här är frågorna att ta med till partnern och vad Microsofts egen dokumentation säger i {statusDate}." },
+      { type: "h3", text: "Kan elva avdelningar fylla i samtidigt?" },
+      { type: "p", text: "Inte på det sätt Lena kanske hoppas. I Business Central går budgeten ut och kommer tillbaka som Excelfiler. Vid inläsningen väljer ni om raderna ska läggas till eller ersätta det som finns. Väljer ni att ersätta skrivs det som fanns över. Fråga hur partnern brukar sköta insamlingen." },
+      { type: "h3", text: "Kan vi räkna på scenarier?" },
+      { type: "p", text: "Ni kan ha flera budgetar, till exempel en per scenario, och jämföra dem med utfallet. Men vill ni se vad som händer om priset höjs med tre procent måste någon räkna om raderna, i Excel eller i ett tillägg. Be partnern visa just det." },
+      { type: "h3", text: "Vad har de större systemen?" },
+      { type: "p", text: "I Dynamics 365 Finance finns budgetplanering med scenarier, steg och arbetsflöden, där varje nivå i organisationen kan lämna och godkänna sin del. Där finns också Business performance planning, för planer och scenarier i Power BI. Många företag med Business Central använder i stället ett fristående planeringsverktyg som hämtar utfallet från affärssystemet." },
+      { type: "statusBox", items: [
+        "En budget i Business Central kan ha upp till fyra dimensioner.",
+        "Vid inläsning från Excel får bara bokföringskonton belopp. Belopp på rubrikrader tas bort.",
+        "I Finance kan budgetplaneringen ha en egen hierarki, som inte behöver följa organisationsschemat.",
+      ] },
+      { type: "h2", text: "Vem äger antagandet?" },
+      { type: "p", text: "Varje siffra i en prognos vilar på ett antagande: priset, volymen, när nyanställningen börjar. Ofta finns antagandena bara i controllerns huvud, eller i en flik som heter Lena." },
+      { type: "p", text: "Skriv ner dem på ett ställe, med ett namn vid varje. Den som äger ett antagande ska också vara den som ändrar det. Då handlar diskussionen om scenarierna om antaganden, inte om vems fil som gäller." },
+      { type: "h2", text: "Skriv in det i kravspecifikationen" },
+      { type: "quote", text: "Beskriv hur prognosen samlas in: vem fyller i vad, vilka antaganden den bygger på, vem som godkänner och hur vi jämför scenarier med utfallet." },
+      { type: "p", text: "Ställ sedan tre frågor till partnern:" },
+      { type: "ol", items: [
+        "Kan ni visa hur elva avdelningar lämnar sin prognos, och vad som händer när två ändrar samma rad?",
+        "Hur gör vi ett scenario där priset höjs med tre procent, utan att någon räknar om allt för hand?",
+        "Var syns det vilka antaganden prognosen bygger på, och vem som ändrade dem senast?",
+      ] },
+      { type: "p", text: "Den tredje är viktigast. En prognos som ingen kan förklara är en gissning med decimaler." },
+      { type: "h2", text: "Så kan det se ut hos er" },
+      { type: "p", text: "Ett räkneexempel med påhittade siffror. Lena samlar in prognosen varje månad från elva avdelningar. Varje fil tar en halvtimme att kontrollera och föra in, och var fjärde, alltså ungefär tre, måste skickas tillbaka och göras om. Det blir sju timmar i månaden, eller 84 timmar om året." },
+      { type: "p", text: "Det som inte syns i exemplet är tiden efteråt, när ledningen frågar varför siffran ändrades sedan förra månaden och svaret finns i en fil som någon annan har sparat över." },
+      { type: "h2", text: "Thomas reflekterar" },
+      { type: "p", text: "Jag har sett många budgetmodeller som bara en person kunde förklara. Det är ingen kritik mot den personen. Men fråga er vad som händer den vecka hon har semester." },
+      { type: "h2", text: "Gå vidare" },
+      { type: "links", items: [
+        { label: "Gör en behovsanalys för affärssystem", href: "/ERPbehovsanalys/" },
+        { label: "Läs mer om Business Central", href: "/businesscentral/" },
+        { label: "Läs mer om Finance och Supply Chain Management", href: "/finance-supply-chain/" },
+        { label: "Om finansiell planering och analys på fpaa.se", href: "https://fpaa.se" },
+      ] },
+      { type: "h2", text: "Källor" },
+      { type: "links", items: [
+        { label: "Microsoft: Budgetar i Business Central", href: "https://learn.microsoft.com/en-us/dynamics365/business-central/finance-how-create-budgets" },
+        { label: "Microsoft: Budgetplanering i Finance", href: "https://learn.microsoft.com/en-us/dynamics365/finance/budgeting/budget-planning-overview-configuration" },
+        { label: "Microsoft: Business performance planning", href: "https://learn.microsoft.com/en-us/dynamics365/finance/business-performance-planning/business-performance-planning-overview" },
       ] },
     ],
   },
