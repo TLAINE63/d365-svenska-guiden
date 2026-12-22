@@ -32,23 +32,35 @@ export function isAcceptedDate(value: string, min?: string, max?: string): boole
  * Webbläsarens eget datumfält följer datorns språk och visar till exempel 12/22/2026.
  * Värdet som lämnas vidare är detsamma som förut (ÅÅÅÅ-MM-DD eller tomt), och bara hela, giltiga datum lämnas vidare.
  */
+export const DATE_INPUT_ERROR = "Fyll i ett giltigt datum som ÅÅÅÅ-MM-DD.";
+
 const DateInput = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, value, defaultValue, onChange, onBlur, min, max, disabled, placeholder, ...props }, ref) => {
+  ({ className, value, defaultValue, onChange, onBlur, min, max, disabled, placeholder, "aria-describedby": describedBy, ...props }, ref) => {
     const outer = String(value ?? defaultValue ?? "");
     const [draft, setDraft] = React.useState(outer);
-    const lastValid = React.useRef(outer);
+    const [showDateError, setShowDateError] = React.useState(false);
     const controlled = value !== undefined;
     const textRef = React.useRef<HTMLInputElement | null>(null);
     const pickerRef = React.useRef<HTMLInputElement | null>(null);
+    const pendingCaret = React.useRef<number | null>(null);
+    const errorId = `${React.useId()}-date-error`;
     const minDate = typeof min === "string" && min ? min : undefined;
     const maxDate = typeof max === "string" && max ? max : undefined;
+    const draftInvalid = draft !== "" && !isAcceptedDate(draft, minDate, maxDate);
 
     React.useEffect(() => {
       if (!controlled) return;
-      const next = String(value ?? "");
-      lastValid.current = next;
-      setDraft(next);
+      setDraft(String(value ?? ""));
+      setShowDateError(false);
+      pendingCaret.current = null;
+      textRef.current?.setCustomValidity("");
     }, [controlled, value]);
+
+    React.useLayoutEffect(() => {
+      if (pendingCaret.current === null) return;
+      textRef.current?.setSelectionRange(pendingCaret.current, pendingCaret.current);
+      pendingCaret.current = null;
+    }, [draft]);
 
     const setRefs = (node: HTMLInputElement | null) => {
       textRef.current = node;
@@ -56,27 +68,38 @@ const DateInput = React.forwardRef<HTMLInputElement, InputProps>(
       else if (ref) ref.current = node;
     };
 
+    const updateCustomValidity = (next: string) => {
+      const invalid = next !== "" && !isAcceptedDate(next, minDate, maxDate);
+      textRef.current?.setCustomValidity(invalid ? DATE_INPUT_ERROR : "");
+    };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const next = formatDateDraft(e.target.value);
+      const raw = e.target.value;
+      // Formatera bara en sifferföljd som skrivs från början. Ett redan ifyllt datum
+      // får behålla sina bindestreck medan år, månad eller dag redigeras var för sig.
+      const next = /^\d{5,}$/.test(raw) || /^\d{4}-\d{3}$/.test(raw) ? formatDateDraft(raw) : raw;
+      if (next !== raw) pendingCaret.current = next.length;
       e.target.value = next;
       setDraft(next);
+      setShowDateError(false);
+      updateCustomValidity(next);
       if (!isAcceptedDate(next, minDate, maxDate)) return;
-      lastValid.current = next;
       onChange?.(e);
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-      if (!isAcceptedDate(draft, minDate, maxDate)) {
-        e.target.value = lastValid.current;
-        setDraft(lastValid.current);
-      }
-      onBlur?.(e);
+      updateCustomValidity(draft);
+      setShowDateError(draftInvalid);
+      // Vissa adminfält sparar på blur. Skicka då bara hela giltiga datum eller en medveten tömning.
+      if (!draftInvalid) onBlur?.(e);
     };
 
     const handlePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
       const next = e.target.value;
       setDraft(next);
-      lastValid.current = next;
+      setShowDateError(false);
+      pendingCaret.current = null;
+      updateCustomValidity(next);
       if (textRef.current) textRef.current.value = next;
       onChange?.(e);
       textRef.current?.focus();
@@ -103,6 +126,8 @@ const DateInput = React.forwardRef<HTMLInputElement, InputProps>(
           value={draft}
           onChange={handleChange}
           onBlur={handleBlur}
+          aria-invalid={draftInvalid || undefined}
+          aria-describedby={[describedBy, showDateError && draftInvalid ? errorId : undefined].filter(Boolean).join(" ") || undefined}
           className={cn(INPUT_CLASS, "pr-10")}
         />
         <button
@@ -110,7 +135,7 @@ const DateInput = React.forwardRef<HTMLInputElement, InputProps>(
           onClick={openPicker}
           disabled={disabled}
           aria-label="Välj datum i kalendern"
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           style={{ minHeight: 0 }}
         >
           <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -125,6 +150,11 @@ const DateInput = React.forwardRef<HTMLInputElement, InputProps>(
           onChange={handlePicked}
           className="pointer-events-none absolute bottom-0 right-0 h-0 w-0 opacity-0"
         />
+        {showDateError && draftInvalid && (
+          <p id={errorId} role="alert" className="mt-1 text-sm text-destructive">
+            {DATE_INPUT_ERROR}
+          </p>
+        )}
       </div>
     );
   },
