@@ -348,7 +348,7 @@ export default function IsvProfile() {
               <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="v-desc">Om leverantören</Label>
-                  <Textarea id="v-desc" rows={4} maxLength={2000} value={vendorForm.description} onChange={(e) => setVendorForm({ ...vendorForm, description: e.target.value })} />
+                  <Textarea id="v-desc" rows={10} className="min-h-[240px] resize-y" maxLength={2000} value={vendorForm.description} onChange={(e) => setVendorForm({ ...vendorForm, description: e.target.value })} />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
