@@ -4,6 +4,7 @@ import { Resend } from "../_shared/branded-resend.ts";
 import { computeReview, applyPartnerResponse } from "../_shared/partner-review.ts";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 import { sessionRoleIsCurrent } from "../_shared/sessionRole.ts";
+import { parseCc, splitCc } from "./ccRecipients.ts";
 import { mergeEnglishI18n, sanitizeEnglishTexts, sanitizeNordicOffices, sanitizePublishChoice } from "../_shared/partnerNordic.ts";
 
 const ALLOWED_ORIGINS = [
@@ -121,6 +122,14 @@ const mailDomainOf = (v: string | null | undefined) => {
   if (s.includes("@")) return s.split("@").pop() || "";
   try { return new URL(s.startsWith("http") ? s : `https://${s}`).hostname.replace(/^www\./, ""); } catch { return ""; }
 };
+/** Mail domains a copy of this partner's mail may go to: the site's own and the partner's own. */
+async function partnerCcDomains(supabase: any, partnerId: unknown): Promise<Set<string>> {
+  const domains = new Set(INTERNAL_MAIL_DOMAINS);
+  if (typeof partnerId !== "string" || !partnerId) return domains;
+  const { data: pRow } = await supabase.from("partners").select("email, admin_contact_email, website").eq("id", partnerId).maybeSingle();
+  for (const d of [mailDomainOf(pRow?.email), mailDomainOf(pRow?.admin_contact_email), mailDomainOf(pRow?.website)]) if (d) domains.add(d);
+  return domains;
+}
 async function boundPartnerRecipient(supabase: any, partnerId: unknown, email: unknown): Promise<{ email: string; name: string } | null> {
   const addr = String(email ?? "").trim().toLowerCase();
   if (!addr || addr.length > 254 || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(addr)) return null;
@@ -1932,7 +1941,13 @@ D365.se`;
       }
 
       // Build CC list
-      const ccList: string[] = Array.isArray(cc) ? cc : (cc ? [cc] : []);
+      const ccRequested = parseCc(cc);
+      if (!ccRequested) {
+        return new Response(
+          JSON.stringify({ error: "Kopiemottagarna är ogiltiga. Ange högst fem giltiga e-postadresser." }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
 
       let sent = 0;
       let failed = 0;
@@ -1947,6 +1962,9 @@ D365.se`;
             continue;
           }
           const email = bound.email;
+          // Copies only reach the site's own addresses or this partner's own domain.
+          const { allowed: ccList, skipped: ccSkipped } = splitCc(ccRequested, await partnerCcDomains(supabase, partner?.id));
+          if (ccSkipped.length) errors.push(`${bound.name}: kopia skickades inte till ${ccSkipped.join(", ")} (adressen tillhör varken d365.se eller partnern)`);
           partner.name = bound.name;
 
           // Replace placeholders (also normalize legacy Swedish literals)
@@ -2124,7 +2142,13 @@ D365.se`;
 
       const emailSubject = customSubject || "Bli synlig på d365.se – Sveriges köparsidiga guide till Dynamics 365";
       const emailBody = customBody || "Hej,\n\nVi vill gärna ha med er som partner på d365.se.\n\n{{INVITATION_LINK}}\n\n{{PDF_LINK}}\n\nVänliga hälsningar\nThomas Laine & Michael Uhman";
-      const ccList: string[] = Array.isArray(cc) ? cc : (cc ? [cc] : []);
+      const ccRequested = parseCc(cc);
+      if (!ccRequested) {
+        return new Response(
+          JSON.stringify({ error: "Kopiemottagarna är ogiltiga. Ange högst fem giltiga e-postadresser." }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
 
       let sent = 0;
       let failed = 0;
@@ -2139,6 +2163,9 @@ D365.se`;
             continue;
           }
           const email = bound.email;
+          // Copies only reach the site's own addresses or this partner's own domain.
+          const { allowed: ccList, skipped: ccSkipped } = splitCc(ccRequested, await partnerCcDomains(supabase, partner?.id));
+          if (ccSkipped.length) errors.push(`${bound.name}: kopia skickades inte till ${ccSkipped.join(", ")} (adressen tillhör varken d365.se eller partnern)`);
           partner.name = bound.name;
 
           // Find or create invitation for this partner

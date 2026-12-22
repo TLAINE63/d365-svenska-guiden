@@ -6,6 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { GatewayError, streamResponse } from "npm:@lovable.dev/ai-gateway@0.1.21";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkAndLogQuota } from "../_shared/ai-quota.ts";
 import { partnerInvitationAccess } from "../_shared/partnerInvitation.ts";
 import { ENGLISH_TEXT_FIELDS, ENGLISH_TEXT_MAX } from "../_shared/partnerNordic.ts";
 
@@ -64,6 +65,10 @@ serve(async (req) => {
     if (text) source[field] = text;
   }
   if (!Object.keys(source).length) return json({ error: "Det finns ingen svensk text att översätta" }, 400);
+
+  // Daily ceiling per caller and for the function as a whole, so a profile link cannot run up AI costs.
+  const quota = await checkAndLogQuota(req, "translate-partner-text", 20);
+  if (!quota.allowed) return json({ error: "RATE_LIMIT" }, 429);
 
   try {
     const stream = await streamResponse({
