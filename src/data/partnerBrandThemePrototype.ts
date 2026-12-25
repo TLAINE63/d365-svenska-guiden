@@ -25,6 +25,7 @@ import unitedHoursHero from "@/assets/brand-preview/united-hours-inledning.webp.
 import updateAffarssystemHero from "@/assets/brand-preview/update-affarssystem-inledning.webp.asset.json";
 import carideaItHero from "@/assets/brand-preview/caridea-it-inledning.webp.asset.json";
 import cepheoHero from "@/assets/brand-preview/cepheo-inledning.webp.asset.json";
+import cegekaHero from "@/assets/brand-preview/cegeka-inledning.webp.asset.json";
 import b3Logo from "@/assets/brand-preview/b3-elevate-logotyp-fri.png.asset.json";
 
 /**
@@ -262,6 +263,15 @@ export const PARTNER_BRAND_THEMES: Record<string, PartnerBrandTheme> = {
       differentiators: ["Renodlad Business Central-partner", "Bygg, entreprenad och installation", "Konsulttjänster"],
       image: { url: carideaItHero.url, alt: "En projektledare och en konsult går igenom ett projekt vid en bärbar dator, med ett bygge utanför fönstret", position: "75% 40%" },
     } },
+  // Färger avlästa på cegeka.com 2026-12-24, inte partnerbekräftade. Egen illustration, aldrig ett kundprojekt.
+  "cegeka": { variant: "manniskor", tone: "dark", background: "#001E25", primary: "#00C7F9", secondary: "#0095BB", image: IMG.samarbete, people: IMG.specialister, expression: "Verksamhetsprocesser, data och AI i ett sammanhang.",
+    compact: {
+      name: "Cegeka",
+      headline: "CRM- och affärssystem (ERP), data och AI i ett sammanhang.",
+      intro: "Dynamics 365-partner med lösningar för kundprocesser och verksamhetsstyrning. Registrerade produktområden omfattar F&SCM, Sales och Customer Service, med leverans i Sverige och internationellt.",
+      differentiators: ["Dynamics 365 F&SCM och CRM", "Life Science / Medtech", "Data, AI och Copilot-agenter"],
+      image: { url: cegekaHero.url, alt: "Två konsulter går igenom verksamhetsprocesser vid en bärbar dator i ett ljust kontor", position: "65% 40%" },
+    } },
   "cepheo": { variant: "bild", tone: "dark", background: "#005764", primary: "#cee8ea", secondary: "#669aa2", image: IMG.samarbete, people: IMG.specialister, expression: "Nordisk helhetsleverantör.",
     compact: {
       name: "Cepheo",
@@ -284,6 +294,7 @@ export const BRAND_PREVIEW_PARTNERS: { slug: string; name: string }[] = [
 
 /** Resterande Premiumprofiler som förbereds. Visas bara i förhandsvisningen tills Thomas granskat och godkänt varje profil. */
 export const BRAND_PREVIEW_NEXT: { slug: string; name: string }[] = [
+  { slug: "cegeka", name: "Cegeka" },
   { slug: "crm-konsulterna", name: "CRMK" },
   { slug: "dizparc", name: "Dizparc" },
   { slug: "implema", name: "Implema" },

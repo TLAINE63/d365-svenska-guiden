@@ -1132,6 +1132,338 @@
     "information_verified_at": null
   },
   {
+    "id": "0fd74e92-cd23-4cfd-a60e-808e07c608f4",
+    "slug": "cegeka",
+    "name": "Cegeka",
+    "description": "Cegeka är en ledande Microsoft partner inom Dynamics 365, data och AI. Microsoft utsåg oss 2025 till global vinnare av Microsoft Dynamics 365 Supply Chain Partner of the Year. Med stark branschkompetens inom bland annat Life Science, Pharma, MedTech och tillverkande industri hjälper vi kunder att effektivisera verksamheten, minska risk och skapa affärsvärde med moderna affärslösningar. Som en av de första i världen utvecklar vi Copilot AI-agenter i samarbete med Microsoft. Med förkonfigurerade industrilösningar, Cegeka-utvecklad industrifunktionalitet och +600 affärsprocesser (inkl. +200 GxP) minskas risken för budget- och projektöverdrag.",
+    "logo_url": "https://vnvphfrrmoaskiwlspeo.supabase.co/storage/v1/object/public/partner-logos/cegeka.jpg",
+    "logo_dark_bg": false,
+    "website": "https://cegeka.com",
+    "email": null,
+    "contact_person": "Ola Nilsson",
+    "contact_photo_url": null,
+    "phone": null,
+    "applications": [
+      "Finance",
+      "Supply Chain Management",
+      "Sales",
+      "Customer Insights (Marketing)",
+      "Customer Service",
+      "Field Service",
+      "Contact Center",
+      "Project Operations",
+      "Human Resources"
+    ],
+    "industries": [],
+    "secondary_industries": [],
+    "geography": [],
+    "product_filters": {
+      "fsc": {
+        "ranking": 999,
+        "revenue": [
+          "500-999 MSEK",
+          "1.000-4.999 MSEK",
+          "100-499 MSEK"
+        ],
+        "geography": [
+          "Sverige",
+          "Norden",
+          "Europa",
+          "Globalt"
+        ],
+        "industries": [
+          "Life Science / Medtech"
+        ],
+        "companySize": [
+          "250-999",
+          "1.000-4.999",
+          "100-249"
+        ],
+        "contactName": "Ola Nilsson ",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [
+          "fsc-std-analysis",
+          "fsc-std-forecast",
+          "fsc-std-planning",
+          "fsc-std-risk",
+          "fsc-partner-finance",
+          "fsc-partner-scm",
+          "fsc-partner-automation",
+          "fsc-adv-predictive",
+          "fsc-adv-optimization",
+          "fsc-adv-fraud"
+        ],
+        "aiOtherPartner": "Life Science - Quality Recall agent för reklamations hantering ",
+        "aiProjectCount": "6+",
+        "hasBuiltAgents": false,
+        "youtubeVideoId": "",
+        "aiOtherAdvanced": "",
+        "contactPhotoUrl": "",
+        "aiBusinessImpact": "Inom produktion i genomsnitt 5 - 20% effektivitetsvinster bland Cegekas kunder. ",
+        "customerExamples": [
+          "Kundexempel kan ges på förfrågan men inkluderar tex + 50 Life Science kunder i Europa"
+        ],
+        "aiCaseDescription": "Implementering av Agentic AI inom finans, produktion, inköp och kvalitetskontroll. ",
+        "customerCaseLinks": [
+          "https://www.cegeka.com/sv-se/case-studies/nyxoah"
+        ],
+        "productDescription": "Industri experter inom LifeScience/Pharma/Medtec och Food & Beverage",
+        "aiPredictiveDetails": [],
+        "secondaryIndustries": [],
+        "aiSegmentationDetails": []
+      },
+      "sales": {
+        "ranking": 999,
+        "geography": [
+          "Sverige",
+          "Norden",
+          "Europa",
+          "Globalt"
+        ],
+        "industries": [
+          "Tillverkningsindustri",
+          "Livsmedel & Processindustri",
+          "Life Science / Medtech"
+        ],
+        "contactName": "Ola Nilsson ",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [
+          "sales-std-copilot",
+          "sales-std-scoring",
+          "sales-std-forecast",
+          "sales-std-segmentation",
+          "sales-partner-agent",
+          "sales-partner-marketing",
+          "sales-partner-automation"
+        ],
+        "aiOtherPartner": "",
+        "aiProjectCount": "",
+        "hasBuiltAgents": null,
+        "aiOtherAdvanced": "",
+        "aiBusinessImpact": "",
+        "customerExamples": [
+          "Kundexempel kan ges på förfrågan men inkluderar tex + 100 kunder i Europa."
+        ],
+        "aiCaseDescription": "",
+        "customerCaseLinks": [
+          "https://www.cegeka.com/en/case-studies/q8oils-microsoft-dynamics365-customer-engagement"
+        ],
+        "productDescription": "Cegeka utvecklar paketerade lösningar som Cegeka Field Sales App speciellt för FMCG verksamheter. ",
+        "aiPredictiveDetails": [],
+        "aiSegmentationDetails": []
+      },
+      "service": {
+        "ranking": 999,
+        "geography": [
+          "Sverige",
+          "Norden",
+          "Europa",
+          "Globalt"
+        ],
+        "industries": [
+          "Tillverkningsindustri",
+          "Livsmedel & Processindustri",
+          "Life Science / Medtech"
+        ],
+        "contactName": "Ola Nilsson ",
+        "swedenCities": [],
+        "swedenRegions": [],
+        "aiCapabilities": [
+          "svc-std-copilot",
+          "svc-std-routing",
+          "svc-std-fieldservice",
+          "svc-std-contactcenter",
+          "svc-partner-agent",
+          "svc-partner-fieldservice",
+          "svc-partner-automation"
+        ],
+        "aiOtherPartner": "",
+        "aiProjectCount": "6+",
+        "hasBuiltAgents": null,
+        "aiOtherAdvanced": "",
+        "aiBusinessImpact": "",
+        "customerExamples": [
+          "Kundexempel kan ges på förfrågan men inkluderar tex + 100 kunder i Europa."
+        ],
+        "aiCaseDescription": "",
+        "customerCaseLinks": [
+          "https://www.cegeka.com/en/case-studies/perfettivanmelle"
+        ],
+        "productDescription": "Cegeka utvecklar paketerade lösningar som Cegeka Field Sales App speciellt för FMCG verksamheter. ",
+        "aiPredictiveDetails": [
+          "iot-integrated",
+          "azure-ai-built",
+          "standard-function"
+        ],
+        "aiSegmentationDetails": []
+      }
+    },
+    "industry_apps": [
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/cegeka.12073a86-f6fd-410d-a9c0-cfb76b97f3f9?tab=Overview",
+        "name": " Cegeka Food for Dynamics 365",
+        "industry": "Livsmedel & Processindustri",
+        "application": "Supply Chain Management",
+        "description": "egeka Food for Dynamics 365 är en utökad lösning som är särskilt utvecklad för livsmedels- och processindustrin ovanpå Microsoft Dynamics 365 Finance & Operations. Lösningen adresserar utmaningar inom bland annat lager- och materialhantering, koppling mellan operationsflöden och recept, lotspårbarhet, batchblandning, flexibel materialförsörjning till produktion, flexibel produktionsförbrukning (både via backflushing och faktisk förbrukning), kvalitetskontroll samt centraliserad kontraktshantering.  Med utgångspunkt i många års erfarenhet och best practice har vi vidareutvecklat standardlösningen i Microsoft Dynamics 365 Finance & Operations med ytterligare funktionalitet för Food & Process-industrin, och utökat lösningen för att stödja branschspecifika scenarier inom ERP, HR och BI. Lösningen används av internationella kunder inom Food & Beverage."
+      },
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/cegeka.cegeka_dynamics_pharma_life_sciences?tab=Overview",
+        "name": "Cegeka Pharma & Life Sciences for Dynamics 365",
+        "industry": "Life Science / Medtech",
+        "application": "Supply Chain Management",
+        "description": "\tCegeka Pharma & Life Sciences är en industri lösning innehållande förkonfigurerad miljö, +660 processer inkl +200 GxP processer och extra funktionalitet som är särskilt utvecklad för läkemedels-, life science- och medicinteknikindustrin ovanpå Microsoft Dynamics 365 Supply Chain Management. Lösningen är utformad utifrån de unika behoven inom läkemedels- och life science-sektorn. Den gör det möjligt för organisationer att stärka sin verksamhetsmodell för att uppfylla branschstandarder, myndighetskrav och globala regulatoriska krav från internationella organ såsom US Food and Drug Administration (FDA) och European Medicines Agency (EMA). Den metodik och ansats som Cegeka har utvecklat hjälper också företag att effektivisera arbetet med Computer System Validation (CSV) i enlighet med GAMP5:s riskbaserade metodik för GxP-datoriserade system, 21 CFR Part 11, 21 CFR Part 820 samt EudraLex Volume 4 Annex 11 och Annex 15."
+      },
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/cegeka.cegeka_quality_impact_recall_agent?tab=Overview",
+        "name": "Cegeka Quality Impact Recall Agent",
+        "industry": "Life Science / Medtech",
+        "application": "Supply Chain Management",
+        "description": "Quality Impact Recall Agent analyserar underkända kvalitetsordrar, reklamationer eller leverantörsrelaterade problem, identifierar nedströms påverkan och startar ett samordnat recall-flöde direkt i Dynamics 365. Detta vägleder team inom kvalitet, regulatory, supply chain och kundservice genom strukturerade och repeterbara steg som ligger i linje med både branschkrav och interna compliance-krav. Cegeka Quality Impact Recall Agent är utvecklad för reglerade och tillverkande industrier och hjälper team att agera snabbt, konsekvent och med full spårbarhet – vilket minskar operativa störningar och bidrar till att skydda kundernas förtroende."
+      },
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/cegeka.cegeka_dynamics_agri_fresh_lot_evaluation?tab=Overview",
+        "name": "Cegeka Agri & Fresh For Dynamics 365",
+        "industry": "Livsmedel & Processindustri",
+        "application": "Supply Chain Management",
+        "description": "Cegeka Dynamics Agri & Fresh kombinerar särskilt utvecklade komponenter för agri- och färskvaruindustrin ovanpå Microsoft Dynamics 365 Finance & Operations och adresserar utmaningar såsom specifika kundkrav och provisionsbaserad handel (till exempel avräkning mot odlare eller utvärdering per parti). Med utgångspunkt i många års erfarenhet och best practice har vi vidareutvecklat standardlösningen i Microsoft Dynamics 365 Finance & Operations med funktionalitet för färskvarubranschen och utökat lösningen för att stödja branschspecifika scenarier inom ERP, CE (CRM), HR och BI. Lösningen används av internationellt verksamma kunder inom färskvarubranschen."
+      },
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/cegeka.cegeka_discrete_manufactoring?tab=Overview",
+        "name": "Cegeka Discrete Manufacturing for Dynamics 365",
+        "industry": "Tillverkningsindustri",
+        "application": "Supply Chain Management",
+        "description": "Cegeka Discrete Manufacturing är en ändamålsbyggd lösning för diskreta tillverkare som vill utöka Microsoft Dynamics 365 Finance & Supply Chain Management med anpassade produktionsfunktioner – utan omfattande kundanpassningar. Lösningen är utformad för komplexa tillverkningsmiljöer med många varianter och hjälper organisationer att förbättra produktionseffektiviteten, få bättre kontroll över lager och säkerställa full spårbarhet över både enskilda anläggningar och verksamheter med flera siter."
+      }
+    ],
+    "is_featured": true,
+    "customer_examples": [],
+    "office_cities": [
+      "Stockholm",
+      "Linköping",
+      "Malmö"
+    ],
+    "map_url": null,
+    "youtube_video_id": null,
+    "created_at": "2026-01-27T22:40:23.207254+00:00",
+    "updated_at": "2026-12-21T15:21:27.728016+00:00",
+    "industry_pitches": [
+      {
+        "text": "Cegeka levererar affärslösningar baserade på Microsoft Dynamics 365 för företag inom Life Science och Medtech. Partnern har utvecklat branschlösningen Cegeka Pharma & Life Sciences for Dynamics 365, som tillhandahåller en förkonfigurerad miljö med över 660 processer, inklusive mer än 200 GxP-processer. Denna lösning är framtagen för att möta de unika kraven inom läkemedels- och medicinteknikindustrin och stödjer företag i att efterleva branschstandarder och regulatoriska krav från aktörer som FDA och EMA. Deras metodik underlättar Computer System Validation (CSV) enligt GAMP5:s riskbaserade tillvägagångssätt, samt 21 CFR Part 11, 21 CFR Part 820 och EudraLex Volume 4 Annex 11 och 15.\n\nVidare erbjuder Cegeka modulen Quality Impact Recall Agent, som analyserar kvalitetsrelaterade problem och initierar återkallningsprocesser direkt i Dynamics 365. Detta verktyg vägleder team inom kvalitet, regelefterlevnad, supply chain och kundservice genom strukturerade steg för att säkerställa snabba och konsekventa åtgärder med full spårbarhet. Partnern har utsetts till global vinnare av Microsoft Dynamics 365 Supply Chain Partner of the Year 2025.",
+        "product": null,
+        "industry": "Life Science / Medtech",
+        "edited_by": "admin-bulk",
+        "generated_at": "2026-05-17T08:33:03Z"
+      },
+      {
+        "text": "Cegeka levererar lösningar baserade på Microsoft Dynamics 365 till livsmedels- och processindustrin. De har erfarenhet av att hjälpa företag att эффективisera verksamheten, minska risker och skapa affärsvärde med moderna affärslösningar. Cegeka tillhandahåller de branschspecifika lösningarna Cegeka Food for Dynamics 365 och Cegeka Agri & Fresh for Dynamics 365, som utökar standardfunktionaliteten i Dynamics 365 Finance & Operations.\n\nDessa lösningar adresserar specifika utmaningar inom livsmedels- och processindustrin, inklusive lager- och materialhantering, koppling mellan operationsflöden och recept, samt lotspårbarhet och batchblandning. De hanterar även flexibel materialförsörjning samt produktionsförbrukning och kvalitetskontroll. Cegeka tillhandahåller även funktionalitet för centraliserad kontraktshantering och scenarion kopplade till provisionsbaserad handel och avräkning. Utöver ERP-funktionalitet från Dynamics 365 Finance & Operations täcker Cegeka även områden som Human Resources, Marketing, Sales, Customer Service och Field Service. Företagets erfarenhet omfattar även arbete med lösningar inom Life Science, Pharma och MedTech.",
+        "product": null,
+        "industry": "Livsmedel & Processindustri",
+        "edited_by": "admin-bulk",
+        "generated_at": "2026-05-17T08:33:06Z"
+      },
+      {
+        "text": "Cegeka levererar Microsoft Dynamics 365-lösningar till tillverkningsindustrin, med fokus på att effektivisera verksamheten och skapa affärsvärde. De har kompetens inom områden som Life Science, Pharma och MedTech. Som global vinnare av Microsoft Dynamics 365 Supply Chain Partner of the Year 2025 har Cegeka erfarenhet av Supply Chain Management. De erbjuder förkonfigurerade industrilösningar, inklusive Cegeka Discrete Manufacturing for Dynamics 365, som tillägg till Dynamics 365 Finance & Supply Chain Management. Denna lösning är utformad för diskreta tillverkare med komplexa produktionsmiljöer och många produktvarianter. Lösningen bidrar till förbättrad produktionseffektivitet, bättre lagerkontroll och full spårbarhet över enskilda anläggningar och verksamheter med flera siter. Cegeka arbetar även med AI och utvecklar Copilot AI-agenter i samarbete med Microsoft. De kan hantera över 600 affärsprocesser, inklusive över 200 GxP-processer.",
+        "product": null,
+        "industry": "Tillverkningsindustri",
+        "edited_by": "admin-bulk",
+        "generated_at": "2026-05-17T08:33:08Z"
+      }
+    ],
+    "agreement_signed": true,
+    "related_party": false,
+    "positioning_statement": null,
+    "delivery_profile": {},
+    "team_size_sweden": null,
+    "implementations_done": null,
+    "not_a_fit": [],
+    "implementations_per_app": {},
+    "ai_summary": "Cegeka är en Microsoft Dynamics 365-partner med kompetens inom Finance, Supply Chain Management, Sales, Marketing, Customer Service, Field Service, Project Operations och Human Resources. De har en stark branschkompetens inom Life Science, Pharma, MedTech och tillverkande industri. Partnern har kontor i Stockholm, Malmö och Linköping, samt närvaro i flera andra länder.",
+    "ai_summary_generated_at": "2026-12-15T15:54:12.481+00:00",
+    "ai_profile": {
+      "use_cases": [],
+      "description": null,
+      "migrated_at": "2026-06-30T09:25:49.082462+00:00",
+      "capabilities": [
+        "azure-ai",
+        "copilot-studio",
+        "power-platform",
+        "standard-copilot"
+      ],
+      "delivery_model": null,
+      "evidence_level": [
+        "self-declared"
+      ],
+      "relevant_areas": [
+        "Dynamics 365 Customer Service",
+        "Dynamics 365 Finance",
+        "Dynamics 365 Sales",
+        "Dynamics 365 Supply Chain Management"
+      ],
+      "experience_level": null,
+      "project_count_range": null
+    },
+    "extended_content": "Cegeka är en global IT-leverantör med ursprung i Belgien, grundad 1992, med närvaro i 19 länder och över 600 Dynamics-konsulter globalt. I Sverige etablerades Cegeka 2021 genom förvärv av svenska bolag och har sedan dess expanderat med fokus på Dynamics 365 Pharma & Life Sciences-lösningen.\n\nAktiva produktområden: Specialisering på Microsoft Dynamics 365 Finance & Supply Chain Management med branschlösningen \"Cegeka Pharma & Life Sciences\" – en validerad ERP-lösning byggd ovanpå D365 F&SCM för läkemedels-, medicinteknik- och life science-industrin. Lösningen är designad för regulatorisk compliance (FDA 21 CFR Part 11, EMA Annex 11, GxP, GAMP5).\n\nTydliga styrkor: Sju år i rad medlem i Microsoft Business Applications Inner Circle. Microsoft Western Europe Partner of the Year 2023. Unik branschlösning för Pharma & Life Sciences med inbyggd compliance, kvalitetskontroll, tillverkningsstöd och full spårbarhet. Validerad mot regulatoriska krav som få andra partners kan matcha.\n\nRäckvidd och segment: Internationell räckvidd med lokal svensk närvaro (Johan Svenungsson som svensk chef för Business Solutions). Primärt fokus på läkemedel, life science och medicinteknik-företag i medelstort till enterprise-segment.\n\nPassar bäst: Läkemedels-, bioteknik- och medicinteknikföretag som behöver ERP-system med inbyggd regulatorisk compliance och branschspecifik funktionalitet för GxP-processer, kvalitetskontroll och spårbarhet. Mindre lämplig för kunder utanför life science-vertikalen eller de som söker generell BC-implementation.\n\nSammanfattning: En specialiserad Life Science/Pharma-ERP-partner med unik validerad D365 F&SCM-lösning. Rätt jämförelsegrupp är andra vertikala F&O-specialister inom life science (Implema, internationella Pharma-fokuserade SI:er).",
+    "extended_content_updated_at": "2026-12-15T15:54:12.481+00:00",
+    "partner_size_tier": 2,
+    "partner_size_tier_needs_review": false,
+    "ai_summary_full": null,
+    "best_fit_for": [],
+    "ai_tags": [],
+    "extended_competencies": {},
+    "team_size_per_app": {},
+    "key_differentiators": [],
+    "key_differentiators_source": "partner",
+    "public_profile_summary": "Analys av publika källor visar att Cegeka presenterar sig som en global IT-leverantör med fokus på Microsoft Dynamics 365, data och AI. Företaget har en betydande närvaro internationellt och etablerades i Sverige genom förvärv, med en uttalad specialisering på Dynamics 365 Pharma & Life Sciences-lösningen.\n\nInnehållet indikerar en stark kompetens inom regulatorisk compliance, särskilt GxP-relaterade krav för läkemedels-, medicinteknik- och life science-industrin. Detta återspeglas i erbjudandet av en validerad ERP-lösning byggd på Dynamics 365 Finance & Supply Chain Management.\n\nFöretaget arbetar även med AI-agenter, Power Platform och Azure-integration, utöver att hantera bredare IT-tjänster som cybersäkerhet, datahantering, hybrid moln och digitala arbetsplatser. Publika omnämnanden visar på partnerskap för tillväxt och compliance inom pharma och life sciences.",
+    "public_focus_tags": [
+      "Dynamics 365 F&SCM",
+      "Life Science",
+      "Pharma",
+      "Medicinteknik",
+      "Regulatorisk Compliance",
+      "GxP",
+      "ERP",
+      "AI",
+      "Power Platform",
+      "Cybersäkerhet"
+    ],
+    "public_topics_12m": [
+      "Pharma & Life Sciences",
+      "Compliance",
+      "AI",
+      "Supply Chain"
+    ],
+    "public_profile_sources": [
+      "https://cegeka.com",
+      "https://www.cegeka.com/en/blogs/sustainability-report-csrd-2024-what-you-need-to-know",
+      "https://www.cegeka.com/de-at/blogs/trends-herausforderungen-pharma",
+      "https://www.cegeka.com/nl-nl/blogs/regelgeving-in-de-agrifood-sector-hoe-het-pak-je-het-aan",
+      "https://www.cegeka.com/ro/case-studies/sint-trudo-hospital-cmeal-app",
+      "https://www.cegeka.com/nl-be/blogs/compliant-cloud-navigeren-door-landschap-regelgeving",
+      "https://www.cegeka.com/nl-be/blogs/use-case-hoe-u-het-meeste-uit-winkelcontroles-kunt-halen-met-cegeka-field-sales-app",
+      "https://www.cegeka.com/fr-be/blogs/preparer-l-avenir-migration-de-microsoft-biztalk-vers-azure-integration-services-avec-cegeka",
+      "https://www.cegeka.com/it/blogs/come-risolvere-il-problema-dell-it-security-grazie-all-automazione",
+      "https://www.cegeka.com/en/blogs/diversity-orchestra-inclusion-symphony",
+      "https://www.cegeka.com/nl-nl/blogs/impact-maken-met-ai-de-automation-hackathon",
+      "https://www.cegeka.com/en/ro/blog/cegeka-launches-its-cyber-security-solution",
+      "https://www.cegeka.com/it/case-studies/case-tvs",
+      "https://www.cegeka.com/nl-be/events/ai-inspiratielunch-bewezen-impact-bij-de-vlaamse-overheid",
+      "https://www.cegeka.com/en/news/cegeka-strengthens-capabilities-in-identity-access-management",
+      "https://www.cegeka.com/de-de/blogs/power-platform-tutorial-folge2",
+      "https://www.cegeka.com/de-de/blogs/together-in-tech/erp-projektteam-zusammenstellen",
+      "https://www.cegeka.com/nl-nl/blogs/2023-rw2-pp",
+      "https://www.cegeka.com/it/blogs/la-compliance-sta-rallentando-il-business",
+      "https://www.cegeka.com/it/blogs/come-scegliere-un-software-gestionale"
+    ],
+    "public_profile_updated_at": "2026-09-16T15:40:18.125+00:00",
+    "information_status": "verified",
+    "information_verified_at": "2026-11-27",
+    "publish_d365guide": null,
+    "nordic_offices": {},
+    "content_i18n": {}
+  },
+  {
     "id": "bba0846c-e5ed-4a84-951a-76e6ddd95e9e",
     "slug": "cepheo",
     "name": "Cepheo",

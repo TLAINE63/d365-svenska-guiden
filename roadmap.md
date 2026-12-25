@@ -1,3 +1,7 @@
+## Cegekas Premiumdesign (Thomas 2026-12-24)
+- [x] Eget varumärkestema och unik märkt illustrationsbild, registrerade profiluppgifter oförändrade.
+- [x] 18 tester och sju webbläsarkontroller godkända: aktiverad profil, serverrendering, laddade bilder, produktbyte och förhandsvisning på dator och mobil. Ingen skarp förfrågan skickad.
+
 ## Tidsresan: flexibel nutid (Thomas 2026-12-21)
 - [x] Nutidsmarkeringar ändrade till Idag; fasta nutidsåldrar och tidsavstånd borttagna medan verkliga publicerings-, kontroll- och källdatum behålls.
 - [x] Översikt, bildväljare och samtliga nio artiklar kontrollerade i webbläsaren; 871 px utan sidspill, verkliga käll- och kontrolldatum intakta.

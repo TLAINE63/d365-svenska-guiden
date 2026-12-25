@@ -14,7 +14,7 @@ export const NEXT_PROFILES = ["b3-elevate", "adbriq", "columbus", "vivicta"] as 
 export const FINAL_PROFILES = ["crm-konsulterna", "dizparc", "implema", "inbiz", "modia", "nab-solutions", "nexer", "norra-commerce-partner", "point-taken", "sirocco-group", "texus", "united-hours", "update-affarssystem"] as const;
 
 /** Tillkom 2026-12-11 på Thomas begäran (alla Premiumpartner ska ha egen design). Visar bara de allmänna frågorna. */
-export const ADDED_PROFILES = ["caridea-it", "cepheo"] as const;
+export const ADDED_PROFILES = ["caridea-it", "cepheo", "cegeka"] as const;
 
 /** Partner som visar den nya profilen för besökare. Alla godkända av Thomas 2026-12-07. Ta bort en slug för att återställa just den partnern. */
 export const ACTIVE_PROFILES: readonly string[] = [...PILOT_PROFILES, ...NEXT_PROFILES, ...FINAL_PROFILES, ...ADDED_PROFILES];

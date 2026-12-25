@@ -39,10 +39,10 @@ describe("Premiumprofil 2027, produktionspilot", () => {
 });
 
 describe("Premiumprofil 2027, aktiverade profiler", () => {
-  it("alla 22 Premiumpartner visar den nya profilen, och de 13 senaste bara med allmänna frågor", async () => {
+  it("alla 23 aktiverade profiler har den nya designen, och de 13 i slutfasen bara med allmänna frågor", async () => {
     const { ACTIVE_PROFILES, NEXT_PROFILES, FINAL_PROFILES } = await import("@/data/premiumProfileRollout");
-    expect(ACTIVE_PROFILES).toHaveLength(22);
-    for (const slug of ["caridea-it", "cepheo"]) { expect(ssr(slug, [slug]).match(/<h1/g)).toHaveLength(1); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
+    expect(ACTIVE_PROFILES).toHaveLength(23);
+    for (const slug of ["caridea-it", "cepheo", "cegeka"]) { expect(ssr(slug, [slug]).match(/<h1/g)).toHaveLength(1); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
     expect(productionBrandTheme("be-terna")).toBeUndefined();
     for (const slug of FINAL_PROFILES) { expect(productionBrandTheme(slug)?.compact).toBeDefined(); expect(productionBrandTheme(slug)?.compact?.questions).toBeUndefined(); }
     // Etapp 2: Thomas egna frågor är godkända 2026-12-07 och visas.
@@ -59,5 +59,16 @@ describe("Premiumprofil 2027, aktiverade profiler", () => {
     expect(productionBrandTheme("4ps-sweden")?.compact?.questions?.[0]).toBe("Hur stor del av era branschspecifika verksamhetsprocesser täcks av 4PS Construct utan kundunika anpassningar?");
     expect(productionBrandTheme("bisqo")?.compact?.questions?.[1]).toBe("Hur hanteras behov utanför standardlösningen, och hur påverkar det projektets omfattning, kostnad och tidsplan?");
     expect(productionBrandTheme("fellowmind")?.compact?.questions).toHaveLength(2);
+  });
+  it("Cegekas nya profil förrenderas utan att dess registrerade produkter eller verifiering ändras", () => {
+    const html = ssr("cegeka", ["cegeka"]);
+    expect(html).toContain('data-brand-hero="kompakt"');
+    expect(html).toContain("Verifierad partner");
+    expect(html).toContain("Illustrationsbild");
+    expect(html).toContain("Life Science / Medtech");
+    expect(html).toContain("Project Operations");
+    expect(html).toContain("inte bekräftade av partnern");
+    expect(html).toContain('id="vidare"');
+    expect(ssr("cegeka", [])).not.toContain('data-brand-hero="kompakt"');
   });
 });

@@ -4,6 +4,7 @@
  * här visar inget datum (inga påhittade datum).
  */
 export const PAGE_REVIEW_DATES: Record<string, string> = {
+  "/partner/cegeka/": "2026-12-25",
   "/roller/": "2026-12-21",
   "/kortlista/": "2026-12-21",
   "/tidsresan/": "2026-12-21",
