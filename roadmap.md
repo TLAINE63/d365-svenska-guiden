@@ -1,3 +1,8 @@
+## Redigera Premiumdesign (Thomas 2026-12-27)
+- [ ] Skapa och ändra partnerns inledning med egna texter, färger och bild, sparade utkast och förhandsvisning.
+- [ ] Separat godkänd aktivering, publika profiler och förgenererad design utan ändrade partnerfakta.
+- [ ] Testa regler, behörighet och Redaktionen utan att aktivera verkliga testdesigner.
+
 ## Cegekas Premiumdesign (Thomas 2026-12-24)
 - [x] Eget varumärkestema och unik märkt illustrationsbild, registrerade profiluppgifter oförändrade.
 - [x] 18 tester och sju webbläsarkontroller godkända: aktiverad profil, serverrendering, laddade bilder, produktbyte och förhandsvisning på dator och mobil. Ingen skarp förfrågan skickad.

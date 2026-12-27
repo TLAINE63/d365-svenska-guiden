@@ -5118,6 +5118,31 @@ export type Database = {
           },
         ]
       }
+      partner_profile_designs: {
+        Row: {
+          draft: NonNullable<Json>
+          partner_slug: string
+          published: Json | null
+          published_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          draft: NonNullable<Json>
+          partner_slug: string
+          published?: Json | null
+          published_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          draft?: NonNullable<Json>
+          partner_slug?: string
+          published?: Json | null
+          published_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       partner_profile_views: {
         Row: {
           id: string
@@ -9113,6 +9138,14 @@ export type Database = {
         Returns: {
           question_id: string
           votes: number
+        }[]
+      }
+      public_partner_profile_designs: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          partner_slug: string
+          reviewed_at: string
+          theme: Json
         }[]
       }
       public_verified_isv_contacts: {

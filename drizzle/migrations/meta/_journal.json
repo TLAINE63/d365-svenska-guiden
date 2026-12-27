@@ -813,6 +813,13 @@
       "when": 1797867928354,
       "tag": "0115_internal_commercial_agreement_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798406572135,
+      "tag": "0116_partner_design_drafts",
+      "breakpoints": true
     }
   ]
 }
