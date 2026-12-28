@@ -1,3 +1,9 @@
+## Adaptiv webinar-schemaläggning (Thomas 2026-12-28)
+- [x] Webinar-jobbet anropar mejlfunktionen bara när mejlarbete finns; utan arbete är cron-jobbet pausat.
+- [x] Timkörning för webinar längre bort, femminuterskörning inom 24 timmar före start och vid väntande inspelningsmejl. Lokal isolerad SQL-testkörning godkänd för paus, aktivering, intervall, inspelning och städning.
+- [x] Lagringsstädningen flyttad till `webinar-newsletter-cleanup-daily` (26 1 * * *); live-schema verifierat med jobb 486 pausat och jobb 488 aktivt.
+- [ ] Skarp aktivering och 15-minuterspåminnelse ska observeras vid nästa publicerade webinar med anmälningar.
+
 ## Redigera Premiumdesign (Thomas 2026-12-27)
 - [ ] Skapa och ändra partnerns inledning med egna texter, färger och bild, sparade utkast och förhandsvisning.
 - [ ] Separat godkänd aktivering, publika profiler och förgenererad design utan ändrade partnerfakta.

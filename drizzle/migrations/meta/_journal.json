@@ -820,6 +820,13 @@
       "when": 1798406572135,
       "tag": "0116_partner_design_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1798452009592,
+      "tag": "0117_adaptive_webinar_mailer_schedule",
+      "breakpoints": true
     }
   ]
 }

@@ -9202,7 +9202,27 @@ export type Database = {
           visitors90: number
         }[]
       }
+      webinar_mailer_has_work: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      webinar_mailer_needs_frequent_runs: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      webinar_mailer_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      webinar_newsletter_cleanup: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       webinar_newsletter_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      webinar_sync_mailer_schedule: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
