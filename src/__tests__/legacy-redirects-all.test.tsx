@@ -11,6 +11,7 @@ import {
   LEGACY_REDIRECTS,
   buildRedirectHtml,
 } from "@/lib/legacy-redirects";
+import partnerRoutes from "@/data/partnerRoutes.json";
 
 /**
  * Heltäckande verifiering av kända legacy-URL:er:
@@ -44,6 +45,11 @@ const TestRoutes = () => (
 );
 
 describe("Legacy URL-redirects – fullständig täckning", () => {
+  it.each(["cegeka", "cepheo"])("%s: återpublicerad Premiumprofil får inte skrivas över eller uteslutas ur sajtkartan av en redirect", (slug) => {
+    expect(partnerRoutes.some((partner) => partner.slug === slug)).toBe(true);
+    expect(LEGACY_REDIRECTS.some((redirect) => redirect.from.replace(/\/+$/, "") === `/partner/${slug}`)).toBe(false);
+  });
+
   it("registret innehåller minst 25 legacy-paths", () => {
     expect(LEGACY_REDIRECTS.length).toBeGreaterThanOrEqual(25);
   });

@@ -140,8 +140,7 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
 
   // Avpublicerade partnerprofiler → motsvarande Basic-profil.
   // Dessa /partner/-sidor saknade data och renderade tom "Laddar…"-HTML.
-  { from: "/partner/cegeka",          to: "/basic/cegeka",          intendedStatus: 301 },
-  { from: "/partner/cepheo",          to: "/basic/cepheo",          intendedStatus: 301 },
+  // Cegeka och Cepheo är återpublicerade Premiumprofiler, ingen redirect.
   { from: "/partner/cosmo-consult",   to: "/basic/cosmo-consult",   intendedStatus: 301 },
   // (dizparc-profilen är publicerad igen, ingen redirect längre)
   { from: "/partner/hay-it",          to: "/basic/hay-it",          intendedStatus: 301 },
