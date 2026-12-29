@@ -18,6 +18,8 @@ const PartnerCompareBar = () => {
   const [introOpen, setIntroOpen] = useState(false);
 
   if (location.pathname.startsWith("/jamfor-partners")) return null;
+  // Kortlistans sida har samma val och knappar i själva listan.
+  if (location.pathname.startsWith("/kortlista")) return null;
   if (selected.length === 0) return null;
 
   const n = selected.length;

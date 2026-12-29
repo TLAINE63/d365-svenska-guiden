@@ -44,7 +44,9 @@ const Shortlist = () => {
   };
   const contactChosen = () => inquiry.open({ partners: chosen.map((c) => ({ slug: c.slug, name: c.name, verified: c.verified })), type: "kortlista" });
   const filters = deriveCompareFilters(profile);
-  const withProfile = hasAnyAnswer(profile);
+  // Markeringen "jämfört" sätts av knappen nedan och är inget svar i underlaget.
+  const { compared: _compared, ...assessmentAnswers } = (profile.assessment || {}) as Record<string, unknown>;
+  const withProfile = hasAnyAnswer({ ...profile, assessment: assessmentAnswers } as typeof profile);
   const openSideBySide = () => {
     setSideBySide(true);
     setAnswer("assessment", "compared", true);

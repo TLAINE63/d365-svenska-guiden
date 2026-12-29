@@ -11,7 +11,7 @@ import { ArrowRight, Building2, Check, ExternalLink, Globe2, Mail, MapPin, Puzzl
 import { Button } from "@/components/ui/button";
 import type { DatabasePartner, ProductFilterInput } from "@/hooks/usePartners";
 import { hasDatedVerification } from "@/lib/publicationLevel";
-import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
+import { useSavePartner } from "@/hooks/useSavePartner";
 import { useIsvSolutions } from "@/hooks/useIsvSolutions";
 import { resoldProductsFor } from "@/components/isv/PartnerResoldIsvProducts";
 import RelatedPartyBadge from "@/components/RelatedPartyBadge";
@@ -68,8 +68,7 @@ export default function PremiumPartnerCard({
   const products = availablePremiumProducts(filters);
   const [active, setActive] = useState<PremiumProductKey | null>(() => initialPremiumProduct(products, productKey));
   const [contactOpen, setContactOpen] = useState(false);
-  const { isSelected, toggle } = usePartnerCompare();
-  const saved = isSelected(partner.slug);
+  const { saved, planOnly, toggle } = useSavePartner(partner.slug, partner.name || "Partner");
   const solutions = useIsvSolutions();
 
   const pf = active ? filters[active] : undefined;
@@ -263,13 +262,13 @@ export default function PremiumPartnerCard({
             <Button variant="ghost"
               type="button"
               aria-pressed={saved}
-              onClick={() => toggle({ slug: partner.slug, name: partner.name || "Partner" })}
+              onClick={() => toggle(`/partner/${partner.slug}/`, hasDatedVerification(partner))}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                 saved ? "border-foreground bg-foreground text-background" : "border-border text-foreground hover:border-foreground/60"
               }`}
             >
               <Star className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`} aria-hidden="true" />
-              {saved ? "I kortlistan" : "Spara i kortlista"}
+              {saved ? (planOnly ? "Sparad i Min plan" : "I kortlistan") : "Spara i kortlista"}
             </Button>
           </div>
 

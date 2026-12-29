@@ -39,7 +39,7 @@
 - [x] Guider, Välj område, Min kortlista och Partners per bransch har mörk inledning med egen symbolbild. Provat på dator och mobil.
 - [x] Partners per bransch: alla branscher som snabbval till vänster, valet ligger i adressen.
 - [x] Menylänken heter "Välj ditt område/roll".
-- [ ] Kortlistan med sparade partners är inte provad i webbläsaren, bara det tomma läget.
+- [x] Kortlistan med sparade partners provad 2026-12-29 på dator och 393 px (åtta kontroller). Rättat: Premiumkortens och partnerkortens spara-knapp sparar nu även i kortlistan och Min plan, inte bara i det flytande valet; hjälptexten utan underlag visas åter.
 
 ## Tidsresan: ny översikt i magasinsutförande (Thomas 2026-12-18)
 - [x] Förhandsvisning på /forhandsvisning/tidsresan/ (noindex) med inledning och årtalsväljare, kort för del 1 till 8, egen sektion för del 9 och avslutning. Provad på dator, surfplatta och mobil.

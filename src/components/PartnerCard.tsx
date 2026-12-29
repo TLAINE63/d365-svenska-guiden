@@ -19,7 +19,7 @@ import {
   Star,
   Mail
 } from "lucide-react";
-import { usePartnerCompare } from "@/contexts/PartnerCompareContext";
+import { useSavePartner } from "@/hooks/useSavePartner";
 import RelatedPartyBadge from "@/components/RelatedPartyBadge";
 import PartnerCardHeader from "@/components/partner/PartnerCardHeader";
 import PremiumPartnerCard from "@/components/partner/PremiumPartnerCard";
@@ -242,9 +242,8 @@ const PartnerCard = ({
 
   const [showAiDetails, setShowAiDetails] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
-  const { isSelected: isCompareSelected, toggle: toggleCompare } = usePartnerCompare();
   const compareSlug = isDatabasePartner(partner) ? partner.slug : null;
-  const compareActive = compareSlug ? isCompareSelected(compareSlug) : false;
+  const { saved: compareActive, planOnly: savedInPlanOnly, toggle: toggleSaved } = useSavePartner(compareSlug, partner.name || 'Partner');
   
   // Get color classes based on scheme
  const getColorClasses = () => {
@@ -658,7 +657,7 @@ const PartnerCard = ({
      onClick={(e) => {
       e.preventDefault();
       e.stopPropagation();
-      toggleCompare({ slug: compareSlug, name: partner.name || 'Partner' });
+      toggleSaved(cleanProfileUrl, isDatabasePartner(partner) && hasDatedVerification(partner));
      }}
      aria-pressed={compareActive}
      className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium border transition-all ${
@@ -668,7 +667,7 @@ const PartnerCard = ({
      }`}
     >
      <Star className={`h-3.5 w-3.5 ${compareActive ? 'fill-current' : ''}`} />
-     {compareActive ? 'I shortlist' : 'Lägg till i shortlist'}
+     {compareActive ? (savedInPlanOnly ? 'Sparad i Min plan' : 'I kortlistan') : 'Lägg till i kortlista'}
     </button>
     <button
      type="button"
@@ -708,7 +707,7 @@ const PartnerCard = ({
    onClick={(e) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleCompare({ slug: compareSlug, name: partner.name || 'Partner' });
+    toggleSaved(cleanProfileUrl, isDatabasePartner(partner) && hasDatedVerification(partner));
    }}
    aria-pressed={compareActive}
    className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold border transition-all ${
@@ -718,7 +717,7 @@ const PartnerCard = ({
    }`}
   >
    <Star className={`h-3.5 w-3.5 ${compareActive ? 'fill-current' : ''}`} />
-   {compareActive ? 'I shortlist' : 'Lägg till i shortlist'}
+   {compareActive ? (savedInPlanOnly ? 'Sparad i Min plan' : 'I kortlistan') : 'Lägg till i kortlista'}
    </button>
   )}
 
