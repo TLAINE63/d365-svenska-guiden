@@ -827,6 +827,13 @@
       "when": 1798452009592,
       "tag": "0117_adaptive_webinar_mailer_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1798572317073,
+      "tag": "0118_pin_public_created_at_and_isv_read_rules",
+      "breakpoints": true
     }
   ]
 }

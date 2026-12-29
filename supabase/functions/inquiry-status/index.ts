@@ -57,10 +57,15 @@ Deno.serve(async (req) => {
     }
 
     if (d.action === "buyer_reply") {
+      // Samma svar igen ändrar ingenting, så länken kan inte användas för att skicka aviseringen flera gånger.
       const { data, error } = await sb.from("inquiries").update({ buyer_reply: d.answer, buyer_replied_at: new Date().toISOString() })
-        .eq("followup_token", d.token).select("id, created_at, source_site").maybeSingle();
+        .eq("followup_token", d.token).or(`buyer_reply.is.null,buyer_reply.neq.${d.answer}`)
+        .select("id, created_at, source_site").maybeSingle();
       if (error) { console.error(error); return json({ error: "Svaret kunde inte sparas." }, 500, cors); }
-      if (!data) return json({ error: "Länken är ogiltig." }, 404, cors);
+      if (!data) {
+        const { data: known } = await sb.from("inquiries").select("id").eq("followup_token", d.token).maybeSingle();
+        return known ? json({ ok: true }, 200, cors) : json({ error: "Länken är ogiltig." }, 404, cors);
+      }
       if (d.answer === "nej") {
         const key = Deno.env.get("RESEND_API_KEY");
         const { data: ip } = await sb.from("inquiry_partners").select("partner_slug, status").eq("inquiry_id", data.id);

@@ -453,8 +453,19 @@ serve(async (req) => {
 
         const id = z.string().uuid().parse(body.id);
         await supabase.from("partner_events").delete().eq("admin_notes", `auto:partnernytt:${id}`);
+        const { data: gone } = await supabase.from("partner_news").select("image_url").eq("id", id).maybeSingle();
         const { error } = await supabase.from("partner_news").delete().eq("id", id);
         if (error) throw error;
+        // Ta bort den uppladdade bilden när ingen annan nyhet använder den, så att bildlänken slutar fungera.
+        const key = String(gone?.image_url || "").match(/\/object\/sign\/partner-news-images\/(news\/[A-Za-z0-9._-]+)\?/)?.[1];
+        if (key) {
+          const { count } = await supabase.from("partner_news").select("id", { count: "exact", head: true }).like("image_url", `%/partner-news-images/${key}?%`);
+          const { count: inEvents } = await supabase.from("partner_events").select("id", { count: "exact", head: true }).like("image_url", `%/partner-news-images/${key}?%`);
+          if (!count && !inEvents) {
+            const { error: rmErr } = await supabase.storage.from("partner-news-images").remove([key]);
+            if (rmErr) console.error("remove news image", rmErr);
+          }
+        }
         return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json", ...cors } });
       }
       case "upload-image": {
