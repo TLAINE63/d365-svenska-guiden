@@ -17,4 +17,8 @@ export const INDUSTRY_TO_ARTICLE_SLUG: Record<string, string> = {
   "fastighet-forvaltning": "dynamics-365-fastighet-forvaltning",
   "logistik-transport": "dynamics-365-transport-logistik",
   "medlemsorganisationer": "dynamics-365-medlemsorganisationer",
+  "halsa-sjukvard": "dynamics-365-halsa-sjukvard",
+  "media-publishing": "dynamics-365-media-publishing",
+  "nonprofit-organisationer": "dynamics-365-nonprofit-organisationer",
+  "utbildning": "dynamics-365-utbildning",
 };

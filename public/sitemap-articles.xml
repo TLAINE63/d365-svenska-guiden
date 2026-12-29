@@ -651,6 +651,26 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://d365.se/artiklar/dynamics-365-halsa-sjukvard/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/artiklar/dynamics-365-media-publishing/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/artiklar/dynamics-365-nonprofit-organisationer/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://d365.se/artiklar/dynamics-365-utbildning/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://d365.se/artiklar/dynamics-365-ai-agenter-2027/</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>

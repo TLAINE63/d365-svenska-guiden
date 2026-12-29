@@ -208,5 +208,33 @@
     "summary": "Dynamics 365 (Sales + Customer Insights + Customer Service, ev. BC för avgifter) hanterar medlemsresan, segmentering, kommunikation och service för svenska fackförbund, branschorganisationer och föreningar. Guiden går igenom arbetsprocesser, systemstöd och listade partners – skriven ur köparens perspektiv.",
     "publishedAt": "2026-06-09",
     "author": "Thomas Laine"
+  },
+  {
+    "slug": "dynamics-365-halsa-sjukvard",
+    "title": "Vad kan Dynamics 365 göra för vårdgivare?",
+    "summary": "Dynamics 365 kan stödja vårdgivares ekonomi, inköp, administration och service, men ersätter inte journalsystem eller andra kliniska system. Guiden förklarar gränserna, integrationsfrågorna och hur ni utvärderar partners.",
+    "publishedAt": "2026-12-29",
+    "author": "Thomas Laine"
+  },
+  {
+    "slug": "dynamics-365-media-publishing",
+    "title": "Hur stödjer Dynamics 365 media- och förlagsverksamheter?",
+    "summary": "Dynamics 365 kan samla ekonomi, kundrelationer och administrativa flöden för media- och förlagsverksamheter. Guiden visar var plattformen passar, vilka specialistsystem som ofta behövs och hur ni utvärderar tillägg.",
+    "publishedAt": "2026-12-29",
+    "author": "Thomas Laine"
+  },
+  {
+    "slug": "dynamics-365-nonprofit-organisationer",
+    "title": "Hur kan ideella organisationer använda Dynamics 365?",
+    "summary": "Dynamics 365 kan stödja relationer med givare och medlemmar samt ekonomi och projektredovisning. Guiden visar vad som kräver konfiguration eller tillägg och vilka partners och produkter som är registrerade för Non-profit.",
+    "publishedAt": "2026-12-29",
+    "author": "Thomas Laine"
+  },
+  {
+    "slug": "dynamics-365-utbildning",
+    "title": "Vad kan Dynamics 365 göra för utbildningsverksamheter?",
+    "summary": "Dynamics 365 kan stödja ekonomi, kommunikation och service i utbildningsverksamheter, men ersätter inte studentinformationssystem eller lärplattformar. Guiden visar gränserna och hur ni utvärderar partners och tillägg.",
+    "publishedAt": "2026-12-29",
+    "author": "Thomas Laine"
   }
 ]

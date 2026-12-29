@@ -1,3 +1,8 @@
+## Branschguider för de fyra saknade branscherna (Thomas 2026-12-29)
+- [x] Hälsa- & sjukvård, Media & Publishing, Non-profit / Organisationer och Utbildning skapas med samma artikelmodell som övriga branschguider.
+- [x] Premiumpartners och tilläggsprodukter bygger på registrerade uppgifter; branscher utan Premiumpartner får tydlig text utan påhittade namn.
+- [x] Länkar från branschsidorna, granskningsdatum, sajtkarta, förgenerering och webbläsarkontroll.
+
 ## Wrapped 2026, LinkedIn-karusell (Thomas 2026-12-29)
 - [x] Format LinkedIn-karusell, text på svenska. Höjdpunkter kontrollerade mot databas och publicerad sajt.
 - [x] Thomas valde alla åtta höjdpunkter 2026-12-29.

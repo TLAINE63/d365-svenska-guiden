@@ -31,6 +31,10 @@ import modeImg from "@/assets/industries/mode-sport-textil.webp";
 import fastighetImg from "@/assets/industries/fastigheter.webp";
 import transportLogistikImg from "@/assets/industries/transport-logistik.webp";
 import medlemsorganisationerImg from "@/assets/industries/medlemsorganisationer.webp";
+import halsaSjukvardImg from "@/assets/industries/halsa-sjukvard.webp";
+import mediaPublishingImg from "@/assets/industries/media-publishing.webp";
+import nonprofitImg from "@/assets/industries/nonprofit.webp";
+import utbildningImg from "@/assets/industries/utbildning.webp";
 
 export interface BlogArticleAuthor {
   name: string;
@@ -7146,6 +7150,676 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
   },
+
+  {
+    slug: "dynamics-365-halsa-sjukvard",
+    title: "Vad kan Dynamics\u00A0365 göra för vårdgivare?",
+    metaTitle: "Dynamics\u00A0365 för hälsa- och sjukvård | d365.se",
+    metaDescription:
+      "Guide till Dynamics 365 för vårdgivare: ekonomi, inköp, administration, service, integrationer och säkerhet. Se registrerade partners och tillägg.",
+    summary:
+      "Dynamics\u00A0365 kan stödja vårdgivares ekonomi, inköp, administration och service, men ersätter inte journalsystem eller andra kliniska system. Guiden förklarar gränserna, integrationsfrågorna och hur ni utvärderar partners.",
+    category: "Branschguide",
+    tags: ["hälsa", "sjukvård", "vårdgivare", "dynamics365", "business central", "finance scm", "customer service", "patientdata"],
+    products: ["Business Central", "Finance & SCM", "Customer Service", "Field Service", "Customer Insights"],
+    publishedAt: "2026-12-29",
+    author: THOMAS_LAINE,
+    heroImage: halsaSjukvardImg,
+    readingTimeMinutes: 9,
+    content: (
+      <>
+        <p className="!text-sm uppercase tracking-wider !text-primary !font-semibold !mb-2">
+          Kunskapscenter &nbsp;|&nbsp; Branschguide
+        </p>
+        <p className="!text-xs uppercase tracking-wider text-muted-foreground !mb-6">
+          Hälsa- &amp; sjukvård
+        </p>
+        <p className="italic text-foreground/85 !mb-8">
+          Administrativa processer, systemgränser och frågor att ställa innan ni väljer lösning eller partner.
+        </p>
+
+        <h2>Vad är Dynamics&nbsp;365 i en vårdverksamhet?</h2>
+        <p>
+          Kort sagt: Dynamics&nbsp;365 kan vara en plattform för ekonomi,
+          inköp, administration, service och vissa former av resursplanering.
+          Det är inte ett journalsystem och ersätter inte de kliniska
+          verksamhetssystem där journaler, ordinationer och medicinska
+          beslut hanteras.
+        </p>
+        <p>
+          För privata vårdgivare, specialistkliniker och offentliga
+          verksamheter kan plattformen därför vara relevant som ett
+          komplement. Värdet uppstår när administrativa flöden blir enklare
+          och när rätt information kan delas mellan system utan att
+          integriteten eller patientsäkerheten äventyras.
+        </p>
+        <p>
+          Dynamics&nbsp;365 består av CRM- och affärssystem (ERP). Vilka
+          applikationer som är relevanta beror på era processer, er
+          organisationsform och de system ni redan använder. Branschen i sig
+          avgör inte produktvalet.
+        </p>
+
+        <h2>Vilka processer kan stödjas?</h2>
+        <h3>Ekonomi, avtal och uppföljning</h3>
+        <p>
+          <strong>Business&nbsp;Central</strong> och{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Finance &amp; Supply Chain Management</strong>{" "}
+          kan stödja redovisning, budget, leverantörsreskontra och ekonomisk
+          uppföljning. För vårdgivare med flera verksamheter eller avtal kan
+          dimensioner och projektredovisning användas för att skilja
+          kostnader och intäkter åt. Den exakta modellen behöver utformas
+          utifrån era ersättningsregler och redovisningskrav.
+        </p>
+
+        <h3>Inköp, materialförsörjning och lager</h3>
+        <p>
+          Inköp och lager kan hanteras i både Business&nbsp;Central och
+          Finance &amp; Supply Chain Management. För material med krav på
+          batch- eller serienummerspårning behöver ni kontrollera vilken
+          funktionalitet som krävs och hur spårbarheten ska kopplas till
+          kliniska system. Ett affärssystem ska inte antas ersätta de
+          kontroller som finns i vårdens specialistlösningar.
+        </p>
+
+        <h3>Service, frågor och patientkommunikation</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Customer Service</strong> kan
+          strukturera administrativa frågor och ärenden från patienter eller
+          andra kontakter. Det kan till exempel gälla bokningsfrågor,
+          fakturaärenden och allmänna serviceförfrågningar. Klinisk
+          dokumentation hör inte hemma i ett generellt ärendesystem utan en
+          genomlysning av regelverk, behörigheter och informationsflöden.
+        </p>
+
+        <h3>Mobila insatser och arbetsorder</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Field Service</strong> kan stödja
+          arbetsorder och schemaläggning för mobila insatser. Det är inte ett
+          fullständigt system för personalens bemanning, kompetensplanering
+          eller jourtjänstgöring. Avgränsa därför vilka resursproblem ni vill
+          lösa innan applikationen väljs.
+        </p>
+
+        <h2>Vilka gränser behöver ni känna till?</h2>
+        <ul>
+          <li>Journalsystem och andra kliniska system behöver normalt finnas kvar med tydliga integrationsgränssnitt.</li>
+          <li>Patientdatalagen och GDPR ställer krav på bland annat ändamål, behörighet, loggning och dataminimering. Plattformsvalet ensamt uppfyller inte dessa krav.</li>
+          <li>Personuppgifter ska inte flyttas till analys- eller kunddatabearbetning utan ett dokumenterat och godkänt ändamål.</li>
+          <li>Integrationer behöver ha namngivna ansvariga för datakvalitet, felhantering och förändringar över tid.</li>
+        </ul>
+
+        <h2>Premiumpartners och tilläggsprodukter inom Hälsa- &amp; sjukvård</h2>
+        <p>
+          I d365.se:s register finns just nu ingen publicerad Premiumpartner
+          med Hälsa- &amp; sjukvård registrerad som branschinriktning. Det är
+          därför inte möjligt att peka ut en Premiumpartner för branschen
+          utan att gå utöver registrerade uppgifter. Branschsidan visar
+          aktuella publicerade partners och uppdateras när registret ändras.
+        </p>
+        <p>
+          I tilläggskatalogen är <strong>Aritma Finance Manager</strong>{" "}
+          registrerad för branschen. Produkten stödjer automatiserade
+          betalningar och bankavstämning i Business&nbsp;Central. Det är ett
+          ekonomiskt tillägg, inte en vårdspecifik lösning för journaler,
+          patientflöden eller klinisk dokumentation.
+        </p>
+
+        <IndustryPartnerListInline industry="Hälsa- & sjukvård" />
+        <IndustryIsvListInline industry="Hälsa- & sjukvård" />
+
+        <h2>Hur väljer ni partner för er verksamhet?</h2>
+        <p>
+          Be varje partner beskriva vilka vårdrelaterade uppdrag de har
+          genomfört inom just det produktområde ni utvärderar. Be också om
+          konkreta exempel på integrationer mot kliniska system, men låt
+          inte en integrationsreferens ersätta en genomgång av säkerhet,
+          behörigheter och juridiskt ansvar.
+        </p>
+        <p>
+          Ett bra underlag skiljer på vad Dynamics&nbsp;365 ska hantera, vad
+          som ligger kvar i befintliga system och vem som ansvarar för varje
+          informationsflöde. Om svaret är otydligt är det ett tecken på att
+          behovsanalysen behöver gå djupare innan en lösning väljs.
+        </p>
+        <p>
+          Läs mer och se aktuella partners:{" "}
+          <a href="/branscher/halsa-sjukvard/">d365.se/branscher/halsa-sjukvard</a>
+        </p>
+      </>
+    ),
+    bigFiveFaq: [
+      {
+        question: "Vad kostar Dynamics 365 för en vårdgivare?",
+        answer:
+          "Licenskostnaden beror på vilka applikationer och användarroller som behövs. Business Central Essentials ligger på {{price:bc-essentials:short}} och Premium på {{price:bc-premium:short}}. Finance kostar {{price:finance:short}}, Supply Chain Management {{price:supply-chain-management:short}} och Customer Service Enterprise {{price:customer-service-enterprise:short}}.\n\nImplementation, integrationer, säkerhetsarbete och förvaltning prissätts separat. Be om en totalkostnad över flera år och låt integrationsarbetet mot kliniska system vara en egen post. Det finns inget generellt implementationspris som gäller för alla vårdgivare.",
+      },
+      {
+        question: "Vilka problem kan uppstå i ett Dynamics 365-projekt inom vård?",
+        answer:
+          "Vanliga risker är otydliga gränser mot journalsystem, för många personuppgifter i fel system och integrationer utan tydligt ägarskap. Det är också vanligt att administrativa och kliniska processer blandas ihop i samma kravlista.\n\nDela därför upp underlaget i ekonomi, administration, service och klinisk verksamhet. Låt juridisk, medicinsk och teknisk kompetens granska de delar som rör patientinformation innan lösningen byggs.",
+      },
+      {
+        question: "Ska vi välja Dynamics 365 eller ett specialiserat vårdsystem?",
+        answer:
+          "Det är ofta inte ett antingen-eller. Specialiserade vårdsystem hanterar kliniska processer som Dynamics 365 inte är byggt för. Dynamics 365 kan i stället stödja ekonomi, inköp, administration och service.\n\nJämför därför systemen utifrån deras roller i arkitekturen. Frågan är vilken kombination som ger säkra och effektiva flöden, inte vilken plattform som kan påstås göra allt.",
+      },
+      {
+        question: "Kan patientdata användas i Dynamics 365?",
+        answer:
+          "Det beror på ändamålet, uppgifterna och hur lösningen är utformad. Ni behöver bland annat bedöma rättslig grund, dataminimering, behörigheter, loggning, lagringstider och personuppgiftsbiträden. En teknisk funktion eller en certifiering ersätter inte den bedömningen.\n\nBörja med att kartlägga vilka uppgifter som verkligen behövs. Klinisk dokumentation ska inte flyttas till Dynamics 365 bara för att plattformen kan lagra fritext eller ärenden.",
+      },
+      {
+        question: "Vilken Dynamics 365-partner är bäst för vårdgivare?",
+        answer:
+          "Ingen partner kan utses som bäst utan att produktområde, integrationsbehov och verksamhetens krav är kända. I d365.se:s register finns just nu ingen publicerad Premiumpartner med Hälsa- & sjukvård registrerad som branschinriktning.\n\nAnvänd branschsidan för aktuella publicerade partners. Be om referenser inom samma produktområde och låt partnern visa hur den hanterar gränssnitt, säkerhet och ansvar tillsammans med era kliniska systemleverantörer.",
+      },
+    ],
+  },
+  {
+    slug: "dynamics-365-media-publishing",
+    title: "Hur stödjer Dynamics\u00A0365 media- och förlagsverksamheter?",
+    metaTitle: "Dynamics\u00A0365 för media och förlag | d365.se",
+    metaDescription:
+      "Guide till Dynamics 365 för media och förlag: prenumerationer, annonsförsäljning, rättigheter, kundservice, ekonomi och distribution.",
+    summary:
+      "Dynamics\u00A0365 kan samla ekonomi, kundrelationer och administrativa flöden för media- och förlagsverksamheter. Guiden visar var plattformen passar, vilka specialistsystem som ofta behövs och hur ni utvärderar tillägg.",
+    category: "Branschguide",
+    tags: ["media", "publishing", "förlag", "prenumerationer", "annonser", "royalties", "dynamics365", "business central"],
+    products: ["Business Central", "Finance & SCM", "Sales", "Customer Service", "Customer Insights"],
+    publishedAt: "2026-12-29",
+    author: THOMAS_LAINE,
+    heroImage: mediaPublishingImg,
+    readingTimeMinutes: 9,
+    content: (
+      <>
+        <p className="!text-sm uppercase tracking-wider !text-primary !font-semibold !mb-2">
+          Kunskapscenter &nbsp;|&nbsp; Branschguide
+        </p>
+        <p className="!text-xs uppercase tracking-wider text-muted-foreground !mb-6">
+          Media &amp; Publishing
+        </p>
+        <p className="italic text-foreground/85 !mb-8">
+          Intäktsmodeller, kundrelationer och systemgränser för mediehus, förlag och innehållsverksamheter.
+        </p>
+
+        <h2>Vad kan Dynamics&nbsp;365 göra i er verksamhet?</h2>
+        <p>
+          Kort sagt: Dynamics&nbsp;365 kan stödja ekonomi, försäljning,
+          kundservice och delar av prenumerations- och distributionsflödena.
+          Det är inte ett komplett redaktionellt system, en annonsserver eller
+          ett färdigt rättighetssystem för alla medie- och förlagsmodeller.
+        </p>
+        <p>
+          Media- och förlagsverksamheter kombinerar ofta intäkter från
+          prenumerationer, annonser, försäljning av enskilda produkter,
+          evenemang och upphovsrättigheter. Det skapar många kopplingar
+          mellan kund, produkt, avtal, faktura och innehåll. Ett modernt
+          systemlandskap behöver därför göra det tydligt vilket system som
+          äger respektive uppgift.
+        </p>
+        <p>
+          Dynamics&nbsp;365 består av CRM- och affärssystem (ERP). För en
+          mindre utgivare kan Business&nbsp;Central vara ekonomisk kärna. För
+          en större mediekoncern kan Finance &amp; Supply Chain Management
+          vara aktuellt. Sales, Customer Service och Customer Insights kan
+          stödja relationer och service när behoven motiverar det.
+        </p>
+
+        <h2>Centrala processer och systemstöd</h2>
+        <h3>Prenumerationer och återkommande intäkter</h3>
+        <p>
+          Prenumerationsflöden rör mer än fakturering. Ni behöver hantera
+          start, förnyelse, uppsägning, betalning, adressändring och eventuella
+          kombinationer av tryckta och digitala produkter. Business&nbsp;Central
+          eller Finance &amp; Supply Chain Management kan vara ekonomisk
+          kärna, medan specialiserade prenumerationssystem eller tillägg
+          hanterar delar av logiken.
+        </p>
+        <p>
+          Be alltid om en genomgång av periodisering, paus, prisändring,
+          betalningsmisslyckande och förnyelse. Det är dessa situationer som
+          visar om en lösning passar er faktiska prenumerationsmodell.
+        </p>
+
+        <h3>Annonsförsäljning och kundrelationer</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong> kan strukturera
+          prospektering, affärsmöjligheter, offerter och uppföljning för
+          annonsförsäljning och andra B2B-relationer. Själva bokningen,
+          materialhanteringen och leveransen av annonser kan ligga i
+          specialiserade annons- eller bokningssystem som integreras med CRM
+          och ekonomi.
+        </p>
+
+        <h3>Rättigheter och royalties</h3>
+        <p>
+          Rättighets- och royaltyhantering kräver tydliga avtal, regler och
+          försäljningsunderlag. Dynamics&nbsp;365 kan ingå i flödet, men ni
+          ska inte utgå från att standardfunktioner täcker alla
+          royaltymodeller. Kartlägg beräkningar, avräkning och
+          rättighetsperioder innan ni avgör om ett tillägg eller ett
+          specialistsystem behövs.
+        </p>
+
+        <h3>Kundservice och publikdata</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Customer Service</strong> kan samla
+          ärenden om prenumerationer, leveranser och fakturor.{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Customer Insights</strong> kan
+          användas för segmentering och kommunikation när datakvalitet,
+          samtycken och ändamål är tydligt hanterade. En samlad kundbild ska
+          inte byggas genom att alla tillgängliga uppgifter samlas utan
+          avgränsning.
+        </p>
+
+        <h3>Lager och distribution av fysiska produkter</h3>
+        <p>
+          För förlag och medieverksamheter med böcker, tidningar eller andra
+          fysiska produkter kan affärssystemet stödja inköp, lager, order och
+          distribution. Upplagestyrning, returer och distribution kan kräva
+          branschanpassning eller integrationer. Produktionsplanering för
+          redaktionellt innehåll är en separat fråga.
+        </p>
+
+        <h2>Premiumpartners och tilläggsprodukter inom Media &amp; Publishing</h2>
+        <p>
+          I d365.se:s register finns just nu ingen publicerad Premiumpartner
+          med Media &amp; Publishing registrerad som branschinriktning. Det
+          betyder inte att branschen saknar kompetenta leverantörer, men vi
+          namnger inga Premiumpartners utan registrerat underlag. Använd
+          branschsidan för att se aktuella publicerade partners.
+        </p>
+        <p>
+          <strong>Aritma Finance Manager</strong> är registrerad för branschen
+          i tilläggskatalogen och stödjer betalningar och bankavstämning i
+          Business&nbsp;Central. För redaktionell produktion, annonsbokning,
+          prenumerationslogik och royalties behöver ni utvärdera andra
+          specialistlösningar och deras integrationer separat.
+        </p>
+
+        <IndustryPartnerListInline industry="Media & Publishing" />
+        <IndustryIsvListInline industry="Media & Publishing" />
+
+        <h2>Hur väljer ni partner för er verksamhet?</h2>
+        <p>
+          Be partnern rita upp vilket system som ska äga kund, prenumerant,
+          produkt, pris, annonsorder, rättighet och faktura. Många problem
+          uppstår när samma uppgift kan ändras på flera ställen utan en
+          tydlig huvudkälla.
+        </p>
+        <p>
+          Be också om referenser inom samma produktområde och en liknande
+          intäktsmodell. En partner som är stark i ekonomi behöver inte
+          automatiskt vara rätt för publikdata eller annonsförsäljning.
+          Dela upp utvärderingen så att kompetensen kan bedömas per område.
+        </p>
+        <p>
+          Läs mer och se aktuella partners:{" "}
+          <a href="/branscher/media-publishing/">d365.se/branscher/media-publishing</a>
+        </p>
+      </>
+    ),
+    bigFiveFaq: [
+      {
+        question: "Vad kostar Dynamics 365 för media- och förlagsverksamheter?",
+        answer:
+          "Licenskostnaden beror på vilka delar ni använder. Business Central Essentials ligger på {{price:bc-essentials:short}} och Premium på {{price:bc-premium:short}}. Finance kostar {{price:finance:short}}, Sales Enterprise {{price:sales-enterprise:short}}, Customer Service Enterprise {{price:customer-service-enterprise:short}} och Customer Insights {{price:customer-insights:default}}.\n\nImplementation, integrationer och eventuella prenumerations- eller royaltysystem tillkommer. Be om en flerårig totalkostnad och låt varje specialistintegration synas som en egen post.",
+      },
+      {
+        question: "Vilka problem kan uppstå i ett Dynamics 365-projekt inom media och publishing?",
+        answer:
+          "Vanliga risker är att prenumerationslogik underskattas, att kund- och prenumerantdata delas mellan flera system utan huvudkälla och att royaltyregler dokumenteras för sent. Även annonsorder, returer och periodisering behöver tas med tidigt.\n\nEtt bra projekt börjar därför med ett antal konkreta flöden från kund eller order till bokföring. Testa även avbrott, återbetalning, paus och förnyelse, inte bara standardfallet.",
+      },
+      {
+        question: "Ska vi välja Dynamics 365 eller specialiserade mediesystem?",
+        answer:
+          "Specialiserade system kan vara bäst för redaktionell produktion, annonsbokning, prenumerationshantering eller rättigheter. Dynamics 365 kan samtidigt vara plattformen för ekonomi, kundrelationer och service.\n\nVälj arkitektur utifrån vilka processer som kräver branschdjup och vilka som vinner på en gemensam plattform. En integration är ofta bättre än att bygga om avancerad specialistfunktionalitet.",
+      },
+      {
+        question: "Kan Dynamics 365 hantera prenumerationer och royalties?",
+        answer:
+          "Delar av flödet kan stödjas, men omfattningen beror på er modell. Återkommande fakturering är inte samma sak som full prenumerationslogik och royaltyberäkning kräver egna regler och underlag.\n\nBe om en demonstration med era verkliga avtal och undantag. Låt partnern visa vad som ingår i standard, vad som kräver tillägg och vad som bör ligga kvar i ett befintligt specialistsystem.",
+      },
+      {
+        question: "Vilken Dynamics 365-partner är bäst för media och förlag?",
+        answer:
+          "I d365.se:s register finns just nu ingen publicerad Premiumpartner med Media & Publishing registrerad som branschinriktning. Därför bör inget partnernamn lyftas fram som en branschrekommendation utan ytterligare underlag.\n\nAnvänd branschsidan för aktuella publicerade partners och utvärdera ekonomi, CRM och integrationer var för sig. Be om dokumenterade exempel som liknar er kombination av prenumerationer, annonser, rättigheter och fysisk distribution.",
+      },
+    ],
+  },
+  {
+    slug: "dynamics-365-nonprofit-organisationer",
+    title: "Hur kan ideella organisationer använda Dynamics\u00A0365?",
+    metaTitle: "Dynamics\u00A0365 för ideella organisationer | d365.se",
+    metaDescription:
+      "Guide till Dynamics 365 för ideella organisationer: givare, medlemmar, insamling, projekt, fondredovisning, service och relevanta tillägg.",
+    summary:
+      "Dynamics\u00A0365 kan stödja relationer med givare och medlemmar samt ekonomi och projektredovisning. Guiden visar vad som kräver konfiguration eller tillägg och vilka partners och produkter som är registrerade för Non-profit.",
+    category: "Branschguide",
+    tags: ["non-profit", "ideell organisation", "insamling", "givare", "fondredovisning", "dynamics365", "customer service", "business central"],
+    products: ["Business Central", "Finance & SCM", "Sales", "Customer Service", "Customer Insights"],
+    publishedAt: "2026-12-29",
+    author: THOMAS_LAINE,
+    heroImage: nonprofitImg,
+    readingTimeMinutes: 10,
+    content: (
+      <>
+        <p className="!text-sm uppercase tracking-wider !text-primary !font-semibold !mb-2">
+          Kunskapscenter &nbsp;|&nbsp; Branschguide
+        </p>
+        <p className="!text-xs uppercase tracking-wider text-muted-foreground !mb-6">
+          Non-profit / Organisationer
+        </p>
+        <p className="italic text-foreground/85 !mb-8">
+          Givare, medlemmar, projekt och ekonomi med tydlig åtskillnad mellan plattform, tillägg och partnerskap.
+        </p>
+
+        <h2>Vad kan Dynamics&nbsp;365 bidra med?</h2>
+        <p>
+          Kort sagt: Dynamics&nbsp;365 kan ge en gemensam plattform för
+          relationer, service, ekonomi och projekt. Det är inte ett färdigt
+          insamlingssystem för alla ideella organisationer. Gåvor, kampanjer,
+          volontärer och fondredovisning behöver ofta konfigureras eller
+          kompletteras med specialiserade lösningar.
+        </p>
+        <p>
+          Ideella organisationer behöver ofta koppla samman information om
+          givare, medlemmar, företagspartners, anslag och projekt. Samtidigt
+          måste personuppgifter hanteras återhållsamt och ekonomin kunna
+          redovisas per ändamål. Systemvalet bör därför börja med
+          organisationens arbetsprocesser, inte med en produktlista.
+        </p>
+        <p>
+          Dynamics&nbsp;365 består av CRM- och affärssystem (ERP). En
+          organisation kan börja med ett avgränsat behov, till exempel
+          givarservice eller projektekonomi. Bygg ut först när nyttan är
+          dokumenterad.
+        </p>
+
+        <h2>Centrala processer och systemstöd</h2>
+        <h3>Givare, medlemmar och företagspartners</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong> kan konfigureras för
+          relationer med givare, medlemmar och företagspartners. Terminologi,
+          processer och behörigheter behöver anpassas så att systemet speglar
+          organisationens arbete i stället för en traditionell säljprocess.
+        </p>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Customer Insights</strong> kan
+          komplettera med segmentering och kommunikation när organisationen
+          har definierat vilka uppgifter som får användas för respektive
+          ändamål. Samtycke, avregistrering och dataminimering behöver ingå i
+          designen från början.
+        </p>
+
+        <h3>Givarservice och ärendehantering</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Customer Service</strong> kan samla
+          frågor om gåvor, medlemskap, betalningar och evenemang. Handläggare
+          kan få en gemensam historik och tydliga ansvar för ärenden. Känsliga
+          uppgifter ska bara registreras när det finns ett dokumenterat behov
+          och rätt skydd.
+        </p>
+
+        <h3>Ekonomi, fonder och anslag</h3>
+        <p>
+          Business&nbsp;Central och Finance &amp; Supply Chain Management kan
+          stödja ekonomi, budget och projektredovisning. Särredovisning per
+          fond, projekt eller anslag behöver modelleras med lämpliga
+          dimensioner, kontroller och rapporter. En teknisk dimension är inte
+          i sig ett bevis för att redovisningen uppfyller gällande regler.
+        </p>
+        <p>
+          Låt ekonomiansvariga och vid behov extern redovisningsexpertis
+          granska modellen. Rapporter till styrelse, finansiärer och
+          insamlingskontroll ska bygga på definierade och spårbara uppgifter.
+        </p>
+
+        <h3>Projekt, volontärer och effektuppföljning</h3>
+        <p>
+          Projekt kan följas upp ekonomiskt tillsammans med tid, kostnader och
+          finansiering. Volontärregister, kompetenser och tillgänglighet kan
+          kräva konfiguration eller ett separat system. Effektmätning behöver
+          bygga på tydliga verksamhetsmått och får inte sammanblandas med
+          ekonomiska nyckeltal utan dokumenterade definitioner.
+        </p>
+
+        <h2>Premiumpartners och tilläggsprodukter inom Non-profit</h2>
+        <p>
+          <strong>CRMK (CRM-Konsulterna)</strong> är den publicerade
+          Premiumpartner som har Non-profit / Organisationer registrerad för{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Customer Service</strong>. Det gör
+          partnern relevant att utvärdera för ärendehantering och service.
+          Registreringen betyder inte automatiskt att samma branschinriktning
+          gäller för Sales, Customer Insights eller ekonomi.
+        </p>
+        <p>
+          I tilläggskatalogen finns <strong>Pryme Fund Accounting</strong>{" "}
+          för fond- och bidragsredovisning i Business&nbsp;Central. För
+          kommunikation finns <strong>Click Marketing Automation</strong>{" "}
+          samt <strong>MailChimp Integration for Microsoft Dynamics&nbsp;365</strong>{" "}
+          och <strong>Marketing4Dynamics</strong>, som kopplar Mailchimp till
+          Dynamics&nbsp;365. <strong>Aritma Finance Manager</strong> stödjer
+          betalningar och bankavstämning. Utvärdera varje produkt utifrån era
+          processer och kontrollera alltid aktuella villkor med leverantören.
+        </p>
+
+        <IndustryPartnerListInline industry="Non-profit / Organisationer" />
+        <IndustryIsvListInline industry="Non-profit / Organisationer" />
+
+        <h2>Hur väljer ni partner för er organisation?</h2>
+        <p>
+          Dela upp utvärderingen i givare och medlemmar, service,
+          kommunikation, ekonomi och projekt. Be om referenser inom samma
+          produktområde och kontrollera att referensen verkligen omfattar
+          ideell verksamhet. En generell CRM-referens är inte samma sak som
+          dokumenterad erfarenhet av insamling eller fondredovisning.
+        </p>
+        <p>
+          Be också om en tydlig ansvarsfördelning mellan Dynamics-partner,
+          tilläggsleverantör, betalningslösning och eget ekonomiarbete. Det
+          minskar risken att viktiga regler faller mellan flera leverantörer.
+        </p>
+        <p>
+          Läs mer och se aktuella partners:{" "}
+          <a href="/branscher/nonprofit-organisationer/">d365.se/branscher/nonprofit-organisationer</a>
+        </p>
+      </>
+    ),
+    bigFiveFaq: [
+      {
+        question: "Vad kostar Dynamics 365 för en ideell organisation?",
+        answer:
+          "Licenskostnaden beror på produkter, användare och eventuella villkor för ideella organisationer. Business Central Essentials ligger på {{price:bc-essentials:short}} och Premium på {{price:bc-premium:short}}. Sales Enterprise kostar {{price:sales-enterprise:short}}, Customer Service Enterprise {{price:customer-service-enterprise:short}} och Customer Insights {{price:customer-insights:default}}.\n\nEventuella rabatter eller donationsprogram ska bekräftas direkt med Microsoft eller återförsäljaren. Räkna separat på implementation, tillägg, integrationer och förvaltning.",
+      },
+      {
+        question: "Vilka problem kan uppstå i ett Dynamics 365-projekt för Non-profit?",
+        answer:
+          "Vanliga risker är att säljterminologi används utan anpassning, att givar- och medlemsdata samlas utan tydliga ändamål och att fondredovisning förenklas för mycket. Även betalningsflöden och kopplingar till webbformulär behöver planeras.\n\nBörja med några konkreta resor, till exempel ny givare, månadsgåva, medlemsfråga och anslagsrapportering. Låt både verksamhetsansvariga och ekonomi granska lösningen.",
+      },
+      {
+        question: "Ska vi välja Dynamics 365 eller ett specialiserat insamlingssystem?",
+        answer:
+          "Ett specialiserat insamlingssystem kan vara enklare när huvudbehovet är gåvor och kampanjer. Dynamics 365 kan vara relevant när ni också behöver samordna service, medlemsrelationer, företagspartners, projekt och ekonomi.\n\nJämför totala arbetsflöden och integrationskostnader. Den bredaste plattformen är inte automatiskt bäst om organisationen bara behöver en avgränsad funktion.",
+      },
+      {
+        question: "Kan Dynamics 365 hantera fond- och anslagsredovisning?",
+        answer:
+          "Ekonomi och projektredovisning kan konfigureras för uppföljning per fond, projekt eller anslag. För mer omfattande behov kan ett tillägg som Pryme Fund Accounting vara relevant att utvärdera.\n\nLåt ekonomiansvariga pröva modellen mot era rapporteringskrav. Kontrollera särredovisning, rättigheter, periodisering och spårbarhet innan ni väljer lösning.",
+      },
+      {
+        question: "Vilken Dynamics 365-partner är bäst för ideella organisationer?",
+        answer:
+          "CRMK (CRM-Konsulterna) är publicerad Premiumpartner med Non-profit / Organisationer registrerat för Dynamics 365 Customer Service. Det är ett relevant underlag för service och ärendehantering, men inte en generell rekommendation för insamling eller ekonomi.\n\nFör andra områden behöver ni utvärdera partners med registrerad erfarenhet inom just den produkten. Be om konkreta referenser och en tydlig ansvarsfördelning mellan partner och tilläggsleverantörer.",
+      },
+    ],
+  },
+  {
+    slug: "dynamics-365-utbildning",
+    title: "Vad kan Dynamics\u00A0365 göra för utbildningsverksamheter?",
+    metaTitle: "Dynamics\u00A0365 för utbildning och lärosäten | d365.se",
+    metaDescription:
+      "Guide till Dynamics 365 för utbildning: studentrelationer, administration, ekonomi, anslag, service och integrationer med SIS och LMS.",
+    summary:
+      "Dynamics\u00A0365 kan stödja ekonomi, kommunikation och service i utbildningsverksamheter, men ersätter inte studentinformationssystem eller lärplattformar. Guiden visar gränserna och hur ni utvärderar partners och tillägg.",
+    category: "Branschguide",
+    tags: ["utbildning", "skola", "högskola", "universitet", "studentadministration", "dynamics365", "business central", "customer service"],
+    products: ["Business Central", "Finance & SCM", "Sales", "Customer Service", "Customer Insights"],
+    publishedAt: "2026-12-29",
+    author: THOMAS_LAINE,
+    heroImage: utbildningImg,
+    readingTimeMinutes: 9,
+    content: (
+      <>
+        <p className="!text-sm uppercase tracking-wider !text-primary !font-semibold !mb-2">
+          Kunskapscenter &nbsp;|&nbsp; Branschguide
+        </p>
+        <p className="!text-xs uppercase tracking-wider text-muted-foreground !mb-6">
+          Utbildning
+        </p>
+        <p className="italic text-foreground/85 !mb-8">
+          Administration, relationer och ekonomi för skolor, lärosäten och kommersiella utbildningsföretag.
+        </p>
+
+        <h2>Vad är Dynamics&nbsp;365 i en utbildningsverksamhet?</h2>
+        <p>
+          Kort sagt: Dynamics&nbsp;365 kan stödja ekonomi, relationer,
+          kommunikation och service. Det är inte ett komplett
+          studentinformationssystem, en lärplattform eller ett färdigt system
+          för antagning, betyg och examination.
+        </p>
+        <p>
+          Utbildningsverksamheter har ofta separata system för studenter eller
+          deltagare, lärande, ekonomi och kommunikation. Dynamics&nbsp;365 kan
+          komplettera dessa med CRM- och affärssystem (ERP). Nyttan beror på
+          hur tydligt ni avgränsar uppgifter och integrationer mellan
+          systemen.
+        </p>
+        <p>
+          En privat utbildningsanordnare kan behöva stöd för försäljning,
+          kursdeltagare och fakturering. Ett universitet kan i stället
+          prioritera ekonomi, projekt och anslag. En skola kan ha helt andra
+          behov. Branschtillhörigheten räcker därför inte för att rekommendera
+          en produkt.
+        </p>
+
+        <h2>Centrala processer och systemstöd</h2>
+        <h3>Intresseanmälningar, rekrytering och relationer</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong> kan användas för att
+          strukturera intresseanmälningar, kontakter med företag och andra
+          relationer. <strong>Dynamics&nbsp;365&nbsp;Customer Insights</strong>
+          kan stödja segmentering och kommunikation när ändamål, samtycken och
+          datakvalitet är hanterade. Det ersätter inte antagningssystem eller
+          officiella studentregister.
+        </p>
+
+        <h3>Service för studenter och deltagare</h3>
+        <p>
+          <strong>Dynamics&nbsp;365&nbsp;Customer Service</strong> kan samla
+          administrativa frågor och ärenden, till exempel om anmälan,
+          fakturering, kursinformation eller certifikat. Känsliga uppgifter
+          ska inte läggas in utan en tydlig bedömning av ändamål, behörighet
+          och lagring.
+        </p>
+
+        <h3>Ekonomi, projekt och anslag</h3>
+        <p>
+          Business&nbsp;Central och Finance &amp; Supply Chain Management kan
+          stödja redovisning, budget, projekt och ekonomisk uppföljning.
+          Verksamheter med anslagsfinansiering behöver utforma dimensioner,
+          behörigheter och rapporter så att kostnader och intäkter kan följas
+          per finansiär eller projekt. Modellen ska granskas mot de faktiska
+          redovisningskraven.
+        </p>
+
+        <h3>Kurser, resurser och scheman</h3>
+        <p>
+          Kurskataloger, scheman, betyg och lärarresurser kräver ofta
+          specialiserade system. Dynamics&nbsp;365 kan komplettera med
+          ekonomi eller relationshantering, men ska inte antas ersätta SIS,
+          LMS eller schemaläggningsverktyg. Integrationer behöver beskriva
+          vilken data som ska flyttas och vilket system som är huvudkälla.
+        </p>
+
+        <h3>Alumner och näringslivskontakter</h3>
+        <p>
+          Relationer med alumner, arbetsgivare och samarbetspartners kan
+          hanteras i CRM när organisationen har definierat syftet och vilka
+          uppgifter som får användas. En långsiktig relationsmodell kräver
+          också regler för gallring, avregistrering och förändrade samtycken.
+        </p>
+
+        <h2>Premiumpartners och tilläggsprodukter inom Utbildning</h2>
+        <p>
+          I d365.se:s register finns just nu ingen publicerad Premiumpartner
+          med Utbildning registrerad som branschinriktning. Vi namnger därför
+          ingen Premiumpartner som branschspecialist. Branschsidan visar
+          aktuella publicerade partners och ändras när nya uppgifter
+          registreras.
+        </p>
+        <p>
+          <strong>Aritma Finance Manager</strong> är registrerad för
+          Utbildning i tilläggskatalogen och stödjer betalningar och
+          bankavstämning i Business&nbsp;Central. Det är inte ett
+          utbildningsspecifikt tillägg för antagning, betyg, kurser eller
+          scheman. Sådana behov kräver en separat utvärdering av
+          specialistlösningar och integrationer.
+        </p>
+
+        <IndustryPartnerListInline industry="Utbildning" />
+        <IndustryIsvListInline industry="Utbildning" />
+
+        <h2>Hur väljer ni partner för er verksamhet?</h2>
+        <p>
+          Be partnern beskriva erfarenhet inom det produktområde ni
+          utvärderar och visa hur gränserna mot SIS, LMS, antagningssystem
+          och ekonomi ska hanteras. En teknisk integration räcker inte om
+          ansvaret för datakvalitet och felhantering är oklart.
+        </p>
+        <p>
+          Låt utbildningsadministratörer, ekonomi och IT granska samma
+          processer. Det minskar risken att lösningen optimerar en avdelning
+          men skapar manuellt arbete för en annan. Be om ett beslutsunderlag
+          som visar vad som ingår i standard, vad som kräver tillägg och vad
+          som ska ligga kvar i befintliga system.
+        </p>
+        <p>
+          Läs mer och se aktuella partners:{" "}
+          <a href="/branscher/utbildning/">d365.se/branscher/utbildning</a>
+        </p>
+      </>
+    ),
+    bigFiveFaq: [
+      {
+        question: "Vad kostar Dynamics 365 för en utbildningsverksamhet?",
+        answer:
+          "Licenskostnaden beror på produkter och användarroller. Business Central Essentials ligger på {{price:bc-essentials:short}} och Premium på {{price:bc-premium:short}}. Finance kostar {{price:finance:short}}, Sales Enterprise {{price:sales-enterprise:short}} och Customer Service Enterprise {{price:customer-service-enterprise:short}}.\n\nImplementation och integrationer mot SIS, LMS, antagningssystem eller ekonomi tillkommer. Be om en flerårig totalkostnad och räkna in både intern administration och förvaltning av integrationerna.",
+      },
+      {
+        question: "Vilka problem kan uppstå i ett Dynamics 365-projekt inom utbildning?",
+        answer:
+          "Vanliga risker är otydliga gränser mot student- och deltagarregister, dubbla datakällor och för många personuppgifter i CRM. Det är också lätt att underskatta skillnaden mellan kommersiell kursadministration och offentlig studentadministration.\n\nKartlägg några fullständiga processer, till exempel intresseanmälan, antagning, kursdeltagande, fakturering och alumnkontakt. Ange huvudsystem och ansvar för varje steg.",
+      },
+      {
+        question: "Ska vi välja Dynamics 365 eller ett SIS eller LMS?",
+        answer:
+          "Det är normalt olika roller. SIS och LMS hanterar studentadministration och lärande medan Dynamics 365 kan stödja ekonomi, relationer och service. Ett utbildningsföretag kan också behöva ett specialiserat kursadministrationssystem.\n\nVälj kombinationen utifrån era processer och undvik att bygga om beprövad specialistfunktionalitet utan tydlig nytta.",
+      },
+      {
+        question: "Kan Dynamics 365 integreras med Ladok eller andra studiesystem?",
+        answer:
+          "Integrationer kan vara möjliga, men de behöver utredas med respektive systemleverantör. Fråga efter dokumenterade gränssnitt, behörigheter, felhantering och ansvar för förändringar. Anta inte att en standardkoppling finns eller att all data får delas.\n\nBörja med ett begränsat informationsbehov och låt både verksamhetsansvariga och IT granska flödet.",
+      },
+      {
+        question: "Vilken Dynamics 365-partner är bäst för utbildning?",
+        answer:
+          "I d365.se:s register finns just nu ingen publicerad Premiumpartner med Utbildning registrerad som branschinriktning. Det är därför inte möjligt att rekommendera en Premiumpartner som branschspecialist utifrån nuvarande underlag.\n\nAnvänd branschsidan för aktuella publicerade partners och be om referenser inom samma produktområde och verksamhetstyp. Kontrollera särskilt erfarenheten av integrationer mot era befintliga studie- och kursadministrativa system.",
+      },
+    ],
+  },
+
 ];
 
 
