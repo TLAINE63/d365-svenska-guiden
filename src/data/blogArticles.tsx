@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import IndustryPartnerListInline from "@/components/IndustryPartnerListInline";
+import IndustryIsvListInline from "@/components/IndustryIsvListInline";
 import aiErpRiskbildHero from "@/assets/articles/ai-erp-riskbild-hero.jpg";
 import aiSokPartnersHero from "@/assets/articles/ai-sok-dynamics-365-partners-hero.jpg";
 import partnervaletAvgorHero from "@/assets/articles/partnervalet-avgor-hero.jpg";
@@ -3897,91 +3898,30 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           besparing.
         </p>
 
-        <h2>Listade partners inom Retail &amp; E-handel</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Retail &amp; E-handel</h2>
         <p>
-          Nedan presenteras de åtta partners som är listade för branschen på
-          d365.se, med en kort beskrivning av deras profil och vad de framförallt
-          är kända för inom det aktuella produktområdet.
-        </p>
-
-        <h3>Business Central</h3>
-
-        <p>
-          <strong>adbriq</strong><br />
-          <em>Spetskompetens: Business Central | Fokus: mode, sport och textil</em>
-        </p>
-        <p>
-          adbriq är en nischad partner med djup förståelse för handelsföretag
-          inom mode, sport och textil. Deras styrka är att kombinera
-          branschspecifik proceskunskap med Business Central-implementationer
-          som faktiskt matchar hur handelsföretag inom dessa segment arbetar,
-          sortimentslogik, säsongsvariationer och leverantörsrelationer
-          inkluderade.
-        </p>
-
-        <p>
-          <strong>Modia</strong><br />
-          <em>
-            Spetskompetens: Business Central | AI Integration Partner | Fokus:
-            förutsägbar leverans
-          </em>
+          För retail- och e-handelsföretag finns nio publicerade Premiumpartners på
+          d365.se med registrerad inriktning mot branschen. Inom{" "}
+          <strong>Business&nbsp;Central</strong> arbetar bland andra{" "}
+          <strong>adbriq</strong>, <strong>Bisqo AB</strong>,{" "}
+          <strong>Modia</strong> och <strong>Norra Commerce Partner</strong>.
+          För bolag som kombinerar ERP och CRM eller utvärderar{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Finance &amp; Supply Chain</strong> och
+          Commerce finns <strong>Cepheo</strong>, <strong>Columbus Sweden AB</strong>,{" "}
+          <strong>Fellowmind</strong>, <strong>Nexer</strong> och{" "}
+          <strong>United Hours</strong> (med tydligt fokus på Finance, Supply
+          Chain Management och Commerce).
         </p>
         <p>
-          Modia profilerar sig på trygghet och kontroll i leveransen.
-          Deras erfarenhet från handel, produktion och distribution gör dem till
-          ett relevant val för handelsföretag som prioriterar en partner som tar
-          tydligt ansvar för att lösningen fungerar i praktiken – inte enbart i
-          projektplanen.
-        </p>
-
-        <h3>Finance &amp; Supply Chain Management</h3>
-
-        <p>
-          <strong>BE-terna</strong><br />
-          <em>Spetskompetens: Finance, Supply Chain Management, Commerce</em>
-        </p>
-        <p>
-          BE-terna är en av de partners i listan som tydligast kombinerar
-          F&amp;SCM med Commerce-modulen. Deras fokus på detaljhandel och
-          e-handel inkluderar lösningar för kedjor som vill samla kassasystem
-          och back-office i ett gemensamt Microsoft-ekosystem. Rätt val för
-          organisationer med komplex logistik och krav på realtidsdata i
-          butiksmiljö.
-        </p>
-
-        <h3>Breda partners med kompetens inom flera produktområden</h3>
-
-        <p>
-          <strong>Fellowmind</strong><br />
-          <em>Spetskompetens: Business Central, Finance, SCM, Sales, Customer Insights</em>
-        </p>
-        <p>
-          Fellowmind är en av de större europeiska Microsoft-partnerna och en
-          av få i listan som täcker hela spektret från ERP till CRM. För
-          retail-organisationer som vill ha en enda partner med kapacitet att
-          hantera hela plattformen – inklusive marknadsföring och försäljning,
-          är Fellowmind ett relevant alternativ. Styrkan ligger i bredd och
-          geografisk täckning.
-        </p>
-
-        <p>
-          <strong>Nexer</strong><br />
-          <em>
-            Spetskompetens: BC, Finance, SCM, Sales, Customer Insights, Customer
-            Service, Contact Center | AI Integration Partner
-          </em>
-        </p>
-        <p>
-          Nexer har den bredaste kompetensportföljen av de listade partners och
-          täcker samtliga relevanta Dynamics 365-applikationer för branschen.
-          För retail-organisationer som planerar en mer ambitiös
-          plattformssatsning – där ERP, CRM och kontaktcenter ska hänga samman,
-          erbjuder Nexer kapacitet att hålla ihop hela arkitekturen. Som AI
-          Integration Partner har de även ett tydligt fokus på nästa generations
-          systemleveranser.
+          Inom detaljhandel och e-handel kompletteras kärnsystemet ofta med
+          branschinriktade tilläggsprodukter för lagerstyrning, e-handel, EDI och
+          sortimentsplanering – exempelvis <strong>Bitlog WMS</strong>,{" "}
+          <strong>DynamicWeb Commerce</strong>, <strong>EazyStock</strong> och{" "}
+          <strong>Golden EDI</strong> i d365.se:s tilläggskatalog.
         </p>
 
         <IndustryPartnerListInline industry="Retail & E-handel" />
+        <IndustryIsvListInline industry="Retail & E-handel" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -4166,156 +4106,33 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Kunddata aggregerad från flera källor för segmentering och riktad kommunikation</li>
         </ul>
 
-        <h2>Listade partners inom Tillverkningsindustri</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Tillverkningsindustri</h2>
         <p>
-          Nedan presenteras de 20 partners som är listade för branschen på
-          d365.se, i den ordning de förekommer i partnerkatalogen.
-        </p>
-
-        
-
-        <p>
-          <strong>BE-terna</strong><br />
-          <em>Finance, Supply Chain Management, Commerce</em>
-        </p>
-        <p>
-          BE-terna har F&amp;SCM som kärnkompetens och är en av de partners i
-          listan med tydligast fokus på tung tillverknings-ERP. Deras styrka
-          ligger i komplexa produktionsflöden, avancerad lagerstyrning och
-          ekonomistyrning för medelstora till stora tillverkande företag.
-          Commerce-kompetensen är relevant för tillverkare som även hanterar
-          direktförsäljning.
-        </p>
-
-        <p>
-          <strong>Fellowmind</strong><br />
-          <em>Business Central, Finance, Supply Chain Management, Sales, Customer Insights</em>
+          Tillverkningsindustri är den bransch med flest publicerade
+          Premiumpartners på d365.se – tolv partners med registrerat fokus. För
+          medelstora tillverkare på <strong>Business&nbsp;Central</strong> finns{" "}
+          <strong>Bisqo AB</strong>, <strong>Dizparc Everest AB</strong> och{" "}
+          <strong>InBiz</strong>. För{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> och koncerner med
+          komplexa produktionsflöden finns <strong>Cegeka</strong> (som även har
+          branschlösningen <em>Cegeka Discrete Manufacturing for Dynamics&nbsp;365</em>),{" "}
+          <strong>Implema AB</strong> och <strong>Texus</strong>. Breda
+          plattformspartners som täcker både ERP och CRM inkluderar{" "}
+          <strong>Cepheo</strong>, <strong>Columbus Sweden AB</strong>,{" "}
+          <strong>Fellowmind</strong>, <strong>Nexer</strong> och{" "}
+          <strong>Vivicta</strong>, medan <strong>Sirocco Group</strong> är
+          specialiserade på CRM, service och Project Operations.
         </p>
         <p>
-          Fellowmind täcker hela spannet från BC till F&amp;SCM och kombinerar
-          ERP-kompetens med CRM. För tillverkande företag som vill ha en enda
-          partner för hela plattformen – inklusive sälj och kundinsikt – är
-          Fellowmind ett relevant alternativ. Styrkan är bred portfölj och
-          europeisk leveranskapacitet.
-        </p>
-
-        <p>
-          <strong>Modia</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          Modia profilerar sig på trygg och förutsägbar BC-leverans med
-          djup branschförståelse för tillverkning, produktion och distribution.
-          Rätt val för medelstora tillverkare som prioriterar en partner som
-          tar tydligt ägandeskap för att lösningen fungerar i praktiken.
-        </p>
-
-        <p>
-          <strong>NAB Solutions</strong><br />
-          <em>Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center</em>
-        </p>
-        <p>
-          NAB Solutions kombinerar BC med ett brett CRM- och serviceuttag.
-          För tillverkare med en växande serviceaffär och behov av att koppla
-          samman ERP med kundservice och fältservice är NAB Solutions ett av få
-          alternativ i listan som täcker hela den kombinationen.
-        </p>
-
-        <p>
-          <strong>Nexer</strong><br />
-          <em>BC, Finance, SCM, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations</em>
-        </p>
-        <p>
-          Nexer har en av de bredaste kompetensportföljerna i listan och
-          täcker samtliga relevanta Dynamics 365-applikationer för branschen.
-          För tillverkande organisationer som planerar en ambitiös
-          plattformssatsning – där ERP, eftermarknad och CRM ska hänga samman,
-          erbjuder Nexer kapacitet att hålla ihop hela arkitekturen. AI
-          Integration Partner-certifieringen indikerar ett aktivt fokus på
-          nästa generations systemleveranser.
-        </p>
-
-        <p>
-          <strong>Sherpas Group AB</strong><br />
-          <em>Business Central, Finance, Supply Chain Management</em>
-        </p>
-        <p>
-          Sherpas Group täcker hela ERP-spannet från BC till F&amp;SCM med
-          fokus på tillverkning, energi och bygg. För tillverkande företag som
-          värderar en partner med gedigen ERP-erfarenhet och tydlig
-          branschorientering är Sherpas ett relevant alternativ, särskilt i
-          segment med komplexa logistik- och ekonomiflöden.
-        </p>
-
-        <p>
-          <strong>Sirocco Group</strong><br />
-          <em>Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations</em>
-        </p>
-        <p>
-          Sirocco Group är en tydlig CRM- och servicespecialist i listan.
-          För tillverkande företag som hanterar komplex
-          B2B-försäljning, eftermarknadsservice och projektbaserade leveranser
-          – och som redan har eller planerar ett separat ERP – är Sirocco ett
-          relevant val för CRM- och servicesidan av plattformen.
-        </p>
-
-        <p>
-          <strong>Yellow Solution AB</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          Yellow Solution är en BC-fokuserad partner med erfarenhet från
-          tillverkning. Passar mindre till medelstora tillverkare som söker en
-          partner med tydlig BC-specialisering och utan behov av
-          F&amp;SCM-komplexitet.
-        </p>
-
-        
-
-        <p>
-          <strong>Bisqo AB</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          Bisqo är en BC-partner med fokus på medelstora företag. Relevant för
-          tillverkare i SMB-segmentet som söker en hands-on partner med god
-          lokal närvaro.
-        </p>
-
-        <p>
-          <strong>InBiz</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          InBiz är en BC-partner med erfarenhet från tillverkning och
-          distribution. Passar medelstora tillverkare som söker ett
-          kostnadseffektivt BC-upplägg med god processförståelse.
-        </p>
-
-        <p>
-          <strong>Knowit</strong><br />
-          <em>Finance, Supply Chain Management | AI Enabled</em>
-        </p>
-        <p>
-          Knowit har ett renodlat F&amp;SCM-fokus med djup ERP-kompetens för
-          tillverknings- och distributionsbranschen. Som AI Enabled-certifierad
-          partner kombinerar de klassisk ERP-kompetens med ett aktivt fokus på
-          AI-integration i produktionsprocesser. Relevant för medelstora till
-          stora tillverkare med komplexa supply chain-krav.
-        </p>
-
-        <p>
-          <strong>Vivicta</strong><br />
-          <em>Business Central, Finance, SCM, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations, Human Resources</em>
-        </p>
-        <p>
-          Vivicta täcker hela Dynamics 365-plattformen inklusive HR och
-          Project Operations. Som internationellt verksam partner med bred
-          applikationsportfölj är de relevanta för tillverkande koncerner med
-          komplexa och tvärfunktionella krav.
+          Utöver kärnsystemet kompletterar många tillverkande företag med
+          branschinriktade tilläggsprodukter för schemaläggning, CPQ, underhåll,
+          lager och fakturaautomation – exempelvis <strong>Dime.Scheduler</strong>,{" "}
+          <strong>Experlogix CPQ</strong>, <strong>ExFlow AP</strong> och{" "}
+          <strong>EazyStock</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Tillverkningsindustri" />
+        <IndustryIsvListInline industry="Tillverkningsindustri" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -4485,54 +4302,31 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           underhåll; Customer Service samlar kundärenden i ett enhetligt flöde.
         </p>
 
-        <h2>Listade partners inom Livsmedel &amp; Processindustri</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Livsmedel &amp; Processindustri</h2>
         <p>
-          Åtta partners är listade för branschen på d365.se. Nedan presenteras de
-          i den ordning de förekommer på branschsidan.
-        </p>
-
-
-        <p>
-          <strong>BE-terna</strong><br />
-          <em>Finance, Supply Chain Management, Commerce</em>
-        </p>
-        <p>
-          BE-terna har F&amp;SCM som kärnkompetens och är ett av de tydligaste
-          alternativen för livsmedels- och processföretag med komplexa
-          produktionsflöden och avancerade supply chain-krav. Deras erfarenhet av
-          processtillverkning och distribution gör dem relevanta för medelstora
-          till stora aktörer i branschen. Commerce-kompetensen tillkommer för
-          bolag med direktförsäljningskanaler.
-        </p>
-
-        <p>
-          <strong>Sirocco Group</strong><br />
-          <em>Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations</em>
+          Fem publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot livsmedel och processindustri. För{" "}
+          <strong>Business&nbsp;Central</strong> finns <strong>InBiz</strong>,
+          och för bolag som utvärderar både{" "}
+          <strong>Business&nbsp;Central</strong> och{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> samt CRM finns{" "}
+          <strong>Cepheo</strong> och <strong>Columbus Sweden AB</strong>.{" "}
+          <strong>Cegeka</strong> kombinerar F&amp;SCM och CRM med egna
+          branschlösningar för livsmedels- och processindustrin (
+          <em>Cegeka Food for Dynamics&nbsp;365</em> samt{" "}
+          <em>Cegeka Agri &amp; Fresh for Dynamics&nbsp;365</em>), medan{" "}
+          <strong>Sirocco Group</strong> fokuserar på CRM, kundservice och
+          Project Operations.
         </p>
         <p>
-          Sirocco Group är en renodlad CRM- och servicespecialist. För
-          livsmedelsföretag med komplex B2B-försäljning mot handelskedjor,
-          distributörer eller restauranger – och som söker en partner med djup
-          CRM-kompetens snarare än ERP – är Sirocco ett relevant alternativ. De
-          hanterar kundrelationer, fältservice och kontaktcenter på Dynamics
-          365-plattformen.
-        </p>
-
-        <p>
-          <strong>InBiz</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          InBiz är en Uppsala-baserad BC-specialist med lång erfarenhet av
-          Dynamics-plattformen, certifierad Microsoft-partner sedan 2005. De
-          levererar heltäckande BC-lösningar där hela flödet från inköp och
-          produktion till lagerhantering och fakturering hanteras i ett system.
-          För livsmedels- och processföretag i SMB-segmentet som söker en
-          hands-on partner med tydligt ägandeskap för leveransen är InBiz ett
-          relevant alternativ.
+          I tilläggskatalogen finns även branschinriktade tilläggsprodukter för
+          recept, spårbarhet och kvalitetssäkring – däribland{" "}
+          <strong>Aptean Food &amp; Beverage ERP</strong> och{" "}
+          <strong>Quality Inspector</strong> för Business&nbsp;Central.
         </p>
 
         <IndustryPartnerListInline industry="Livsmedel & Processindustri" />
+        <IndustryIsvListInline industry="Livsmedel & Processindustri" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -4701,136 +4495,30 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           flöde och kopplar dem till relevant ERP-data.
         </p>
 
-        <h2>Listade partners inom Grossist &amp; Distribution</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Grossist &amp; Distribution</h2>
         <p>
-          Tolv partners är listade för branschen på d365.se. Nedan presenteras de
-          i den ordning de förekommer på branschsidan.
-        </p>
-
-        <p>
-          <strong>BE-terna</strong><br />
-          <em>Finance, Supply Chain Management, Commerce</em>
-        </p>
-        <p>
-          BE-terna har F&amp;SCM som kärnkompetens och är ett av de tydligaste
-          alternativen för medelstora till stora distributionsföretag med
-          komplexa supply chain-krav. Deras erfarenhet av avancerad lagerstyrning,
-          transportflöden och finansiell styrning över flera entiteter gör dem
-          relevanta för grossister med höga krav på WMS-precision och ekonomisk
-          kontroll. Commerce-kompetensen tillkommer för bolag med
-          direktförsäljningskanaler.
-        </p>
-
-        <p>
-          <strong>Fellowmind</strong><br />
-          <em>Business Central, Finance, Supply Chain Management, Sales, Customer Insights</em>
+          Nio publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot grossist och distribution. Inom <strong>Business&nbsp;Central</strong>{" "}
+          finns <strong>Bisqo AB</strong>, <strong>Dizparc Everest AB</strong>,{" "}
+          <strong>InBiz</strong>, <strong>Modia</strong>,{" "}
+          <strong>Norra Commerce Partner</strong> och{" "}
+          <strong>Update Affärssystem AB</strong>. För grossister som även vill
+          samla CRM, kundservice eller större supply chain-flöden finns{" "}
+          <strong>Fellowmind</strong> (Business&nbsp;Central, F&amp;SCM och CRM),{" "}
+          <strong>NAB Solutions</strong> (Business&nbsp;Central och CRM/service)
+          samt <strong>Nexer</strong> (Business&nbsp;Central, CRM och Project
+          Operations).
         </p>
         <p>
-          Fellowmind täcker hela spannet från BC till F&amp;SCM och kombinerar
-          ERP-kompetens med CRM. För distributionsföretag som vill ha en enda
-          partner för hela plattformen – inklusive sälj och kundinsikt – är
-          Fellowmind ett relevant alternativ. Styrkan är bred portfölj,
-          dokumenterad erfarenhet från grossist och distribution, och europeisk
-          leveranskapacitet för bolag med internationell verksamhet.
-        </p>
-
-        <p>
-          <strong>Modia</strong><br />
-          <em>Business Central | AI Integration Partner</em>
-        </p>
-        <p>
-          Modia är en BC-specialist med djup erfarenhet från handel,
-          distribution och produktion. Deras profil är tydlig: förutsägbar
-          leverans, nära samarbete med kundens team och fokus på att lösningen
-          fungerar i praktiken – inte bara i projektplanen. För medelstora
-          grossister med komplexa lagerflöden, avancerad prissättning och krav
-          på leveranssäkerhet är Modia ett starkt alternativ bland
-          BC-partnerna.
-        </p>
-
-        <p>
-          <strong>NAB Solutions</strong><br />
-          <em>Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center</em>
-        </p>
-        <p>
-          NAB Solutions kombinerar BC med ett brett CRM- och serviceuttag och har
-          ett uttalat fokus på processindustri och grossistverksamhet. För
-          distributionsföretag som vill koppla samman ERP med kundservice,
-          fältservice och kontaktcenter i ett sammanhållet ekosystem är NAB
-          Solutions ett av få partners i listan som täcker hela den
-          kombinationen.
-        </p>
-
-        <p>
-          <strong>Nexer</strong><br />
-          <em>Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations</em>
-        </p>
-        <p>
-          Nexer har en av de bredaste kompetensportföljerna i listan och täcker
-          samtliga relevanta Dynamics 365-applikationer för branschen. För
-          distributionsorganisationer som planerar en ambitiös plattformssatsning
-          – där ERP, kundservice och CRM ska hänga samman i realtid – erbjuder
-          Nexer kapacitet att hålla ihop hela arkitekturen. AI Integration
-          Partner-certifieringen pekar mot ett aktivt fokus på nästa generations
-          systemleveranser.
-        </p>
-
-        <p>
-          <strong>Yellow Solution AB</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          Yellow Solution är en BC-specialist med ett tydligt fokus på att
-          maximera affärsnyttan av affärssystemsinvesteringen. Deras
-          leveransmodell kombinerar lång erfarenhet med personligt engagemang och
-          en ambition att BC inte bara ska stödja verksamheten utan aktivt bidra
-          till ökad effektivitet. Passar medelstora grossist- och
-          distributionsföretag som söker en partner med djup BC-kompetens och
-          stark lokal närvaro.
-        </p>
-
-        <p>
-          <strong>Bisqo AB</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          Bisqo är en BC-partner med erfarenhet från grossist och distribution.
-          Deras fokus ligger på att leverera anpassade BC-lösningar som möter de
-          operativa krav som präglar distributionsverksamheter – lagerflöden,
-          orderhantering och prissättning. Relevant för medelstora
-          distributionsföretag i SMB-segmentet som söker en hands-on BC-partner
-          med god branschförståelse.
-        </p>
-
-        <p>
-          <strong>InBiz</strong><br />
-          <em>Business Central</em>
-        </p>
-        <p>
-          InBiz är en Uppsala-baserad BC-specialist, certifierad Microsoft-partner
-          sedan 2005, med lång erfarenhet av distribution och lagerhantering.
-          Deras lösningar täcker hela flödet från inköp och lageroptimering till
-          försäljning och fakturering, och de arbetar med egna tillägg för att
-          möta specifika distributionsbehov. Passar medelstora grossistföretag
-          som söker en stabil och erfaren BC-partner med tydligt ägandeskap för
-          leveransen.
-        </p>
-
-        <p>
-          <strong>Knowit</strong><br />
-          <em>Finance, Supply Chain Management | AI Enabled</em>
-        </p>
-        <p>
-          Knowit har ett renodlat F&amp;SCM-fokus med djup ERP-kompetens för
-          grossist och distribution. Deras leveransmodell integrerar ERP med
-          data, AI och intelligenta arbetsflöden – med målet att koppla samman
-          affärssystem och analys för bättre beslut och effektivare processer.
-          AI Enabled-certifieringen understryker att de aktivt arbetar med
-          AI-integration i sina leveranser. Relevant för medelstora till stora
-          distributörer med komplexa supply chain-krav.
+          För lagerstyrning, EDI, transportadministration och inköpsoptimering
+          kompletteras kärnsystemet ofta med tilläggsprodukter som{" "}
+          <strong>Bitlog WMS</strong>, <strong>Golden EDI</strong>,{" "}
+          <strong>EazyStock</strong>, <strong>Dynamic Ship</strong> och{" "}
+          <strong>ExFlow AP</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Grossist & Distribution" />
+        <IndustryIsvListInline industry="Grossist & Distribution" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -4995,30 +4683,23 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           verksamheter med ett bredare kundregister.
         </p>
 
-        <h2>Listade partners inom Jordbruk &amp; Skogsbruk</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Jordbruk &amp; Skogsbruk</h2>
         <p>
-          Två partners är listade för branschen på d365.se. Nedan presenteras de
-          i den ordning de förekommer på branschsidan.
-        </p>
-
-        <p>
-          <strong>Vivicta</strong><br />
-          <em>Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations, Human Resources | AI Integration Partner</em>
-        </p>
-        <p>
-          Vivicta är en partner med ett helhetsåtagande inom Dynamics
-          365-plattformen och ett branschfokus som explicit inkluderar process-
-          och skogsindustri. De täcker hela applikationsportföljen – från BC och
-          F&amp;SCM för ekonomi och supply chain till Sales, Customer Service och
-          Field Service för kundrelationer och serviceorganisation, samt HR för
-          personalprocesser. Som AI Integration Partner arbetar de aktivt med att
-          integrera AI i sina leveranser. Deras erfarenhet av industri, process
-          och skog gör dem relevanta för jordbruks- och skogsbruksföretag som
-          söker en partner med bred plattformskapacitet och dokumenterad
-          förståelse för branschens specifika processer.
+          Inom jordbruk och skogsbruk är <strong>Vivicta</strong> den
+          publicerade Premiumpartner på d365.se som har registrerat
+          branschfokus. Vivicta täcker hela{" "}
+          <strong>Dynamics&nbsp;365</strong>-plattformen – från{" "}
+          <strong>Business&nbsp;Central</strong> och{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> till CRM, fältservice
+          och HR. Inom näraliggande livsmedels- och jordbruksflöden erbjuder
+          även <strong>Cegeka</strong> branschlösningen{" "}
+          <em>Cegeka Agri &amp; Fresh for Dynamics&nbsp;365</em>, och i
+          tilläggskatalogen finns branschpaket som <strong>AgriERP</strong> för
+          F&amp;SCM.
         </p>
 
         <IndustryPartnerListInline industry="Jordbruk & Skogsbruk" />
+        <IndustryIsvListInline industry="Jordbruk & Skogsbruk" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -5029,12 +4710,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           exempelvis tillverkning eller distribution.
         </p>
         <p>
-          Med bara två listade partners är den centrala frågan inte vilket av
-          dem man ska välja, utan snarare om de listade alternativen matchar dig
-          komplexitet och dina specifika processbehov. Vivicta erbjuder hela
-          plattformens bredd och ett uttalat branschfokus på skog och
-          processindustri. Navcite är en renodlad BC-specialist med lång
-          plattformserfarenhet. För organisationer med mer komplexa krav kan det
+          Med få registrerade partners är den centrala frågan om de aktuella
+          alternativen matchar din komplexitet och dina specifika processbehov.
+          Vivicta erbjuder hela plattformens bredd och ett uttalat branschfokus
+          på skog och processindustri. För organisationer med mer komplexa krav kan det
           också vara värt att titta bredare på partners som är listade under
           angränsande branscher som tillverkning eller livsmedel – och utvärdera
           deras erfarenhet av jordbruks- och skogsbruksnära processer.
@@ -5230,85 +4909,28 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Kundrelationshantering för KAM-arbete mot återkommande beställare</li>
         </ul>
 
-        <h2>Listade partners inom Bygg &amp; Entreprenad</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Bygg, Entreprenad &amp; Installation</h2>
         <p>
-          Fem partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>4PS Construction Software AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">Business Central</p>
-        <p>
-          4PS är en specialiserad ERP-leverantör vars lösning 4PS Construct är
-          byggd direkt på Business Central och utvecklad specifikt för bygg-,
-          installations- och serviceföretag. Det gör dem unika i listan: i
-          stället för ett generellt BC som konfigureras för branschen levererar
-          de ett system med inbyggd branschlogik från start – projekthantering,
-          ÄTA, resursplanering, service och ekonomi i ett sammanhållet flöde
-          med realtidssynlighet per projekt. Rätt val för bygg- och
-          installationsföretag som prioriterar branschanpassad funktionalitet
-          utan att behöva bygga upp det från standard.
-        </p>
-
-        <h3>Enqore AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer
-          Insights, Customer Service, Field Service, Contact Center, Project
-          Operations
+          Två publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot bygg, entreprenad och installation inom{" "}
+          <strong>Business&nbsp;Central</strong>.{" "}
+          <strong>4PS Construction Software AB</strong> levererar den egna
+          branschlösningen <strong>4PS Construct</strong> byggd på
+          Business&nbsp;Central för projekt, service, maskiner och planering i
+          bygg- och installationsbolag. <strong>Caridea IT</strong> är en
+          Business&nbsp;Central-partner med inriktning mot bygg, entreprenad och
+          installation samt konsult- och grossistverksamhet.
         </p>
         <p>
-          Enqore täcker hela Dynamics 365-plattformen med ett tydligt fokus på
-          datadrivna och AI-stödda processer. För byggföretag innebär deras
-          profil – att koppla samman affärssystem med analys för att gå från
-          reaktiv till prediktiv drift – konkret värde i projektuppföljning
-          och avvikelsedetektering. De kombinerar ERP-kompetens med CRM och
-          fältservice, vilket gör dem relevanta för entreprenaföretag som
-          hanterar både projekt och en löpande serviceaffär.
-        </p>
-
-        <h3>Navcite</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">Business Central</p>
-        <p>
-          Navcite implementerar Business Central för företag inom projekt,
-          tillverkning och distribution och har lång erfarenhet av
-          Dynamics-plattformen. I bygg-, entreprenad- och installationsbranschen fokuserar de
-          på projektstyrning, resursplanering och ekonomiuppföljning, och
-          arbetar med integration mot Microsofts övriga ekosystem för en
-          sammanhållen digital arbetsmiljö. De erbjuder stöd från
-          implementation till löpande vidareutveckling – ett stabilt alternativ
-          för SMB-entreprenadet som söker en erfaren BC-partner med tydligt
-          leveransansvar.
-        </p>
-
-        <h3>Yellow Solution AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">Business Central</p>
-        <p>
-          Yellow Solution är en BC-specialist med ett tydligt fokus på att
-          leverera konkret affärsnytta av systemsinvesteringen. Deras
-          leveransmodell kombinerar lång erfarenhet med personligt engagemang
-          och en ambition att systemet ska bidra aktivt till ökad effektivitet
-          och bättre beslut – inte bara stödja befintliga processer. Passar
-          medelstora bygg-, entreprenad- och installationsföretag som söker en partner med
-          djup BC-kompetens, stabil leverans och ett hands-on förhållningssätt
-          till implementation och förvaltning.
-        </p>
-
-        <h3>Sherpas Group AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Integration Partner
-        </p>
-        <p>
-          Sherpas Group täcker hela ERP-spannet från BC till F&amp;SCM och
-          kombinerar det med ett aktivt AI Integration Partner-fokus. I bygg-
-          och entreprenadbranschen arbetar de med projektstyrning,
-          resursallokering, ekonomiuppföljning och materiallogistik. Deras
-          kombination av bred ERP-kapacitet och AI-integration gör dem
-          relevanta för byggföretag som vill ha ett system som både hanterar
-          projektens komplexitet idag och kan växa med organisationens behov
-          av datadriven styrning framöver.
+          I tilläggskatalogen finns dessutom branschinriktade tilläggsprodukter
+          för bygg och installation – exempelvis <strong>4PS Construct</strong>,{" "}
+          <strong>Dime.Scheduler</strong>, <strong>ExpandIT Field Service</strong>{" "}
+          och <strong>Visual Jobs Scheduler (VJS)</strong> för visuell
+          projekt- och resursplanering.
         </p>
 
         <IndustryPartnerListInline industry="Bygg, Entreprenad & Installation" />
+        <IndustryIsvListInline industry="Bygg, Entreprenad & Installation" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -5498,57 +5120,35 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>AI-stöd för agenter med förslag på svar och tillgång till relevant kunddata i realtid</li>
         </ul>
 
-        <h2>Listade partners inom Energi &amp; Utilities</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Energi &amp; Utilities</h2>
         <p>
-          Två partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Sherpas Group AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Integration Partner
-        </p>
-        <p>
-          Sherpas Group bistår energibolag inom el, fjärrvärme, vatten och
-          återvinning med implementering av Dynamics 365 Business Central och
-          F&amp;SCM. Deras fokus ligger på finansiell styrning, logistik och
-          försörjningskedjor, och de arbetar med systemstöd för att hantera de
-          processer som är specifika för tillgångstunga, reglerade verksamheter.
-          Som AI Integration Partner arbetar de aktivt med att integrera AI i
-          sina leveranser – relevant för energibolag som vill nyttja driftsdata
-          för prediktivt underhåll och bättre kapacitetsplanering.
-        </p>
-
-        <h3>Sopra Steria</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Enabled
+          Inom energi och utilities är <strong>Sirocco Group</strong>{" "}
+          registrerad som publicerad Premiumpartner på d365.se med fokus på{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong>, Customer Insights,
+          Customer Service, Field Service, Contact Center och Project
+          Operations – särskilt relevant för kundärenden, fältservice och
+          kundrelationer inom el, fjärrvärme och vatten.
         </p>
         <p>
-          Sopra Steria är en etablerad partner med erfarenhet av komplexa
-          implementationsprojekt i energisektorn. Deras styrka är förmågan att
-          se verksamheten ur ett process- och effektperspektiv och arbeta
-          metodiskt för att säkerställa affärsnytta – inte bara teknisk
-          leverans. Kombinationen av BC/F&amp;SCM-kompetens med ett av Sveriges
-          större CRM-team ger dem kapacitet att täcka hela kundresan, från
-          back-office till kundservice. Det globala nätverket med
-          specialistkompetens inom förändringsledning och analys är ett
-          mervärde vid större digitaliseringsprogram.
+          För tillgångstunga energibolag som utvärderar{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> finns även
+          branschinriktade tilläggsprodukter inom underhåll och
+          tillgångsförvaltning i d365.se:s katalog, exempelvis{" "}
+          <strong>Dynaway Advanced Asset Management</strong> och{" "}
+          <strong>Advanced EAM</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Energi & Utilities" />
+        <IndustryIsvListInline industry="Energi & Utilities" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
           Energi och utilities är en av de mer specialiserade branscherna på
-          d365.se, och med bara två listade partners är urvalet begränsat.
-          Båda täcker samma ERP-applikationer (BC och F&amp;SCM), men
-          profilerna är tydligt åtskilda: Sherpas Group med ett aktivt AI
-          Integration-fokus och branscherfarenhet från energiinfrastruktur,
-          Sopra Steria med ett mer processorienterat och metoddrivet
-          angreppssätt och ett bredare tjänsteutbud mot kundservice och CRM.
+          d365.se med få registrerade Premiumpartners. För CRM, kundservice och
+          fältservice är Sirocco Group ett naturligt första steg att utvärdera.
         </p>
         <p>
-          För energibolag med komplexa krav kan det också vara värt att titta
+          För energibolag med komplexa ERP-krav är det också värt att titta
           på partners listade under angränsande branscher – exempelvis Vivicta
           under Jordbruk &amp; Skogsbruk, som explicit nämner process- och
           skogsindustri som branschfokus. Frågan att ställa till varje partner
@@ -5698,110 +5298,41 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>360-gradersvy av kunden med kontakthistorik, projekthistorik och affärsmöjligheter</li>
         </ul>
 
-        <h2>Listade partners inom Konsulttjänster</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Konsulttjänster</h2>
         <p>
-          Sex partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>NAB Solutions</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center
-        </p>
-        <p>
-          NAB Solutions har arbetat med Microsoft Dynamics sedan 2001 och
-          kombinerar djup BC-kompetens med ett brett CRM- och serviceuttag.
-          För konsultföretag som vill koppla samman projektledning och ekonomi
-          med säljstöd, marknadsföring och kundservice i ett gemensamt
-          ekosystem är NAB Solutions ett av få partners i listan som täcker
-          hela den bredden. Deras långa erfarenhet av att digitalisera
-          tjänsteföretag ger dem god förståelse för de processer som är
-          specifika för konsultaffären.
-        </p>
-
-        <h3>Fellowmind</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights
+          Fem publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot konsulttjänster. Inom <strong>Business&nbsp;Central</strong> finns{" "}
+          <strong>Caridea IT</strong>, <strong>Dizparc Everest AB</strong> och{" "}
+          <strong>Modia</strong>. För konsultbolag som vill koppla samman ERP
+          med CRM, marknadsföring och kundservice – eller som växer mot{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> – finns{" "}
+          <strong>Fellowmind</strong> och <strong>NAB Solutions</strong>.
         </p>
         <p>
-          Fellowmind täcker hela spannet från BC till F&amp;SCM och kombinerar
-          ERP-kompetens med CRM. För konsultorganisationer som växer i
-          komplexitet – fler enheter, internationell verksamhet, avancerade
-          krav på koncernredovisning – erbjuder Fellowmind kapacitet att följa
-          med. Deras europeiska leveranskapacitet och breda portfölj gör dem
-          till ett relevant alternativ för konsultföretag med ambitiösa
-          tillväxtplaner.
-        </p>
-
-        <h3>Sopra Steria</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Enabled
-        </p>
-        <p>
-          Sopra Steria arbetar metodiskt och processorienterat och lyfter
-          explicit fram Progressus Advanced Projects som ett komplement till BC
-          för konsultföretag med komplexa projektbehov. Kombinationen av
-          ERP-kompetens med ett av Sveriges större CRM-team ger dem kapacitet
-          att täcka hela kundresan. Det globala nätverket med specialister
-          inom förändringsledning och analys är ett mervärde för konsultföretag
-          som driver ett större digitaliseringsprogram.
-        </p>
-
-        <h3>Modia</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central | AI Integration Partner
-        </p>
-        <p>
-          Modia har ett uttalat fokus på konsult- och projektbolag och
-          levererar BC förstärkt med Progressus Advanced Projects – ett
-          integrerat tillägg för djupare projekthantering från Pryme. Deras
-          erbjudande täcker tidrapportering, resursplanering, projektekonomi
-          och fakturering i ett sammanhållet flöde. Leveransmodellen är tydlig
-          och förutsägbar med bibehållna konsulter från förstudie till
-          förvaltning, vilket minskar riskerna i implementationen. För
-          konsultföretag där projekt är verksamhetens kärna är Modia ett
-          av de mest specialiserade alternativen i listan.
-        </p>
-
-        <h3>Bisqo AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">Business Central</p>
-        <p>
-          Bisqo är en BC-specialist med erfarenhet från tjänsteföretag och
-          konsultverksamhet. Deras fokus ligger på att leverera anpassade
-          BC-lösningar som stödjer projektflöden, ekonomistyrning och
-          kundhantering för medelstora konsultföretag. Passar organisationer
-          som söker en hands-on BC-partner med god processförståelse och
-          tydligt leveransansvar.
-        </p>
-
-        <h3>InBiz</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">Business Central</p>
-        <p>
-          InBiz är en Uppsala-baserad BC-specialist, certifierad
-          Microsoft-partner sedan 2005, med erfarenhet av tjänsteföretag och
-          projektstyrning. De levererar heltäckande BC-lösningar där ekonomi,
-          projekthantering och kundrelationer hanteras i ett sammanhållet
-          system, och arbetar med egna tillägg för att möta specifika
-          verksamhetsbehov. Passar konsultföretag som söker en stabil och
-          erfaren BC-partner med tydligt leveransansvar och god lokal närvaro.
+          När standardstödet i Business&nbsp;Central behöver fördjupas för
+          resursplanering, flerbolagsredovisning eller återkommande
+          avtalsfakturering kompletteras lösningen ofta med tilläggsprodukter
+          som <strong>Dime.Scheduler</strong>,{" "}
+          <strong>Visual Jobs Scheduler (VJS)</strong>,{" "}
+          <strong>Multi-Entity Management</strong> och{" "}
+          <strong>Subscription Billing</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Konsulttjänster" />
+        <IndustryIsvListInline industry="Konsulttjänster" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
           Konsulttjänster är en bransch där valet mellan partners i hög grad
-          handlar om djup kontra bredd. Modia och NAB Solutions har
-          tydliga profiler mot konsult- och tjänsteföretag. Fellowmind och
-          Sopra Steria erbjuder bredare plattformskapacitet med konsulttjänster
-          som ett av flera segment.
+          handlar om djup kontra bredd. Caridea IT, Dizparc Everest AB och Modia
+          har tydliga Business&nbsp;Central-profiler, medan NAB Solutions och
+          Fellowmind även täcker CRM och bredare plattformsbehov.
         </p>
         <p>
-          En central fråga för konsultföretag är om BC räcker som projektsystem,
-          eller om du behöver ett dedikerat projekthanteringstillägg som
-          Progressus Advanced Projects. Modia och Sopra Steria lyfter
-          båda fram detta alternativ – vilket är ett tecken på att de mött
-          konsultföretag vars projektbehov överskrider BC-standardens kapacitet.
+          En central fråga för konsultföretag är om Business&nbsp;Central räcker
+          som projektsystem, eller om verksamheten behöver ett dedikerat
+          projekthanterings- eller resursplaneringstillägg – alternativt{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Project Operations</strong>.
         </p>
         <p>
           En annan relevant fråga: hur viktig är kopplingen mellan sälj och
@@ -5966,56 +5497,20 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Proaktiv kommunikation vid livshändelser eller portföljförändringar</li>
         </ul>
 
-        <h2>Listade partners inom Finans &amp; Försäkring</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Finans &amp; Försäkring</h2>
         <p>
-          Tre partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Sopra Steria</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Enabled
-        </p>
-        <p>
-          Sopra Steria arbetar processorienterat och metoddrivet med ett
-          uttalat fokus på att varje implementation ska ge mätbar affärsnytta.
-          I finans- och försäkringsbranschen kombinerar de ERP-kompetens med
-          ett av Sveriges större CRM-team, vilket ger dem kapacitet att täcka
-          både back-office-processer och kundrelationssidan. Det globala
-          nätverket med specialister inom förändringsledning, analys och
-          compliance är ett mervärde för finansbolag som driver komplexa
-          moderniseringsprogram med höga regulatoriska krav.
-        </p>
-
-        <h3>NAB Solutions</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center
-        </p>
-        <p>
-          NAB Solutions har arbetat med Microsofts plattform sedan 2001 och
-          kombinerar BC med ett brett CRM- och serviceuttag. För finansbolag
-          och försäkringsförmedlare som prioriterar kundrelationer,
-          rådgivningsdokumentation och effektiv kundservice är NAB Solutions
-          ett relevant alternativ. Deras portfölj täcker hela kundresan – från
-          marknadsföring och försäljning till ärendehantering och kontaktcenter
-          – i ett sammanhållet Dynamics 365-ekosystem.
-        </p>
-
-        <h3>Enqore AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations
-        </p>
-        <p>
-          Enqore täcker hela Dynamics 365-plattformen med ett tydligt fokus på
-          datadrivna och AI-stödda processer. I finansbranschen – där stora
-          datamängder finns men insikterna ofta kommer för sent – är deras
-          profil direkt relevant: de kopplar samman affärssystem med analys och
-          AI för att möjliggöra prediktivt beslutsfattande snarare än reaktivt.
-          Relevant för finansbolag som vill nyttja sin data mer aktivt för
-          riskhantering, kundbearbetning och processautomation.
+          Två publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot finans och försäkring. <strong>CRMK (CRM-Konsulterna)</strong> är
+          specialiserade på CRM- och kundservicesidan (
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong>, Customer Insights,
+          Customer Service, Field Service och Contact Center), medan{" "}
+          <strong>NAB Solutions</strong> kombinerar{" "}
+          <strong>Business&nbsp;Central</strong> med ett brett CRM- och
+          serviceerbjudande.
         </p>
 
         <IndustryPartnerListInline industry="Finans & Försäkring" />
+        <IndustryIsvListInline industry="Finans & Försäkring" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -6027,12 +5522,13 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           integrationskomplexitet och compliance-aspekter.
         </p>
         <p>
-          Med tre listade partners är urvalet begränsat, och profilerna är
-          tydligt åtskilda: Sopra Steria med processorienterad metodstyrning
-          och global specialistkompetens, NAB Solutions med djup CRM- och
-          servicefokus, Enqore med datadrivet och AI-orienterat angreppssätt.
-          Ingen av dem är en renodlad finansspecialist – de är alla bredare
-          Dynamics 365-partners som arbetar i branschen.
+          Bland de publicerade Premiumpartnerna ligger fokus tydligt på
+          kundrelationer, rådgivning och service (CRMK) samt kombinationen av
+          Business&nbsp;Central och CRM (NAB Solutions). För större
+          finanskoncerner med behov av koncernkonsolidering eller{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> bör utvärderingen
+          kompletteras med partners som har dokumenterad erfarenhet av
+          finansiell rapportering och integration mot kärnsystem.
         </p>
         <p>
           En relevant fråga att ställa varje partner är hur de hanterar
@@ -6201,59 +5697,20 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Felanmälningshantering med automatisk ärendegenerering och statusuppdatering</li>
         </ul>
 
-        <h2>Listade partners inom Offentlig sektor</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Offentlig sektor</h2>
         <p>
-          Tre partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Sopra Steria</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Enabled
-        </p>
-        <p>
-          Sopra Steria kombinerar ERP-kompetens med ett av Sveriges större
-          CRM-team och arbetar processorienterat med fokus på mätbar
-          affärsnytta. I offentlig sektor bidrar de med kartläggning av
-          verksamhetsprocesser och anpassning av systemstödet mot krav på
-          rättssäkerhet, transparens och tillgänglighet. Det globala nätverket
-          med specialister inom förändringsledning och analys ger kapacitet att
-          hantera komplexa transformationsprogram – vilket ofta är verkligheten
-          när offentliga organisationer byter ut sina kärnsystem.
-        </p>
-
-        <h3>Vivicta</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations, Human Resources | AI Integration Partner
-        </p>
-        <p>
-          Vivicta täcker hela Dynamics 365-plattformen med ett helhetsåtagande
-          från rådgivning och lösningsdesign till implementering och
-          förvaltning. Offentlig sektor är ett av deras uttalade
-          fokusområden, och de kombinerar bred applikationskapacitet – ERP,
-          CRM, kundservice, fältservice och HR – med Power Platform och
-          Azure-integrationer för automatisering och koppling mot befintliga
-          system. Som AI Integration Partner arbetar de aktivt med att
-          integrera AI i sina leveranser. Passar offentliga organisationer som
-          söker en partner med brett plattformsdjup och uttalad
-          sektorsförståelse.
-        </p>
-
-        <h3>Enqore AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations
-        </p>
-        <p>
-          Enqore täcker hela plattformsspannet med ett tydligt fokus på
-          datadrivna och AI-stödda processer. Deras profil – att koppla samman
-          affärssystem med analys och AI för att gå från reaktiv till prediktiv
-          verksamhetsstyrning – är relevant för offentliga organisationer som
-          vill nyttja sin data mer aktivt för resursoptimering, ärendeanalys
-          och proaktiv service. Relevant för organisationer som vill kombinera
-          Dynamics 365 med ett starkare analyslager.
+          Inom offentlig sektor är <strong>Vivicta</strong> registrerad som
+          publicerad Premiumpartner på d365.se. Vivicta täcker hela{" "}
+          <strong>Dynamics&nbsp;365</strong>-plattformen – från{" "}
+          <strong>Business&nbsp;Central</strong> och{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> till CRM,
+          kundservice, fältservice, Project Operations och HR. För e-faktura och
+          krav på Peppol-flöden i offentlig upphandling finns även
+          tilläggsprodukter som <strong>Peppol720</strong> i tilläggskatalogen.
         </p>
 
         <IndustryPartnerListInline industry="Offentlig sektor" />
+        <IndustryIsvListInline industry="Offentlig sektor" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -6262,15 +5719,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           den rättsliga kontexten kring ärendehantering och OSL, och förmågan
           att hantera integrationer mot nationell infrastruktur och befintliga
           verksamhetssystem. Dessa frågor bör stå högt på agendan i en
-          partner-RFI oavsett vilket av de tre alternativen du utvärderar.
+          partner-RFI oavsett vilka alternativ ni utvärderar.
         </p>
         <p>
-          Vivicta är den partner med bredast applikationstäckning och ett
-          uttalat branschfokus på offentlig sektor. Sopra Steria erbjuder
-          processmognad och global specialistkompetens för komplexa
-          transformationer. Enqore för in ett datadrivet perspektiv som är
-          differentierat men kräver att organisationen är redo att investera i
-          analyslager utöver systemet självt.
+          Vivicta täcker hela bredden från ekonomi till ärendehantering och har
+          offentlig sektor som uttalat branschfokus.
         </p>
         <p>
           Det begränsade antalet listade partners speglar att offentlig sektor
@@ -6440,62 +5893,23 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           dokumentation av produktfeedback från fält.
         </p>
 
-        <h2>Listade partners inom Life Science &amp; Medtech</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Life Science &amp; Medtech</h2>
         <p>
-          Fyra partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>COSMO CONSULT</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights
-        </p>
-        <p>
-          COSMO CONSULT är en global Microsoft-partner med specialiserade
-          branschlösningar för Life Science och Medtech byggda på Business
-          Central. De har egenutvecklade tilläggsmoduler specifikt för
-          branschen: COSMO UDI för spårbarhet och UDI-hantering enligt MDR,
-          och COSMO Quality Assurance för kvalitetstesthantering i BC.
-          Kombinationen av global räckvidd (1 600+ medarbetare i 21 länder)
-          och lokal närvaro (40 kollegor på 4 orter i Sverige) med djup
-          BC-kompetens och branschspecifika tillägg gör dem till ett av de
-          mest specialiserade alternativen i listan för SMB-segmentet i Life
-          Science.
-        </p>
-
-        <h3>Navet AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center | AI Integration Partner
-        </p>
-        <p>
-          Navet AB kombinerar BC med branschspecifika tillägg för Life Science
-          – däribland Yaveon 365 Lot Management för avancerad batchhantering,
-          spårbarhet och lagerflöden. De täcker också kundrelationssidan med
-          Sales, Customer Service och Field Service, vilket gör dem relevanta
-          för Medtech-bolag som hanterar både supply chain och
-          serviceorganisation. Sedan 2023 ingår Navet i Aderian Group med ett
-          bredare nordiskt IT-erbjudande. Som AI Integration Partner arbetar
-          de aktivt med AI i sina leveranser.
-        </p>
-
-
-        <h3>Implema AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Finance, Supply Chain Management, Project Operations, Commerce, Human Resources
-        </p>
-        <p>
-          Implema är en F&amp;SCM-specialist med fokus på ekonomi, supply
-          chain, projekthantering och handel. För Life Science-bolag som
-          behöver stöd för komplexa logistikkedjor, projektstyrning av FoU och
-          ekonomisk kontroll i en reglerad miljö erbjuder de gedigen
-          F&amp;SCM-kompetens. Deras profil är mer generalist än
-          branschspecialist inom Life Science – de saknar dedikerade Life
-          Science-tillägg – men är ett relevant alternativ för organisationer
-          vars primära behov är avancerad supply chain och projektredovisning
-          snarare än regulatorisk valideringsstöd.
+          Fem publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot Life Science och Medtech. För{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> och reglerade
+          processer finns <strong>Cegeka</strong> – som även har de egna
+          branschlösningarna <em>Cegeka Pharma &amp; Life Sciences for Dynamics&nbsp;365</em>{" "}
+          och <em>Cegeka Quality Impact Recall Agent</em> – samt{" "}
+          <strong>Implema AB</strong> (F&amp;SCM och Project Operations).{" "}
+          <strong>Columbus Sweden AB</strong> och <strong>Fellowmind</strong>{" "}
+          täcker både <strong>Business&nbsp;Central</strong>, F&amp;SCM och CRM,
+          medan <strong>CRMK (CRM-Konsulterna)</strong> fokuserar på CRM,
+          kundservice och fältservice.
         </p>
 
         <IndustryPartnerListInline industry="Life Science / Medtech" />
+        <IndustryIsvListInline industry="Life Science / Medtech" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -6508,10 +5922,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           snarare än startups.
         </p>
         <p>
-          COSMO CONSULT och Navet AB erbjuder BC med branschspecifika tillägg
-          för UDI, batchhantering och kvalitetssäkring – relevant för
-          SMB-segmentet. Implema har djup F&amp;SCM-kompetens men utan
-          dedikerade Life Science-tillägg.
+          Bland Premiumpartnerna erbjuder Cegeka en förkonfigurerad
+          branschlösning med GxP-processer ovanpå F&amp;SCM, medan Columbus
+          Sweden AB, Fellowmind och Implema AB täcker bredare ERP- och
+          supply chain-behov och CRMK fokuserar på CRM och fältservice.
         </p>
         <p>
           En central fråga i din partnerutvärdering bör vara: hur hanterar
@@ -6693,51 +6107,26 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           område.
         </p>
 
-        <h2>Listade partners inom Telekom &amp; IT-tjänster</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Telekom &amp; IT-tjänster</h2>
         <p>
-          Två partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Vivicta</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations, Human Resources | AI Integration Partner
-        </p>
-        <p>
-          Vivicta täcker hela Dynamics 365-plattformen med ett helhetsåtagande
-          som explicit inkluderar telekom och IT-tjänster som branschfokus. De
-          hanterar prenumerationsbaserade affärsmodeller och paketerade
-          erbjudanden med hårdvara, mjukvara och konsulttjänster – och täcker
-          hela kedjan från ERP och projekthantering via CRM och kundservice
-          till HR och Power Platform-integrationer. Som AI Integration Partner
-          arbetar de aktivt med att bygga in AI i sina leveranser. Passar
-          IT-bolag som söker en partner med bred plattformskapacitet och
-          uttalad förståelse för branschens affärsmodellkomplexitet.
-        </p>
-
-        <h3>Sopra Steria</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management | AI Enabled
-        </p>
-        <p>
-          Sopra Steria är en processorienterad partner med ett metoddrivet
-          angreppssätt och ett av Sveriges större CRM-team. I telekom och
-          IT-tjänster bidrar de med kompetens inom ekonomistyrning,
-          prenumerationshantering och kundrelationer. Det globala nätverket med
-          specialister inom förändringsledning och analys är ett mervärde för
-          IT-bolag som driver en bredare digital transformation – exempelvis en
-          övergång från projektbaserad till prenumerationsbaserad affärsmodell
-          som kräver processomstrukturering snarare än bara ett nytt system.
+          Inom telekom och IT-tjänster är <strong>Vivicta</strong> registrerad
+          som publicerad Premiumpartner på d365.se och täcker hela{" "}
+          <strong>Dynamics&nbsp;365</strong>-plattformen – från{" "}
+          <strong>Business&nbsp;Central</strong> och{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> till CRM,
+          kundservice, Project Operations och HR. För abonnemangs- och
+          återkommande avtalsfakturering finns dessutom tilläggsprodukter som{" "}
+          <strong>Subscription Billing</strong> i tilläggskatalogen.
         </p>
 
         <IndustryPartnerListInline industry="Telekom & IT-tjänster" />
+        <IndustryIsvListInline industry="Telekom & IT-tjänster" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
           Telekom och IT-tjänster är en av de branscher på d365.se med färst
-          listade partners, och de som finns är tydligt åtskilda i profil:
-          Vivicta med bred plattformstäckning och uttalat branschfokus, Sopra
-          Steria med processmognad och global specialistkompetens.
+          registrerade partners, där Vivicta erbjuder bred plattformstäckning
+          med uttalat branschfokus.
         </p>
         <p>
           Den viktigaste vägledande frågan för er organisation är vilken del av
@@ -6902,44 +6291,18 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Ärendehantering för skade- och leveransavvikelser med spårbarhet</li>
         </ul>
 
-        <h2>Listade partners inom Uthyrningsverksamhet</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Uthyrningsverksamhet</h2>
         <p>
-          Två partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Navet AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center | AI Integration Partner
-        </p>
-        <p>
-          Navet AB är den partner i listan med ett konkret uthyrningsspecifikt
-          tillägg: EQM 365 Rental för Business Central, som hanterar avtal,
-          tillgänglighet, logistik, service och fakturering i ett sammanhållet
-          flöde. Det är en relevant distinktion – det innebär att Navet inte
-          enbart konfigurerar standard-BC för uthyrningslogik utan levererar
-          ett beprövat branschlager ovanpå plattformen. Navet ingår sedan 2023
-          i Aderian Group med ett bredare nordiskt IT-erbjudande. Som AI
-          Integration Partner arbetar de aktivt med att integrera AI i sina
-          leveranser.
-        </p>
-
-        <h3>NAB Solutions</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Sales, Customer Insights, Customer Service, Field Service, Contact Center
-        </p>
-        <p>
-          NAB Solutions har arbetat med Microsofts plattform sedan 2001 och
-          levererar BC kombinerat med CRM och fältservice för
-          uthyrningsföretag. Deras erfarenhet av att digitalisera tjänsteföretag
-          och koppla samman ekonomi med kundrelationer och fältservice är
-          relevant för uthyrningsbolag som vill ha ett sammanhållet ekosystem.
-          Deras profil är bredare och mindre branschspecifik än Navets för
-          uthyrning, men de täcker samma applikationsmix och har lång
-          Dynamics-erfarenhet.
+          Inom uthyrningsverksamhet är <strong>NAB Solutions</strong>{" "}
+          registrerad som publicerad Premiumpartner på d365.se och kombinerar{" "}
+          <strong>Business&nbsp;Central</strong> med CRM, kundservice och
+          fältservice. I d365.se:s tilläggskatalog finns även branschinriktade
+          tilläggsprodukter för maskin- och utrustningsuthyrning, däribland{" "}
+          <strong>Aptean Equipment Dealer Management</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Uthyrningsverksamhet" />
+        <IndustryIsvListInline industry="Uthyrningsverksamhet" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -6951,11 +6314,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           returinspektion och periodisk fakturering.
         </p>
         <p>
-          Navet är tydlig med att de erbjuder EQM 365 Rental som branschlösning.
-          Det är ett konkret argument för att kontakta dem tidigt i en
-          utvärdering och be om referenskunder inom uthyrning som nyttjar den
-          lösningen. NAB Solutions är ett bredare Dynamics 365-alternativ med
-          lång erfarenhet och god plattformskapacitet.
+          NAB Solutions täcker hela kombinationen av Business&nbsp;Central, CRM
+          och fältservice. Vid utvärdering bör ni ställa konkreta frågor om
+          vilket uthyrningstillägg partnern arbetar med och be om referenscase
+          med liknande uthyrningsmodell.
         </p>
         <p>
           Det begränsade antalet listade partners speglar att uthyrning är ett
@@ -7116,46 +6478,46 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           B2B-försäljning mot återförsäljare, agents och nyckelkunder.
         </p>
 
-        <h2>Listad partner inom Mode, Sport &amp; Textil</h2>
-        <p>En partner är listad för branschen på d365.se.</p>
-
-        <h3>adbriq</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central
+        <h2>Premiumpartners och tilläggsprodukter inom Mode, Sport &amp; Textil</h2>
+        <p>
+          Tre publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot mode, sport och textil. <strong>adbriq</strong> är specialiserade
+          på <strong>Business&nbsp;Central</strong> för mode-, sport- och
+          textilbolag och arbetar med branschlösningen <strong>TRIMIT</strong>{" "}
+          samt integrationsverktyget <strong>bisting</strong>.{" "}
+          <strong>Norra Commerce Partner</strong> fokuserar på
+          Business&nbsp;Central med branschlösningen{" "}
+          <strong>Pebblestone</strong>, medan{" "}
+          <strong>Columbus Sweden AB</strong> täcker både Business&nbsp;Central,
+          {" "}<strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> och CRM för större
+          eller snabbväxande varumärken.
         </p>
         <p>
-          adbriq är en BC-specialist med ett uttalat och exklusivt branschfokus
-          på mode, sport och textil – det är inte ett av flera segment utan
-          deras primära marknad. De arbetar med digitalisering av
-          informationsflöden och affärsprocesser för bolag i branschen, med
-          specifik kompetens inom produktlivscykelhantering, kollektionshantering,
-          lageroptimering, distributionskedja och integration mot
-          e-handelsplattformar och logistikpartners. För ett mode- eller
-          sportbolag som väljer BC som systemplattform är adbriq det enda
-          alternativet i listan med den kombinationen av branschdjup och
-          plattformsspecialisering. Att de är den enda listade partnern för
-          branschen gör dem till det naturliga första samtalet – men det
-          innebär också att en bred partnerutvärdering bör inkludera aktörer
-          utanför d365.se:s lista.
+          I tilläggskatalogen återfinns branschinriktade tilläggsprodukter för
+          kollektioner, storleks- och färgmatriser samt säsongshantering,
+          däribland <strong>TRIMIT Fashion &amp; Apparel</strong>,{" "}
+          <strong>Pebblestone Fashion</strong> och{" "}
+          <strong>Aptean Fashion &amp; Apparel</strong>.
         </p>
+
+        <IndustryPartnerListInline industry="Mode, Sport & Textil" />
+        <IndustryIsvListInline industry="Mode, Sport & Textil" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
-          Mode, sport och textil är den bransch på d365.se med minst listade
-          partners – en partner. Det är ett utpräglat nischsegment där
+          Mode, sport och textil är ett utpräglat nischsegment där
           relativt få Dynamics 365-partners aktivt profilerar sig, och där
           konkurrensen om systemplattformsval är bredare: specialiserade
           modeERP-system som Apparel21, Infor M3, Futura och liknande är
           etablerade alternativ som används av svenska modeföretag.
         </p>
         <p>
-          Valet att gå på Dynamics 365 Business Central för ett modeföretag är
-          ett aktivt val som kräver en partner med genuin branschkompetens.
-          adbriq har den profilen och är ett naturligt startläge för en
-          BC-utvärdering. Utöver dem kan det vara värt att titta på partners i
-          Retail &amp; E-handel-segmentet på d365.se – flera av dem, som
-          Cepheo och Bisqo, arbetar med BC för handelsföretag och kan ha
-          relevant erfarenhet av mode- och textilprocesser.
+          Valet att gå på Dynamics&nbsp;365 för ett mode- eller sportföretag
+          kräver en partner med genuin branschkompetens och rätt branschtillägg.
+          adbriq, Columbus Sweden AB och Norra Commerce Partner har alla
+          registrerat branschfokus och täcker tillsammans både
+          Business&nbsp;Central med etablerade modetillägg och större
+          F&amp;SCM-upplägg.
         </p>
         <p>
           En central fråga att ställa varje partner oavsett val: hur hanterar
@@ -7192,7 +6554,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: "Vilken Dynamics 365-partner är bäst för mode, sport & textil?",
         answer:
-          "Det beror på din storlek och kanalmix. På d365.se listar vi få partners specifikt inom mode, sport och textil – det kan vara värt att också titta på partners i Retail & E-handel-segmentet (t.ex. Cepheo och Bisqo) som arbetar med BC för handelsföretag och kan ha relevant erfarenhet av mode- och textilprocesser.\n\nVår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase i mode, sport eller textil av jämförbar storlek, (2) hur de hanterar storlek/färg-matriser och säsong, och (3) vilket branschtillägg de rekommenderar och varför.",
+          "Det beror på din storlek, kanalmix och vilket branschtillägg ni föredrar. På d365.se finns tre publicerade Premiumpartners med fokus på mode, sport och textil: adbriq (Business Central med TRIMIT och bisting), Norra Commerce Partner (Business Central med Pebblestone) och Columbus Sweden AB (Business Central, F&SCM och CRM). Utöver dessa kan det vara värt att även se på partners inom Retail & E-handel.\n\nVår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase i mode, sport eller textil av jämförbar storlek, (2) hur de hanterar storlek/färg-matriser och säsong, och (3) vilket branschtillägg de rekommenderar och varför.",
       },
     ],
   },
@@ -7323,25 +6685,20 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Uthyrningspipeline för vakanta bostäder och lokaler med hantering av intressenter och visningar</li>
         </ul>
 
-        <h2>Listad partner inom Fastighet &amp; Förvaltning</h2>
-        <p>En partner är listad för branschen på d365.se.</p>
-
-        <h3>Fellowmind</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights
-        </p>
+        <h2>Premiumpartners och tilläggsprodukter inom Fastighet &amp; Förvaltning</h2>
         <p>
-          Fellowmind är en av de större europeiska Microsoft-partnerna med
-          närvaro i fem länder och över 2 500 kunder. De täcker hela
-          ERP-spannet från BC till F&amp;SCM och kombinerar det med Sales och
-          Customer Insights. Deras styrka är bred plattformskapacitet, djup
-          Microsoft-kompetens och förmåga att hantera komplexa implementationer
-          med europeisk leveranskapacitet. För fastighetsbolag som söker en
-          etablerad partner med bred D365-kompetens och kapacitet att växa med
-          organisationen är Fellowmind ett relevant alternativ.
-          Fastighetsverksamhet är ett av flera segment de arbetar i, snarare än
-          ett uttalat primärfokus.
+          Inom fastighet och förvaltning är <strong>Fellowmind</strong>{" "}
+          registrerad som publicerad Premiumpartner på d365.se och täcker{" "}
+          <strong>Business&nbsp;Central</strong>,{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong>,{" "}
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong> och Customer Insights.
+          Fastighetsbolag kombinerar ofta Dynamics&nbsp;365 med specialiserade
+          hyres- och förvaltningssystem eller tillägg för projekt-, avtals- och
+          koncernredovisning.
         </p>
+
+        <IndustryPartnerListInline industry="Fastighet & Förvaltning" />
+        <IndustryIsvListInline industry="Fastighet & Förvaltning" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
@@ -7518,64 +6875,33 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           – och för fordonsunderhåll i företag med egna verkstäder.
         </p>
 
-        <h2>Listade partners inom Transport &amp; Logistik</h2>
+        <h2>Premiumpartners och tilläggsprodukter inom Transport &amp; Logistik</h2>
         <p>
-          Tre partners är listade för branschen på d365.se. Nedan presenteras
-          de i den ordning de förekommer på branschsidan.
-        </p>
-
-        <h3>Enqore AB</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations
-        </p>
-        <p>
-          Enqore täcker hela plattformsspannet med ett tydligt fokus på
-          datadrivna och AI-stödda processer. I transport och logistik – där
-          stora datamängder finns men insikterna ofta kommer för sent – är
-          deras profil direkt relevant: de kopplar samman affärssystem med
-          analys och AI för att möjliggöra prediktiv verksamhetsstyrning. Det
-          innebär konkret att de kan hjälpa logistikföretag att gå från reaktiv
-          avvikelsehantering till proaktiv optimering av rutter, lager och
-          resurser. Relevant för transport- och logistikföretag som vill nyttja
-          sin operativa data mer aktivt för beslutsfattande.
-        </p>
-
-        <h3>Nexer</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations
+          Två publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot transport och logistik. <strong>Implema AB</strong> fokuserar på{" "}
+          <strong>Dynamics&nbsp;365&nbsp;F&amp;SCM</strong> och Project
+          Operations för bolag med avancerade logistik- och ekonomiflöden, medan{" "}
+          <strong>Vivicta</strong> täcker hela{" "}
+          <strong>Dynamics&nbsp;365</strong>-plattformen från{" "}
+          <strong>Business&nbsp;Central</strong> och F&amp;SCM till CRM,
+          fältservice och HR.
         </p>
         <p>
-          Nexer är ett globalt techbolag med bred Dynamics 365-kompetens och
-          erfarenhet av komplexa ERP-implementationer för tillverknings- och
-          distributionsföretag. I transport och logistik täcker de hela
-          plattformsspannet från BC till F&amp;SCM med supply chain och WMS.
-          Deras kapacitet som ett större techbolag med global leveransförmåga
-          passar logistikföretag med internationell närvaro, komplexa
-          integrationskrav eller behov av ett bredare teknologierbjudande
-          utöver affärssystemet.
-        </p>
-
-        <h3>Vivicta</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Business Central, Finance, Supply Chain Management, Sales, Customer Insights, Customer Service, Field Service, Contact Center, Project Operations, Human Resources | AI Integration Partner
-        </p>
-        <p>
-          Vivicta erbjuder ett helhetsåtagande inom Dynamics 365 med ett brett
-          branschfokus som inkluderar handel och service. De täcker hela
-          plattformen – ERP, CRM, fältservice och HR – och kompletterar med
-          Power Platform och Azure-integrationer. Som AI Integration Partner
-          arbetar de aktivt med att bygga in AI i sina leveranser. Passar
-          logistikföretag som söker en partner med bred plattformskapacitet och
-          ett tydligt helhetsansvar från rådgivning till förvaltning.
+          För lagerstyrning, 3PL, mobil plock och utskrifter kompletteras
+          kärnsystemet ofta med branschinriktade tilläggsprodukter i
+          tilläggskatalogen, bland annat <strong>Bitlog WMS</strong>,{" "}
+          <strong>Ongoing WMS</strong>, <strong>Tasklet Mobile WMS</strong> och{" "}
+          <strong>ForNAV Direct Print</strong>.
         </p>
 
         <IndustryPartnerListInline industry="Transport & Logistik" />
+        <IndustryIsvListInline industry="Transport & Logistik" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
           Transport och logistik är en bransch där systemets förmåga att
           integrera mot externa TMS-, WMS- och fordonssystem är lika viktig som
-          dess interna funktionalitet. Ingen av de tre listade partnerna är en
+          dess interna funktionalitet. Ingen av de listade partnerna är en
           renodlad transportspecialist – de är alla bredare Dynamics
           365-partners som arbetar i branschen. Det innebär att frågan om
           integrationskompetens och erfarenhet av branschspecifika
@@ -7617,7 +6943,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: "Vilken Dynamics 365-partner är bäst för transport & logistik?",
         answer:
-          "På d365.se är Enqore, Nexer och Vivicta listade för branschen. Enqore har en tydlig profil mot data och AI och passar bolag som vill lyfta sin operativa data till prediktiv styrning. Nexer är ett större globalt techbolag som passar logistikföretag med internationell närvaro och komplexa integrationskrav. Vivicta erbjuder ett brett helhetsåtagande med AI-integration och passar bolag som söker en partner med totalansvar.\n\nIngen av dem är dock en renodlad transportspecialist. Vår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase i transport och logistik av jämförbar storlek, (2) vilka TMS- och WMS-integrationer de genomfört och mot vilka system, och (3) en tydlig avgränsning av vad D365 ska göra respektive vad specialistsystemen behåller.",
+          "På d365.se är Implema AB (F&SCM och Project Operations) och Vivicta (hela Dynamics 365-plattformen från Business Central och F&SCM till CRM och fältservice) publicerade Premiumpartners för branschen.\n\nIngen av dem är en renodlad transportspecialist, så utvärderingen bör fokusera på integrationsförmåga. Vår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase i transport och logistik av jämförbar storlek, (2) vilka TMS- och WMS-integrationer de genomfört och mot vilka system, och (3) en tydlig avgränsning av vad D365 ska göra respektive vad specialistsystemen behåller.",
       },
     ],
   },
@@ -7750,33 +7076,29 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           <li>Projektredovisning för evenemang och utbildningar med budget och kostnadsuppföljning</li>
         </ul>
 
-        <h2>Listad partner inom Medlemsorganisationer</h2>
-        <p>En partner är listad för branschen på d365.se.</p>
-
-        <h3>B3 Elevate</h3>
-        <p className="!text-sm text-muted-foreground !mb-2">
-          Sales, Customer Insights, Customer Service, Field Service, Contact Center
-        </p>
+        <h2>Premiumpartners och tilläggsprodukter inom Medlemsorganisationer</h2>
         <p>
-          B3 Elevate är ett specialistföretag inom B3 Consulting Group med
-          fokus på kundupplevelser och CRM-lösningar byggda på Dynamics 365 och
-          Power BI. De arbetar med AI-baserade molnlösningar och har erfarenhet
-          av hur digitala verktyg kan anpassas för att hantera medlemsresor,
-          segmentering, kommunikation och ärendehantering. Deras
-          applikationsprofil är uteslutande CRM-orienterad – Sales, Customer
-          Insights, Customer Service och Contact Center – utan ERP-komponent
-          (BC eller F&amp;SCM). Det innebär att de passar organisationer vars
-          primära behov är att modernisera medlems- och relationshanteringen,
-          medan avgiftsadministrationen och ekonomin hanteras i ett befintligt
-          eller separat ekonomisystem.
+          Två publicerade Premiumpartners på d365.se har registrerad inriktning
+          mot medlemsorganisationer: <strong>B3 Elevate</strong> och{" "}
+          <strong>CRMK (CRM-Konsulterna)</strong>. Båda är specialiserade på
+          CRM- och kundservicesidan (
+          <strong>Dynamics&nbsp;365&nbsp;Sales</strong>, Customer Insights,
+          Customer Service, Field Service och Contact Center) för medlemsresor,
+          segmentering, kommunikation och ärendehantering. För organisationer
+          som även hanterar återkommande medlemsavgifter i Business&nbsp;Central
+          finns tilläggsprodukter som <strong>Subscription Billing</strong> i
+          tilläggskatalogen.
         </p>
+
+        <IndustryPartnerListInline industry="Medlemsorganisationer" />
+        <IndustryIsvListInline industry="Medlemsorganisationer" />
 
         <h2>Att välja rätt partner för din organisation</h2>
         <p>
           Medlemsorganisationer har ett systemstödbehov som spänner över två
           domäner: CRM (medlemsrelationer, kommunikation, evenemang, service)
-          och ERP (avgiftshantering, ekonomi, redovisning). B3 Elevate täcker
-          CRM-sidan med hög specialistkompetens. Om er organisation också
+          och ERP (avgiftshantering, ekonomi, redovisning). B3 Elevate och CRMK
+          täcker CRM-sidan med tydlig specialistkompetens. Om er organisation också
           behöver ett nytt eller integrerat ekonomisystem bör
           partnerutvärderingen inkludera en ERP-kompetent partner, alternativt
           en partner som täcker båda delarna.
@@ -7820,7 +7142,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: "Vilken Dynamics 365-partner är bäst för medlemsorganisationer?",
         answer:
-          "På d365.se är B3 Elevate den enda listade partnern med en tydlig profil mot branschen. De är CRM-specialiserade på Sales, Customer Insights, Customer Service och Contact Center, med erfarenhet av medlemsresor och segmentering – men de täcker inte ERP (BC eller F&SCM). Behöver du även avgiftshantering och ekonomi i samma plattform behöver utvärderingen kompletteras med en ERP-kompetent partner eller en partner som täcker båda domänerna.\n\nVår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase från medlemsorganisationer av jämförbar storlek, (2) hur de modellerar medlemsresan i Sales och Customer Insights, och (3) en tydlig plan för integration mellan CRM och ditt ekonomi-/avgiftssystem.",
+          "På d365.se finns två publicerade Premiumpartners med fokus på medlemsorganisationer: B3 Elevate och CRMK (CRM-Konsulterna). Båda är CRM-specialiserade på Sales, Customer Insights, Customer Service och Contact Center – men täcker inte ERP (Business Central eller F&SCM). Behöver ni även avgiftshantering och ekonomi i samma plattform bör utvärderingen kompletteras med en ERP-kompetent partner.\n\nVår rekommendation är att utvärdera 2–3 partners och be om: (1) konkreta referenscase från medlemsorganisationer av jämförbar storlek, (2) hur de modellerar medlemsresan i Sales och Customer Insights, och (3) en tydlig plan för integration mellan CRM och ditt ekonomi-/avgiftssystem.",
       },
     ],
   },

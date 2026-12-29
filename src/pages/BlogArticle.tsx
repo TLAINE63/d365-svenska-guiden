@@ -266,10 +266,10 @@ const BlogArticle = ({ initialEditorArticle = null }: BlogArticleProps) => {
                 <Calendar className="w-4 h-4" />
                 Publicerad {formatDateSv(article.publishedAt)}
               </span>
-              {new Date(KNOWLEDGE_CENTER_LAST_REVIEWED) > new Date(article.publishedAt) && (
+              {new Date(reviewDate) > new Date(article.publishedAt) && (
                 <span className="flex items-center gap-1.5">
                   <RefreshCw className="w-4 h-4" />
-                  Senast uppdaterad {formatDateSv(KNOWLEDGE_CENTER_LAST_REVIEWED)}
+                  Senast uppdaterad {formatDateSv(reviewDate)}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
