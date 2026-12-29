@@ -12,6 +12,7 @@ import PartnerAiVisibilityCard from "@/components/PartnerAiVisibilityCard";
 import ExtendedCompetenciesSection, { competencyKnowsAbout } from "@/components/partner/ExtendedCompetenciesSection";
 import PremiumProfile from "@/components/partner/PremiumProfile";
 import { productionBrandTheme } from "@/data/premiumProfileRollout";
+import { usePublishedPartnerDesigns } from "@/data/publishedPartnerDesigns";
 import { getAvailableTabs, resolveInitialTab, TAB_META } from "@/components/partner/PartnerProductTabs";
 import type { TabKey } from "@/components/partner/types";
 import { usePartner, DatabasePartner } from "@/hooks/usePartners";
@@ -33,6 +34,7 @@ const PartnerProfile = ({ initialData }: PartnerProfileProps = {}) => {
  const { slug, productSlug } = useParams<{ slug: string; productSlug?: string }>();
  const [searchParams] = useSearchParams();
  const navigate = useNavigate();
+ usePublishedPartnerDesigns();
 
  // Produkt från URL-subpath (/partner/:slug/:productSlug/) har högsta prioritet.
  const productFromPath = useMemo(

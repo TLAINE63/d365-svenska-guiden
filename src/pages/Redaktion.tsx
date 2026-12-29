@@ -293,7 +293,7 @@ export default function Redaktion() {
                 ...(isAdmin ? [["verify", "Snabbverifiering", "Verifiera allt en partner skickat in, med ett klick"] as [string, string, string]] : []),
                 ["register", "Huvudregister", "Alla partnerföretag och ISV:er med status, kontaktpersoner och utskick"],
                 ["partners", "Partnerprofiler", "Publicering, profileringslänkar och aktualitet"],
-                ["premium-design", "Premiumdesign", "Granska partnerns färger, bild och fullständiga Premiumprofil"],
+                ["premium-design", "Premiumdesign", "Skapa eller gör om en partners inledning: färger, texter och bild"],
                 ...(isAdmin ? [["partner-admin", "Detaljredigering", "Öppna en partner och ändra enskilda uppgifter"] as [string, string, string]] : []),
                 ["isv", "ISV-katalog", "Tilläggslösningar och leverantörer"],
                 ["isv-campaign", "ISV-kampanj", "Personliga erbjudanden om ISV Presence 2027"],
@@ -363,7 +363,7 @@ export default function Redaktion() {
           </TabsContent>
 
           <TabsContent value="premium-design">
-            <PremiumDesignGallery />
+            <PremiumDesignGallery token={isAdmin ? token : null} partners={partners.filter((p) => p.is_featured).map((p) => ({ slug: p.slug, name: p.name }))} onSessionExpired={logout} />
           </TabsContent>
 
           <TabsContent value="register">

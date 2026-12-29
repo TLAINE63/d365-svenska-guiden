@@ -1,6 +1,9 @@
 import PremiumDesignGallery from "@/components/partner/PremiumDesignGallery";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { productionBrandTheme } from "@/data/premiumProfileRollout";
+import { usePublishedPartnerDesigns } from "@/data/publishedPartnerDesigns";
+import { readDesignPreview, themeFromDesign } from "@/lib/partnerDesign";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -43,7 +46,12 @@ function Overview() {
 export default function PremiumBrandPreview() {
   const { slug } = useParams<{ slug?: string }>();
   const { data: partner, isLoading } = usePartner(slug);
-  const theme = slug ? PARTNER_BRAND_THEMES[slug] : undefined;
+  usePublishedPartnerDesigns();
+  const [searchParams] = useSearchParams();
+  const base = slug ? PARTNER_BRAND_THEMES[slug] : undefined;
+  // ?utkast=1 öppnas från Redaktionen och visar utkastet som ligger i samma webbläsare.
+  const draft = slug && searchParams.get("utkast") ? readDesignPreview(slug) : null;
+  const theme = draft ? themeFromDesign(draft, base) : slug ? productionBrandTheme(slug) ?? base : undefined;
   const [variant, setVariant] = useState<HeroVariant | "standard" | "kompakt" | null>(null);
   const [tab, setTab] = useState<TabKey | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -56,7 +64,7 @@ export default function PremiumBrandPreview() {
   const tabs = getAvailableTabs(partner);
   const active = tab && tabs.includes(tab) ? tab : tabs[0];
   const chosen = variant ?? (theme?.compact ? "kompakt" : theme?.variant) ?? "standard";
-  const options: { value: HeroVariant | "standard" | "kompakt"; label: string }[] = [...(theme?.compact ? [{ value: "kompakt" as const, label: "Kompakt (godkänd grund)" }] : []), ...(theme && !BRAND_PREVIEW_NEXT.some((n) => n.slug === slug) ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
+  const options: { value: HeroVariant | "standard" | "kompakt"; label: string }[] = [...(theme?.compact ? [{ value: "kompakt" as const, label: "Kompakt (godkänd grund)" }] : []), ...(base && !draft && !BRAND_PREVIEW_NEXT.some((n) => n.slug === slug) ? HERO_VARIANTS : []), { value: "standard", label: "Standard" }];
 
   return (
     <div className="min-h-screen bg-background">
@@ -73,7 +81,7 @@ export default function PremiumBrandPreview() {
           topSlot={
             <div className="border-b border-border bg-muted pt-[calc(var(--profile-nav)-4rem)]">
               <div className={`${WRAP} flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5 text-sm`}>
-                <span className="font-semibold">Förhandsvisning</span>
+                <span className="font-semibold">{draft ? "Förhandsvisning av utkast, inte aktiverat" : "Förhandsvisning"}</span>
                 {theme ? <div role="group" aria-label="Variant av inledningen" className="flex flex-wrap gap-1.5">
                   {options.map((o) => <button key={o.value} type="button" aria-pressed={chosen === o.value} onClick={() => setVariant(o.value)} className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${chosen === o.value ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`}>{o.label}</button>)}
                 </div> : <span className="text-muted-foreground">Inget varumärkesmaterial är inlagt, så standardinledningen visas.</span>}

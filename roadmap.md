@@ -10,9 +10,9 @@
 - [ ] Skarp aktivering och 15-minuterspåminnelse ska observeras vid nästa publicerade webinar med anmälningar.
 
 ## Redigera Premiumdesign (Thomas 2026-12-27)
-- [ ] Skapa och ändra partnerns inledning med egna texter, färger och bild, sparade utkast och förhandsvisning.
-- [ ] Separat godkänd aktivering, publika profiler och förgenererad design utan ändrade partnerfakta.
-- [ ] Testa regler, behörighet och Redaktionen utan att aktivera verkliga testdesigner.
+- [x] Skapa och ändra partnerns inledning med egna texter, färger och bild, AI-förslag, sparade utkast och förhandsvisning.
+- [x] Separat bekräftad aktivering, återställning, publika profiler och förgenererad design utan ändrade partnerfakta.
+- [x] Regler, behörighet och Redaktionen provade i isolerad kopia, utan att aktivera någon verklig testdesign.
 
 ## Cegekas Premiumdesign (Thomas 2026-12-24)
 - [x] Eget varumärkestema och unik märkt illustrationsbild, registrerade profiluppgifter oförändrade.

@@ -2,6 +2,7 @@ import ContactPortrait from "@/components/partner/ContactPortrait";
 import { Helmet } from "react-helmet-async";
 import { PB_FONT_HREF, PartnerBrandCard, resolvePartnerBrand } from "@/components/partner-brand";
 import { d365PartnerBrand } from "@/lib/partnerBrandModel";
+import { usePublishedPartnerDesigns } from "@/data/publishedPartnerDesigns";
 import VerifiedPartnerBadge from "@/components/VerifiedPartnerBadge";
 import { episodesForPartner } from "@/data/d365Inside";
 import { useState, type MouseEventHandler } from "react";
@@ -73,6 +74,7 @@ export default function PremiumPartnerCard({
 
   const pf = active ? filters[active] : undefined;
   const productLabel = active ? PREMIUM_PRODUCT_LABELS[active] : null;
+  usePublishedPartnerDesigns();
   const brand = resolvePartnerBrand(d365PartnerBrand(partner));
 
   const industries = (pf?.industries?.length ? pf.industries : partner.industries || []) as string[];

@@ -49,6 +49,20 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
   process.exit(0);
 }
 
+// Designer som aktiverats i Redaktionen (Premiumdesign), så att förrenderade profiler visar dem direkt.
+try {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_partner_profile_designs`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const designs = (await res.json()).map(({ partner_slug, theme }) => ({ partner_slug, theme }));
+  writeFileSync(resolve(__dirname, "../src/data/partnerProfileDesigns.json"), JSON.stringify(designs, null, 2) + "\n");
+} catch (err) {
+  console.warn(`[generate-partner-data] Keeping existing profile designs: ${err.message}`);
+}
+
 try {
   const url = `${SUPABASE_URL}/rest/v1/partners_public?select=*&is_featured=eq.true&order=name.asc`;
   const res = await fetch(url, {

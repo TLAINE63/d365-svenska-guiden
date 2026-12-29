@@ -1,4 +1,6 @@
 import { PARTNER_BRAND_THEMES, type PartnerBrandTheme } from "@/data/partnerBrandThemePrototype";
+import { publishedPartnerDesign } from "@/data/publishedPartnerDesigns";
+import { themeFromDesign } from "@/lib/partnerDesign";
 
 /**
  * Stegvis aktivering av Premiumprofil 2027 på publicerade profiler (/partner/:slug/).
@@ -22,9 +24,13 @@ export const ACTIVE_PROFILES: readonly string[] = [...PILOT_PROFILES, ...NEXT_PR
 /** Partner vars egna redaktionella frågor Thomas har godkänt. Övriga visar bara de allmänna frågorna. */
 export const APPROVED_QUESTIONS: readonly string[] = [...PILOT_PROFILES, ...NEXT_PROFILES];
 
-/** Temat för en publicerad profil, eller undefined när partnern ska behålla föregående profilversion. */
+/**
+ * Temat för en publicerad profil, eller undefined när partnern ska behålla föregående profilversion.
+ * En design som aktiverats i Redaktionen (Premiumdesign) går före den som ligger i koden.
+ */
 export function productionBrandTheme(slug: string, active: readonly string[] = ACTIVE_PROFILES, approved: readonly string[] = APPROVED_QUESTIONS): PartnerBrandTheme | undefined {
-  const theme = PARTNER_BRAND_THEMES[slug];
-  if (!theme?.compact || !active.includes(slug)) return undefined;
+  const edited = active === ACTIVE_PROFILES ? publishedPartnerDesign(slug) : undefined;
+  const theme = edited ? themeFromDesign(edited, PARTNER_BRAND_THEMES[slug]) : PARTNER_BRAND_THEMES[slug];
+  if (!theme?.compact || (!edited && !active.includes(slug))) return undefined;
   return approved.includes(slug) ? theme : { ...theme, compact: { ...theme.compact, questions: undefined } };
 }
