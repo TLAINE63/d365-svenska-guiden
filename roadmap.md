@@ -1,6 +1,7 @@
 ## Wrapped 2026, LinkedIn-karusell (Thomas 2026-12-29)
 - [x] Format LinkedIn-karusell, text på svenska. Höjdpunkter kontrollerade mot databas och publicerad sajt.
-- [ ] Thomas väljer höjdpunkter (väntar på svar), därefter formges bilderna och levereras i Filer. Appen ändras inte.
+- [x] Thomas valde alla åtta höjdpunkter 2026-12-29.
+- [x] Formge tio bilder (omslag, åtta höjdpunkter, tack) som PDF och PNG, leverera i Filer. Appen ändras inte.
 
 ## Adaptiv webinar-schemaläggning (Thomas 2026-12-28)
 - [x] Webinar-jobbet anropar mejlfunktionen bara när mejlarbete finns; utan arbete är cron-jobbet pausat.
