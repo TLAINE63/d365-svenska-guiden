@@ -281,10 +281,14 @@ serve(async (req) => {
       const body = await req.json();
       const submission_id = cleanText(body?.submission_id, 100);
       if (!submission_id) return json({ error: "submission_id krävs" }, 400, corsHeaders);
-      const { error } = await supabase.from("isv_submissions")
+      // Only a pending submission can be rejected, so an earlier decision and its date are never overwritten.
+      const { data: rejected, error } = await supabase.from("isv_submissions")
         .update({ status: "rejected", reviewed_at: new Date().toISOString() })
-        .eq("id", submission_id);
-      if (error) return json({ error: error.message }, 400, corsHeaders);
+        .eq("id", submission_id)
+        .eq("status", "pending")
+        .select("id");
+      if (error) return json({ error: "Kunde inte avvisa underlaget" }, 400, corsHeaders);
+      if (!rejected?.length) return json({ error: "Underlaget är redan granskat" }, 409, corsHeaders);
       return json({ success: true }, 200, corsHeaders);
     }
 

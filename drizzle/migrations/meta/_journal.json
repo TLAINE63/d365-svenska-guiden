@@ -834,6 +834,13 @@
       "when": 1798572317073,
       "tag": "0118_pin_public_created_at_and_isv_read_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1798660193219,
+      "tag": "0119_partner_public_insights_only_listed_partners",
+      "breakpoints": true
     }
   ]
 }

@@ -172,10 +172,11 @@ Deno.serve(async (req) => {
       const upd: Record<string, unknown> = {};
       if (typeof body.booking_status === "string") upd.booking_status = body.booking_status;
       if ("meeting_at" in body) upd.meeting_at = toDate(body.meeting_at);
-      if (body.meeting_held === true) { upd.meeting_held_at = new Date().toISOString(); upd.booking_status = "genomford"; }
       if (isUuid(body.advisory_case_id)) upd.advisory_case_id = body.advisory_case_id;
-      const { data: row } = await sb.from("inquiries").select("is_advisory").eq("id", body.id).maybeSingle();
+      const { data: row } = await sb.from("inquiries").select("is_advisory, meeting_held_at").eq("id", body.id).maybeSingle();
       if (!row?.is_advisory) return json({ error: "Bokningen finns inte" }, 404, cors);
+      // The meeting date is recorded once; marking it held again never rewrites the history.
+      if (body.meeting_held === true) { upd.booking_status = "genomford"; if (!row.meeting_held_at) upd.meeting_held_at = new Date().toISOString(); }
       const { error } = await sb.from("inquiries").update(upd).eq("id", body.id);
       return error ? fail(error) : json({ ok: true }, 200, cors);
     }
@@ -215,7 +216,10 @@ Deno.serve(async (req) => {
       if ("consent_at" in body) upd.consent_at = toDate(body.consent_at);
       if ("consent_scope" in body) upd.consent_scope = cleanList(body.consent_scope, 10, 60).filter((s) => SCOPES.has(s));
       if (body.mark_sent === true) {
-        upd.introduced_at = new Date().toISOString();
+        // The introduction date is recorded once; a repeated call keeps the original date.
+        const { data: intro } = await sb.from("partner_introductions").select("introduced_at").eq("id", body.id).maybeSingle();
+        if (!intro) return json({ error: "Introduktionen finns inte" }, 404, cors);
+        if (!intro.introduced_at) upd.introduced_at = new Date().toISOString();
         if (!upd.business_status || upd.business_status === "forberedd") upd.business_status = "introducerad";
       }
       const { error } = await sb.from("partner_introductions").update(upd).eq("id", body.id);
