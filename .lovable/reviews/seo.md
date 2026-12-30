@@ -2,10 +2,10 @@
 
 | Finding | Level | State |
 | --- | --- | --- |
-| One webinar preview uses an unsupported type | low | failing |
-| Public-page content describes the site clearly | mid | passing |
-| Search titles and descriptions are clear | low | passing |
-| Structured data matches the visible site | low | passing |
+| Some public pages use headings that don't identify them | mid | failing |
+| Search metadata clearly describes the site | low | passing |
+| Shared-link previews describe the site | low | passing |
+| Structured data is used on relevant pages | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
