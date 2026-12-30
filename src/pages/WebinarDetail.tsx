@@ -20,7 +20,7 @@ export default function WebinarDetail({ initialWebinar = null }: { initialWebina
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={`${webinar.title} | Webinar`} description={webinar.description} canonicalPath={canonicalPath} ogType="event" />
+      <SEOHead title={`${webinar.title} | Webinar`} description={webinar.description} canonicalPath={canonicalPath} ogType="website" />
       <BreadcrumbSchema items={[{ name: "Hem", url: "https://d365.se/" }, { name: "Webinar", url: "https://d365.se/webinar/" }, { name: webinar.title, url: `https://d365.se${canonicalPath}/` }]} />
       <Helmet><script type="application/ld+json">{JSON.stringify(webinarSchema(webinar))}</script></Helmet>
       <Navbar />

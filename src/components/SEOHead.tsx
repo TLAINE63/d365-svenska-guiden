@@ -20,7 +20,7 @@ interface SEOHeadProps {
   ogImageAlt?: string;
   ogImageWidth?: number;
   ogImageHeight?: number;
-  ogType?: "website" | "article" | "event" | "video.other";
+  ogType?: "website" | "article" | "video.other";
   ogVideo?: string;
   noIndex?: boolean;
   /** noindex men följ länkar (signaladresser: /tack/, /resultat/, /hamtat/). */

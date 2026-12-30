@@ -297,7 +297,7 @@ const EventDetail = ({ initialData = null }: EventDetailProps) => {
         canonicalPath={`/events/${event.id}`}
         ogImage={event.image_url || "https://d365.se/og-events.png"}
         ogImageAlt={event.title}
-        ogType="event"
+        ogType="website"
         articlePublishedTime={startDate}
         articleModifiedTime={event.event_date}
         articleAuthor={organizerName}
